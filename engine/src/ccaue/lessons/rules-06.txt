@@ -1,0 +1,70 @@
+lesson: rules-06
+course: rules
+title: Flags, retreats and Bolster Morale
+rules: Rule book: Retreat, Bolster Morale
+seed: 12
+player: BOTTOM
+hand: TOP ORDER_3_CENTER ORDER_HEAVY ORDER_MEDIUM ORDER_LIGHT
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_1_RIGHT
+pre: PLAY_CARD|ORDER_3_CENTER
+pre: ORDERS_DONE
+pre: MOVES_DONE
+pre: ATTACK|@5,4|6,5
+scenario:
+name: Lesson 6 — Flags, retreats and Bolster Morale
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car first
+side: BOTTOM Roman cards=5 colour=gray art=rom
+banners: 4
+terrain: HILL 10,3
+terrain: FOREST 3,4
+unit: BOTTOM LC 2,7 art=rom_cav_lt
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+unit: BOTTOM LB 8,6 art=rom_inf_lt_bow
+unit: BOTTOM MC 10,6 art=rom_cav_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP HI 5,4 art=car_inf_hv
+unit: TOP MI 6,4 art=car_inf_md
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,4 art=car_cav_lt
+leader: TOP Hanno 5,4 art=car_leader
+end
+
+step:
+light: 5,4 6,5
+say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+
+step:
+light: 6,5
+say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+do: RESPOND|STAND x+
+do: IGNORE_FLAGS|1 or IGNORE_FLAGS|2
+check: at @6,5 6,5
+done: Your Heavy Infantry held its ground.
+
+step:
+say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+do: RESPOND|BATTLE_BACK
+do: ROLL x+
+done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+
+step:
+light: 7,4 7,5
+say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+say: Press <b>Stand</b>, then choose where it retreats.
+auto: ATTACK|@7,4|7,5
+do: RESPOND|STAND x+
+do: RETREAT|* x+
+check: moved @7,5
+done: A retreat is made by the unit's owner, towards his own side.
+
+try:
+from: pre
+say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+goal: at @6,5 6,5 and ended
+success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.

@@ -1,0 +1,57 @@
+lesson: rules-04
+course: rules
+title: Ranged combat
+rules: Rule book: Battle, Ranged Combat, Line of Sight
+seed: 4
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_3_CENTER ORDER_2_LEFT ORDER_3_LEFT COORDINATED_ATTACK
+pre: PLAY_CARD|ORDER_2_CENTER
+pre: ORDER|@8,6
+pre: ORDERS_DONE
+scenario:
+name: Lesson 4 — Ranged combat
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 10,3
+terrain: FOREST 3,4
+unit: BOTTOM LC 2,7 art=rom_cav_lt
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+unit: BOTTOM LB 8,6 art=rom_inf_lt_bow
+unit: BOTTOM MC 10,6 art=rom_cav_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP HI 5,4 art=car_inf_hv
+unit: TOP MI 6,4 art=car_inf_md
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,4 art=car_cav_lt
+leader: TOP Hanno 5,4 art=car_leader
+end
+
+step:
+say: <b>Order Two Units Center</b> has been played, and it ordered just one unit: your Light Bow Infantry (a card may order fewer units than it allows). After movement comes <b>battle</b>: each ordered unit may battle once. A unit with missile weapons may fire at an enemy within its range; a unit next to an enemy battles in Close Combat instead.
+say: Press <b>Done</b> to end movement without moving: a unit that has moved rolls fewer dice when it fires.
+do: MOVES_DONE
+
+step:
+light: 8,6 9,4
+say: Click your <b>Light Bow Infantry</b>: the units it may fire at are outlined. Bows reach 3 hexes. Click the Carthaginian slingers to fire.
+say: Ranged combat rolls 2 dice (1 after moving). A die scores a hit when it shows the target's colour, here green; swords do not hit in ranged combat. A flag makes the target retreat.
+do: ATTACK|@8,6|9,4
+done: The target cannot battle back against ranged combat.
+
+step:
+light: 4,6
+say: The target must be in <b>line of sight</b>: a unit, or blocking terrain such as a forest or a hill, between the two hexes blocks it. Light Infantry, Auxilia and Light Cavalry reach 2 hexes; bows and slings 3. Press <b>Done</b> to end the battles.
+do: COMBAT_DONE
+done: Your turn is over.
+
+try:
+from: pre
+say: Fire again with the Light Bow Infantry, and score at least 1 hit. Dice are dice: if you miss, press <b>Try again</b>.
+goal: enemylost 1
+success: A hit: the slingers have lost a block.

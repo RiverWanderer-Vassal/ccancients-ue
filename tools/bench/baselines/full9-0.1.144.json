@@ -1,0 +1,184 @@
+{
+ "label": "main 0.1.144",
+ "clients": 9,
+ "steps_acted": 695,
+ "click_to_shown_ms": {
+  "all": {
+   "n": 695,
+   "median": 2572,
+   "p90": 4196,
+   "worst": 16612
+  },
+  "early_1_100": {
+   "n": 100,
+   "median": 2874,
+   "p90": 4746,
+   "worst": 11679
+  },
+  "late_400_600": {
+   "n": 201,
+   "median": 2407,
+   "p90": 3813,
+   "worst": 5999
+  }
+ },
+ "reaches_every_seat_ms": {
+  "all": {
+   "n": 695,
+   "median": 3239,
+   "p90": 5061,
+   "worst": 16433
+  },
+  "early_1_100": {
+   "n": 100,
+   "median": 3399,
+   "p90": 4960,
+   "worst": 11875
+  },
+  "late_400_600": {
+   "n": 201,
+   "median": 3038,
+   "p90": 4435,
+   "worst": 5872
+  }
+ },
+ "screen_cpu_ms_per_step": {
+  "median_client": 60.9,
+  "worst_client": 63.6
+ },
+ "frozen_pct": {
+  "median_client": 86.3,
+  "worst_client": 88.5
+ },
+ "worst_freeze_ms": 11460,
+ "resets": 0,
+ "all_same_game": true,
+ "per_client": {
+  "BOTTOM:C": {
+   "screen_cpu_ms": 43553,
+   "screen_cpu_ms_per_step": 62.5,
+   "frozen_ms": 1692230,
+   "frozen_pct": 87.1,
+   "worst_freeze_ms": 8463,
+   "freezes_over_500ms": 1393,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "BOTTOM:L": {
+   "screen_cpu_ms": 42356,
+   "screen_cpu_ms_per_step": 60.8,
+   "frozen_ms": 1653888,
+   "frozen_pct": 85.1,
+   "worst_freeze_ms": 11460,
+   "freezes_over_500ms": 1321,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "BOTTOM:O": {
+   "screen_cpu_ms": 42815,
+   "screen_cpu_ms_per_step": 61.4,
+   "frozen_ms": 1716879,
+   "frozen_pct": 88.4,
+   "worst_freeze_ms": 11169,
+   "freezes_over_500ms": 1340,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "BOTTOM:R": {
+   "screen_cpu_ms": 42474,
+   "screen_cpu_ms_per_step": 60.9,
+   "frozen_ms": 1676531,
+   "frozen_pct": 86.3,
+   "worst_freeze_ms": 10155,
+   "freezes_over_500ms": 1340,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "OBS": {
+   "screen_cpu_ms": 41564,
+   "screen_cpu_ms_per_step": 59.6,
+   "frozen_ms": 1674360,
+   "frozen_pct": 86.2,
+   "worst_freeze_ms": 8913,
+   "freezes_over_500ms": 1314,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "TOP:C": {
+   "screen_cpu_ms": 44309,
+   "screen_cpu_ms_per_step": 63.6,
+   "frozen_ms": 1719320,
+   "frozen_pct": 88.5,
+   "worst_freeze_ms": 9936,
+   "freezes_over_500ms": 1378,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "TOP:L": {
+   "screen_cpu_ms": 42069,
+   "screen_cpu_ms_per_step": 60.4,
+   "frozen_ms": 1661983,
+   "frozen_pct": 85.6,
+   "worst_freeze_ms": 11262,
+   "freezes_over_500ms": 1282,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "TOP:O": {
+   "screen_cpu_ms": 41987,
+   "screen_cpu_ms_per_step": 60.2,
+   "frozen_ms": 1665842,
+   "frozen_pct": 85.8,
+   "worst_freeze_ms": 10151,
+   "freezes_over_500ms": 1291,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  },
+  "TOP:R": {
+   "screen_cpu_ms": 43417,
+   "screen_cpu_ms_per_step": 62.3,
+   "frozen_ms": 1683594,
+   "frozen_pct": 86.7,
+   "worst_freeze_ms": 10069,
+   "freezes_over_500ms": 1338,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "1125183459",
+   "fails": []
+  }
+ }
+}

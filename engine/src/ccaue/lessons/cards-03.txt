@@ -1,0 +1,99 @@
+lesson: cards-03
+course: cards
+title: Cards that change how light and mounted units move
+rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+seed: 23
+player: BOTTOM
+hand: BOTTOM MOVE_FIRE_MOVE MOUNTED_CHARGE ORDER_2_CENTER ORDER_3_LEFT COORDINATED_ATTACK
+scenario:
+name: Course 2, lesson 3 — Move-Fire-Move and Mounted Charge
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: FOREST 3,5
+unit: BOTTOM LC 2,8 art=rom_cav_lt
+unit: BOTTOM LI 4,7 art=rom_inf_lt
+unit: BOTTOM MI 5,8 art=rom_inf_md
+unit: BOTTOM HI 6,8 art=rom_inf_hv
+unit: BOTTOM MI 7,8 art=rom_inf_md
+unit: BOTTOM LB 8,7 art=rom_inf_lt_bow
+unit: BOTTOM HC 10,8 art=rom_cav_hv
+unit: BOTTOM MC 12,8 art=rom_cav_md
+leader: BOTTOM Scipio 6,8 art=rom_leader_grey
+unit: TOP MI 4,4 art=car_inf_md
+unit: TOP HI 6,4 art=car_inf_hv
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP MI 10,4 art=car_inf_md
+unit: TOP LC 12,4 art=car_cav_lt
+leader: TOP Hanno 6,4 art=car_leader
+end
+
+step:
+card: MOVE_FIRE_MOVE
+say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+do: PLAY_CARD|MOVE_FIRE_MOVE
+do: ORDER|* x+
+do: ORDERS_DONE x+
+done: Your three light units are ordered.
+
+step:
+light: 4,7 4,6
+say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+do: MOVE|@4,7|4,6
+do: MOVES_DONE
+done: All first moves are made before any unit fires.
+
+step:
+light: 4,6 4,4
+say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+do: ATTACK|@4,7|4,4
+do: ROLL or RETREAT|* or ATTACK|* x+
+do: COMBAT_DONE x+
+done: The fire is over: now the second move.
+
+step:
+light: 4,6 4,7
+say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+do: MOVE|@4,7|4,7
+do: MOVES_DONE x+
+done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+
+step:
+card: MOUNTED_CHARGE
+say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+do: PLAY_CARD|MOUNTED_CHARGE
+do: ORDER|* x+
+do: ORDERS_DONE x+
+done: Your mounted units are ordered.
+
+step:
+light: 10,8 10,5
+say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+do: MOVE|@10,8|10,5
+do: MOVES_DONE
+done: A 3-hex charge.
+
+step:
+light: 10,5 10,4
+say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+do: ATTACK|@10,8|10,4
+do: ROLL or IGNORE_FLAGS|* or RETREAT|* or RESPOND|* or ADVANCE|* or BONUS_ATTACK|* or DECLINE x+
+done: Mounted Charge makes your cavalry hit hardest when it counts.
+
+step:
+say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+do: ADVANCE|* or BONUS_ATTACK|* or ROLL or IGNORE_FLAGS|* or RETREAT|* or ATTACK|* or DECLINE x+
+do: COMBAT_DONE x+
+
+try:
+from: start
+say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+goal: enemylost 1 and at @4,7 4,7
+solve: PLAY_CARD|MOVE_FIRE_MOVE
+solve: MOVE|@4,7|4,6
+solve: MOVES_DONE
+solve: ATTACK|@4,7|4,4
+solve: COMBAT_DONE
+solve: MOVE|@4,7|4,7
+success: Hit and gone.

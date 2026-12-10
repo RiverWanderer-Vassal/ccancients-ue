@@ -1,0 +1,110 @@
+package ccaue.vassal;
+
+import ccaue.ui.ViewOptions;
+import ccaue.ui.ViewOptions.Opt;
+import ccue.setup.Profile;
+import ccue.setup.QuickSetupGame;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * CCA's answers to core's Quick setup (core v0.40.0, docs/quick-setup.md; Mark, 22 Nov 2026): each level turned into this
+ * module's own preferences, and its preferences read back into levels. Module preferences only: never VASSAL's global
+ * settings, the log pointer flashes, the logs folder or the match tie-breaks (core's rules for the setup).
+ */
+final class CcaQuickSetup implements QuickSetupGame {
+  final Supplier<Profile> stored;
+  final Supplier<String> startChoice; final Consumer<String> setStartChoice;
+  final boolean guest, computer;
+
+  CcaQuickSetup(Supplier<Profile> stored, Supplier<String> startChoice, Consumer<String> setStartChoice, boolean guest, boolean computer) {
+    this.stored = stored; this.startChoice = startChoice; this.setStartChoice = setStartChoice; this.guest = guest; this.computer = computer;
+  }
+
+  static boolean on(Opt o) { return ViewOptions.on(o); }
+
+  @Override public Profile current() {
+    Profile p = stored.get().copy();   // Experience and the sharing answers have no setting of their own beyond these
+    String dc = ViewOptions.doubleClick();
+    p.automation = "NONE".equals(dc) ? Profile.Automation.HANDS_ON
+        : "ALWAYS".equals(dc) ? (on(Opt.AUTO_END_PHASE) ? Profile.Automation.FULL : Profile.Automation.ASSISTED)
+        : Profile.Automation.STANDARD;
+    p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
+    p.show = on(Opt.BATTLE_CLOSEUP) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
+        : on(Opt.ANIMATION) ? Profile.Show.BRISK : Profile.Show.NONE;
+    p.sound = !on(Opt.SOUND) ? Profile.Sound.OFF : on(Opt.SOUND_KEY_ONLY) ? Profile.Sound.KEY_MOMENTS : Profile.Sound.ON;
+    p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : on(Opt.V4_COUNTERS) ? Profile.Units.LABELS : Profile.Units.BLOCKS;
+    String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
+    String mode = c[0], where = c.length > 3 ? c[3] : "";
+    p.opponent = "COMPUTER".equals(mode) ? Profile.Opponent.COMPUTER : "SOLO".equals(mode) ? Profile.Opponent.SOLO
+        : "EMAIL".equals(where) ? Profile.Opponent.EMAIL : Profile.Opponent.ONLINE;
+    // the solo system (5th field: OPEN, CDG or PO3, as the scenario chooser's Solo system; core v0.42.0)
+    String solo = c.length > 4 ? c[4] : "";
+    p.soloMode = "CDG".equals(solo) ? Profile.SoloMode.CDG : "PO3".equals(solo) ? Profile.SoloMode.POWER_OF_THREE : Profile.SoloMode.NORMAL;
+    p.testReports = on(Opt.TEST_REPORTS);
+    // play style (core v0.45.0): at the board game's pace only while play is still hands on with no dice worked out ahead
+    if (p.style == Profile.Style.TABLE && (p.automation != Profile.Automation.HANDS_ON || on(Opt.DICE_PREVIEW) || !on(Opt.DRAG_MOVES))) p.style = Profile.Style.ADMIN;
+    return p;
+  }
+
+  @Override public void apply(Profile p) {
+    // Play style (core v0.45.0; Mark, 24 Nov 2026: "Not pure manual no. but drag and drop and commands etc, as long as
+    // rules are not broken"): at the board game's pace is Hands on, units dragged to move and attack, and no dice counts
+    // worked out on the board; the rules are always checked.
+    boolean table = p.style == Profile.Style.TABLE;
+    if (table) p.automation = Profile.Automation.HANDS_ON;
+    if (table) ccue.ui.ChatPlace.suggest(ccue.ui.ChatPlace.Place.RIGHT);   // played through the chat: a column beside the battlefield, unless the player chose a place (core v0.46.0)
+    // Automation (CCA has no auto discard or Tactician cards)
+    boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.ASSISTED || p.automation == Profile.Automation.FULL;
+    // (flags whose retreat would cost blocks are ignored by the rules at every level: Mark, 24 Nov 2026)
+    // every level asks before a step wastes orders (core standards "Play levels are core": Assisted is "as Standard")
+    ViewOptions.set(Opt.ASK_BEFORE_WASTE, true);
+    ViewOptions.setDoubleClick(hands ? "NONE" : assisted ? "ALWAYS" : "UNDOABLE", true);
+    ViewOptions.set(Opt.AUTO_END_PHASE, p.automation == Profile.Automation.FULL);
+    ViewOptions.set(Opt.CLICK_TO_ROLL, hands && !table);   // Click to Roll at Hands on (core v0.82.0); at the board game's pace the player does the sums
+    // Board help
+    boolean full = p.help == Profile.BoardHelp.FULL, clean = p.help == Profile.BoardHelp.CLEAN;
+    ViewOptions.set(Opt.ORDER_HINTS, !clean);
+    ViewOptions.set(Opt.DICE_PREVIEW, !clean && !table);   // at the board game's pace the player does the sums
+    ViewOptions.set(Opt.DRAG_MOVES, table);   // and drags the pieces
+    ViewOptions.set(Opt.MOVE_SIGNS, full);
+    ViewOptions.set(Opt.ARROWS, full);
+    ViewOptions.set(Opt.CARD_HINT, full);
+    ViewOptions.set(Opt.TOOLTIPS, !clean);
+    ViewOptions.set(Opt.CARD_ZOOM, !clean);
+    // Show (the close-up's own parts, vignette, duel and pair, stay as they are: they pick the kind, not how much)
+    Profile.Show s = p.show;
+    boolean closeUp = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
+    ViewOptions.set(Opt.BATTLE_CLOSEUP, closeUp);
+    ViewOptions.set(Opt.DICE_ON_BOARD, closeUp);
+    ViewOptions.set(Opt.RING_DICE, s == Profile.Show.CINEMATIC);
+    ViewOptions.set(Opt.ANIMATION, !none);
+    ViewOptions.set(Opt.COMBAT_WINDOW, !none);
+    ViewOptions.set(Opt.MOVE_ANIM, closeUp);
+    // Sound: On, Key moments (the dice, the hits, the losses) or Off
+    ViewOptions.set(Opt.SOUND, p.sound != Profile.Sound.OFF);
+    ViewOptions.set(Opt.SOUND_KEY_ONLY, p.sound == Profile.Sound.KEY_MOMENTS);
+    // Units
+    ViewOptions.set(Opt.FIGURES, p.units == Profile.Units.FIGURES);
+    ViewOptions.set(Opt.V4_COUNTERS, p.units == Profile.Units.LABELS);   // core's third look: CCA's v4 counters
+    // Usual opponent: the scenario chooser's opening choice (mode | side | Varrobot level | where), side and level kept
+    if (!guest) {
+      String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
+      String side = c.length > 1 ? c[1] : "", level = c.length > 2 ? c[2] : "";
+      String mode = p.opponent == Profile.Opponent.COMPUTER ? "COMPUTER" : p.opponent == Profile.Opponent.SOLO ? "SOLO" : "TWO";
+      String where = p.opponent == Profile.Opponent.EMAIL ? "EMAIL" : p.opponent == Profile.Opponent.ONLINE ? "ONLINE" : "HERE";
+      String solo = p.soloMode == Profile.SoloMode.CDG ? "CDG" : p.soloMode == Profile.SoloMode.POWER_OF_THREE ? "PO3" : "OPEN";
+      setStartChoice.accept(mode + "|" + side + "|" + level + "|" + where + "|" + solo);
+    }
+    // What may be sent
+    ViewOptions.set(Opt.TEST_REPORTS, p.testReports);
+  }
+
+  @Override public boolean offersKeyMoments() { return true; }
+  @Override public boolean offersOpponent() { return !guest; }
+  @Override public boolean offersComputer() { return computer; }
+  /** The earlier VASSAL module (core v0.44.0; Mark, 24 Nov 2026): CCA's v4 module, which plays without rules checks. CCA
+   *  has no module that works results out before this one, so ASSISTED is not named. */
+  @Override public String earlierModule(Profile.Earlier e) { return e == Profile.Earlier.RULES_FREE ? "the v4 module" : null; }
+  @Override public boolean offers(Profile.SoloMode m) { return true; }   // open hands, Power of Three and the CDG Solo System
+}

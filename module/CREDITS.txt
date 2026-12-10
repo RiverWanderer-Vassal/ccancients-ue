@@ -1,0 +1,19 @@
+Commands & Colors: Ancients Ultimate Edition (CCA UE) - credits (licence terms: LICENSE.txt)
+
+Game
+- Commands & Colors: Ancients is designed by Richard Borg and published by GMT Games (c) GMT Games.
+- The board, terrain tiles, unit and leader stickers, Command cards, dice faces, reference sheets and Terrain Chart
+  are GMT Games' art, used with GMT's permission for VASSAL modules. They are taken unchanged from the v4 VASSAL module.
+
+VASSAL modules
+- CCA UE: module by Mark Benson (rules engine and interface, after his Commands & Colors: Napoleonics Ultimate Edition).
+- The v4 CCA VASSAL module, whose art, scenario set-ups and sounds this module uses: created by Bill Bennett;
+  v4 by Alessandro Crespi; v4.2 onwards by Mark Benson.
+- Community scenarios: by their designers, as published on commandsandcolors.net (each scenario names its collection).
+
+Sounds
+- Card flip, dice, shuffle and marching sounds from the v4 CCA VASSAL module.
+
+Play testers
+- The eight-player Epic Issus game on VASSAL (Saturday 21 November 2026): Darryl Sims, Leslie King, Richard Levell,
+  Nicholas Markevich, Robin Reeve, Marc Gliddon and Ian Schofield.

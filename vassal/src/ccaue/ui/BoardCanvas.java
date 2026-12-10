@@ -1,0 +1,5341 @@
+package ccaue.ui;
+import ccue.ui.LosThread;
+import ccue.ui.Magnifier;
+import ccue.ui.Pointer;
+import ccue.ui.ProjectingGraphics;
+import ccue.ui.TiltView;
+import ccue.engine.Side;
+
+import ccaue.engine.*;
+import ccaue.engine.Action;
+import ccaue.engine.Board.*;
+import ccaue.engine.Decision.Kind;
+import ccaue.engine.Types.*;
+import ccaue.ui.ViewOptions.Opt;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.geom.*;
+import java.awt.image.BufferedImage;
+import java.util.*;
+import java.util.List;
+import javax.swing.*;
+
+/** The battlefield: the GMT board, terrain tiles, the blocks, highlights, arrows, dice and combat animation. */
+public final class BoardCanvas extends JComponent {
+  static final double R = 75, SQ3 = Math.sqrt(3);
+  /** The v4 module's board (1800 × 1200): hex centres x = 109 + 132.5 (c−1) on odd rows, 175 + 132.5 (c−1) on even rows,
+   *  y = 141 + 116 (r−1). In doubled x: x0 + x·xstep. */
+  static final String BOARD_ART = "cca_map_hq.jpg", EPIC_ART = "cca_epicmap_hq.jpg";
+  static final double XSTEP = 66.25, S = R / (116 / 1.5);
+  /** The battlefield art: the standard map (1800 x 1200), or the v4 module's EPIC map cropped to the battlefield
+   *  (y 150..1372 of 3533 x 2120; hex centres x = 111 + 132.5 (c-1) on odd rows, 177 + 132.5 (c-1) on even rows,
+   *  y = 299 + 116.5 (r-1)). */
+  boolean epicBoard() { Game gm = g(); boolean e = gm != null && gm.board.isEpic() && !customBoard(); CardFaces.epic = gm != null && gm.board.isEpic(); return e; }
+  /** A board of another size than the standard 13 x 9 or the Epic 26 x 9 (the X square boards, JB17-21): its art is
+   *  built from the standard map's plain hexes, one per hex, with the section lines drawn in. */
+  boolean customBoard() { Game gm = g(); if (gm == null) return false; int c = gm.board.cols, r = gm.board.rows; return r != 9 || (c != 13 && c != 26); }
+  double artW() { Game gm = g(); return customBoard() ? 1800 + (gm.board.cols - 13) * 2 * XSTEP : epicBoard() ? 3533 : 1800; }
+  double artH() { Game gm = g(); return customBoard() ? 1200 + (gm.board.rows - 9) * 116 : epicBoard() ? 1222 : 1200; }
+  double x0() { return epicBoard() ? 44.75 : 42.75; }
+  double y1() { return epicBoard() ? 149 : 141; }
+  double ystep() { return epicBoard() ? 116.5 : 116; }
+  private static BufferedImage epicCrop;
+  private static BufferedImage customArt; private static String customKey;
+  private static Color mapColour; private static BufferedImage mapColourOf;
+  /** The battlefield map's main colour (the most common colour of its middle, by coarse bins). */
+  Color mapColour() {
+    BufferedImage im = boardArt();
+    if (im == null) return new Color(0xe8d49a);
+    if (mapColour != null && mapColourOf == im) return mapColour;
+    Map<Integer, int[]> bins = new HashMap<>();
+    int x0 = im.getWidth() / 6, x1 = im.getWidth() * 5 / 6, y0 = im.getHeight() / 6, y1 = im.getHeight() * 5 / 6;
+    for (int y = y0; y < y1; y += 4) for (int x = x0; x < x1; x += 4) {
+      int c = im.getRGB(x, y), r = (c >> 16) & 255, gg = (c >> 8) & 255, b = c & 255, k = (r >> 4) << 8 | (gg >> 4) << 4 | (b >> 4);
+      int[] a = bins.computeIfAbsent(k, z -> new int[4]); a[0] += r; a[1] += gg; a[2] += b; a[3]++;
+    }
+    int[] best = null; for (int[] a : bins.values()) if (best == null || a[3] > best[3]) best = a;
+    mapColourOf = im; return mapColour = best == null ? new Color(0xe8d49a) : new Color(best[0] / best[3], best[1] / best[3], best[2] / best[3]);
+  }
+  BufferedImage boardArt() {
+    if (customBoard()) {
+      Game gm = g(); String key = gm.board.cols + "x" + gm.board.rows;
+      if (customArt == null || !key.equals(customKey)) { BufferedImage std = Art.get(BOARD_ART); customArt = std == null ? null : customArt(std, gm.board, (int) Math.round(artW()), (int) Math.round(artH())); customKey = key; }
+      return customArt;
+    }
+    if (!epicBoard()) return Art.get(BOARD_ART);
+    if (epicCrop == null) { BufferedImage full = Art.get(EPIC_ART); if (full != null) epicCrop = full.getSubimage(0, 150, Math.min(3533, full.getWidth()), Math.min(1222, full.getHeight() - 150)); }
+    return epicCrop;
+  }
+  /** Plain hexes of the standard map (art pixels) that a custom board's hexes are cut from, away from the section lines,
+   *  the logo and the flank letters. */
+  static final double[][] PLAIN = { { 175 + 132.5 * 1, 141 + 116 * 3 }, { 175 + 132.5 * 10, 141 + 116 * 3 } };
+  static BufferedImage customArt(BufferedImage std, Board b, int w, int h) {
+    double sx = std.getWidth() / 1800.0, sy = std.getHeight() / 1200.0;
+    BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = out.createGraphics();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    // the frame: the standard map's corners and edges, stretched round the larger battlefield
+    int fx = (int) (60 * sx), fy = (int) (60 * sy), W = std.getWidth(), H = std.getHeight();
+    g.drawImage(std, 0, 0, w, h, 0, 0, W, H, null);
+    g.drawImage(std, 0, 0, 120, 120, 0, 0, (int) (120 * sx), (int) (120 * sy), null);
+    double rr = 116 / 1.5 + 0.6;
+    for (Hex hx : b.allHexes()) {
+      double cx = 42.75 + hx.x() * XSTEP, cy = 141 + (hx.r - 1) * 116;
+      double[] src = PLAIN[Math.floorMod(hx.c + hx.r, 2)];
+      Shape clip = hexPath(new Point2D.Double(cx, cy), rr);
+      Graphics2D gg = (Graphics2D) g.create(); gg.clip(clip);
+      AffineTransform at = new AffineTransform(); at.translate(cx - src[0], cy - src[1]); at.scale(1 / sx, 1 / sy);
+      gg.drawImage(std, at, null); gg.dispose();
+      g.setColor(new Color(0xb29a62)); g.setStroke(new BasicStroke(1.6f)); g.draw(clip);
+    }
+    // the dotted section lines, through the long-row hexes as on the GMT map
+    g.setColor(new Color(0x7d6a42)); g.setStroke(new BasicStroke(2.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 2, 7 }, 0));
+    for (int x : b.sectionLines()) { double lx = 42.75 + x * XSTEP; g.draw(new java.awt.geom.Line2D.Double(lx, 141 - 116 / 1.5, lx, 141 + (b.rows - 1) * 116 + 116 / 1.5)); }
+    g.dispose();
+    return out;
+  }
+  /** Side-colour bands above and below the board art, with the army names. */
+  static final double BAND = 28;
+  /** Board units per art pixel for the blocks: foot 90 px, cavalry 100, elephants and chariots 110, leaders 57. */
+  static final double BLOCK = 0.70;
+  static final Color FRAME = new Color(0x2b2a33);
+
+  /** A side's block colour (the scenario's colour=), toned for bands and text. */
+  public static Color colour(String name) {
+    if (name == null) return new Color(0x6f6f6f);
+    switch (name) {
+      case "gray": return new Color(0x77777a); case "brown": return new Color(0x7a4f33); case "blue": return new Color(0x3d64c4);
+      case "tan": return new Color(0xa0804f); case "purple": return new Color(0x6a3f8f); case "green": return new Color(0x3f7a38);
+      case "red": return new Color(0xa3282a); case "orange": return new Color(0xc0661a); default: return new Color(0x6f6f6f);
+    }
+  }
+  /** The Victory Banner block of a side's army (its art prefix). */
+  /**
+   * The side's emblem in the status strip (Mark, 4 Nov 2026): the CCA label portrait of Caesar when he leads the side,
+   * otherwise the side's Victory Banner block. Alexander's portrait is for his leader icon only (Mark, 18 Nov 2026: his
+   * forces show the Greek banner block, blue).
+   */
+  /** The army's emblem on its bar and its Victory Banners: the army's banner block. A named leader's portrait is only his
+   *  leader icon (Mark, 18 Nov 2026: Alexander's side the Greek banner; Caesar's side the Roman red banner). */
+  public static BufferedImage sideEmblem(Game gm, Side s) { return bannerImage(gm, s); }
+  /**
+   * The army's label: the face of its banner block without the block's sides, or Alexander's or Caesar's own label when he
+   * leads the army (Mark, 22 Nov 2026: "just the label would be better ... if the army is lead by Alexander (or Caesar)
+   * use their specific label"); from 0.1.217 the leader block of commanderImage). Shown at the start of the army's bar.
+   */
+  public static BufferedImage armyLabel(Game gm, Side s) {
+    return blockFace(commanderImage(gm, s));
+  }
+  /**
+   * The army's commander icon, in the game's bar and the film's panel (CCUE standard, Mark, 29 Nov 2026: "use the leader
+   * image as the commander icon in the left column (or HUD) (Alexander or Caesar if present, otherwise the generic one for
+   * the lead army)"): Alexander's or Caesar's own leader block when he leads the army or stands in it, otherwise the army's
+   * own leader block (its first leader's art), and the banner block only for an army with no leader.
+   */
+  static BufferedImage commanderImage(Game gm, Side s) {
+    String cmd = gm == null ? null : gm.scenario.commander.get(s); cmd = cmd == null ? "" : cmd.toLowerCase(Locale.ROOT);
+    BufferedImage own = cmd.contains("alexander") ? Art.get("alex.png") : cmd.contains("caesar") ? Art.get("caesar.png") : null;
+    if (own != null) return own;
+    BufferedImage generic = null;
+    if (gm != null) for (Piece p : gm.pieces()) {
+      if (p.side != s || !p.isLeader() || p.art == null) continue;
+      String a = p.art.toLowerCase(Locale.ROOT);
+      if (a.equals("alex") || a.equals("caesar")) { BufferedImage im = Art.get(a + ".png"); if (im != null) return im; }
+      if (generic == null) generic = Art.get(p.art + ".png");
+    }
+    return generic != null ? generic : bannerImage(gm, s);
+  }
+  private static final Map<BufferedImage, BufferedImage> FACES = new IdentityHashMap<>();
+  /** A block image's front face: the opaque square at its lower left (the block's top and right sides cut away). An image
+   *  that is not a block (no sides) is returned as it is. */
+  static synchronized BufferedImage blockFace(BufferedImage im) {
+    if (im == null) return null;
+    return FACES.computeIfAbsent(im, b -> {
+      int w = b.getWidth(), h = b.getHeight(), top = 0, right = w - 1;
+      while (top < h - 1 && (b.getRGB(2, top) >>> 24) < 128) top++;
+      while (right > 0 && (b.getRGB(right, h - 3) >>> 24) < 128) right--;
+      if (top < 4 || w - 1 - right < 4) return b;
+      return b.getSubimage(0, top, right + 1, h - top);
+    });
+  }
+  /** CCA's colours for marker edges and shadows (core "Markers stand off highlights", Mark, 1 Dec 2026: "For CCA, with
+   *  its yellowy border, this core standard needs adapting"): the hex edges and sand tiles are pale yellow-ochre, so the
+   *  edge is a near-black umber (a brown edge would sink into the ochre) and the shadow deeper and warmer than CCN's. */
+  static { ccue.ui.MarkerContrast.palette = new ccue.ui.MarkerContrast.Palette(new Color(0x1c1004), new Color(40, 22, 0, 130)); }
+  public static BufferedImage bannerImage(Game gm, Side s) {
+    String a = gm == null ? null : gm.scenario.art.get(s);
+    if (a != null && a.indexOf('+') > 0) a = a.substring(0, a.indexOf('+'));   // an army of two art sets carries the first's banner (Mark, 28 Nov 2026: "always use an official Victory Banner": Raphia's Ptolemaic army, est+spa, the Eastern banner)
+    String f = a == null ? "banner.png" : a.equals("car") ? "carth banner.png" : a.equals("rom") ? "roman banner.png" : a.equals("greek") ? "grk_banner.png" : a + "_banner.png";
+    BufferedImage im = Art.get(f);
+    if (im != null && "est".equals(a)) im = shadedSides(im);
+    return im != null ? im : Art.get("banner.png");
+  }
+  private static final Map<BufferedImage, BufferedImage> SHADED = new IdentityHashMap<>();
+  /** A block whose sides barely differ from its face, with its sides darkened for the 3D look (Mark, 29 Nov 2026: "the
+   *  eastern banner block needs more contrast between face and edges for 3d effect. Greek one is good"): the top side a
+   *  little darker, the right side more, the face as it is. The art file is not changed. */
+  static synchronized BufferedImage shadedSides(BufferedImage im) {
+    return SHADED.computeIfAbsent(im, b -> {
+      int w = b.getWidth(), h = b.getHeight(), top = 0, right = w - 1;
+      while (top < h - 1 && (b.getRGB(2, top) >>> 24) < 128) top++;
+      while (right > 0 && (b.getRGB(right, h - 3) >>> 24) < 128) right--;
+      if (top < 4 || w - 1 - right < 4) return b;
+      BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+      for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        int c = b.getRGB(x, y), al = c >>> 24;
+        double f = 1;
+        if (x > right && y < top) f = (x - right) > (top - y) ? 0.56 : 0.78;   // the corner: split along its diagonal
+        else if (x > right) f = 0.56; else if (y < top) f = 0.78;
+        int r = (int) (((c >> 16) & 255) * f), gg = (int) (((c >> 8) & 255) * f), bl = (int) ((c & 255) * f);
+        out.setRGB(x, y, al << 24 | r << 16 | gg << 8 | bl);
+      }
+      return out;
+    });
+  }
+
+  final GamePanel panel;
+  final Controller c;
+  boolean flipped;
+  public void setFlipped(boolean f) { flipped = f; repaint(); }
+  Integer selected;            // piece selected to move or battle
+  Hex hover;
+  /** A Command card played, landed over its section (standards, "A card played lands where it acts"). */
+  final CardLanding landing = new CardLanding(this);
+  /** Test harness: point at a hex. */
+  public void hoverForTest(Hex h) { hover = h; }
+  /** Test harness: put every landed card away, as a click does. */
+  public void sendOffAllForTest() { for (CardLanding.Play p : new ArrayList<>(landing.plays)) landing.sendOff(p); }
+  double scale = 1, ox, oy;
+  final Map<Integer, Hex> turnStart = new HashMap<>();
+  int turnSeen = -1;
+  /** The game the turn-start positions belong to (its scenario and first step): another game starts them afresh, while
+   *  the same game rebuilt by an undo, a resync or a reload keeps them. */
+  Game gameSeen; String gameKey; boolean keyBeforeStart;
+  String overrideMovePiece;    // piece id awaiting an override destination click
+  String manualMovePiece;      // #32: piece id awaiting its Manual destination click
+  Integer manualDrag; Point manualDragAt;   // #32: a piece dragged in Manual (a unit; with Shift, its Leader)
+  /** A unit dragged with the rules on (Opt.DRAG_MOVES): dropped on a hex it may move to or a unit it may attack, that is
+   *  the move or the attack, exactly as the two clicks; a press that does not travel is a click. */
+  Integer ruleDrag; Point ruleDragFrom; boolean ruleDragMoved;
+  Piece ruleDragPiece(Hex h, MouseEvent e) {
+    Game gm = g(); if (gm == null || h == null || !ViewOptions.on(Opt.DRAG_MOVES) || gm.anyManual()) return null;
+    Decision d = gm.decision(); if (d == null || !c.canActOn(d) || (d.kind != Kind.MOVE && d.kind != Kind.COMBAT)) return null;
+    Piece u = gm.unitAt(h), l = gm.leaderAt(h);
+    Piece p = l != null && onLeader(h, e) && d.pieces.contains(l.id) ? l : u != null && d.pieces.contains(u.id) ? u : l != null && d.pieces.contains(l.id) ? l : null;
+    if (p == null || !c.canActPiece(d, p)) return null;
+    return d.kind == Kind.MOVE ? (gm.destinations(p).isEmpty() ? null : p) : (gm.targets(p).isEmpty() ? null : p);
+  }
+  Integer manualAttacker;      // #32: Attack… in Manual, waiting for the target's click
+  /** The piece at h that this player may drag in Manual (Shift: the Leader), or null. */
+  Piece manualPiece(Hex h, MouseEvent e) {
+    Game gm = g(); if (gm == null || h == null || panel == null || gm.historySize() == 0) return null;
+    Piece u = gm.unitAt(h), l = gm.leaderAt(h), p = e.isShiftDown() && l != null ? l : u != null ? u : l;
+    return p != null && c.canCorrect(p.side) ? p : null;
+  }
+  final Set<Integer> aids = new LinkedHashSet<>();   // units with a pinned aid
+  Point lastMouse = new Point();
+  final List<CombatAnim> anims = new ArrayList<>();
+  final javax.swing.Timer animTimer = new javax.swing.Timer(33, e -> { anims.removeIf(CombatAnim::done); if (anims.isEmpty()) ((javax.swing.Timer) e.getSource()).stop(); repaint(); });
+  private int rollsSeen = -1; private Game rollsGame;
+
+  // ---------------------------------------------------------------- move animation (hex by hex)
+
+  final Map<Integer, Hex> lastPos = new HashMap<>();
+  /** Where each piece was last seen, kept after it is lost (lastPos forgets it): a lost leader's casualty dice are thrown
+   *  where he fell, never at the board's centre (Mark, 26 Nov 2026: "I still saw LCCs ... rolled on the centre of the board
+   *  far away from combat areas"). */
+  final Map<Integer, Hex> lastSeen = new HashMap<>(); private Game seenGame;
+  int lastPosHistory = -1;
+  /** pieceId -> {path of hex centres, start time} */
+  final Map<Integer, Object[]> moving = new HashMap<>();
+  static final int HEX_MS = 230;
+  /** A film in the figures view gives each hex longer, so the figures' stride is seen (core standard "Figures walk"; CCN
+   *  0.1.317 the same). */
+  static final int FILM_WALK_MS = 420;
+  int hexMs() { return film && ViewOptions.on(Opt.FIGURES) ? FILM_WALK_MS : HEX_MS; }
+  final javax.swing.Timer moveTimer = new javax.swing.Timer(30, e -> {
+    long now = Clock.now();
+    follow();
+    moving.values().removeIf(m -> now - (Long) m[1] > (long) hexMs() * (((List<?>) m[0]).size() - 1));
+    if (moving.isEmpty()) { ((javax.swing.Timer) e.getSource()).stop(); followId = null; }
+    repaint();
+  });
+  // ---------------------------------------------------------------- lost blocks lift away and fade
+
+  final Map<Integer, Integer> lastBlocks = new HashMap<>();
+  /** {image, x, y, start ms, scale} */
+  final List<Object[]> losses = new ArrayList<>();
+  static final int LOSS_MS = 1100;
+  final javax.swing.Timer lossTimer = new javax.swing.Timer(30, e -> {
+    long now = Clock.now();
+    losses.removeIf(o -> now - (Long) o[3] > LOSS_MS + 400);
+    if (losses.isEmpty()) ((javax.swing.Timer) e.getSource()).stop();
+    repaint();
+  });
+  void noteLosses(Game gm, boolean animate) {
+    lastFall = 0;
+    for (Piece p : gm.pieces()) {
+      if (p.isLeader()) {   // a leader lost on his check stands where he was until its die has been read (Mark, 25 Nov 2026)
+        Hex at = lastPos.get(p.id);
+        if (animate && p.gone && at != null && ViewOptions.on(Opt.ANIMATION)) leaderGhosts.put(p.id, new Object[] { p, at, Clock.now() });
+        continue;
+      }
+      int now = p.gone ? 0 : p.blocks; Integer was = lastBlocks.get(p.id);
+      Hex at = p.hex != null ? p.hex : lastPos.get(p.id);
+      if (animate && was != null && now < was && at != null && (ViewOptions.on(Opt.ANIMATION) || closeUp())) {
+        BufferedImage fig = figArt(p);
+        BufferedImage im = fig != null ? fig : Art.get(p.art + ".png");
+        if (im != null) {
+          Point2D c = centre(at);
+          double sc = fig != null ? figHeight(p) / fig.getHeight() : BLOCK;   // figures: the lost group, at its board size
+          // after the battle's dice and volleys, while the figures are in clear view (Mark, 22 Nov 2026: "the final result
+          // effect ... occurs after the dice roll and when the figures are clearer visible"); until then they stand, in the
+          // unit as it was (core standard "The board never runs ahead of the game", Mark 25 Nov 2026): each block falls
+          // once the dice that took it have landed and its volley has struck
+          long[] when = lossTimes(gm, p.id, was - now);
+          for (int k = 0; k < was - now; k++) {
+            double ox = (k - (was - now - 1) / 2.0) * R * 0.35;
+            when[k] += k * 180L;
+            // the figure too, for the close-up pictures, which show figures while the map shows blocks (Mark, 22 Nov 2026,
+            // on the film: "in the vignettes, a figure should fall and fade, not a block")
+            BufferedImage f2 = p.isLeader() ? null : Art.get("fig_" + p.art + ".png");
+            losses.add(new Object[] { im, c.getX() + ox, c.getY() + R * 0.1, when[k], sc, k % 2 == 0 ? 1.0 : -1.0, f2, f2 == null ? 0.0 : figHeight(p) / f2.getHeight() });
+            Sounds.at("snd_hit_thud.wav", when[k] + LOSS_MS * 45 / 100);   // a thud as it hits the ground (films and the table)
+            lastFall = Math.max(lastFall, when[k]); fallsUntil = Math.max(fallsUntil, when[k]);
+          }
+          held.put(p.id, when);   // the blocks stand in the unit until they fall
+          if (p.gone) heldAt.put(p.id, at); else heldAt.remove(p.id);   // eliminated: it stands where it stood until then
+          lossTimer.start();
+        }
+      }
+      lastBlocks.put(p.id, now);
+    }
+  }
+  /** Leaders lost this step, still drawn where they stood until the roll that took them has been read: id -> {leader,
+   *  hex, when noted} (core standard "The board never runs ahead of the game"; Mark, 25 Nov 2026: "a leader who was killed
+   *  on LCC1 ... disappeared from the hex before the LCC1 die roll display has concluded"). */
+  final Map<Integer, Object[]> leaderGhosts = new HashMap<>();
+  /** When a lost leader may go: once every roll of the step that names him has been read, and the step's results shown. */
+  long leaderGoneAt(int id) {
+    Game gm = g(); long until = resultsAt;
+    if (gm != null) for (Map.Entry<Integer, Long> e : rollShownAt.entrySet()) {
+      if (e.getKey() < gm.rolls.size() && gm.rolls.get(e.getKey()).targetId == id) until = Math.max(until, e.getValue());
+    }
+    return until;
+  }
+  void paintLeaderGhosts(Graphics2D g0, Decision d) {
+    long now = Clock.now(); Game gm = g();
+    for (Iterator<Map.Entry<Integer, Object[]>> it = leaderGhosts.entrySet().iterator(); it.hasNext(); ) {
+      Map.Entry<Integer, Object[]> e = it.next(); Object[] v = e.getValue();
+      if (escapeGhosts.containsKey(e.getKey()) || now > leaderGoneAt(e.getKey()) || now - (Long) v[2] > COMBAT_HOLD_MAX) { it.remove(); continue; }
+      Piece l = (Piece) v[0]; Hex h = (Hex) v[1]; Piece u = gm == null ? null : gm.unitAt(h);
+      if (u != null && u.side != l.side) u = null;
+      Point2D c = centre(h), at = u != null ? leaderSpot(c, u) : c;
+      Graphics2D gl = (Graphics2D) g0.create(); if (tilting()) gl.transform(tilt.upright(at));
+      try { paintLeader(gl, l, at, u != null, d); } finally { gl.dispose(); }
+    }
+    if (!leaderGhosts.isEmpty()) animTimer.start();
+  }
+  /** Lost blocks still standing in their unit until their dice have landed and their volley struck: unit id -> when each
+   *  falls (CCN UE's shownBlocks, Rolica and Eylau playtests, Nov 2026). */
+  final Map<Integer, long[]> held = new HashMap<>();
+  /** Units eliminated whose blocks still stand (until they fall): id -> the hex where they stood. */
+  final Map<Integer, Hex> heldAt = new HashMap<>();
+  /** The last block of this refresh to fall (0: none), and the last of any still to fall. */
+  long lastFall, fallsUntil;
+  /** Lost blocks of a unit not yet fallen. */
+  int heldBlocks(Piece u) {
+    long[] t = held.get(u.id); if (t == null) return 0;
+    long now = Clock.now(); int k = 0; for (long x : t) if (x > now) k++;
+    if (k == 0) { held.remove(u.id); heldAt.remove(u.id); }
+    return k;
+  }
+  /** The blocks drawn for a unit: its blocks, and any whose dice are still being shown. */
+  int shownBlocks(Piece u) {
+    int now = u.gone ? 0 : u.blocks, k = heldBlocks(u);
+    return k == 0 ? now : Math.min(Math.max(now, Math.max(u.kind == null ? 0 : u.kind.blocks, u.startBlocks)), now + k);
+  }
+  /** The unit as it is to be drawn now: itself, or (hits still to fall) a copy with the blocks it is shown with. */
+  Piece drawn(Piece u) {
+    if (u == null || u.isLeader()) return u;
+    int s = shownBlocks(u);
+    return s == u.blocks && !u.gone ? u : u.drawnAs(s, u.gone ? heldAt.get(u.id) : u.hex);
+  }
+  /** The unit the board shows on h, as it shows it: its blocks not yet fallen kept, an eliminated unit still standing
+   *  (hover cards follow the board, not the game; core standard "The board never runs ahead of the game"). */
+  Piece shownUnitAt(Game gm, Hex h) {
+    Piece u = gm.unitAt(h);
+    if (u != null) return drawn(u);
+    return heldGoneAt(gm, h);
+  }
+  /** An eliminated unit still standing on h (its blocks to fall), or null. */
+  Piece heldGoneAt(Game gm, Hex h) {
+    if (heldAt.isEmpty()) return null;
+    for (Map.Entry<Integer, Hex> e : new ArrayList<>(heldAt.entrySet())) {
+      if (!e.getValue().equals(h)) continue;
+      Piece p; try { p = gm.piece(e.getKey()); } catch (RuntimeException x) { heldAt.remove(e.getKey()); continue; }
+      if (p.gone && heldBlocks(p) > 0) return drawn(p);
+    }
+    return null;
+  }
+  /**
+   * When each of a unit's lost blocks falls: a block lost to a roll of this step once that roll has been shown (its dice
+   * landed and read, its volley struck: {@link #rollShownAt}); a block lost otherwise after the step's last roll. Without
+   * anything shown (no animation, a load), at once.
+   */
+  long[] lossTimes(Game gm, int id, int lost) {
+    long now = Clock.now(); long[] t = new long[Math.max(0, lost)]; Arrays.fill(t, Math.max(now, resultsAt));
+    long[] jf = jumpFalls == null ? null : jumpFalls.get(id);
+    if (jf != null && jf.length > 0) { for (int k = 0; k < t.length; k++) t[k] = Math.max(now, jf[Math.min(k, jf.length - 1)]); return t; }
+    if (lost <= 0 || rollShownAt.isEmpty()) return t;
+    int k = 0;
+    for (int i = rollsFrom; i < gm.rolls.size() && k < lost; i++) {
+      Long at = rollShownAt.get(i); if (at == null) continue;
+      Game.Roll r = gm.rolls.get(i); if (r.targetId != id) continue;
+      int hits = DiceEffect.of(gm, i)[0];
+      // a Rampage's and a blocked retreat's losses: as their result says (a Rampage's hits come off right after its own
+      // dice, not with the trampling after it: Mark, 30 Nov 2026)
+      if (r.title != null && ("roll.trampled".equals(r.title.key) || "roll.rampage".equals(r.title.key)) && r.result != null && r.result.args.length > 0 && r.result.args[0] instanceof Integer) hits = (Integer) r.result.args[0];   // a blocked retreat's losses: no dice
+      for (int j = 0; j < hits && k < lost; j++) t[k++] = Math.max(now, at);
+    }
+    return t;
+  }
+  /** A lost figure or block falls over and fades away (Mark, 22 Nov 2026: "losses as a figure or figures falling down and
+   *  fading away"): it stands until its time, topples about its foot (each next one the other way), then fades. */
+  void paintLosses(Graphics2D g0) {
+    long now = Clock.now();
+    for (Object[] o : losses) {
+      if (now < (Long) o[3]) continue;   // still standing in its unit (drawn())
+      double t = Math.max(0, Math.min(1, (now - (Long) o[3]) / (double) LOSS_MS));
+      BufferedImage im = (BufferedImage) o[0]; double sc = (Double) o[4], dir = o.length > 5 ? (Double) o[5] : 1;
+      if (o.length > 7 && o[6] != null && figures() && im != o[6]) { im = (BufferedImage) o[6]; sc = (Double) o[7]; }   // figures shown now (the close-up's pictures): the figure falls
+      double w = im.getWidth() * sc, h = im.getHeight() * sc, x = (Double) o[1], y = (Double) o[2];
+      double fall = Math.min(1, t / 0.55); fall = fall * fall;   // gathers speed as it goes over
+      Graphics2D g = (Graphics2D) g0.create();
+      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.max(0, 1 - Math.max(0, t - 0.45) / 0.55)));
+      g.translate(x, y + h / 2 + 4 * t);   // its foot
+      g.rotate(dir * fall * Math.PI * 0.47);
+      g.drawImage(im, (int) (-w / 2), (int) -h, (int) w, (int) h, null);
+      g.dispose();
+    }
+  }
+  /** When this step's battle results show (losses fall then): after the last volley, or now when there is no battle. */
+  long resultsAt;
+
+  /** How many steps at once still animate as moves (a group moving together, played as one: GameFilm widens it). */
+  public int moveWindow = 3;
+  /** Called on refresh: pieces that changed hex since the last refresh slide there hex by hex. */
+  void animateMoves() {
+    Game gm = g(); if (gm == null) return;
+    int hs = gm.historySize();
+    boolean small = lastPosHistory >= 0 && hs > lastPosHistory && hs - lastPosHistory <= moveWindow;
+    if (!small && hs != lastPosHistory) {   // a load, an undo or a jump: the game as it is, nothing waiting to be shown
+      held.clear(); heldAt.clear(); fallsUntil = 0; combatHold = null; resultsAt = Math.min(resultsAt, Clock.now());
+    }
+    noteLosses(gm, small || jumpFalls != null);   // a film's segue: the blocks lost meanwhile fall when the segue shows what took them
+    jumpFalls = null;
+    if (small && ViewOptions.on(Opt.MOVE_ANIM)) {
+      // a move made in the same step as dice (a retreat, an evade, a unit pushed back): it starts once the dice have landed
+      // and the hits have come off (as CCN UE, Rolica, Mark 16 Nov 2026; core standard "The board never runs ahead of the game")
+      Integer mover = null; long moveStart = Clock.now();
+      // (also a move in the next step, made at once by the computer player or the table: it waits as well)
+      moveStart = Math.max(moveStart, Math.max(resultsAt, fallsUntil > moveStart ? fallsUntil + LOSS_MS / 2 : 0));
+      for (Map.Entry<Integer, List<Object[]>> e : escapes.entrySet()) {   // an escape: into each enemy unit's hex, held there for its dice
+        Piece p = gm.piece(e.getKey()); Hex was = lastPos.get(p.id); if (was == null) continue;
+        List<Point2D> pts = new ArrayList<>(); Hex cur = was; pts.add(centre(was));
+        for (Object[] st : e.getValue()) {
+          Hex at = (Hex) st[0]; List<Hex> leg = hexPath(gm, cur, at, p);
+          for (int k = 1; k < leg.size(); k++) pts.add(k == leg.size() - 1 ? leaderSpot(centre(at), gm.unitAt(at)) : centre(leg.get(k)));
+          Point2D stop = pts.get(pts.size() - 1);
+          long arrive = escapeFrom.getOrDefault(p.id, moveStart) + (long) hexMs() * (pts.size() - 1);
+          for (long w = Math.max(0, (Long) st[2] - arrive); w > 0; w -= hexMs()) pts.add(stop);   // waits there for the dice
+          cur = at;
+        }
+        if (!p.gone && p.hex != null) { List<Hex> leg = hexPath(gm, cur, p.hex, p); for (int k = 1; k < leg.size(); k++) pts.add(centre(leg.get(k))); }
+        else escapeGhosts.put(p.id, p);   // lost there: he stands in that hex until the dice are read
+        moving.put(p.id, new Object[] { pts, escapeFrom.getOrDefault(p.id, moveStart) });
+        if (mover == null) mover = p.id;
+      }
+      // a retreat the game makes without asking (one way open): announced before it moves (core v0.67.0 "A forced retreat
+      // is announced"; Mark, 1 Dec 2026: never "done without the players knowledge"): ring, way and end hex for FORCED_MS
+      Action.Type lastType = null; try { List<String> eh = gm.encodedHistory(); if (!eh.isEmpty()) lastType = Action.decode(eh.get(eh.size() - 1)).type; } catch (RuntimeException ex) { lastType = null; }
+      boolean pushStep = !film && hs == lastPosHistory + 1 && (lastType == Action.Type.ROLL || lastType == Action.Type.ATTACK || lastType == Action.Type.BONUS_ATTACK || lastType == Action.Type.IGNORE_FLAGS || lastType == Action.Type.RESPOND);
+      forced = null;
+      for (Piece p : gm.pieces()) {
+        Hex was = lastPos.get(p.id);
+        if (p.gone || p.hex == null || was == null || was.equals(p.hex) || escapes.containsKey(p.id) || p.isLeader() || !pushStep || p.id == retreatUnit && retreatQueue != null) continue;
+        if (p.side == gm.active() && lastType != Action.Type.IGNORE_FLAGS && lastType != Action.Type.ROLL) continue;
+        forced = new Object[] { p.id, hexPath(gm, was, p.hex, p), moveStart, moveStart + FORCED_MS };
+        moveStart += FORCED_MS; break;
+      }
+      for (Piece p : gm.pieces()) {
+        Hex was = lastPos.get(p.id);
+        if (p.gone || p.hex == null || was == null || was.equals(p.hex) || escapes.containsKey(p.id)) continue;
+        List<Hex> fp = filmPaths.get(p.id);   // a film's retreat or evade: along the hexes it went through
+        List<Hex> mv = gm.routes.get(p.id);   // a move: along the legal route it took (Mark, 3 Dec 2026: never through illegal hexes)
+        List<Hex> route = fp != null && fp.size() > 1 && fp.get(0).equals(was) && fp.get(fp.size() - 1).equals(p.hex) ? fp
+            : mv != null && mv.size() > 1 && mv.get(0).equals(was) && mv.get(mv.size() - 1).equals(p.hex) ? mv : hexPath(gm, was, p.hex, p);
+        List<Point2D> pts = new ArrayList<>(); for (Hex h : route) pts.add(centre(h));
+        moving.put(p.id, new Object[] { pts, moveStart, p.side == gm.active() });   // the side moving (not retreating) faces its way
+        if (mover == null || !p.isLeader()) mover = p.id;
+      }
+      // a unit or leader leaving the battlefield (an evade off it, an exit): seen going off the nearest edge, with a legend
+      // saying why (Mark, 1 Dec 2026: "when a leader leaves the board show the movement and put up a text explanation";
+      // "retreats or evades off the board")
+      for (Piece p : gm.pieces()) {
+        Hex was = lastPos.get(p.id);
+        if (was == null || !(p.gone || p.hex == null) || escapes.containsKey(p.id)) continue;
+        ccue.engine.Msg why = leftBy(gm, p.id); if (why == null) continue;
+        Point2D a = centre(was); double bw = boardW(), bh = boardH();
+        double[] dist = { a.getY(), bh - a.getY(), a.getX(), bw - a.getX() };
+        int e = 0; if (!"log.exits".equals(why.key) && !"log.wagonExits".equals(why.key)) e = a.getY() > bh / 2 ? 1 : 0;   // an evade: back towards its own edge
+        else for (int k = 1; k < 4; k++) if (dist[k] < dist[e]) e = k;
+        double off = R * 2.2;
+        Point2D b = e == 0 ? new Point2D.Double(a.getX(), -off) : e == 1 ? new Point2D.Double(a.getX(), bh + off) : e == 2 ? new Point2D.Double(-off, a.getY()) : new Point2D.Double(bw + off, a.getY());
+        int steps = Math.max(1, (int) Math.round(a.distance(b) / (R * SQ3)));
+        List<Point2D> pts = new ArrayList<>(); for (int k = 0; k <= steps; k++) pts.add(new Point2D.Double(a.getX() + (b.getX() - a.getX()) * k / steps, a.getY() + (b.getY() - a.getY()) * k / steps));
+        long t0 = moveStart + OFF_READ / 2;
+        moving.put(p.id, new Object[] { pts, t0, false });
+        escapeGhosts.put(p.id, p);
+        escLegends.add(new Object[] { was, moveStart, t0 + (long) hexMs() * steps + OFF_READ / 2, p, null, 0, offTitle(gm, p, why) });
+        if (mover == null) mover = p.id;
+      }
+      if (mover != null && balloonOn() && bClose < 0) bClose = moveStart;   // a retreat or evade: the balloon goes back into the unit as it moves off
+      if (mover != null && camera.active() && film && camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM) widenFor(moveStart);   // a film: out only as far as the retreat needs
+      else if (mover != null && camera.active()) closeUpRetreat(mover, moveStart);   // a retreat out of the close-up: back to the player's view, following it
+      if (!moving.isEmpty()) moveTimer.start();
+    }
+    filmPaths.clear(); escapes.clear(); escapeFrom.clear();
+    lastPos.clear(); for (Piece p : gm.pieces()) if (!p.gone && p.hex != null) lastPos.put(p.id, p.hex);
+    if (gm != seenGame) { seenGame = gm; lastSeen.clear(); }
+    lastSeen.putAll(lastPos);
+    lastPosHistory = hs;
+  }
+  /** How long the legend over a unit leaving the battlefield is read, before and after it goes. */
+  static final long OFF_READ = 1800;
+  /** The legend over a piece leaving the battlefield, headed by what it does (Mark, 1 Dec 2026: "title by the game action
+   *  e.g. Leader escapes... or Leader evades..."): {head, body}. */
+  static String[] offTitle(Game gm, Piece p, ccue.engine.Msg why) {
+    String k = "log.leaderOff".equals(why.key) ? "evade" : "log.leaderOffLost".equals(why.key) ? "lost" : "exit";
+    String n; try { n = I18n.piece(gm, p).replaceAll("\\s+unit$", ""); } catch (RuntimeException e) { n = ""; }
+    return new String[] { I18n.t("ui.board.off." + k, n), I18n.t("ui.board.off." + k + "Body") };
+  }
+  /** The log line that took a piece off the battlefield (an evade off it, an exit), among the latest; null if none (it
+   *  was eliminated). */
+  static ccue.engine.Msg leftBy(Game gm, int id) { return leftBy(gm, id, 12); }
+  static ccue.engine.Msg leftBy(Game gm, int id, int back) {
+    List<ccue.engine.Msg> l = gm.logMsgs();
+    for (int k = l.size() - 1; k >= Math.max(0, l.size() - back); k--) {
+      ccue.engine.Msg m = l.get(k);
+      if (!("log.leaderOff".equals(m.key) || "log.leaderOffLost".equals(m.key) || "log.exits".equals(m.key) || "log.wagonExits".equals(m.key)) || m.args.length == 0) continue;
+      Object a = m.args[0]; int mid = a instanceof ccue.engine.Msg.Ref ? ((ccue.engine.Msg.Ref) a).id() : a instanceof ccue.engine.Msg.P ? ((ccue.engine.Msg.P) a).id : -1;
+      if (mid == id) return m;
+    }
+    return null;
+  }
+  /** A forced retreat being announced: {unit id, its way (hexes), from, until (clock)}; null when none. */
+  Object[] forced;
+  static final int FORCED_MS = 1500;
+  /** The forced-retreat notice: the unit ringed, its one way drawn, its end hex lit, and the words over it. */
+  void paintForced(Graphics2D g) {
+    for (Map.Entry<Hex, String> e : retreatLabels.entrySet()) siegeTag(g, e.getKey(), e.getValue(), new Color(0x6b3a00), 0.58);   // core "Point-and-click retreats": each lit hex labelled, over the pieces
+    Object[] f = forced; if (f == null) return;
+    long now = Clock.now(); if (now > (Long) f[3]) { forced = null; return; }
+    if (now < (Long) f[2]) { repaint(); return; }
+    @SuppressWarnings("unchecked") List<Hex> way = (List<Hex>) f[1]; if (way == null || way.size() < 2) return;
+    Piece p = g().piece((Integer) f[0]);
+    Hex end = way.get(way.size() - 1), from = way.get(0);
+    Path2D hp = hexPath(centre(end), R - 3);
+    g.setColor(new Color(255, 160, 40, 150)); g.fill(hp); g.setColor(new Color(255, 160, 40).darker()); g.setStroke(new BasicStroke(3f)); g.draw(hp);
+    Path2D line = new Path2D.Double(); Point2D p0 = centre(from); line.moveTo(p0.getX(), p0.getY());
+    for (int k = 1; k < way.size(); k++) { Point2D q = centre(way.get(k)); line.lineTo(q.getX(), q.getY()); }
+    g.setColor(new Color(120, 60, 0, 220)); g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 2, 10 }, 0)); g.draw(line);
+    g.setColor(new Color(255, 230, 90, 230)); g.setStroke(new BasicStroke(4f)); g.draw(hexPath(p0, R - 5));
+    siegeTag(g, from, I18n.t("ui.board.forcedRetreat", I18n.piece(g(), p), way.size() - 1), new Color(0x5e5e5e), -0.62);
+    repaint();
+  }
+  /** The hexes a piece went through in a film's step (a retreat or evade of several hexes played as one movement):
+   *  GameFilm sets them, the next refresh follows them. */
+  public final Map<Integer, List<Hex>> filmPaths = new HashMap<>();
+  /** A film's segue over a stretch left out (Mark, 25 Nov 2026: "if we are going to skip parts for manoeuvre - give a
+   *  summary in the segue - show how the positions have altered by movement arrows"): where each piece was and is now
+   *  {from x, y, to x, y, side (0 top, 1 bottom), 0 moved / 1 lost / 3 a leader with its unit, the piece}, in board units, and when they were put up (film clock). */
+  public List<double[]> segue; public long segueAt;
+  /** A film's segue over a stretch left out: when each unit's blocks lost meanwhile fall (film clock), set before the
+   *  segue's first refresh and used by it, so no unit shows its losses before the segue shows the attack that took them
+   *  (Mark, 29 Nov 2026: "still not fixed this premature hit"; core "The board never runs ahead of the game"). */
+  public Map<Integer, long[]> jumpFalls;
+  /** When a segue's lost marks (kind 1) show their cross, ms after segueAt: after the moves, or (s[7], a quiet run) once
+   *  the attack that took the unit has its result up. */
+  public static long crossAt(double[] s, int nMoves) { return s.length > 7 ? pushAt(nMoves, (int) s[7]) : SEGUE_LEAD + (nMoves > 0 ? SEGUE_MOVE : 0) + 200; }
+  /** A quiet run played through (GameFilm.quietRun): its attacks are marks of kind 2 {attacker x, y, target x, y, side,
+   *  2}, drawn after the moves, each with its result as a small legend at the target (Mark, 26 Nov 2026: "movement or
+   *  attack arrows perhaps - with local legends where little happens"); the legends by mark, null for none. */
+  public List<String> segueText;
+  /** When the k-th attack of a quiet run is drawn (ms after segueAt), the moves having been drawn first. */
+  public static long attackAt(int nMoves, int k) { return SEGUE_LEAD + (nMoves > 0 ? SEGUE_MOVE : 0) + 300 + k * 450L; }
+  /** A segue's moves: after SEGUE_LEAD every unit that moved starts from where it stood and slides to where it stands,
+   *  all together in one move over SEGUE_MOVE, its arrow following it (Mark, 26 Nov 2026: "show it silently in one move
+   *  for all units, with the direction arrows following - don't start from their final positions!"). */
+  public static final int SEGUE_LEAD = 300, SEGUE_MOVE = 1100;
+  /** The moves of a segue that slide together at the start: all but those forced back by a quiet run's attack (s[7]). */
+  public static int firstMoves(List<double[]> marks) { int n = 0; for (double[] m : marks) if (m[5] == 0 && m.length <= 7) n++; return n; }
+  /** When a unit forced back by the k-th attack starts to slide (ms after segueAt): once that attack's arrow and result are
+   *  up. */
+  public static long pushAt(int nMoves, int k) { return attackAt(nMoves, k) + 450; }
+  /** How far a mark's slide has got, 0 to 1 eased: the first moves together, a unit forced back after its attack. */
+  double slide(double[] s, int nMoves) {
+    long start = s.length > 7 && (s[5] == 0 || s[5] == 3) ? pushAt(nMoves, (int) s[7]) : SEGUE_LEAD;
+    double t = Math.max(0, Math.min(1, (Clock.now() - segueAt - start) / (double) SEGUE_MOVE));
+    return t * t * (3 - 2 * t);
+  }
+  /** How far a segue's one move has got, 0 to 1 eased (-1: no segue). */
+  double segueMove() {
+    if (segue == null || segue.isEmpty()) return -1;
+    double t = Math.max(0, Math.min(1, (Clock.now() - segueAt - SEGUE_LEAD) / (double) SEGUE_MOVE));
+    return t * t * (3 - 2 * t);
+  }
+  /** Where a piece sliding in a segue is drawn now (null: it is not one of them). */
+  Point2D segueAtNow(int id) {
+    if (segue == null || segue.isEmpty()) return null;
+    int nMoves = firstMoves(segue);
+    for (double[] s : segue) if (s.length > 6 && (int) s[6] == id && (s[5] == 0 || s[5] == 3)) {
+      double e = slide(s, nMoves); if (e >= 1) return null;
+      return new Point2D.Double(s[0] + (s[2] - s[0]) * e, s[1] + (s[3] - s[1]) * e);
+    }
+    return null;
+  }
+  void paintSegue(Graphics2D g0) {
+    if (segue == null || segue.isEmpty()) return;
+    long el = Clock.now() - segueAt;
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    // each arrow is drawn out from where the unit stood to where it stands, one after another (Mark, 25 Nov 2026: the
+    // segue should be seen), then the crosses come up where units fell
+    int nMoves = firstMoves(segue);
+    int ka = 0;
+    for (int si = 0; si < segue.size(); si++) {
+      double[] s = segue.get(si);
+      Color c = sideColor(s[4] == 0 ? Side.TOP : Side.BOTTOM);
+      if (s[5] == 3) continue;   // a leader going with its unit: it slides, its unit's arrow is enough
+      if (s[5] == 2) { paintAttackMark(g, s, c, el - attackAt(nMoves, ka++), null); continue; }   // its legend later, on top of everything (paintSegueLegends)
+      boolean lost = s[5] == 1;
+      double e = slide(s, nMoves);
+      double a = lost ? Math.max(0, Math.min(1, (el - crossAt(s, nMoves)) / 500.0)) : Math.min(1, e * 3);
+      if (a <= 0) continue;
+      if (lost) {   // lost meanwhile: a red cross where it stood
+        double r = R * 0.28; g.setStroke(new BasicStroke(9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(new Color(255, 255, 255, (int) (200 * a)));
+        g.draw(new Line2D.Double(s[0] - r, s[1] - r, s[0] + r, s[1] + r)); g.draw(new Line2D.Double(s[0] - r, s[1] + r, s[0] + r, s[1] - r));
+        g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(new Color(200, 30, 25, (int) (230 * a)));
+        g.draw(new Line2D.Double(s[0] - r, s[1] - r, s[0] + r, s[1] + r)); g.draw(new Line2D.Double(s[0] - r, s[1] + r, s[0] + r, s[1] - r));
+        continue;
+      }
+      double dx = (s[2] - s[0]) * e, dy = (s[3] - s[1]) * e, len = Math.hypot(dx, dy); if (len < 1) continue;
+      double ux = dx / len, uy = dy / len, head = Math.min(R * 0.42, len * 0.45), x1 = s[0] + dx - ux * R * 0.35 * e, y1 = s[1] + dy - uy * R * 0.35 * e;   // the head short of the piece, so it shows
+      double x0 = s[0] + ux * R * 0.15, y0 = s[1] + uy * R * 0.15;
+      Path2D hd = new Path2D.Double(); hd.moveTo(x1, y1); hd.lineTo(x1 - ux * head - uy * head * 0.55, y1 - uy * head + ux * head * 0.55); hd.lineTo(x1 - ux * head + uy * head * 0.55, y1 - uy * head - ux * head * 0.55); hd.closePath();
+      Line2D shaft = new Line2D.Double(x0, y0, x1 - ux * head * 0.8, y1 - uy * head * 0.8);
+      g.setColor(new Color(255, 255, 255, (int) (210 * a))); g.setStroke(new BasicStroke(13f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(shaft); g.draw(hd);
+      g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) (235 * a))); g.setStroke(new BasicStroke(7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(shaft); g.fill(hd);
+      g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) (90 * a))); g.fill(new Ellipse2D.Double(s[0] - R * 0.2, s[1] - R * 0.2, R * 0.4, R * 0.4));   // where it started
+    }
+    g.dispose();
+  }
+  /** An attack of a quiet run: a dashed arrow from the attacker to its target, drawn out over 400 ms, then its result at
+   *  the target on a small dark label. */
+  void paintAttackMark(Graphics2D g, double[] s, Color c, long t, String legend) {
+    if (t <= 0) return;
+    double grow = Math.min(1, t / 400.0), e = grow * grow * (3 - 2 * grow);
+    double dx = (s[2] - s[0]) * e, dy = (s[3] - s[1]) * e, len = Math.hypot(dx, dy);
+    if (len >= 1) {
+      double ux = dx / len, uy = dy / len, head = Math.min(R * 0.32, len * 0.4);
+      double x0 = s[0] + ux * R * 0.3, y0 = s[1] + uy * R * 0.3, x1 = s[0] + dx - ux * R * 0.45 * e, y1 = s[1] + dy - uy * R * 0.45 * e;
+      Path2D hd = new Path2D.Double(); hd.moveTo(x1, y1); hd.lineTo(x1 - ux * head - uy * head * 0.6, y1 - uy * head + ux * head * 0.6); hd.lineTo(x1 - ux * head + uy * head * 0.6, y1 - uy * head - ux * head * 0.6); hd.closePath();
+      Line2D shaft = new Line2D.Double(x0, y0, x1 - ux * head * 0.8, y1 - uy * head * 0.8);
+      g.setColor(new Color(255, 255, 255, 200)); g.setStroke(new BasicStroke(9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(shaft); g.draw(hd);
+      g.setColor(BoardColours.TARGET); g.setStroke(new BasicStroke(4.5f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_ROUND, 1f, new float[] { 10f, 7f }, 0f)); g.draw(shaft); g.fill(hd);
+    }
+    paintLegend(g, s, t, legend);
+  }
+  /** A quiet run's legends, last of all on the battlefield: a popup lies over everything already there (Mark, 1 Dec 2026:
+   *  "popup labels - like any popup should overlay anything already on screen"). */
+  void paintSegueLegends(Graphics2D g0) {
+    if (segue == null || segue.isEmpty() || segueText == null) return;
+    long el = Clock.now() - segueAt; int nMoves = firstMoves(segue), ka = 0;
+    Graphics2D g = (Graphics2D) g0.create(); g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    for (int si = 0; si < segue.size(); si++) {
+      double[] s = segue.get(si); if (s[5] != 2) continue;
+      long t = el - attackAt(nMoves, ka++);
+      paintLegend(g, s, t, si < segueText.size() ? segueText.get(si) : null);
+    }
+    g.dispose();
+  }
+  void paintLegend(Graphics2D g, double[] s, long t, String legend) {
+    if (legend == null || t < 450) return;
+    float a = (float) Math.min(1, (t - 450) / 300.0);
+    Font fo = new Font(Font.SANS_SERIF, Font.BOLD, (int) Math.round(R * 0.3)); g.setFont(fo);
+    java.awt.FontMetrics fm = g.getFontMetrics(); int tw = fm.stringWidth(legend), th = fm.getAscent() + fm.getDescent();
+    double lx = s[2] - tw / 2.0 - 6, ly = s[3] + R * 0.45;
+    g.setColor(new Color(20, 18, 24, (int) (205 * a))); g.fill(new RoundRectangle2D.Double(lx, ly, tw + 12, th + 6, 8, 8));
+    g.setColor(new Color(255, 246, 225, (int) (255 * a))); g.drawString(legend, (float) (lx + 6), (float) (ly + 3 + fm.getAscent()));
+  }
+  /** A plausible route for the animation: shortest path over passable hexes not held by other units. */
+  static List<Hex> hexPath(Game gm, Hex from, Hex to, Piece p) {
+    Map<Hex, Hex> prev = new HashMap<>(); Deque<Hex> q = new ArrayDeque<>(); prev.put(from, from); q.add(from);
+    while (!q.isEmpty()) {
+      Hex h = q.poll(); if (h.equals(to)) break;
+      for (Hex n : gm.board.neighbours(h)) {
+        if (prev.containsKey(n)) continue;
+        if (!n.equals(to) && (gm.board.terrain(n).impassable() || (gm.unitAt(n) != null && gm.unitAt(n) != p))) continue;
+        prev.put(n, h); q.add(n);
+      }
+    }
+    LinkedList<Hex> path = new LinkedList<>();
+    if (!prev.containsKey(to)) { path.add(from); path.add(to); return path; }
+    for (Hex h = to; ; h = prev.get(h)) { path.addFirst(h); if (h.equals(from)) break; }
+    return path;
+  }
+  /** Where a moving piece is drawn now (null when it is not animating). */
+  Point2D movingAt(int id) {
+    if (film && segue != null) { Point2D sg = segueAtNow(id); if (sg != null) return sg; }
+    Object[] m = moving.get(id); if (m == null) return null;
+    @SuppressWarnings("unchecked") List<Point2D> pts = (List<Point2D>) m[0];
+    if (pts.size() < 2) return null;
+    double t = (Clock.now() - (Long) m[1]) / (double) hexMs();
+    if (t <= 0) return pts.get(0);   // waiting for the dice and hits of its step: where it was
+    int i = Math.min(pts.size() - 2, (int) t); if (i < 0) return pts.get(0);
+    double f = Math.min(1, t - i);
+    f = f * f * (3 - 2 * f);
+    Point2D a = pts.get(i), b = pts.get(i + 1);
+    return new Point2D.Double(a.getX() + (b.getX() - a.getX()) * f, a.getY() + (b.getY() - a.getY()) * f);
+  }
+
+  /** A moving piece's stride now: {hexes covered (eased, as drawn), the route's hexes}, or null when it stands (core
+   *  standard "Figures walk", ccue.ui.Stride). A wait in a hex for its dice stands still. */
+  double[] strideAt(int id) {
+    if (film && segue != null && segueAtNow(id) != null) return null;
+    Object[] m = moving.get(id); if (m == null) return null;
+    @SuppressWarnings("unchecked") List<Point2D> pts = (List<Point2D>) m[0];
+    int n = pts.size() - 1; if (n < 1) return null;
+    double t = (Clock.now() - (Long) m[1]) / (double) hexMs();
+    if (t <= 0 || t >= n) return null;
+    int i = (int) t; if (pts.get(i).distance(pts.get(i + 1)) < 1) return null;
+    while (n > 1 && pts.get(n).distance(pts.get(n - 1)) < 1) n--;   // the waits at the end are not ground covered
+    return new double[] { ccue.ui.Stride.travelled(t, n), n };
+  }
+  /** How a unit's figures go: foot on foot, horse and elephants with a rocking gait, war machines on wheels. */
+  static ccue.ui.Stride.Gait gait(Piece u) {
+    if (u.kind.warMachine()) return ccue.ui.Stride.Gait.WHEELS;
+    return u.kind.foot ? ccue.ui.Stride.Gait.FOOT : ccue.ui.Stride.Gait.HORSE;
+  }
+  /** Delayed combat animations still to start. */
+  int pendingAnims;
+  /** Something is still being animated (moves, combat volleys, lost blocks): the battlefield must not be turned yet. */
+  public boolean busy() { return !anims.isEmpty() || !moving.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || Clock.now() < resultsAt || closeUp() && !battleOpen() && !(keepZoom && camera.closing()); }
+  /** A film's close-up kept for the next fight, which is in view: the map pans to it instead of zooming out and in again
+   *  (Mark, 29 Nov 2026: "don't zoom out again if the next combat action fits within - even partially - the current frame -
+   *  centre on the action instead") */
+  boolean keepZoom;
+  /** Keeps the close-up on (for this step and its hold; each step looks again) until the next fight's own close-up takes over. */
+  void keepZoomFor(long until) { keepZoom = true; camera.holdUntil(until); }
+  /** Whether the hexes' centres, with half a hex round them, are in the close-up's view now. */
+  boolean inZoomView(Hex... hs) {
+    if (!camera.active() || camera.mode != ccue.ui.CloseUpCamera.Mode.ZOOM || camera.returning()) return false;
+    Rectangle2D v = liveView();
+    for (Hex h : hs) { if (h == null) return false; Point2D c = centre(h); if (c.getX() < v.getMinX() - R * 0.5 || c.getX() > v.getMaxX() + R * 0.5 || c.getY() < v.getMinY() - R * 0.5 || c.getY() > v.getMaxY() + R * 0.5) return false; }
+    return true;
+  }   // a close-up held open for a battle still to be decided is not busy
+  /** Dice still in the air (as last painted). */
+  boolean diceFlying;
+
+  /**
+   * A frame of a film (GameFilm, on the film clock: {@link Clock}): what the animation timers do at the table, done now,
+   * so the moves, volleys, lost blocks and the battle close-up go on at the film's time. Returns whether anything is still
+   * playing (the dice too).
+   */
+  public boolean filmTick() {
+    long now = Clock.now();
+    widen(now);
+    follow();
+    moving.values().removeIf(m -> now - (Long) m[1] > (long) hexMs() * (((List<?>) m[0]).size() - 1));
+    if (moving.isEmpty()) followId = null;
+    losses.removeIf(o -> now - (Long) o[3] > LOSS_MS + 400);
+    anims.removeIf(CombatAnim::done);
+    filmCamera(now); balloonTick(now);
+    dust.removeIf(d -> now - (long) d[2] > DUST_MS);
+    return busy() || diceFlying || firstStrikeFading(now);
+  }
+  /** Dust still settling (a film): drawn on into the next step rather than holding the film up (Mark, 25 Nov 2026: "lots
+   *  of stoppages"; each cavalry move waited a second for its dust to clear). */
+  public boolean dustLeft() { return !dust.isEmpty(); }
+  /** A film jumping over a stretch left out (the segue): the last fight's balloon, close-up and effects go at once, so
+   *  nothing of the earlier stretch is left on the battlefield. */
+  /** A film's segue: the first roll to show again (the dice before the jump stay off the battlefield). */
+  int filmDiceFrom;
+  public void filmJump() {
+    bStart = -1; bClose = -1; bHold = 0; camera.cancel(); anims.clear(); moving.clear(); escapeGhosts.clear(); leaderGhosts.clear(); escLegends.clear(); losses.clear(); dust.clear();
+    resultsAt = Math.min(resultsAt, Clock.now()); fallsUntil = 0;
+    Game gm = g(); if (gm != null) { thrownGame = gm; rollsGame = gm; rollsSeen = gm.rolls.size(); filmDiceFrom = gm.rolls.size(); for (int i = 0; i < gm.rolls.size(); i++) thrownAt.put(i, 0L); }   // its dice already down
+  }
+
+  // ---------------------------------------------------------------- dust (Mark, 22 Nov 2026: "Dusty effects for cavalry
+  // moves and any unit melees"): mounted units (cavalry, camels, chariots, elephants) raise it as they go, and every
+  // Close Combat where the two units meet. Puffs of the sand colour that grow and fade. Possibly core (the puffs and when).
+  /** {x, y, born, size, seed, drift x, drift y} in board units (drift: where it floats to over its life, a unit vector). */
+  final List<double[]> dust = new ArrayList<>();
+  private final Map<Object, Long> dustLast = new HashMap<>();
+  static final int DUST_MS = 1350;   // long enough to float out over the next hexes (Mark, 26 Nov 2026)
+  void emitDust() {
+    if (inVignette || !ViewOptions.on(Opt.ANIMATION) && !closeUp()) return;
+    long now = Clock.now(); Game gm = g(); if (gm == null) return;
+    boolean charge = charging(gm);
+    for (Integer id : moving.keySet()) {
+      Piece p; try { p = gm.piece(id); } catch (RuntimeException e) { continue; }
+      if (p.kind == null || p.kind.foot) continue;   // mounted units only
+      Point2D at = movingAt(id); if (at == null) continue;
+      Long last = dustLast.get(id); if (last != null && now - last < 55) continue;
+      dustLast.put(id, now);
+      // elephants raise more than horses and chariots; everyone more on a Mounted Charge (Mark, 24 Nov 2026)
+      boolean ele = p.kind.elephant(); double more = charge ? 1.6 : 1;
+      int puffs = (int) Math.round((ele ? 4 : 2) * more); double size = ele ? 0.27 : 0.18;
+      for (int k = 0; k < puffs; k++) { double an = Math.random() * Math.PI * 2; dust.add(new double[] { at.getX() + (Math.random() - 0.5) * R * (ele ? 0.8 : 0.5), at.getY() + R * 0.3 + Math.random() * R * 0.15, now, R * (size + Math.random() * 0.1) * (charge ? 1.15 : 1), Math.random(), Math.cos(an), Math.sin(an) }); }
+    }
+    for (CombatAnim a : anims) {
+      if (a.kind != CombatAnim.Kind.MELEE) continue;
+      double t = a.t(); if (t < 0.28 || t > 0.85) continue;
+      Long last = dustLast.get(a); if (last != null && now - last < (balloonOn() ? 50 : 70)) continue;
+      dustLast.put(a, now);
+      double mx = a.from.getX() + (a.to.getX() - a.from.getX()) * 0.62, my = a.from.getY() + (a.to.getY() - a.from.getY()) * 0.62;
+      // mounted units raise more; foot less, but plainly (Mark, 22 Nov 2026: "dust is needed for infantry melees too, though
+      // maybe not as much")
+      boolean mounted, ele; try { Piece p = gm.piece(a.shooterId); mounted = p.kind != null && !p.kind.foot; ele = p.kind != null && p.kind.elephant(); } catch (RuntimeException e) { mounted = ele = false; }
+      // more again in a film's balloon, where the fight is shown large (Mark, 25 Nov 2026: "DON'T drop dust from melees -
+      // or more of it")
+      double inB = balloonOn() ? 1.75 : 1;
+      if (a.light) inB *= 0.4;   // a Rampage or a trampling: a little dust, not as much as a melee's (Mark, 28 Nov 2026)
+      int puffs = (int) Math.max(1, Math.round((ele ? 6 : mounted ? 4 : 3) * (charge ? 1.5 : 1) * inB)); double size = (ele ? 0.32 : mounted ? 0.26 : 0.22) * (charge ? 1.15 : 1);
+      for (int k = 0; k < puffs; k++) { double an = Math.random() * Math.PI * 2; dust.add(new double[] { mx + (Math.random() - 0.5) * R * 0.9, my + (Math.random() - 0.3) * R * 0.5, now, R * (size + Math.random() * 0.14), Math.random(), Math.cos(an), Math.sin(an) }); }
+    }
+    if (dustLast.size() > 200) dustLast.clear();
+  }
+  /** A Mounted Charge is in play (its moves and battles raise more dust). */
+  static boolean charging(Game gm) {
+    if (gm.played() == Card.MOUNTED_CHARGE) return true;
+    if (gm.epic != null) for (Epic.Issue is : gm.epic.issues) if (is.card == Card.MOUNTED_CHARGE) return true;
+    return false;
+  }
+  void paintDust(Graphics2D g0) {
+    if (dust.isEmpty()) return;
+    long now = Clock.now();
+    Graphics2D g = (Graphics2D) g0.create();
+    // 15% fainter than it was, feathered softly to its edge, and floating out over the hexes around as it fades (Mark,
+    // 26 Nov 2026: "15% less opacity for dust and feather it towards the perimeter and fade / float it out across the
+    // adjacent area")
+    for (double[] d : dust) {
+      double t = (now - (long) d[2]) / (double) DUST_MS; if (t < 0 || t > 1) continue;
+      double r = d[3] * (1 + 2.0 * t); int a = (int) (128 * (1 - t) * (1 - t * 0.3) * (t < 0.12 ? t / 0.12 : 1));
+      if (a <= 0) continue;
+      double drift = R * 1.1 * (1 - (1 - t) * (1 - t)), dx = d.length > 6 ? d[5] * drift : 0, dy = d.length > 6 ? d[6] * drift * 0.7 : 0;
+      double cx = d[0] + dx, cy = d[1] + dy - r * 0.4 * t;
+      float[] fr = { 0f, 0.35f, 0.7f, 1f };
+      Color[] cs = { new Color(196, 172, 128, a), new Color(196, 172, 128, a * 3 / 4), new Color(196, 172, 128, a / 4), new Color(196, 172, 128, 0) };
+      Graphics2D gp = (Graphics2D) g.create(); gp.translate(cx, cy); gp.scale(1, 0.75);   // an elliptical puff, feathered all round
+      gp.setPaint(new RadialGradientPaint(new Point2D.Double(0, 0), (float) r, fr, cs));
+      gp.fill(new java.awt.geom.Ellipse2D.Double(-r, -r, r * 2, r * 2)); gp.dispose();
+    }
+    g.dispose();
+  }
+  /** Core's close-up camera on the film clock (core v0.32.1: CloseUpCamera.clock, which GameFilm sets): its own timer is
+   *  stopped and each film frame moves it on. */
+  private void filmCamera(long now) {
+    if (!camera.active()) return;
+    camera.timer().stop(); camera.tick();
+  }
+
+  void animateNewRolls() {
+    Game gm = g(); if (gm == null) return;
+    int n = gm.rolls.size();
+    rollShownAt.clear(); rollsFrom = n; stepRolled = false; Sounds.strikeAt.clear();
+    if (gm != rollsGame || gm.historySize() < combatHoldStep) combatHold = null;   // taken back, or another game
+    if (gm != rollsGame || rollsSeen < 0 || n < rollsSeen || n - rollsSeen > 6 || !(ViewOptions.on(Opt.ANIMATION) || ViewOptions.on(Opt.BATTLE_CLOSEUP) || balloonsHere())) { rollsGame = gm; rollsSeen = n; return; }
+    // the step's key area: every unit that fires or is struck in it, a Rampage's and a trampling's too (Mark, 30 Nov 2026:
+    // "put the key area well into the displayed board ... and DON'T put dice over that area")
+    keys.clear();
+    for (int i = rollsSeen; i < n; i++) { CombatAnim ka = CombatAnim.of(gm, gm.rolls.get(i), this::centre, p -> p.hex != null ? p.hex : lastPos.containsKey(p.id) ? lastPos.get(p.id) : lastSeen.get(p.id)); if (ka != null) { keys.add(ka.from); keys.add(ka.to); } }
+    long now = Clock.now(), delay = firstStrikePlayed(gm) ? FS_CARD_MS + fsAfterBalloon() : 0, delay0 = -1; boolean cuAsked = false;   // the First Strike card is seen before its dice
+    Map<Integer, Long> struck = new HashMap<>();
+    // a Rampage or a blocked elephant retreat after the attack: a phase of its own, played after the attack's (below)
+    int ramp = -1; for (int i = rollsSeen; i < n; i++) if (rampageRoll(gm.rolls.get(i))) { ramp = i; break; }
+    int mainEnd = ramp >= 0 ? ramp : n;
+    // a battle back is the other side's reply: it starts once the attack's dice have gone and its hits come off (Mark, 29
+    // Nov 2026: "let the last set of dice clear before starting the opponents reply")
+    int reply = -1; for (int i = rollsSeen + 1; i < mainEnd; i++) if (battleBackRoll(gm.rolls.get(i))) { reply = i; break; }
+    if (reply >= 0) mainEnd = reply;
+    if (rollsSeen < n && rollsSeen > 0 && battleBackRoll(gm.rolls.get(rollsSeen))) delay += REPLY_GAP;   // its own step: the attack's dice have just gone
+    // a close-up held from the step before (a trampling decided after the dice): it moves to take in the whole key area
+    if (film && !filmPanel && !keys.isEmpty() && camera.active() && camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM && !framed(liveView())) { Point2D fa = fightA, fb = fightB; closeUpStart(keys.get(0), keys.get(1)); fightA = fa; fightB = fb; }
+    for (int i = rollsSeen; i < mainEnd; i++) {
+      CombatAnim a = CombatAnim.of(gm, gm.rolls.get(i), this::centre, p -> p.hex != null ? p.hex : lastPos.containsKey(p.id) ? lastPos.get(p.id) : lastSeen.get(p.id));
+      if (a == null) continue;
+      fightA = a.from; fightB = a.to;
+      if (!cuAsked) {   // the battle close-up (as CCN UE 0.1.154): the board zooms in on the two units, then the fire begins
+        cuAsked = true; boolean was = !closeUp(); if (!(film && filmPanel)) closeUpStart(a.from, a.to);   // a film's combat panel: no close-up
+        Game.Roll rl = gm.rolls.get(i); if (duelSide != null && rl.side == duelSide && !rl.faces.isEmpty()) duelDice = rl.faces.size();   // the roll itself
+        if (was && camera.zoomingIn()) delay += CU_IN;   // a balloon does not hold the volley back: it flies with the dice (Mark, 24 Nov 2026)
+        holdCombat(gm, gm.rolls.get(i), now);
+      }
+      if (delay0 < 0) delay0 = delay;
+      if (delay == 0) anims.add(a);
+      else { pendingAnims++; Clock.later((int) delay, () -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); }
+      struck.put(i, now + delay + CombatAnim.DUR * 9 / 10);
+      delay += 900;
+    }
+    // the dice of the step's rolls fly with the first volley (after the close-up has zoomed in) and land one roll after
+    // another, as paintBoardDice throws them; each roll is shown in full once its dice have settled and been read and its
+    // volley has struck: only then do its hits come off (core standard "The board never runs ahead of the game")
+    boolean diceAnim = ViewOptions.on(Opt.ANIMATION) && ViewOptions.on(Opt.DICE_ON_BOARD) && (!film || Clock.filming());
+    if (film && Boolean.getBoolean("film.debug")) System.out.println("ROLLS step=" + gm.historySize() + " now=" + (now % 1000000) + " bStart=" + (bStart % 1000000) + " bClose=" + bClose + " first=" + (delay0 >= 0 ? delay0 : delay) + " A=" + fightA + " B=" + fightB);
+    long t = now + Math.max(0, delay0 >= 0 ? delay0 : delay), last = 0;   // (no volley: still after the First Strike card)
+    if (diceAnim && gm != thrownGame) { thrownGame = gm; landedAt.clear(); thrownAt.clear(); for (int i = 0; i < rollsSeen; i++) thrownAt.put(i, 0L); }
+    escapes.clear(); escapeFrom.clear(); escLegends.removeIf(x -> (Long) x[2] < now);
+    Map<Integer, Object[]> escCur = new HashMap<>();   // leader id -> {hex he is at, when he can leave it}
+    for (int i = rollsSeen; i < mainEnd; i++) {
+      long shown = struck.getOrDefault(i, now);
+      Game.Roll ri = gm.rolls.get(i); Piece esc = escaper(gm, ri);
+      if (diceAnim) {
+        Long t0 = thrownAt.get(i);
+        if (t0 == null && esc != null && lastPos.get(esc.id) != null && ViewOptions.on(Opt.MOVE_ANIM)) {
+          // an escape: the leader goes into the enemy unit's hex first, and the dice are thrown as he gets there
+          final long tNow = t; Object[] cur = escCur.computeIfAbsent(esc.id, k -> { escapeFrom.put(k, tNow); return new Object[] { lastPos.get(k), tNow }; });
+          long arrive = (Long) cur[1] + (long) hexMs() * (hexPath(gm, (Hex) cur[0], ri.at, esc).size() - 1);
+          // a rare event: he stands in the enemy unit's hex a moment, under a legend saying what the dice are for, before
+          // they are thrown (Mark, 25 Nov 2026: "might need a pause and legend here as it is a rare event")
+          t0 = Math.max(t, arrive + ESC_PAUSE); thrownAt.put(i, t0);
+          Piece foe = gm.unitAt(ri.at);
+          escLegends.add(new Object[] { ri.at, arrive, t0 + Math.round((diceEnd(ri, i) + 0.15) * 1000) + READ_MS, esc, foe, ri.faces.size() });
+        }
+        if (t0 == null) { t0 = t; thrownAt.put(i, t0); }
+        double end = diceEnd(ri, i);
+        if (t0 > 0) { shown = Math.max(shown, t0 + Math.round((end + 0.15) * 1000) + READ_MS); t = Math.max(t, t0 + Math.round((end + 0.4) * 1000)); }
+        Object[] cur = esc == null ? null : escCur.get(esc.id);
+        if (cur != null && t0 > 0) {
+          escapes.computeIfAbsent(esc.id, k -> new ArrayList<>()).add(new Object[] { ri.at, t0, shown });
+          cur[0] = ri.at; cur[1] = shown;   // he goes on once the dice have been read
+        }
+      }
+      // after a First Strike the attacker's own attack: the marks go back to it as its dice are thrown (the striker was
+      // marked as the attacker for its strike; Mark, 28 Nov 2026)
+      if (i > rollsSeen && "roll.firstStrike".equals(gm.rolls.get(i - 1).title.key) && !"roll.firstStrike".equals(ri.title.key)) {
+        Long ti = thrownAt.get(i); long at = ti != null && ti > 0 ? ti : struck.getOrDefault(i, now) - CombatAnim.DUR * 9 / 10;
+        final Game.Roll rr = ri; Clock.later((int) Math.max(0, at - now), () -> { holdCombat(gm, rr, Clock.now()); repaint(); });
+      }
+      rollShownAt.put(i, shown); last = Math.max(last, shown);
+      if (film && Boolean.getBoolean("film.debug")) System.out.println("ROLL " + i + " thrown=" + (thrownAt.get(i) == null ? "-" : thrownAt.get(i) - now) + " shown=" + (shown - now) + " " + ri.title.key + " fsDelay=" + delay0);
+    }
+    if (reply >= 0) last = Math.max(last, replyPhase(gm, reply, ramp >= 0 ? ramp : n, Math.max(now, last) + LOSS_MS + REPLY_GAP, diceAnim));
+    if (ramp >= 0) {
+      long rs = ramp > rollsSeen ? Math.max(now, last) + RAMP_AFTER : now + Math.max(0, delay0 >= 0 ? delay0 : delay);
+      Runnable lead = rampLead; rampLead = null;
+      if (lead != null && ramp > rollsSeen) { Clock.later((int) Math.max(0, rs - now), lead); rs += rampLeadMs; }   // a film's Rampage call, then the Rampage
+      last = Math.max(last, rampagePhase(gm, ramp, n, rs, diceAnim));
+    }
+    if (film && filmPanel) for (int i = rollsSeen; i < n; i++) {   // when each roll's panel shows its dice, and until when
+      Long t0 = thrownAt.get(i); long th = t0 != null && t0 > 0 ? t0 : now;
+      panelTimes.put(i, new long[] { th, Math.max(th + 1500, rollShownAt.getOrDefault(i, th + 1500)) });
+    }
+    rollsFrom = rollsSeen; stepRolled = n > rollsSeen;
+    rollsSeen = n;
+    if (last > 0) resultsAt = last;   // the step's battle results: the last roll has been shown
+    Sounds.resultsAt = resultsAt;     // the collapse sound waits for them too
+    camera.holdUntil(Math.max(now + delay + CombatAnim.DUR, resultsAt) + CU_HOLD + LOSS_MS / 2);
+    if (balloonOn()) bHold = Math.max(bHold, Math.max(now + delay + CombatAnim.DUR, resultsAt) + LOSS_MS / 2 + 500);
+    if (!anims.isEmpty()) animTimer.start();
+    if (battleOpen()) camera.holdUntil(Clock.now() + (Clock.filming() ? 1500 : 8000));
+  }
+  // ---------------------------------------------------------------- the contained combat panel (a film style)
+  /** A film's fights told whole in a panel beside them (core ccue.film.CombatPanel, FilmStyle.Combat.PANEL; Mark, 3 Dec
+   *  2026: "a style option for the popups that the video uses where the combat is fully contained"), in place of the
+   *  balloons and the zoom: the battlefield stays as it is, its own dice and combat window stand aside. As CCN 0.1.317. */
+  public static boolean filmPanel;
+  /** Who rolls (a film's players by side), for the panel's heading; null: the side's name. */
+  public static java.util.function.Function<Side, String> filmRoller;
+  /** Each roll of the film: {when its dice are thrown, when it has been shown}. */
+  final Map<Integer, long[]> panelTimes = new HashMap<>();
+  /** The panel up now: its roll, the two pieces and their hexes, when it opened, when it closes, where it stands. */
+  static final class CPanel { int roll, attacker, target; Hex ha, hb; long open, close; String kind; Point2D place; }
+  CPanel cpanel;
+  /** How long a panel stays once its roll has been shown: time to read it. */
+  static final long PANEL_READ_MS = 1600;
+  /** A roll's panel heading, or null for a roll told without a panel (a leader's check, an evade, a Rampage...). */
+  static String panelKind(Game.Roll r) {
+    if (r.title == null || r.title.args.length < 2 || !(r.title.args[0] instanceof ccue.engine.Msg.P) || r.targetId <= 0) return null;
+    switch (r.title.key) {
+      case "roll.close": return "close";
+      case "roll.ranged": case "roll.rolling": case "roll.parthian": return "ranged";
+      case "roll.battleBack": return "back";
+      case "roll.firstStrike": return "first";
+      case "roll.bonus": return "bonus";
+      default: return null;
+    }
+  }
+  /** The panel for now (null: none): the latest roll whose dice are thrown and still to be read; a battle back or the
+   *  next roll between the same two units keeps the panel open and in its place. */
+  CPanel panelNow(Game gm) {
+    if (!film || !filmPanel || gm == null) return null;
+    long now = Clock.now(); int cur = -1; long best = Long.MIN_VALUE;
+    for (Map.Entry<Integer, long[]> e : panelTimes.entrySet()) {
+      int i = e.getKey(); long[] t = e.getValue();
+      if (i >= gm.rolls.size() || panelKind(gm.rolls.get(i)) == null) continue;
+      if (t[0] - (long) ccue.film.CombatPanel.OPEN_MS <= now && now < t[1] + PANEL_READ_MS && t[0] > best) { best = t[0]; cur = i; }
+    }
+    if (cur >= 0 && (cpanel == null || cpanel.roll != cur)) {
+      Game.Roll r = gm.rolls.get(cur); Piece at = gm.piece(((ccue.engine.Msg.P) r.title.args[0]).id), tg = gm.piece(r.targetId);
+      if (at != null && tg != null) {
+        CPanel c = new CPanel(); c.roll = cur; c.attacker = at.id; c.target = tg.id; c.kind = panelKind(r);
+        c.ha = at.hex != null ? at.hex : lastSeen.get(at.id); c.hb = r.at != null ? r.at : tg.hex != null ? tg.hex : lastSeen.get(tg.id);
+        boolean same = cpanel != null && now < cpanel.close && (cpanel.attacker == c.target && cpanel.target == c.attacker || cpanel.attacker == c.attacker && cpanel.target == c.target);
+        c.open = same ? cpanel.open : Math.min(now, panelTimes.get(cur)[0] - (long) ccue.film.CombatPanel.OPEN_MS);
+        if (same) c.place = cpanel.place;
+        c.close = panelTimes.get(cur)[1] + PANEL_READ_MS;
+        if (c.ha != null && c.hb != null) cpanel = c;
+      }
+    }
+    return cpanel != null && now < cpanel.close + (long) ccue.film.CombatPanel.CLOSE_MS ? cpanel : null;
+  }
+  /** The latest roll was told in a panel (its dice are not thrown on the battlefield after it). */
+  boolean gm0PanelRoll() { Game gm = g(); if (gm == null || gm.rolls.isEmpty()) return false; int i = gm.rolls.size() - 1; return panelTimes.containsKey(i) && panelKind(gm.rolls.get(i)) != null; }
+  /** The panel is up (its dice tell the roll). */
+  boolean panelUp() { return film && filmPanel && cpanel != null && Clock.now() < cpanel.close + (long) ccue.film.CombatPanel.CLOSE_MS; }
+  /** Drawing the panel's units: blocks, whatever the film shows. */
+  boolean panelPaint;
+  static final long PANEL_DIE_GAP = 110, PANEL_TUMBLE = 650;
+  /** Draws the panel over the film's frame, in the battlefield's own screen coordinates ({@code u}: the film's scale).
+   *  Placed beside the fight, clear of its units; its units are the game's blocks, as they stand on the battlefield. */
+  public void paintCombatPanel(Graphics2D g, double u) {
+    Game gm = g(); CPanel c = panelNow(gm); if (c == null || c.roll >= gm.rolls.size()) return;
+    Game.Roll r = gm.rolls.get(c.roll); long now = Clock.now();
+    double open = ccue.film.CombatPanel.openness(now, c.open, c.close);
+    if (open <= 0) return;
+    Piece at = gm.piece(c.attacker), tg = gm.piece(c.target);
+    if (at == null || tg == null) return;
+    long t0 = panelTimes.get(c.roll)[0];
+    ccue.film.CombatPanel.Content ct = new ccue.film.CombatPanel.Content();
+    ct.title = I18n.t("ui.film.panel." + c.kind);
+    String who = filmRoller != null ? filmRoller.apply(r.side) : null;
+    ct.roller = I18n.t("ui.film.panel.rolls", who == null || who.isEmpty() ? I18n.side(gm, r.side) : who);
+    Piece da = drawn(at), db = drawn(tg);
+    ct.nameA = shortName(I18n.piece(gm, at)) + (at.isLeader() ? "" : " [" + Math.max(0, da.blocks) + "]");
+    ct.nameB = shortName(I18n.piece(gm, tg)) + (tg.isLeader() ? "" : " [" + Math.max(0, db.blocks) + "]");
+    ct.colA = forDark(sideColor(at.side)); ct.colB = forDark(sideColor(tg.side)); ct.back = "back".equals(c.kind);
+    List<Face> faces = r.faces == null ? new ArrayList<>() : r.faces;
+    long settled = t0 + faces.size() * PANEL_DIE_GAP + PANEL_TUMBLE;
+    if (now >= settled && r.result != null) { String res; try { res = I18n.r(gm, r.result); } catch (RuntimeException e) { res = ""; } if (!res.isEmpty()) ct.lines.add(res); }
+    boolean gone = (tg.gone || tg.hex == null) && !tg.isLeader();
+    long shown = panelTimes.get(c.roll)[1];
+    if (gone && now >= shown) { ct.stamp = I18n.t("ui.film.panel.eliminated"); ct.stampColour = ccue.film.CombatPanel.RED; }
+    Point2D pa = toScreen(centre(c.ha).getX(), centre(c.ha).getY()), pb = toScreen(centre(c.hb).getX(), centre(c.hb).getY());
+    Point2D mid = new Point2D.Double((pa.getX() + pb.getX()) / 2, (pa.getY() + pb.getY()) / 2);
+    ccue.film.CombatPanel.Layout l0 = ccue.film.CombatPanel.layout(0, 0, u, faces.size(), Math.max(1, ct.lines.size()));
+    List<Rectangle2D> keep = new ArrayList<>();
+    double hr = R * scaleAt(centre(c.ha)) * 1.1;
+    keep.add(new Rectangle2D.Double(pa.getX() - hr, pa.getY() - hr, 2 * hr, 2 * hr));
+    keep.add(new Rectangle2D.Double(pb.getX() - hr, pb.getY() - hr, 2 * hr, 2 * hr));
+    keep.add(new Rectangle2D.Double(0, 0, getWidth(), 64 * u));   // the film's headline across the battlefield's top
+    if (c.place == null) c.place = ccue.film.CombatPanel.place(l0.box.getWidth(), l0.box.getHeight(), new Rectangle2D.Double(0, 0, getWidth(), getHeight()), keep, mid);
+    ccue.film.CombatPanel.Layout l = ccue.film.CombatPanel.layout(c.place.getX(), c.place.getY(), u, faces.size(), Math.max(1, ct.lines.size()));
+    Graphics2D q = ccue.film.CombatPanel.open(g, l, open);
+    try {
+      ccue.film.CombatPanel.frame(q, l, ct);
+      // the two hexes side by side as they face each other on the battlefield (a ranged target a little further off)
+      Point2D ca0 = centre(c.ha), cb0 = centre(c.hb);
+      double ddx = cb0.getX() - ca0.getX(), ddy = cb0.getY() - ca0.getY(), dl = Math.max(1e-6, Math.hypot(ddx, ddy));
+      if (dl < 1) { ddx = 1; ddy = 0; dl = 1; }
+      double span = 2 * R * Math.cos(Math.PI / 6) * (gm.board.distance(c.ha, c.hb) <= 1 ? 1.0 : 1.4);
+      Point2D ca = new Point2D.Double(-ddx / dl * span / 2, -ddy / dl * span / 2), cb = new Point2D.Double(ddx / dl * span / 2, ddy / dl * span / 2);
+      java.awt.geom.AffineTransform tv = ccue.film.CombatPanel.bodyView(l, ca, cb, R * 0.95, 4.0);
+      Graphics2D b = (Graphics2D) q.create();
+      b.clip(l.body); b.transform(tv);
+      double ux = tv.getScaleX();
+      ccue.film.CombatPanel.hex(b, hexPath(ca, R * 0.94), ccue.film.CombatPanel.GOLD, u / ux);
+      ccue.film.CombatPanel.hex(b, hexPath(cb, R * 0.94), ccue.film.CombatPanel.RED, u / ux);
+      panelPaint = true;
+      try {
+        if (!at.gone && at.hex != null) { if (at.isLeader()) paintLeader(b, at, ca, false, null); else paintUnit(b, da, ca, null); }
+        if (!gone || now < shown) { if (tg.isLeader()) { if (!tg.gone) paintLeader(b, tg, cb, false, null); } else paintUnit(b, db.blocks > 0 ? db : tg, cb, null); }
+      } catch (RuntimeException e) { /* a piece the panel cannot draw: its hex stays empty */ }
+      finally { panelPaint = false; }
+      double dx = cb.getX() - ca.getX(), dy = cb.getY() - ca.getY(), len = Math.hypot(dx, dy);
+      if (len > 1) {
+        boolean back = ct.back; Point2D from = back ? cb : ca, to = back ? ca : cb; double ux2 = (to.getX() - from.getX()) / len, uy2 = (to.getY() - from.getY()) / len;
+        double s0 = len / 2 - R * 0.42, s1 = len / 2 + R * 0.42;
+        double grow = Math.min(1, (now - t0) / 380.0);
+        if (grow > 0) ccue.film.CombatPanel.arrow(b, new Point2D.Double(from.getX() + ux2 * s0, from.getY() + uy2 * s0), new Point2D.Double(from.getX() + ux2 * s1, from.getY() + uy2 * s1), R * 0.2, back ? ccue.film.CombatPanel.RED : ccue.film.CombatPanel.GOLD, grow);
+      }
+      b.dispose();
+      // the dice, thrown in turn, tumbling, then the real faces
+      Face[] all = Face.values();
+      for (int i = 0; i < faces.size() && i < l.diceAt.size(); i++) {
+        Point2D d = l.diceAt.get(i); double t = (now - (t0 + i * PANEL_DIE_GAP)) / (double) PANEL_TUMBLE;
+        if (t <= 0) continue;
+        Face shownF = t < 0.8 ? all[(int) (t * 14 + i * 3) % all.length] : faces.get(i);
+        BufferedImage im = face(shownF); if (im == null) continue;
+        double e = Math.min(1, t), sz = l.die * (1.15 - 0.15 * e), ang = t >= 1 ? 0 : (1 - e) * Math.PI * 2 * (i % 2 == 0 ? 1 : -1);
+        Graphics2D dg = (Graphics2D) q.create();
+        dg.rotate(ang, d.getX() + l.die / 2, d.getY() + l.die / 2);
+        dg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        dg.drawImage(im, (int) Math.round(d.getX() - (sz - l.die) / 2), (int) Math.round(d.getY() - (sz - l.die) / 2), (int) Math.round(sz), (int) Math.round(sz), null);
+        dg.dispose();
+      }
+      ccue.film.CombatPanel.lines(q, l, ct);
+      if (ct.stamp != null) { Point2D sb = tv.transform(cb, null); ccue.film.CombatPanel.stamp(q, ct.stamp, ct.stampColour, sb.getX(), sb.getY(), u, (now - shown) / 1000.0); }
+    } finally { q.dispose(); }
+  }
+  /** A side's colour lightened to read on the panel's dark ground. */
+  static Color forDark(Color c) {
+    float[] hsb = Color.RGBtoHSB(c.getRed(), c.getGreen(), c.getBlue(), null);
+    return Color.getHSBColor(hsb[0], Math.min(hsb[1], 0.75f), Math.max(hsb[2], 0.85f));
+  }
+  /** After an attack's dice are shown (settled and read), how long they stay on their own before a Rampage begins: with
+   *  the read, a second at least from their settling (Mark, 3 Dec 2026: "neither should happen until the dice roll has
+   *  been displayed and settled on the screen for 1 second at least"). */
+  static final long RAMP_AFTER = 1000;
+  /** A film's call for the Rampage this step (shown as the Rampage begins, which then waits rampLeadMs for it), or null. */
+  static Runnable rampLead; static long rampLeadMs;
+  /** A Rampage roll, or one for a unit or leader trampled by an elephant whose retreat is blocked. */
+  static boolean rampageRoll(Game.Roll r) { return r.title != null && ("roll.rampage".equals(r.title.key) || "roll.trampled".equals(r.title.key)) && r.title.args.length > 1 && r.title.args[1] instanceof ccue.engine.Msg.P; }
+  /** The dice before a Rampage leave the board when its own phase begins: from this roll on, from this time (this game). */
+  int rampDiceFrom = -1; long rampDiceAt; Game rampGame;
+  /**
+   * An elephant's Rampage and a blocked retreat, a phase of their own after the attack (Mark, 28 Nov 2026): the attack's
+   * dice, balloon and marks are cleared; a new balloon opens on the elephant and the hexes round it (the blocked retreat's
+   * too, so one balloon shows both); the elephant is marked as the attacker and each unit or leader it rolls against is
+   * marked as the target in turn, the elephant charging at it with a little dust, then the dice, then its lost blocks;
+   * the mark goes back once its roll has been shown. Rolls from..n-1, the phase starting at t0. Returns when the last
+   * roll has been shown.
+   */
+  long rampagePhase(Game gm, int from, int n, long t0, boolean diceAnim) {
+    long now = Clock.now();
+    java.util.function.Function<Piece, Hex> where = p -> p.hex != null ? p.hex : lastPos.containsKey(p.id) ? lastPos.get(p.id) : lastSeen.get(p.id);
+    Piece el; try { el = gm.piece(((ccue.engine.Msg.P) gm.rolls.get(from).title.args[1]).id); } catch (RuntimeException e) { return now; }
+    Hex eh = where.apply(el); if (eh == null) return now;
+    boolean ball = balloonsHere(), same = ball && balloonOn() && bClose < 0 && bA.distance(centre(eh)) < 1 && bB.distance(bA) < 1;   // the Rampage's balloon is up already (the next target, a step later)
+    boolean reopen = ball && !same && (balloonOn() || from > rollsSeen);
+    long t1 = t0 + (reopen ? B_OUT + 150 : 0), t = t1 + (ball && !same ? B_IN + 300 : 0), last = t;
+    String name = shortName(I18n.piece(gm, el)), title = I18n.t("roll.trampled".equals(gm.rolls.get(from).title.key) ? "ui.balloon.trampling" : "ui.balloon.rampage", name);
+    List<Point2D> ring = new ArrayList<>(); ring.add(centre(eh)); for (Hex h : gm.board.neighbours(eh)) if (gm.board.onBoard(h)) ring.add(centre(h));
+    final Game g0 = gm; final int f0 = from;
+    Clock.later((int) (t0 - now), () -> { if (!same && balloonOn() && bClose < 0) bClose = Clock.now(); combatHold = null; rampGame = g0; rampDiceFrom = f0; rampDiceAt = Clock.now(); repaint(); });
+    long[] ends = new long[1];
+    if (ball) Clock.later((int) (t1 - now), () -> { if (!same) balloonRing(ring.toArray(new Point2D[0]), title, el.side); bHold = Math.max(bHold, ends[0] + LOSS_MS / 2 + 500); repaint(); });
+    Object[] blockedLegend = null;
+    for (int i = from; i < n; i++) {
+      Game.Roll r = gm.rolls.get(i);
+      CombatAnim a = CombatAnim.of(gm, r, this::centre, where);
+      Piece tg; try { tg = gm.piece(r.targetId); } catch (RuntimeException e) { tg = null; }
+      Hex th = tg == null ? null : where.apply(tg);
+      if (blockedLegend == null && "roll.trampled".equals(r.title.key)) {
+        // the blocked retreat (Mark, 29 Nov 2026: "announce a blocked elephant retreat whilst animating it and then apply
+        // the hits"): the Rampage's dice go, a legend over the elephant says it cannot retreat and what that costs, and a
+        // moment later it charges into each unit in its path, whose blocks come off once it has struck
+        int each = 1; for (int j = i; j < n; j++) { ccue.engine.Msg rs = gm.rolls.get(j).result; if (rs != null && rs.args.length > 0 && rs.args[0] instanceof Integer) each = Math.max(each, (Integer) rs.args[0]); }
+        String body; try { body = I18n.t("log.elephantBlocked", I18n.piece(gm, el).replaceAll("\\s+unit$", ""), each); } catch (RuntimeException e) { body = ""; }
+        blockedLegend = new Object[] { eh, t, t, el, null, 0, new String[] { I18n.t("ui.balloon.blockedHead", I18n.piece(gm, el).replaceAll("\\s+unit$", "")), body } };
+        escLegends.add(blockedLegend);
+        final long tb = t; final String bt = I18n.t("ui.balloon.trampling", name); final int fi = i;
+        Clock.later((int) Math.max(0, tb - now), () -> { rampGame = g0; rampDiceFrom = fi; rampDiceAt = Clock.now(); combatHold = null; if (ball && balloonOn()) bNameA = bt; repaint(); });
+        t += BLOCKED_READ;
+      }
+      final long tj = t; final Object[] mark = th == null ? null : new Object[] { el.id, eh, tg.id, th }; final int ri = i;
+      if (a != null) Sounds.strikeAt.put(i, tj);
+      // each roll's dice go as the elephant charges at the next one (Mark, 29 Nov 2026: "2nd one should be cleared before
+      // the 3rd rampage in any case!!!")
+      Clock.later((int) (tj - now), () -> { rampGame = g0; rampDiceFrom = ri; rampDiceAt = Clock.now(); if (mark != null) { combatHold = mark; combatHoldStep = g0.historySize(); combatHoldSince = Clock.now(); if (!film && !holdTimer.isRunning()) holdTimer.start(); } repaint(); });
+      if (a != null) { pendingAnims++; Clock.later((int) (tj - now), () -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); }
+      long thr = tj + (a != null ? CombatAnim.DUR * 6 / 10 : 0), shown = tj + CombatAnim.DUR;
+      if (diceAnim) { thrownAt.put(i, thr); if (!r.faces.isEmpty()) shown = Math.max(shown, thr + Math.round((diceEnd(r, i) + 0.15) * 1000) + READ_MS); else shown = Math.max(shown, thr + READ_MS * 3); }
+      rollShownAt.put(i, shown); last = Math.max(last, shown);
+      t = shown + LOSS_MS + 400;   // its blocks fall before the next one is charged
+    }
+    ends[0] = last;
+    if (blockedLegend != null) blockedLegend[2] = last + LOSS_MS;   // up until the trampled blocks have fallen
+    final long done = t;
+    Clock.later((int) (done - now), () -> { if (combatHold != null && combatHoldStep == g0.historySize()) combatHold = null; repaint(); });
+    return last;
+  }
+  static boolean battleBackRoll(Game.Roll r) { return r.title != null && "roll.battleBack".equals(r.title.key); }
+  /** The clear board between an attack's dice going and the reply's volley. */
+  static final long REPLY_GAP = 700;
+  /**
+   * The battle back and what follows it in the same step (rolls from..n-1), a phase of its own: at t0 - REPLY_GAP the
+   * attack's dice go (its hits have come off), then the defender strikes back, its dice are thrown and read, and so on
+   * roll by roll. Returns when the last roll has been shown.
+   */
+  long replyPhase(Game gm, int from, int n, long t0, boolean diceAnim) {
+    long now = Clock.now(), t = t0, last = t0;
+    java.util.function.Function<Piece, Hex> where = p -> p.hex != null ? p.hex : lastPos.containsKey(p.id) ? lastPos.get(p.id) : lastSeen.get(p.id);
+    final Game g0 = gm; final int f0 = from;
+    Clock.later((int) Math.max(0, t0 - REPLY_GAP - now), () -> { rampGame = g0; rampDiceFrom = f0; rampDiceAt = Clock.now(); combatHold = null; repaint(); });
+    for (int i = from; i < n; i++) {
+      Game.Roll r = gm.rolls.get(i);
+      CombatAnim a = CombatAnim.of(gm, r, this::centre, where);
+      final long tj = t; final Game.Roll rr = r;
+      Clock.later((int) Math.max(0, tj - now), () -> { if (rr.targetId > 0) holdCombat(g0, rr, Clock.now()); repaint(); });
+      if (a != null) { Sounds.strikeAt.put(i, tj); pendingAnims++; Clock.later((int) Math.max(0, tj - now), () -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); }
+      long thr = tj + (a != null ? CombatAnim.DUR * 6 / 10 : 0), shown = tj + (a != null ? CombatAnim.DUR : 0);
+      if (diceAnim) { thrownAt.put(i, thr); shown = Math.max(shown, r.faces.isEmpty() ? thr + READ_MS : thr + Math.round((diceEnd(r, i) + 0.15) * 1000) + READ_MS); }
+      rollShownAt.put(i, shown); last = Math.max(last, shown);
+      t = shown + 400;
+    }
+    return last;
+  }
+  /** How long the blocked-retreat legend is read before the elephant tramples the units in its path. */
+  static final long BLOCKED_READ = 1800;
+  /** A balloon round one hex and its neighbours (an elephant's Rampage): the points to show, the first its centre. */
+  void balloonRing(Point2D[] pts, String name, Side side) {
+    long now = Clock.now();
+    duelAtt = duelDef = duelCap = null; duelDice = -1; duelSide = null; duelKeepOff.clear();
+    Point2D c = pts[0];
+    bA = c; bB = c; bStart = now; bClose = -1; bHold = now + B_IN + 900; bRanged = false;
+    if (!film) { balloonTimer.start(); Magnifier.hide(); }
+    bNameA = name; bNameB = null; bSideA = side; bSideB = null;
+    double vw = getWidth(), vh = getHeight() - shelfH(), wb = R * 6.0, hb = R * 5.6;
+    bFocA = new Point2D.Double(c.getX(), c.getY() - R * 0.1);
+    bMagA = Math.min(B_MAG, Math.min(vw * 0.62 / (wb * scale), vh * 0.66 / (hb * scale)));
+    bPanA = balloonPlace(wb * scale * bMagA, hb * scale * bMagA, pts, null, null);
+    bPanB = null;
+  }
+  /** A leader's escape through an enemy unit's hex (Mark, 25 Nov 2026: "Escape dice, like LCC should be shown near the
+   *  leader who is escaping, the leader should be shown in the same hex as the unit ... through which he is escaping"):
+   *  leader id -> each hex he escapes through, {hex, when its dice are thrown, when they have been read}; and when he
+   *  sets off. Filled with the step's rolls, played by animateMoves. */
+  final Map<Integer, List<Object[]>> escapes = new HashMap<>();
+  final Map<Integer, Long> escapeFrom = new HashMap<>();
+  /** How long a leader stands in the enemy unit's hex, under the escape legend, before its dice are thrown. */
+  static final long ESC_PAUSE = 2000;
+  /** The escape legends: {hex, from, until, the leader, the enemy unit (or null), how many dice}. */
+  final List<Object[]> escLegends = new ArrayList<>();
+  /** The legend over an escape, above the enemy unit's hex while the leader stands there and the dice are read. Never
+   *  inside a combat balloon, and while a balloon is up it is drawn over the balloons, which are placed clear of it
+   *  (Mark, 26 Nov 2026: "Don't include captions in the balloons - however, make sure the caption on the map isn't
+   *  overlaid and can still be read!"). */
+  void paintEscLegends(Graphics2D g0) {
+    if (inBalloon || balloonOn() && !vignette() && !legendsOverBalloons) return;
+    long now = Clock.now();
+    for (Object[] x : new ArrayList<>(escLegends)) {
+      if (now < (Long) x[1] || now > (Long) x[2]) continue;
+      Piece l = (Piece) x[3];
+      Graphics2D g = (Graphics2D) g0.create();
+      try {
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        EscLegend t = escLegend(x, g);
+        Font fb = t.fb, fr = t.fr; FontMetrics mb = g.getFontMetrics(fb), mr = g.getFontMetrics(fr);
+        String head = t.head, body = t.body; int tw = t.tw, nb = t.nb;
+        double x0 = t.box.getX(), y0 = t.box.getY(), w = t.box.getWidth(), h = t.box.getHeight();
+        g.setColor(new Color(0, 0, 0, 80)); g.fill(new RoundRectangle2D.Double(x0 + 3, y0 + 4, w, h, 12, 12));
+        g.setColor(new Color(250, 240, 210, 240)); g.fill(new RoundRectangle2D.Double(x0, y0, w, h, 12, 12));
+        g.setColor(sideColor(l.side)); g.setStroke(new BasicStroke(2.5f)); g.draw(new RoundRectangle2D.Double(x0, y0, w, h, 12, 12));
+        g.setColor(new Color(0x2a1d0a)); g.setFont(fb); TextFit.draw(g, head, x0 + 11, y0 + 6 + mb.getAscent(), tw, 0);
+        g.setFont(fr); TextFit.draw(g, body, x0 + 11, y0 + 6 + nb * mb.getHeight() + mr.getAscent(), tw, -1);
+      } finally { g.dispose(); }
+    }
+    if (!escLegends.isEmpty()) animTimer.start();
+  }
+  /** paintBalloonLayer is drawing the escape legends over the balloons. */
+  boolean legendsOverBalloons;
+  /** An escape legend's words, fonts and box (board coordinates). */
+  static final class EscLegend { String head, body; Font fb, fr; int tw, nb; Rectangle2D box; }
+  EscLegend escLegend(Object[] x, Graphics g) {
+    Game gm = g(); Piece l = (Piece) x[3], e = (Piece) x[4];
+    EscLegend t = new EscLegend();
+    if (x.length > 6 && x[6] instanceof String[]) { t.head = ((String[]) x[6])[0]; t.body = ((String[]) x[6])[1]; }   // another legend (an elephant's blocked retreat)
+    else { try { t.head = I18n.t("ui.escape.legendHead", shortName(I18n.piece(gm, l))); } catch (RuntimeException ex) { t.head = ""; }   // named by the action (Mark, 1 Dec 2026: "Leader escapes...")
+    try { t.body = I18n.t("ui.escape.legend", I18n.piece(gm, l), e == null ? "" : I18n.piece(gm, e), (Integer) x[5]); } catch (RuntimeException ex) { t.body = ""; } }
+    Point2D c = centre((Hex) x[0]); double fz = film ? FILM_DICE : ViewOptions.diceScale();
+    t.fb = new Font("Serif", Font.BOLD | Font.ITALIC, (int) Math.max(12, Math.round(15 / Math.max(scale, 0.35) * 0.9 * fz)));
+    t.fr = new Font("SansSerif", Font.PLAIN, (int) Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9 * fz)));
+    FontMetrics mb = g != null ? g.getFontMetrics(t.fb) : getFontMetrics(t.fb), mr = g != null ? g.getFontMetrics(t.fr) : getFontMetrics(t.fr);
+    int lw = (int) (R * 3.6 * fz); t.tw = Math.max(TextFit.widest(mb, t.head, lw), TextFit.widest(mr, t.body, lw));   // wrapped, never cut
+    t.nb = TextFit.count(mb, t.head, lw); int nr = TextFit.count(mr, t.body, lw);
+    double w = t.tw + 22, h = t.nb * mb.getHeight() + nr * mr.getHeight() + 14;
+    double x0 = Math.max(4, Math.min(boardW() - w - 4, c.getX() - w / 2)), y0 = c.getY() - R * 1.05 - h;
+    if (y0 < 4) y0 = c.getY() + R * 1.05;
+    t.box = new Rectangle2D.Double(x0, y0, w, h);
+    return t;
+  }
+  /** Leaders lost in an escape, drawn on their way until their dice have been read: id -> the leader. */
+  final Map<Integer, Piece> escapeGhosts = new HashMap<>();
+  /** The leader a roll is his escape through an enemy unit (a roll made away from where its target ends), or null. */
+  static Piece escaper(Game gm, Game.Roll r) {
+    if (r.at == null || r.targetId <= 0) return null;
+    try { Piece p = gm.piece(r.targetId); return p.isLeader() ? p : null; } catch (RuntimeException e) { return null; }
+  }
+  /** A moment to read a roll's dice once they have settled, before its hits come off (CCN UE: 0.35 s). */
+  static final long READ_MS = 300;
+  /** When each roll of the latest step that rolled has been shown in full: roll index -> ms (empty: nothing to wait for). */
+  final Map<Integer, Long> rollShownAt = new HashMap<>();
+  /** The first roll of that step, and whether the latest refresh brought new rolls. */
+  int rollsFrom; boolean stepRolled;
+  /** How long a roll's dice take to settle (seconds), exactly as paintBoardDice throws them (the same seeds). */
+  static double diceEnd(Game.Roll r, int idx) {
+    double end = 0, first = firstEnd(r, idx);
+    for (int i = 0; i < r.faces.size(); i++) end = Math.max(end, new Dice3D.Throw(r.faces.get(i), 0, 0, 0, 0, idx * 104729L + i, throwDelay(r, i, first)).end());
+    return end;
+  }
+  /** When the first throw has landed (seconds): an elephant's swords are rolled again only then, as a throw of their own. */
+  static double firstEnd(Game.Roll r, int idx) {
+    int n = r.again > 0 ? Math.min(r.again, r.faces.size()) : r.faces.size(); double end = 0;
+    for (int i = 0; i < n; i++) end = Math.max(end, new Dice3D.Throw(r.faces.get(i), 0, 0, 0, 0, idx * 104729L + i, i * 0.06).end());
+    return end;
+  }
+  /** Die i's delay: the first throw's dice one after another; the dice rolled again after the first throw has settled. */
+  static double throwDelay(Game.Roll r, int i, double firstEnd) { return r.again > 0 && i >= r.again ? firstEnd + AGAIN_GAP + (i - r.again) * 0.06 : i * 0.06; }
+  /** The pause between an elephant's throw and its swords rolled again (seconds). */
+  static final double AGAIN_GAP = 0.7;
+
+  // ---------------------------------------------------------------- the attack's outlines stay until it has been shown
+  /** The step's attack as it was being fought, held on the board while its dice, volleys, falling blocks and moves are
+   *  shown (Mark, 25 Nov 2026: "a unit highlight going grey before the combat has completely finished - including
+   *  animations"): {attacker id, its hex, target id, its hex}, or null. */
+  private Object[] combatHold; private int combatHoldStep = -1; private long combatHoldSince;
+  /** Looks again while the attack is held, and draws the board once more when it is let go. */
+  final javax.swing.Timer holdTimer = new javax.swing.Timer(200, e -> { Game gm = g(); if (gm == null || combatHeld(gm) == null) { ((javax.swing.Timer) e.getSource()).stop(); repaint(); } });
+  /** Never held longer than this (a safety net, as CCN UE's HOLD_MAX_MS). */
+  static final long COMBAT_HOLD_MAX = 9000;
+  void holdCombat(Game gm, Game.Roll r, long now) {
+    try {
+      Piece a = gm.piece(((ccue.engine.Msg.P) r.title.args[0]).id), t = gm.piece(r.targetId);
+      Hex ah = lastPos.containsKey(a.id) ? lastPos.get(a.id) : a.hex, th = lastPos.containsKey(t.id) ? lastPos.get(t.id) : t.hex;
+      if (ah == null) ah = lastSeen.get(a.id); if (th == null) th = lastSeen.get(t.id);   // gone by the step's end
+      if (ah == null || th == null) return;
+      combatHold = new Object[] { a.id, ah, t.id, th }; combatHoldStep = gm.historySize(); combatHoldSince = now;
+      if (!film && !holdTimer.isRunning()) holdTimer.start();
+    } catch (RuntimeException e) { combatHold = null; }
+  }
+  /** Decisions that follow a battle's dice (flags, a retreat, a leader check, battle back, taking ground, a bonus attack): they
+   *  wait until the dice and their hits have been shown (as CCN UE, Eylau playtest 11 Nov 2026): the prompt says what is being
+   *  fought meanwhile, and its buttons, its marks on the battlefield and its clicks come once the board has caught up. */
+  static final EnumSet<Kind> HOLD_KINDS = EnumSet.of(Kind.LEADER_CHECK, Kind.BATTLE_BACK, Kind.IGNORE_FLAGS, Kind.RETREAT, Kind.LEADER_RETREAT, Kind.ADVANCE, Kind.BONUS_ATTACK, Kind.RAMPAGE_ORDER);
+  private int promptStep = -1; private long promptSince;
+  public boolean holdPrompt(Decision d) {
+    Game gm = g();
+    if (d == null || gm == null || !HOLD_KINDS.contains(d.kind)) return false;
+    if (gm.historySize() != promptStep) { promptStep = gm.historySize(); promptSince = Clock.now(); }
+    return showingResults() && Clock.now() - promptSince < COMBAT_HOLD_MAX;
+  }
+  /** Whether the step's battle is still being shown: dice in the air or not yet read, volleys, falling blocks, moves. */
+  public boolean showingResults() {
+    return Clock.now() < resultsAt || !anims.isEmpty() || pendingAnims > 0 || !losses.isEmpty() || !moving.isEmpty() || diceFlying;
+  }
+  /** The held attack, while it is still being shown (null otherwise). */
+  Object[] combatHeld(Game gm) {
+    if (combatHold == null) return null;
+    // and while its balloons are up, until they have closed (Mark, 26 Nov 2026: the target's red and the attacker's yellow
+    // "should have happened only once the balloons clear")
+    boolean shown = showingResults() || balloonOn();
+    if (gm.historySize() < combatHoldStep || !shown || Clock.now() - combatHoldSince > (balloonOn() ? 2 * COMBAT_HOLD_MAX : COMBAT_HOLD_MAX)) { combatHold = null; return null; }
+    return combatHold;
+  }
+  /** A battle not yet decided (the defender still to answer a Close Combat, flags to ignore, a retreat to choose): a
+   *  close-up showing it stays on screen until it is (Mark, 22 Nov 2026: "once a combat is on screen, leave it in place
+   *  and let it update"). */
+  boolean battleOpen() {
+    // a balloon too: it stays open while the defender answers, so it is not closed and grown again late as the dice come
+    // (Mark, 26 Nov 2026: "I'm sure I saw a late balloon too in one of the cavalry melees")
+    Game gm = g(); if (gm == null || !(closeUp() || balloonOn())) return false;
+    Decision d = gm.decision(); if (d == null) return false;
+    return d.kind == Kind.RESPOND || d.kind == Kind.IGNORE_FLAGS || d.kind == Kind.RETREAT || d.kind == Kind.EVADE
+        || d.kind == Kind.BATTLE_BACK || d.kind == Kind.LEADER_CHECK || d.kind == Kind.LEADER_RETREAT;   // the battle back still to come, a leader's fate
+  }
+
+  /**
+   * The battle close-up (Mark, 17 Nov 2026: CCN UE's combat animation ideas; CCN UE 0.1.154): for each attack (missile
+   * fire, close combat, battle back, First Strike) the battlefield zooms in on the two units, shows them as figures with
+   * the fire and the lost blocks, holds a moment and goes back to the view the player had. Leader checks and retreats
+   * keep the player's own display. A wheel zoom, a drag or a zoom button meanwhile ends the close-up at once, back on
+   * the player's own view, and then acts on it (Mark, 18 Nov 2026: the sequence returns to the player's zoom).
+   */
+  /** The close-up's camera (core CloseUpCamera, v0.30.0; standards "Combat zoom"): zoom in, hold, back to the player's
+   *  own view, and follow a unit retreating out of it. The board's view is given as core sees it: above the Epic card shelf,
+   *  its pan measured from the board centred there (layoutView sits the board on the shelf instead: {@link #shelfShift}). */
+  final ccue.ui.CloseUpCamera camera = new ccue.ui.CloseUpCamera(new ccue.ui.CloseUpCamera.View() {
+    @Override public double zoom() { return userZoom; }
+    @Override public double panX() { return panX; }
+    @Override public double panY() { return panY + shelfShift(userZoom); }
+    @Override public void set(double z, double px, double py) { userZoom = z; panX = px; panY = py - shelfShift(z); layoutView(); if (!camera.active()) { cuView = null; cuSaved = null; } }
+    @Override public int width() { return getWidth(); }
+    @Override public int height() { return getHeight() - shelfH(); }
+    @Override public double boardW() { return BoardCanvas.this.boardW(); }
+    @Override public double boardH() { return BoardCanvas.this.boardH(); }
+    @Override public double hexR() { return R; }
+    @Override public void repaint() { BoardCanvas.this.repaint(); }
+  }, () -> !anims.isEmpty() || pendingAnims > 0 || lossTimer.isRunning());
+  /** How far layoutView's board sits below core's centred one at zoom z (the Epic card shelf: the board sits on it). */
+  double shelfShift(double z) {
+    int sh = shelfH(); if (sh <= 0) return 0;
+    double vh = getHeight() - sh, fit = Math.min(getWidth() / boardW(), vh / boardH());
+    return (vh - boardH() * fit * z) / 2;
+  }
+  /** The close-up's phase: 0 none, 1 zooming in, 2 holding, 3 zooming out. */
+  int cuPhase() { return camera.zoomingIn() ? 1 : camera.closing() ? 2 : camera.returning() ? 3 : 0; }
+  /** The player's view before the close-up, and the close-up's own view (board units) and zoom: the narrowest view of the
+   *  sequence, where its dice are shown. */
+  double[] cuSaved; Rectangle2D cuView; double cuZ;
+  static final int CU_IN = ccue.ui.CloseUpCamera.IN_MS, CU_HOLD = ccue.ui.CloseUpCamera.HOLD_MS;
+  boolean closeUp() { return camera.active() || balloonOn(); }
+  // ---------------------------------------------------------------- combat balloons (Mark, 24 Nov 2026: "a balloon of
+  // the attacking unit emerges from the unit on the board to present a figures version at 2x size doing its attack. If it
+  // is adjacent, the target is also seen, and the figures jostle with some dust thrown up. If the target is at distance
+  // (ranged) the target also balloons up as the dice roll completes, whilst the attacker shrinks. Hits are applied and the
+  // balloon shrinks"). A film's close-up: the map stays as it is (figures or blocks) and the fight is shown as figures, twice
+  // the battlefield's size, in a speech balloon whose tail points at the unit. Possibly core (the balloon's timeline and
+  // placing; the scene it shows is the game's): seeding.md.
+  /** Combat balloons instead of the close-up camera (a film's choice: GameFilm sets it). */
+  public static boolean balloons;
+  /** A film without balloons zooms the battlefield in on each fight (the dialog's "Zoom in on each fight" tick box). */
+  public static boolean filmZoom = true;
+  /** A film's side layout: how far its zoomed battlefield is moved right (half the left column), so that much of each side
+   *  of the canvas is hidden while zoomed and the dice keep clear of it (GameFilm sets it). */
+  double filmSideInset;
+  /** Whether this board shows the fight in balloons: a film by its own choice, the table by Display options. */
+  boolean balloonsHere() { return film ? balloons : ViewOptions.on(Opt.COMBAT_BALLOONS) && panel != null && !tilting(); }
+  /** At the table: the balloon's clock (a film moves it on frame by frame). */
+  final javax.swing.Timer balloonTimer = new javax.swing.Timer(33, e -> { balloonTick(Clock.now()); if (!balloonOn()) ((javax.swing.Timer) e.getSource()).stop(); repaint(); });
+  static final int B_IN = 450, B_OUT = 550, B_TGT = 300;
+  static final double B_MAG = 2.0;
+  /** The balloon's start, its closing (-1 open), the time it is held to at least, the ranged swap (attacker to target). */
+  long bStart = -1, bClose = -1, bHold;
+  /** The fight's two units (their ids: the balloon follows them inside its view), the units that left a balloon's view
+   *  lately and when. */
+  Integer bIdA, bIdB; final Set<Integer> leftBalloon = new HashSet<>(); long leftAt;
+  /** The unit (not a leader) standing at a board point, or null. */
+  Integer unitAt(Point2D pt) {
+    Game gm = g(); if (gm == null || pt == null) return null;
+    for (Piece p : gm.pieces()) if (p.hex != null && !p.gone && !p.isLeader() && centre(p.hex).distance(pt) < 1) return p.id;
+    return null;
+  }
+  /** Whether a hex lies wholly inside the open balloon's view of the battlefield (a unit moving there is seen arriving). */
+  boolean inBalloonView(Hex h) {
+    if (!balloonOn() || bClose >= 0 || h == null || scale <= 0) return false;
+    Point2D c = centre(h); double m = R * 0.9;
+    Rectangle2D[] pans = { bPanA, bPanB }; Point2D[] foc = { bFocA, bFocB }; double[] mag = { bMagA, bMagB };
+    for (int i = 0; i < 2; i++) {
+      if (pans[i] == null || foc[i] == null) continue;
+      double vw = pans[i].getWidth() / (scale * mag[i]), vh = pans[i].getHeight() / (scale * mag[i]);
+      if (Math.abs(c.getX() - foc[i].getX()) + m <= vw / 2 && Math.abs(c.getY() - foc[i].getY()) + m <= vh / 2) return true;
+    }
+    return false;
+  }
+  /** A fight's unit is leaving the balloon's view (outside it): the balloon closes before it goes, and is not opened
+   *  again for that unit where it went. */
+  void leavingBalloon(Integer id) { if (id != null) { leftBalloon.add(id); leftAt = Clock.now(); } }
+  Point2D bA, bB; boolean bRanged;
+  /** Each balloon's panel on screen, the board point at its centre and its magnification over the battlefield. */
+  Rectangle2D bPanA, bPanB; Point2D bFocA, bFocB; double bMagA = B_MAG, bMagB = B_MAG;
+  String bNameA, bNameB; Side bSideA, bSideB;
+  boolean balloonOn() { return bStart >= 0; }
+  boolean balloonGrowing() { return balloonOn() && Clock.now() - bStart < B_IN; }
+  void balloonStart(Point2D a, Point2D b) {
+    long now = Clock.now();
+    if (balloonOn() && bClose < 0 && (bA.distance(a) < 1 && bB.distance(b) < 1 || !bRanged && bA.distance(b) < 1 && bB.distance(a) < 1)) return;   // the same fight goes on (a battle back, First Strike)
+    // the same fight goes on after a unit of it moved inside the balloon (an evade, a retreat, ground taken): the balloon
+    // stays as it is and follows the unit to its new hex (Mark, 29 Nov 2026: "If a retreat (and any take ground) is within
+    // the combat balloon, keep the balloon on screen until it completes")
+    Integer ia = unitAt(a), ib = unitAt(b);
+    if (balloonOn() && bClose < 0 && ia != null && ib != null && (ia.equals(bIdA) && ib.equals(bIdB) || ia.equals(bIdB) && ib.equals(bIdA))) { bA = a; bB = b; return; }
+    // a unit that left a balloon's view (an evade, a retreat) and is fought again where it went: no new balloon for it,
+    // its dice are shown on the battlefield ("if it is not, then remove it ... no balloon should have appeared")
+    if (ia != null && ib != null && (leftBalloon.contains(ia) || leftBalloon.contains(ib)) && now - leftAt < 8000) return;
+    leftBalloon.clear();
+    duelNames(a, b);
+    bA = a; bB = b; bStart = now; bClose = -1; bHold = now + B_IN + 900; bIdA = ia; bIdB = ib;
+    if (!film) { balloonTimer.start(); Magnifier.hide(); }
+    bRanged = a.distance(b) > R * Math.sqrt(3) * 1.3;
+    Game gm = g();
+    bNameA = shortName(duelAtt); bNameB = shortName(duelDef); bSideA = duelSide; bSideB = duelSide == null ? null : duelSide.other();
+    if (gm != null) for (Piece p : gm.pieces()) if (p.hex != null && !p.gone && !p.isLeader() && centre(p.hex).distance(b) < 1) bSideB = p.side;
+    double vw = getWidth(), vh = getHeight() - shelfH();
+    if (!bRanged) {
+      double wb = Math.abs(a.getX() - b.getX()) + R * 3.2, hb = Math.abs(a.getY() - b.getY()) + R * 2.9;
+      bFocA = new Point2D.Double((a.getX() + b.getX()) / 2, (a.getY() + b.getY()) / 2 - R * 0.1);
+      bMagA = Math.min(B_MAG, Math.min(vw * 0.62 / (wb * scale), vh * 0.66 / (hb * scale)));
+      bPanA = balloonPlace(wb * scale * bMagA, hb * scale * bMagA, new Point2D[] { a, b }, null, null);
+      bPanB = null;
+    } else {
+      double wb = R * 3.0, hb = R * 2.8;
+      bMagA = bMagB = Math.min(B_MAG, Math.min(vw * 0.45 / (wb * scale), vh * 0.6 / (hb * scale)));
+      bFocA = new Point2D.Double(a.getX(), a.getY() - R * 0.1); bFocB = new Point2D.Double(b.getX(), b.getY() - R * 0.1);
+      // the two balloons lie as their units do: the unit higher on the board has the higher balloon, the one further left
+      // the balloon further left (Mark, 28 Nov 2026: "so a unit above the other on screen has its combat balloon also
+      // above the other unit's balloon. Likewise, left and right")
+      double wA = wb * scale * bMagA, hA = hb * scale * bMagA, wB = wb * scale * bMagB, hB = hb * scale * bMagB;
+      Rectangle2D a1, b1, a2, b2;
+      try {
+        orderUnits = new Point2D[] { a, b }; orderOther = null;
+        a1 = balloonPlace(wA, hA, new Point2D[] { a }, b, null);
+        orderOther = a1; orderFirst = false; b1 = balloonPlace(wB, hB, new Point2D[] { b }, a, a1);
+        orderOther = null; b2 = balloonPlace(wB, hB, new Point2D[] { b }, a, null);
+        orderOther = b2; orderFirst = true; a2 = balloonPlace(wA, hA, new Point2D[] { a }, b, b2);
+      } finally { orderUnits = null; orderOther = null; }
+      int v1 = outOfOrder(a, b, a1, b1), v2 = outOfOrder(a, b, a2, b2);
+      if (v1 <= v2) { bPanA = a1; bPanB = b1; } else { bPanA = a2; bPanB = b2; }   // the attacker's placed first when both will do
+    }
+    if (Boolean.getBoolean("film.debug")) System.err.println("BALLOON size=" + getWidth() + "x" + getHeight() + " sh=" + shelfH() + " ox=" + ox + " oy=" + oy + " sc=" + scale + " bh=" + boardH() + " A=" + bPanA + " B=" + bPanB + (bRanged ? " ORDER=" + outOfOrder(a, b, bPanA, bPanB) + " ua=" + (int) (ox + a.getX() * scale) + "," + (int) (oy + a.getY() * scale) + " ub=" + (int) (ox + b.getX() * scale) + "," + (int) (oy + b.getY() * scale) : ""));
+  }
+  /** Where a balloon of w x h (screen) goes: beside its units (clear of them, of the other unit and of the dice), inside the
+   *  view, over as few other units as can be. */
+  /** Ranged balloons in their units' order: the two units (board) and the other balloon already placed (screen), and
+   *  whether the one being placed is the attacker's (the first of the units). */
+  private Point2D[] orderUnits; private Rectangle2D orderOther; private boolean orderFirst;
+  /** Whether balloons ra (unit a) and rb (unit b) lie as their units do: up and down, then left and right, where the units
+   *  differ by half a hex or more. */
+  boolean inOrder(Point2D a, Point2D b, Rectangle2D ra, Rectangle2D rb) { return outOfOrder(a, b, ra, rb) == 0; }
+  /** How far out of their units' order two balloons are: 2 if up and down are the wrong way round, 1 if left and right
+   *  are (up and down count first: a diagonal pair cannot always have both). */
+  int outOfOrder(Point2D a, Point2D b, Rectangle2D ra, Rectangle2D rb) {
+    double dy = b.getY() - a.getY(), dx = b.getX() - a.getX(), gap = R * 0.5; int v = 0;
+    if (Math.abs(dy) >= gap && Math.signum(rb.getCenterY() - ra.getCenterY()) != Math.signum(dy)) v += 2;
+    if (Math.abs(dx) >= gap && Math.signum(rb.getCenterX() - ra.getCenterX()) != Math.signum(dx)) v += 1;
+    return v;
+  }
+  Rectangle2D balloonPlace(double w, double h, Point2D[] units, Point2D other, Rectangle2D besides) {
+    double vw = getWidth(), vh = getHeight() - shelfH(), rs = R * scale;
+    double ax = 0, ay = 0; for (Point2D u : units) { ax += ox + u.getX() * scale; ay += oy + u.getY() * scale; } ax /= units.length; ay /= units.length;
+    List<Shape> avoid = new ArrayList<>();
+    for (Point2D u : units) avoid.add(new Ellipse2D.Double(ox + u.getX() * scale - rs * 1.05, oy + u.getY() * scale - rs * 1.05, rs * 2.1, rs * 2.1));
+    if (other != null) avoid.add(new Ellipse2D.Double(ox + other.getX() * scale - rs * 1.05, oy + other.getY() * scale - rs * 1.05, rs * 2.1, rs * 2.1));
+    AffineTransform toScreen = new AffineTransform(scale, 0, 0, scale, ox, oy);
+    for (Shape k : duelKeepOff) avoid.add(toScreen.createTransformedShape(k));   // the dice and the volley between the units
+    long nowL = Clock.now();
+    for (Object[] x : new ArrayList<>(escLegends)) if ((Long) x[2] >= nowL) {   // an escape legend, up or to come: left readable (Mark, 26 Nov 2026)
+      Rectangle2D lb = escLegend(x, null).box; avoid.add(toScreen.createTransformedShape(new Rectangle2D.Double(lb.getX() - 6, lb.getY() - 6, lb.getWidth() + 16, lb.getHeight() + 16)));
+    }
+    if (besides != null) avoid.add(new Rectangle2D.Double(besides.getX() - 8, besides.getY() - 8, besides.getWidth() + 16, besides.getHeight() + 16));
+    avoid.addAll(placeAvoid);
+    double band = film ? Math.min(130, vh * 0.15) : 0;   // a film's headlines, along the top
+    // inside the battlefield as drawn (a film's board can be taller than the part of it on screen)
+    double x0 = Math.max(6, ox + 6), y0 = Math.max(6, oy + 6), x1 = Math.min(vw - 6, ox + boardW() * scale - 6), y1 = Math.min(vh - 6, oy + boardH() * scale - 6);
+    Rectangle2D best = null; double bestScore = Double.MAX_VALUE;
+    for (int k = 0; k < 16; k++) {
+      double ang = -Math.PI / 2 + k * Math.PI / 8, dx = Math.cos(ang), dy = Math.sin(ang);
+      for (double d = rs * 0.9; d < Math.max(vw, vh); d += rs * 0.35) {
+        double cx = ax + dx * (d + w / 2 * Math.abs(dx)), cy = ay + dy * (d + h / 2 * Math.abs(dy));
+        // judged where it will be drawn: kept inside the view first (a clamped spot can land on the dice)
+        Rectangle2D r = new Rectangle2D.Double(Math.max(x0, Math.min(x1 - w, cx - w / 2)), Math.max(y0, Math.min(y1 - h, cy - h / 2)), w, h);
+        int hits = 0; for (Shape s : avoid) if (s.intersects(r)) hits++;
+        double score = hits * 400 + (r.getY() < band && r.getMaxX() > vw * 0.22 && r.getX() < vw * 0.78 ? 40 : 0) + (placeStrict ? touched(r) * 12 : crowdIn(r) * 3) + Math.hypot(r.getCenterX() - ax, r.getCenterY() - ay) / rs * 0.8 + (dy > 0.3 ? 1.5 : 0);
+        if (orderUnits != null && orderOther != null) score += 160 * (orderFirst ? outOfOrder(orderUnits[0], orderUnits[1], r, orderOther) : outOfOrder(orderUnits[0], orderUnits[1], orderOther, r));
+        if (score < bestScore) { bestScore = score; best = r; }
+        if (hits == 0) break;   // the nearest clear spot this way
+      }
+    }
+    if (best == null) best = new Rectangle2D.Double(Math.max(x0, Math.min(x1 - w, ax - w / 2)), Math.max(y0, Math.min(y1 - h, ay - rs - h)), w, h);
+    return best;
+  }
+  /** A unit's name for its balloon: without "unit" and without the bracketed detail. */
+  static String shortName(String n) {
+    if (n == null) return null;
+    n = n.replaceAll("\\s+", " ").trim(); int br = n.indexOf(" ("); if (br > 0) n = n.substring(0, br);
+    return n.replaceAll("\\s+unit$", "");
+  }
+  /** A film frame: the balloon closes once its fight has played out and its hold has passed, then is gone. */
+  void balloonTick(long now) {
+    if (!balloonOn()) return;
+    // a unit of the fight gone from its hex (destroyed, retreated or evaded, its fall or move shown): the balloon closes
+    // then, never left showing an empty hex (Mark, 28 Nov 2026: "i hope i am not seeing empty target or attacker positions
+    // before a combat has ended")
+    // it starts to fade as the fallen unit's last figures are still going over, so it has gone by the time they have: the
+    // hex is never seen empty in it (Mark, 29 Nov 2026: "i still saw that same empty hex in a combat balloon ... ranged
+    // combat")
+    if (bClose < 0 && now - bStart > B_IN && now >= Math.max(resultsAt, fallsUntil) - B_OUT * 9 / 10 && !diceFlying && !battleOpen() && balloonHexLeaving()) { bClose = now; if (film && Boolean.getBoolean("film.debug")) { Game gm = g(); System.out.println("BCLOSE leaving step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now)); } }
+    if (film && Boolean.getBoolean("film.debug") && bStart >= 0 && balloonHexEmpty()) { Game gm = g(); System.out.println("EMPTYBALLOON step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " closing=" + (bClose >= 0) + " ranged=" + bRanged + " A=" + hexNear(bA) + " B=" + hexNear(bB) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now) + " moving=" + moving.size() + " open=" + battleOpen() + " ids=" + bIdA + "@" + (bIdA == null || gm.piece(bIdA) == null ? null : gm.piece(bIdA).hex) + "," + bIdB + "@" + (bIdB == null || gm.piece(bIdB) == null ? null : gm.piece(bIdB).hex)); }
+    if (bClose < 0) {
+      boolean played = anims.isEmpty() && pendingAnims == 0 && losses.isEmpty() && moving.isEmpty() && !diceFlying;
+      if (now >= bHold && played && now >= bStart + B_TGT + B_IN && !battleOpen()) bClose = now;
+    } else if (now >= bClose + B_OUT) { bStart = -1; bClose = -1; }
+  }
+  /** Whether the attacker's or the target's hex in the balloon has no unit in it now (an eliminated unit whose blocks
+   *  still stand counts as there). */
+  /** Whether the attacker's or the target's hex in the balloon is losing its unit: none left standing there (one
+   *  destroyed may still be falling, one retreating or evading may still be on its way out). */
+  boolean balloonHexLeaving() {
+    Game gm = g(); if (gm == null) return false;
+    for (Integer id : new Integer[] { bIdA, bIdB }) {   // a unit of the fight moved, but within the balloon's view: it stays
+      Piece p = id == null ? null : gm.piece(id); if (p == null || p.gone || p.hex == null) continue;
+      Point2D was = id.equals(bIdA) ? bA : bB; Hex h0 = hexNear(was);
+      if (h0 == null || h0.equals(p.hex)) continue;
+      if (inBalloonView(p.hex)) { if (id.equals(bIdA)) bA = centre(p.hex); else bB = centre(p.hex); }
+      else leavingBalloon(id);
+    }
+    for (Point2D pt : new Point2D[] { bA, bB }) {
+      Hex h = hexNear(pt); if (h == null) continue;
+      boolean someone = false;
+      for (Piece p : gm.pieces()) if (!p.gone && h.equals(p.hex)) { someone = true; break; }
+      if (!someone) return true;
+    }
+    return false;
+  }
+  boolean balloonHexEmpty() {
+    Game gm = g(); if (gm == null) return false;
+    for (Point2D pt : new Point2D[] { bA, bB }) {
+      Hex h = hexNear(pt); if (h == null) continue;
+      boolean someone = false;
+      for (Piece p : gm.pieces()) if (!p.gone && h.equals(p.hex)) { someone = true; break; }
+      for (Map.Entry<Integer, Hex> e : heldAt.entrySet()) if (h.equals(e.getValue()) && held.containsKey(e.getKey())) someone = true;
+      if (!someone) return true;
+    }
+    return false;
+  }
+  static double ease(double f) { f = Math.max(0, Math.min(1, f)); return f * f * (3 - 2 * f); }
+  void paintBalloons(Graphics2D g0) {
+    long now = Clock.now(), t = now - bStart;
+    double grow = ease(t / (double) B_IN), close = bClose < 0 ? 1 : 1 - ease((now - bClose) / (double) B_OUT);
+    // ranged: the target's balloon follows the attacker's shortly after, and both stay until the fight is done (Mark,
+    // 24 Nov 2026: "display the balloon for a target of ranged fire shortly after the attacker's balloon appears")
+    double sw = bRanged ? ease((t - B_TGT) / (double) B_IN) : 0;
+    Point2D sa = new Point2D.Double(ox + bA.getX() * scale, oy + bA.getY() * scale), sb = new Point2D.Double(ox + bB.getX() * scale, oy + bB.getY() * scale);
+    double kA = grow * close;
+    // both stems first, then both bodies: a balloon's body always covers the other balloon's stem (Mark, 26 Nov 2026:
+    // "the main balloon body should overlay the stem of the other")
+    for (int pass : new int[] { B_TAIL, B_BODY })
+      if (bRanged && kA < sw * close) {   // the growing one on top
+        paintBalloon(g0, bPanA, bFocA, bMagA, sa, kA, bSideA, bNameA, BoardColours.ATTACKING, pass);
+        paintBalloon(g0, bPanB, bFocB, bMagB, sb, sw * close, bSideB, bNameB, BoardColours.TARGET, pass);
+      } else {
+        if (bRanged) paintBalloon(g0, bPanB, bFocB, bMagB, sb, sw * close, bSideB, bNameB, BoardColours.TARGET, pass);
+        paintBalloon(g0, bPanA, bFocA, bMagA, sa, kA, bSideA, bRanged ? bNameA : bNameA != null && bNameB != null ? bNameA + "  ⚔  " + bNameB : bNameA, bRanged ? BoardColours.ATTACKING : null, pass);
+      }
+  }
+  /** paintBalloon's passes: the stem (tail) only, the body only (its panel, fight, outline and name), or both. */
+  static final int B_TAIL = 1, B_BODY = 2;
+  void paintBalloon(Graphics2D g0, Rectangle2D pan, Point2D focus, double mag, Point2D from, double k, Side side, String name, Color ring) {
+    paintBalloon(g0, pan, focus, mag, from, k, side, name, ring, B_TAIL | B_BODY);
+  }
+  /** One balloon at size k (0 to 1): it grows out of the unit at {@code from} to its panel, its tail on the unit. */
+  /** {@code ring}: the outline's colour, when the two sides have balloons of their own (Mark, 25 Nov 2026: "outline
+   *  attacker balloon in attacker yellow and target one in target red", the board's own attacking and target colours);
+   *  null: the side's colour (a Close Combat's one balloon). */
+  void paintBalloon(Graphics2D g0, Rectangle2D pan, Point2D focus, double mag, Point2D from, double k, Side side, String name, Color ring, int pass) {
+    if (pan == null || k <= 0.02) return;
+    double w = pan.getWidth(), h = pan.getHeight();
+    double cx = from.getX() + (pan.getCenterX() - from.getX()) * k, cy = from.getY() + (pan.getCenterY() - from.getY()) * k;
+    double x0 = cx - w * k / 2, y0 = cy - h * k / 2, arc = Math.min(w, h) * 0.16 * k;
+    RoundRectangle2D rr = new RoundRectangle2D.Double(x0, y0, w * k, h * k, arc, arc);
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    Color col = side == null ? new Color(0xe8dcc0) : sideColor(side);
+    // the tail: from the panel's edge to the unit
+    double dx = from.getX() - cx, dy = from.getY() - cy, len = Math.max(1, Math.hypot(dx, dy)), nx = -dy / len, ny = dx / len;
+    double base = Math.min(w, h) * k * 0.16;
+    Path2D tail = new Path2D.Double();
+    tail.moveTo(cx + nx * base, cy + ny * base); tail.lineTo(from.getX() + dx / len * -R * scale * 0.35, from.getY() + dy / len * -R * scale * 0.35); tail.lineTo(cx - nx * base, cy - ny * base); tail.closePath();
+    Area shape = new Area(rr); shape.add(new Area(tail));
+    Area tailOnly = new Area(tail); tailOnly.subtract(new Area(rr));
+    float st = (float) Math.max(2, 5 * k);
+    if ((pass & B_TAIL) != 0) {   // the stem: its infill, and its outline outside the body
+      // the tail lets the battlefield show through: its main colour at 40% (Mark, 25 Nov 2026: "the infill for the balloon
+      // connecting part can be the main colour of the battlefield map at 40% opacity")
+      Color mc = mapColour(); g.setColor(new Color(mc.getRed(), mc.getGreen(), mc.getBlue(), 102)); g.fill(tailOnly);
+      Graphics2D tg = (Graphics2D) g.create();
+      Area out = new Area(new Rectangle2D.Double(-1e5, -1e5, 2e5, 2e5)); out.subtract(new Area(rr)); tg.clip(out);
+      balloonOutline(tg, shape, st, ring, col);
+      tg.dispose();
+    }
+    if ((pass & B_BODY) == 0) { g.dispose(); return; }
+    // the body: drawn over every stem, its outline only around itself (where the stem joins, the outline stays open)
+    Area band = new Area(rr); band.add(new Area(new BasicStroke(st * 2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(rr)));
+    g.setColor(new Color(0, 0, 0, 90)); g.fill(AffineTransform.getTranslateInstance(5, 7).createTransformedShape(new Area(rr)));
+    g.setColor(new Color(0xf4ecd8)); g.fill(rr);
+    // the fight, as figures at twice the battlefield's size
+    Graphics2D sg = (Graphics2D) g.create();
+    sg.clip(new RoundRectangle2D.Double(x0 + 4 * k, y0 + 4 * k, w * k - 8 * k, h * k - 8 * k, arc * 0.85, arc * 0.85));
+    sg.translate(x0, y0); sg.scale(k, k);
+    int iw = (int) Math.round(w), ih = (int) Math.round(h);
+    double fit = Math.min(iw / boardW(), ih / boardH()), sc = scale * mag, z = sc / fit;
+    double px = (boardW() / 2 - focus.getX()) * sc, py = (boardH() / 2 - focus.getY()) * sc;
+    inBalloon = true;
+    try { paintSceneNow(sg, z, px, py, iw, ih); } finally { inBalloon = false; }
+    sg.dispose();
+    Graphics2D bg = (Graphics2D) g.create(); bg.clip(band); balloonOutline(bg, shape, st, ring, col); bg.dispose();
+    g.setStroke(new BasicStroke(st * 0.45f)); g.setColor(new Color(255, 255, 255, 170)); g.draw(new RoundRectangle2D.Double(x0 + st, y0 + st, w * k - 2 * st, h * k - 2 * st, arc * 0.8, arc * 0.8));
+    if (name != null && k > 0.7) {   // who it is, along the foot of the balloon
+      int fs = (int) Math.max(14, Math.min(26, h * 0.075)); g.setFont(new Font("Serif", Font.BOLD, fs));
+      g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+      while (fs > 11 && g.getFontMetrics().stringWidth(name) > w * k - 30) g.setFont(new Font("Serif", Font.BOLD, --fs));   // the whole name, smaller if need be
+      FontMetrics fm = g.getFontMetrics(); int lw = (int) (w * k - 30);   // still too wide: onto more lines, never cut (core "Wrap, never truncate")
+      java.util.List<String> ls = TextFit.lines(fm, name, lw);
+      int tw = TextFit.widest(fm, name, lw), tx = (int) (cx - tw / 2.0), ty = (int) (y0 + h * k - fs * 0.55) - (ls.size() - 1) * fm.getHeight();
+      float a = (float) Math.min(1, (k - 0.7) / 0.3);
+      g.setComposite(AlphaComposite.SrcOver.derive(a));
+      g.setColor(new Color(20, 16, 10, 175)); g.fill(new RoundRectangle2D.Double(tx - 10, ty - fm.getAscent() - 2, tw + 20, fm.getHeight() * ls.size() + 4, 12, 12));
+      g.setColor(Color.WHITE); TextFit.draw(g, name, tx, ty, tw, 0);
+    }
+    g.dispose();
+  }
+  /** A balloon's outline (body and stem as one shape): the fight's ring colour over a dark edge, or the side's colour. */
+  static void balloonOutline(Graphics2D g, Shape shape, float st, Color ring, Color col) {
+    if (ring != null) {   // a dark edge under the colour so yellow reads on the sand
+      g.setStroke(new BasicStroke(st * 1.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(new Color(40, 25, 10, 190)); g.draw(shape);
+      g.setStroke(new BasicStroke(st * 1.3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(ring); g.draw(shape);
+    } else { g.setStroke(new BasicStroke(st, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(col.darker()); g.draw(shape); }
+  }
+  /** The scene is being painted in a balloon (the figures jostle in a Close Combat). */
+  boolean inBalloon;
+  /** A Close Combat's shove in a balloon: the two units' figures push and give back (board units). */
+  Point2D jostle(Point2D at) {
+    // and on the board itself in a figures film without balloons (Mark, 29 Nov 2026: "i want to include dust/animation on
+    // the board though, when figures are used")
+    if (!inBalloon && !(film && !balloons && ViewOptions.on(Opt.FIGURES))) return null;
+    for (CombatAnim a : anims) {
+      if (a.kind != CombatAnim.Kind.MELEE) continue;
+      boolean att = at.distance(a.from) < 1, def = at.distance(a.to) < 1; if (!att && !def) continue;
+      double t = a.t(); if (t < 0.3 || t > 0.8) return null;
+      double f = Math.sin((t - 0.3) / 0.5 * Math.PI * 5) * Math.sin((t - 0.3) / 0.5 * Math.PI);
+      double dx = a.to.getX() - a.from.getX(), dy = a.to.getY() - a.from.getY(), len = Math.max(1, Math.hypot(dx, dy));
+      double amt = R * 0.07 * f, side = R * 0.04 * Math.sin((t - 0.3) * 37);
+      double sgn = def ? 1 : -1;   // the defender is shoved back, the attacker rocks back from the blow
+      return new Point2D.Double(dx / len * amt * sgn - dy / len * side, dy / len * amt * sgn + dx / len * side);
+    }
+    return null;
+  }
+  void closeUpStart(Point2D a, Point2D b) {
+    // two pictures for fire at range 3 or more; for Close Combat and range 2 one picture of the ground between them, as it
+    // lies on the map (core v0.39.4 SPAN; Mark, 22 Nov 2026: "a contiguous whole ... Make them a single image!!!")
+    boolean near = a != null && b != null && a.distance(b) <= R * Math.sqrt(3) * 2.2;
+    // the battlefield drawn as figures: no inset pictures, the map itself zooms in on the fight and the effects play on it
+    // (Mark, 22 Nov 2026: "the animations can occur directly on the map in figures mode, with no vignettes, just the zoom
+    // into the action"); the pictures are for the blocks view
+    boolean onMap = ViewOptions.on(Opt.FIGURES);
+    boolean pair = !onMap && ViewOptions.on(Opt.CLOSEUP_PAIR) && !near, duel = !onMap && !pair && (ViewOptions.on(Opt.CLOSEUP_DUEL) || ViewOptions.on(Opt.CLOSEUP_PAIR)), vig = !onMap && !pair && !duel && ViewOptions.on(Opt.CLOSEUP_VIGNETTE);
+    fightA = a; fightB = b;
+    if (balloonsHere()) { if (a != null && b != null && getWidth() > 0 && getHeight() > 0) balloonStart(a, b); return; }
+    if (film && !filmZoom && !(pair || duel || vig)) return;   // the film's choice: no zoom into the action, the fight plays on the whole battlefield
+    if (tilting()) return;   // tilted: no close-up (its pictures and zoom are laid out on the flat board); the fight plays on the battlefield
+    if (!ViewOptions.on(Opt.BATTLE_CLOSEUP) || !(pair || duel || vig || onMap || ViewOptions.on(Opt.WHEEL_ZOOM)) || getWidth() <= 0 || getHeight() <= 0 || a == null || b == null) return;
+    if (!camera.active()) {
+      camera.mode = pair ? ccue.ui.CloseUpCamera.Mode.PAIR : duel && near && ViewOptions.on(Opt.CLOSEUP_PAIR) ? ccue.ui.CloseUpCamera.Mode.SPAN : duel ? ccue.ui.CloseUpCamera.Mode.DUEL : vig ? ccue.ui.CloseUpCamera.Mode.VIGNETTE : ccue.ui.CloseUpCamera.Mode.ZOOM; camera.crowd = this::crowdIn;
+      duelNames(a, b);
+    }
+    if (camera.mode != ccue.ui.CloseUpCamera.Mode.ZOOM) {   // the map stays: no view of its own to keep or go back to
+      cuSaved = null; cuView = null;
+      camera.start(a, b, CombatAnim.DUR);
+      if (Clock.filming()) camera.timer().stop();
+      Magnifier.hide();
+      return;
+    }
+    zoomOn(a, b);
+  }
+  /** The map zoomed in on a and b (the ZOOM close-up's own view). */
+  void zoomOn(Point2D a, Point2D b) {
+    if (!camera.active()) cuSaved = new double[] { userZoom, panX, panY };
+    if (film) { Point2D[] ab = frame(a, b); a = ab[0]; b = ab[1]; }   // the key area well inside the frame
+    int sh = shelfH();   // the close-up's own view, for the dice (the camera's target, as layoutView places it)
+    double vh = getHeight() - sh, fit = Math.min(getWidth() / boardW(), vh / boardH());
+    double span = Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY())) + R * 4;
+    double z = Math.max(1, Math.min(4, Math.min(ccue.ui.CloseUpCamera.ZOOM, Math.min(getWidth(), vh) / (fit * span))));
+    double sc = fit * z, mx = (a.getX() + b.getX()) / 2, my = (a.getY() + b.getY()) / 2;
+    double cx = (getWidth() - boardW() * sc) / 2, cy = sh > 0 ? getHeight() - sh - boardH() * sc : (getHeight() - boardH() * sc) / 2;
+    cuZ = z; cuView = viewAt(z, getWidth() / 2.0 - mx * sc - cx, vh / 2.0 - my * sc - cy);
+    camera.start(a, b, CombatAnim.DUR);
+    if (Clock.filming()) camera.timer().stop();   // the film moves it on, frame by frame
+    Magnifier.hide();
+  }
+  /** The step's key area (board units): the units firing and struck, Rampage and trampling included. */
+  final List<Point2D> keys = new ArrayList<>();
+  /** How far inside the frame the key area is kept (Mark, 30 Nov 2026: "put the key area well into the displayed board"). */
+  double keyMargin() { return R * 1.6; }
+  /** Whether every key point is inside the view by the margin, or as far in as the board's own edge allows. */
+  boolean framed(Rectangle2D v) {
+    double m = keyMargin();
+    for (Point2D k : keys) {
+      if (k.getX() - m < v.getMinX() && v.getMinX() > 0.5) return false;
+      if (k.getX() + m > v.getMaxX() && v.getMaxX() < boardW() - 0.5) return false;
+      if (k.getY() - m < v.getMinY() && v.getMinY() > 0.5) return false;
+      if (k.getY() + m > v.getMaxY() && v.getMaxY() < boardH() - 0.5) return false;
+    }
+    return true;
+  }
+  /** The view a close-up on a and b would end on (as closeUpStart and the camera place it, the film's fill included). */
+  Rectangle2D closeUpView(Point2D a, Point2D b) {
+    int sh = shelfH();
+    double vh = getHeight() - sh, fit = Math.min(getWidth() / boardW(), vh / boardH());
+    double span = Math.max(Math.abs(a.getX() - b.getX()), Math.abs(a.getY() - b.getY())) + R * 4;
+    double z = Math.max(1, Math.min(4, Math.min(ccue.ui.CloseUpCamera.ZOOM, Math.min(getWidth(), vh) / (fit * span))));
+    double sc = fit * z, mx = (a.getX() + b.getX()) / 2, my = (a.getY() + b.getY()) / 2;
+    double cx = (getWidth() - boardW() * sc) / 2, cy = sh > 0 ? getHeight() - sh - boardH() * sc : (getHeight() - boardH() * sc) / 2;
+    return viewAt(z, getWidth() / 2.0 - mx * sc - cx, vh / 2.0 - my * sc - cy);
+  }
+  /** The two corners a film's close-up is aimed at: the fight and the step's key area, widened until all of it is well
+   *  inside the frame. */
+  Point2D[] frame(Point2D a, Point2D b) {
+    List<Point2D> ks = new ArrayList<>(keys); ks.add(a); ks.add(b);
+    List<Point2D> was = new ArrayList<>(keys); keys.clear(); keys.addAll(ks);
+    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+    for (Point2D p : ks) { x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); }
+    Point2D pa = new Point2D.Double(x0, y0), pb = new Point2D.Double(x1, y1);
+    try {
+      for (double e = 0; e <= R * 16; e += R * 0.5) {
+        pa = new Point2D.Double(x0 - e, y0 - e); pb = new Point2D.Double(x1 + e, y1 + e);
+        Rectangle2D v = closeUpView(pa, pb);
+        if (framed(v) || (v.getWidth() >= boardW() - 1 && v.getHeight() >= boardH() - 1)) break;
+      }
+    } finally { keys.clear(); keys.addAll(was); keys.addAll(java.util.Arrays.asList(a, b)); }
+    return new Point2D[] { pa, pb };
+  }
+  /** A unit retreats out of the close-up (Mark, 20 Nov 2026, in CCN: "if a unit retreats... zoom back to the player's
+   *  previous zoom and follow the retreating unit"): the zoom back starts as it moves, and the map keeps it in sight. */
+  /** A film's retreat or evade in a close-up (Mark, 29 Nov 2026: "zoom out to show retreats if and only as far as needed"):
+   *  the zoom widens, as the move starts, just enough to keep the fight and every path in sight; nothing when they are. */
+  void widenFor(long moveStart) {
+    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+    List<Point2D> all = new ArrayList<>(); if (fightA != null) all.add(fightA); if (fightB != null) all.add(fightB);
+    for (Map.Entry<Integer, Object[]> e : moving.entrySet()) { List<?> pts = (List<?>) e.getValue()[0]; if (escapeGhosts.containsKey(e.getKey())) { if (!pts.isEmpty()) all.add((Point2D) pts.get(0)); continue; } for (Object o : pts) all.add((Point2D) o); }   // a piece going off the edge: only where it starts (the close-up does not open out to the edge)
+    if (all.isEmpty()) return;
+    for (Point2D p : all) { x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); }
+    Rectangle2D v = liveView();
+    if (x0 >= v.getMinX() + R * 0.5 && x1 <= v.getMaxX() - R * 0.5 && y0 >= v.getMinY() + R * 0.5 && y1 <= v.getMaxY() - R * 0.5) return;
+    wideAt = moveStart - ccue.ui.CloseUpCamera.IN_MS / 2; wideA = new Point2D.Double(x0, y0); wideB = new Point2D.Double(x1, y1);
+  }
+  long wideAt; Point2D wideA, wideB;
+  /** Widens the close-up when its time comes (filmTick), keeping the fight's own points for the dice. */
+  void widen(long now) {
+    if (wideA == null || now < wideAt) return;
+    Point2D a = fightA, b = fightB, wa = wideA, wb = wideB; wideA = wideB = null;
+    if (!camera.active()) return;
+    closeUpStart(wa, wb); fightA = a; fightB = b;
+  }
+  void closeUpRetreat(int id, long moveStart) { followId = id; camera.retreat(moveStart); }
+  /** The unit the map follows while it moves (a retreat out of a close-up), or null. */
+  Integer followId;
+  void follow() {
+    if (followId == null) return;
+    Point2D b = movingAt(followId); if (b == null) return;
+    camera.follow(new Point2D.Double(ox + b.getX() * scale, oy + b.getY() * scale), R * scale);
+  }
+  /** The player zoomed or moved the map during the close-up: it ends at once, back on the view the player had before it
+   *  (Mark, 18 Nov 2026), and the zoom or move then applies to that view. */
+  void closeUpCancel() { camera.cancel(); cuView = null; cuSaved = null; }
+  final javax.swing.Timer hoverTimer = new javax.swing.Timer(450, e -> showHover());
+
+  /** Render a scenario's opening position as a picture (scenario browser preview). */
+  public static BufferedImage preview(Game g, int width) { return preview(g, width, false, null, null); }
+  /** The chooser's preview (as CCN UE 0.1.59): turned so the army being chosen is at the bottom, and with team play the
+   *  sections the chosen seat commands lit, the rest shaded. */
+  /** A canvas laid out as {@link #preview} draws, not painted: where each hex lies on the preview picture (the chooser's
+   *  tours light hexes on it, as CCN UE's). */
+  public static BoardCanvas probe(Game g, int width, boolean flip) { return probe(g, width, flip, false); }
+  /** The same, tilted (the battlefield seen from the player's chair, the blocks standing up) when tilt. */
+  public static BoardCanvas probe(Game g, int width, boolean flip, boolean tilt) {
+    Controller stub = new Controller() {
+      public Game game() { return g; }
+      public boolean canAct(Side s) { return false; }
+      public Side viewSide() { return Side.BOTTOM; }
+      public void act(Action a) { }
+      public void requestUndo() { }
+      public void requestOverride(Action a) { }
+    };
+    BoardCanvas bc = new BoardCanvas(null, stub);
+    bc.flipped = flip; bc.tiltPreview = tilt;
+    bc.setSize(width, (int) Math.round(width * bc.viewH() / bc.viewW()));
+    bc.layoutView();
+    return bc;
+  }
+  /** A hex's outline on the preview picture (probe coordinates). */
+  public java.awt.Shape hexOutline(Hex h) {
+    return onScreen(hexPath(centre(h), R - 3));
+  }
+  /** A unit state's outline on a hex of the preview picture (probe coordinates), as the battlefield draws it: a tour step
+   *  that lights units outlines them in the ordered mid-blue (Mark, 21 Nov 2026; CCN UE 0.1.216). */
+  public void paintState(Graphics2D g, Hex h, Color c) {
+    Graphics2D g2 = boardGraphics(g);
+    BoardColours.outline(g2, in -> hexPath(centre(h), R - in), c, false); g2.dispose();
+  }
+  public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs) { return preview(g, width, flip, seatSide, seatSecs, false); }
+  public static BufferedImage preview(Game g, int width, boolean flip, Side seatSide, String seatSecs, boolean tilt) {
+    BoardCanvas bc = probe(g, width, flip, tilt);
+    BufferedImage im = new BufferedImage(bc.getWidth(), bc.getHeight(), BufferedImage.TYPE_INT_RGB);
+    Graphics2D gr = im.createGraphics(); bc.paintComponent(gr);
+    if (seatSide != null && seatSecs != null && !seatSecs.isEmpty()) {
+      Graphics2D g0 = gr; gr = bc.boardGraphics(g0); g0.dispose();
+      gr.setColor(new Color(0, 0, 0, 115));
+      for (Hex hx : g.board.allHexes()) {
+        boolean mine = false;
+        for (Board.Flank f : g.board.flanks(hx, seatSide)) if (seatSecs.indexOf("LCR".charAt(f.ordinal())) >= 0) mine = true;
+        if (!mine) gr.fill(hexPath(bc.centre(hx), R));
+      }
+    }
+    gr.dispose();
+    return im;
+  }
+
+  BoardCanvas(GamePanel panel, Controller c) {
+    this.panel = panel; this.c = c;
+    setOpaque(true); setName("battlefield");   // its clicks named in the click timings (core ClickLatency)
+    MouseAdapter m = new MouseAdapter() {
+      @Override public void mouseMoved(MouseEvent e) {
+        lastMouse = e.getPoint();
+        boolean strip = onRulesStrip(e.getPoint());   // the Rules OFF strip: a hand, and its hover
+        setCursor(strip ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : losMode ? Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR) : Cursor.getDefaultCursor());
+        String bt = strip ? null : buttonTip(e.getPoint());   // the map's buttons, + and - too (Mark, 22 Nov 2026)
+        setToolTipText(strip ? I18n.t("ui.rulesOff.stripTip") : bt);
+        if (bt != null) { if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; }
+        if (strip) { if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; }
+        if (shelfHover(e.getPoint())) return;
+        Hex h = hexAt(e.getPoint());
+        setToolTipText(ruleNoteAt(h));   // a picked unit over a hex the rules refuse it: why not (core RulesNote)
+        if (!Objects.equals(h, hover)) { hover = h; Magnifier.hide(); hoverTimer.setInitialDelay(ViewOptions.hoverDelay()); hoverTimer.restart(); repaint(); }
+      }
+      @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
+      @Override public void mousePressed(MouseEvent e) {
+        hoverTimer.stop(); Magnifier.hide();
+        if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
+        cwPress = null;
+        if (SwingUtilities.isLeftMouseButton(e) && onRulesStrip(e.getPoint())) { pressAt = null; panel.offerRulesBack(); return; }   // the Rules OFF strip: the rules back on?
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.press(e.getPoint(), e.getLocationOnScreen())) { pressAt = null; return; }   // the landed card
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && cwHit(e.getPoint())) { cwPress = e.getPoint(); cwMoved = false; pressAt = null; return; }   // the combat window: drag it, or click to close
+        Hex h = hexAt(e.getPoint());
+        if (SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e))) return;   // pan
+        if (SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) { contextMenu(e, h); return; }
+        if (SwingUtilities.isLeftMouseButton(e) && zoomClick(e.getPoint())) { pressAt = null; return; }
+        if (losMode && SwingUtilities.isLeftMouseButton(e) && e.getClickCount() >= 2) { pressAt = null; losDragging = false; setLosMode(false); repaint(); return; }   // a double-click on the board ends Line of Sight mode (Mark, 3 Dec 2026)
+        if (losMode && SwingUtilities.isLeftMouseButton(e)) {   // the line of sight thread: from the hex pressed to the hex released on
+          pressAt = null; losDragging = true; los = h == null ? null : new LosThread<>(h); losModifiers(e); repaint(); return;
+        }
+        if (SwingUtilities.isLeftMouseButton(e) && manualAttacker == null) { Piece mp = manualPiece(h, e); if (mp != null) { manualDrag = mp.id; manualDragAt = e.getPoint(); pressAt = null; return; } }   // #32: drag it
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown()) { Piece rp = ruleDragPiece(h, e); if (rp != null) { ruleDrag = rp.id; ruleDragFrom = e.getPoint(); ruleDragMoved = false; pressAt = null; return; } }
+        pressAt = e.getPoint(); dragged = false;   // a left press acts on release, unless the map was dragged meanwhile
+      }
+      @Override public void mouseReleased(MouseEvent e) {
+        if (losDragging) { losDragging = false; losReleased(e); return; }
+        if (landing.pressed()) { landing.release(e.getLocationOnScreen()); setCursor(Cursor.getDefaultCursor()); return; }
+        if (manualDrag != null) {   // #32: dropped: to that hex, as one logged move; on its own hex, nothing
+          Piece p = g().piece(manualDrag); Hex to = hexAt(e.getPoint()); manualDrag = null; manualDragAt = null; setCursor(Cursor.getDefaultCursor());
+          if (to != null && !to.equals(p.hex)) manual("PLACE", String.valueOf(p.id), to.toString()); else repaint();
+          return;
+        }
+        if (ruleDrag != null) {   // a unit dragged with the rules on: the move or the attack it was dropped on, else a click
+          int id = ruleDrag; boolean moved = ruleDragMoved; ruleDrag = null; ruleDragFrom = null; manualDragAt = null; setCursor(Cursor.getDefaultCursor());
+          Hex to = hexAt(e.getPoint()); Game gm = g(); Piece p = gm.piece(id); Decision d = gm.decision();
+          if (!moved || to == null || p == null || d == null) { Hex at = moved ? null : hexAt(e.getPoint()); if (at != null) click(at, e); else repaint(); return; }
+          if (d.kind == Kind.MOVE && gm.destinations(p).containsKey(to)) {
+            selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), to.toString()));
+            Decision nd = g().decision();   // the unit can move on (Move-Fire-Move, a leader joining…): keep it picked
+            if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id) && !g().destinations(g().piece(id)).isEmpty()) selected = id;
+          }
+          else if (d.kind == Kind.COMBAT && gm.targets(p).contains(to)) { selected = id; attack(id, to); }
+          else if (!to.equals(p.hex)) { String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, p, RuleNotes.kindNow(gm), to); panel.flash(rn != null ? rn : I18n.t("ui.drag.notThere", I18n.piece(gm, p))); }   // why not, when the rules say (core RulesNote)
+          repaint(); panel.refresh(); return;
+        }
+        if (cwPress != null) { if (!cwMoved) cwClosedAt = rollsKey(); cwPress = null; setCursor(Cursor.getDefaultCursor()); repaint(); return; }
+        if (pressAt == null || !SwingUtilities.isLeftMouseButton(e) || e.isAltDown()) { pressAt = null; return; }
+        boolean was = dragged; pressAt = null; dragged = false;
+        if (was) return;
+        Hex h = hexAt(e.getPoint());
+        if (h != null) click(h, e);
+      }
+    };
+    addMouseListener(m); addMouseMotionListener(m);
+    MouseAdapter zoom = new MouseAdapter() {
+      Point drag;
+      boolean panButton(MouseEvent e) { return SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e)); }
+      @Override public void mouseWheelMoved(MouseWheelEvent e) {
+        if (!ViewOptions.on(Opt.WHEEL_ZOOM) || g() == null) return;
+        closeUpCancel();
+        if (tilting() && e.isAltDown()) {   // the tilted battlefield: Alt / Option + wheel turns the camera (3 degrees a step)
+          tiltSetup();
+          if (tilt.setElevation(tilt.elevation() - e.getPreciseWheelRotation() * 3)) { tiltSetup(); layoutView(); Magnifier.hide(); repaint(); }
+          return;
+        }
+        // wheel / two-finger scroll moves the map (Shift: sideways); Ctrl or Cmd + wheel zooms about the pointer
+        if (!(e.isControlDown() || e.isMetaDown())) {
+          double d = e.getPreciseWheelRotation() * 36;
+          if (e.isShiftDown()) panX -= d; else panY -= d;
+          layoutView(); Magnifier.hide(); repaint(); return;
+        }
+        double z = Math.max(1, Math.min(4, userZoom * Math.pow(1.12, -e.getPreciseWheelRotation())));
+        if (z == userZoom) return;
+        Point2D b = toBoard(e.getX(), e.getY());
+        userZoom = z; layoutView();
+        Point2D s2 = toScreen(b.getX(), b.getY()); panX += e.getX() - s2.getX(); panY += e.getY() - s2.getY();
+        layoutView(); Magnifier.hide(); repaint();
+      }
+      @Override public void mousePressed(MouseEvent e) {
+        if (cwPress != null || manualDrag != null || ruleDrag != null || landing.pressed()) return;
+        if (losMode && SwingUtilities.isLeftMouseButton(e) && !e.isAltDown()) { drag = null; return; }   // the line of sight thread, not a pan
+        if (panButton(e) || SwingUtilities.isLeftMouseButton(e)) drag = e.getPoint();
+        if (SwingUtilities.isMiddleMouseButton(e) && e.getClickCount() == 2) { userZoom = 1; panX = panY = 0; repaint(); }
+      }
+      @Override public void mouseDragged(MouseEvent e) {
+        if (losDragging) { if (los != null) { Hex h = hexAt(e.getPoint()); if (h != null) los.to = h.equals(los.from) ? null : h; losModifiers(e); } repaint(); return; }
+        if (landing.pressed()) { landing.drag(e.getLocationOnScreen()); if (landing.moved()) setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); return; }
+        if (manualDrag != null) { manualDragAt = e.getPoint(); setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); repaint(); return; }
+        if (ruleDrag != null) {   // the unit follows the pointer once it has travelled; its reachable hexes show as when picked
+          if (!ruleDragMoved && ruleDragFrom.distance(e.getPoint()) < 6) return;
+          if (!ruleDragMoved) { ruleDragMoved = true; selected = ruleDrag; Magnifier.hide(); panel.refresh(); }
+          manualDragAt = e.getPoint(); setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); repaint(); return;
+        }
+        if (cwPress != null && cwBounds != null) {   // move the combat window (it stays where it is put)
+          if (!cwMoved && cwPress.distance(e.getPoint()) < 4) return;
+          cwMoved = true; setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
+          double k = scaleAt(new Point2D.Double(cwBounds.getCenterX(), cwBounds.getCenterY()));   // screen pixels per board unit where it stands
+          cwPos = new Point2D.Double(cwBounds.getX() + (e.getX() - cwPress.x) / k, cwBounds.getY() + (e.getY() - cwPress.y) / k);
+          String rk = rollsKey(); if (!rk.equals(initDragKey)) { initDragKey = rk; initDrag = new Point2D.Double(); }
+          initDrag = new Point2D.Double(initDrag.getX() + (e.getX() - cwPress.x) / k, initDrag.getY() + (e.getY() - cwPress.y) / k);
+          cwPress = e.getPoint(); repaint(); return;
+        }
+        if (drag == null) return;
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && !dragged) {
+          if (pressAt == null || pressAt.distance(e.getPoint()) < 6) return;
+          dragged = true; Magnifier.hide(); setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR));
+        }
+        closeUpCancel();
+        panX += e.getX() - drag.x; panY += e.getY() - drag.y; drag = e.getPoint(); layoutView(); repaint();
+      }
+      @Override public void mouseReleased(MouseEvent e) { drag = null; if (!losDragging) setCursor(losMode ? Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR) : Cursor.getDefaultCursor()); }
+    };
+    addMouseWheelListener(zoom); addMouseListener(zoom); addMouseMotionListener(zoom);
+    // no Ctrl+0: the keyboard standard (cc-ue-core v0.8.0) keeps only Undo and Esc; the zoom buttons fit the board
+    hoverTimer.setRepeats(false);
+  }
+
+  Game g() { return c.game(); }
+
+  /** Wheel zoom (1 = fit the window) and pan offsets in screen pixels. */
+  double userZoom = 1, panX, panY;
+  Point pressAt; boolean dragged;
+  /** Fit the board to the window, apply the wheel zoom and keep the board in view when zoomed. */
+  void layoutView() {
+    if (!ViewOptions.on(Opt.WHEEL_ZOOM)) { userZoom = 1; panX = panY = 0; }
+    int sh = shelfH();
+    double fit = Math.min(getWidth() / viewW(), (getHeight() - sh) / viewH());
+    scale = fit * userZoom;
+    double w = viewW() * scale, h = viewH() * scale;
+    double cx = (getWidth() - w) / 2, cy = sh > 0 ? getHeight() - sh - h : (getHeight() - h) / 2;   // Epic: the board sits on its card shelf
+    if (filmFill(userZoom)) { panX = fillPan(panX, cx, w, filmSideInset, getWidth() - filmSideInset); panY = fillPan(panY, cy, h, 0, getHeight() - sh); }
+    else { panX = clampPan(panX, cx, w, getWidth()); panY = clampPan(panY, cy, h, getHeight()); }
+    ox = cx + panX; oy = cy + panY;
+  }
+  /** A film's zoom into a fight fills the whole picture beside the left column and above the strip: the map is never
+   *  pulled in from its edge to keep the fight centred, which showed the dark beyond it (Mark, 29 Nov 2026: "you are not
+   *  consistently using all the available screen area ... when you zoom in") */
+  boolean filmFill(double z) { return film && z > 1.001 && !tilting(); }
+  /** The pan that keeps [lo, hi] of the view covered by a board of this size (centred in it when the board is smaller). */
+  static double fillPan(double pan, double centred, double size, double lo, double hi) {
+    if (size <= hi - lo) return (lo + hi - size) / 2 - centred;
+    return Math.max(hi - size - centred, Math.min(lo - centred, pan));
+  }
+  static double clampPan(double pan, double centred, double size, double view) {
+    double keep = Math.min(size, view) / 3;
+    double lo = keep - size - centred, hi = view - keep - centred;
+    return Math.max(lo, Math.min(hi, pan));
+  }
+  /** The part of the battlefield on screen (board units) at a zoom and pan, as layoutView places it: above the card
+   *  shelf, a margin inside the edges and clear of the zoom buttons. */
+  Rectangle2D viewAt(double z, double px, double py) {
+    Rectangle2D all = new Rectangle2D.Double(0, 0, boardW(), boardH());
+    if (getWidth() <= 0 || getHeight() <= 0) return all;
+    if (tilting()) {   // tilted (there is no close-up zoom then): what is seen of the board now, inside the same margins
+      double m = 8, right = 48; Rectangle2D v = visibleBoard(m, m, getWidth() - right, getHeight() - shelfH() - m).createIntersection(all);
+      return v.getWidth() > 0 && v.getHeight() > 0 ? v : all;
+    }
+    int sh = shelfH();
+    double vh = getHeight() - sh, fit = Math.min(getWidth() / boardW(), vh / boardH()), sc = fit * z;
+    double w = boardW() * sc, h = boardH() * sc;
+    double cx = (getWidth() - w) / 2, cy = sh > 0 ? getHeight() - sh - h : (getHeight() - h) / 2;
+    double x0 = cx + (filmFill(z) ? fillPan(px, cx, w, filmSideInset, getWidth() - filmSideInset) : clampPan(px, cx, w, getWidth())),
+        y0 = cy + (filmFill(z) ? fillPan(py, cy, h, 0, vh) : clampPan(py, cy, h, getHeight()));
+    double m = 8, right = panel != null && !film ? 48 : m;
+    double il = film && z > 1.001 ? filmSideInset : 0;   // a film's zoom, moved right of its left column: that much of each side is off the frame or under the column
+    Rectangle2D v = new Rectangle2D.Double((m + il - x0) / sc, (m - y0) / sc, (getWidth() - m - right - 2 * il) / sc, (vh - 2 * m) / sc);
+    Rectangle2D in = v.createIntersection(all);
+    return in.getWidth() > 0 && in.getHeight() > 0 ? in : all;
+  }
+  /** The battlefield on screen now. */
+  Rectangle2D liveView() { return viewAt(userZoom, panX, panY); }
+  /** Where rolls are shown (Mark, 18 Nov 2026: near the combat, never off screen, even during the zoom sequence): the
+   *  view on screen, or during the battle close-up the close-up's own view, the narrowest of the sequence. */
+  Rectangle2D diceView() {
+    Rectangle2D live = liveView();
+    if (!camera.active() || cuView == null) return live;
+    if (!camera.returning()) return cuView;
+    Rectangle2D both = cuView.createIntersection(live);   // zooming out: the part of the close-up still on screen
+    return both.getWidth() > R * 2 && both.getHeight() > R * 2 ? both : live;
+  }
+  /** Keep a box of w x h (board units) at (x, y) inside a view, its top left first when it cannot fit. */
+  static Point2D keepIn(Rectangle2D v, double x, double y, double w, double h) {
+    x = Math.max(v.getX(), Math.min(x, v.getMaxX() - w)); y = Math.max(v.getY(), Math.min(y, v.getMaxY() - h));
+    return new Point2D.Double(x, y);
+  }
+
+  // ---------------------------------------------------------------- geometry
+
+  double boardW() { return artW() * S; }
+  double boardH() { return artH() * S + 2 * BAND; }
+  /** The fraction of the battlefield under a point on this canvas, as the other players' screens can find it whatever
+   *  their zoom, pan or view side (the pointer, Pointer.java); null when no game is shown. */
+  double[] toBoardFraction(Point c) {
+    if (g() == null || scale <= 0) return null;
+    Point2D b = toBoard(c.x, c.y); double bx = b.getX(), by = b.getY(), w = boardW(), h = boardH();
+    if (flipped) { bx = w - bx; by = h - by; }
+    return new double[] { bx / w, by / h };
+  }
+  /** The point on this canvas for a fraction of the battlefield (the other players' pointers). */
+  Point fromBoardFraction(double fx, double fy) {
+    if (g() == null || scale <= 0) return null;
+    double w = boardW(), h = boardH(), bx = fx * w, by = fy * h;
+    if (flipped) { bx = w - bx; by = h - by; }
+    Point2D sp = toScreen(bx, by);
+    return new Point((int) Math.round(sp.getX()), (int) Math.round(sp.getY()));
+  }
+
+  Point2D centre(Hex h) {
+    double x = (x0() + h.x() * XSTEP) * S, y = BAND + (y1() + (h.r - 1) * ystep()) * S;
+    if (flipped) { x = boardW() - x; y = boardH() - y; }
+    return new Point2D.Double(x, y);
+  }
+  static Path2D hexPath(Point2D p, double rr) {
+    Path2D path = new Path2D.Double();
+    for (int i = 0; i < 6; i++) {
+      double a = Math.toRadians(60 * i - 30);
+      double x = p.getX() + rr * Math.cos(a), y = p.getY() + rr * Math.sin(a);
+      if (i == 0) path.moveTo(x, y); else path.lineTo(x, y);
+    }
+    path.closePath();
+    return path;
+  }
+  /** The hex whose centre is at (or nearest) a board point, or null. */
+  Hex hexNear(Point2D b) {
+    Game gm = g(); if (gm == null || b == null) return null;
+    Hex best = null; double bd = R * 1.2;
+    for (Hex h : gm.board.allHexes()) { double d = centre(h).distance(b); if (d < bd) { bd = d; best = h; } }
+    return best;
+  }
+  /** The rules note for the hex under the pointer: the picked unit's move or attack, or the retreating unit's step,
+   *  that the rules refuse there (core RulesNote, cached while the pointer stays on the hex); null otherwise. */
+  final ccue.engine.RulesNote.Hover<Game, Piece, Hex> ruleHover = new ccue.engine.RulesNote.Hover<>(RuleNotes.SOURCE);
+  String ruleNoteAt(Hex h) {
+    Game gm = g(); if (gm == null || h == null || film || gm.anyManual()) return null;   // not with the rules off, nor in a film
+    Decision d = gm.decision(); if (d == null) return null;
+    Piece p = null;
+    if (d.kind == Kind.RETREAT || d.kind == Kind.EVADE) { if (d.subject > 0 && !(d.kind == Kind.RETREAT && retreatEnds().containsKey(h))) p = gm.piece(d.subject); }
+    else if (selected != null) { p = gm.piece(selected); Piece there = gm.unitAt(h); if (d.kind == Kind.MOVE && (there != null || gm.leaderAt(h) != null)) p = null; if (d.kind == Kind.COMBAT && (there == null || there.side == p.side)) p = null; }
+    return p == null ? null : ruleHover.at(gm, p, RuleNotes.kindNow(gm), h, gm.historySize());
+  }
+  Hex hexAt(Point pt) {
+    if (g() == null) return null;
+    Hex lh = leaderHexAt(pt); if (lh != null) return lh;   // an attached leader's block may reach over the next hex
+    if (tilting()) {   // a standing piece first, nearest the player first: its picture covers the hexes behind it
+      List<Hex> hs = new ArrayList<>(g().board.allHexes());
+      hs.sort(Comparator.comparingDouble(h -> -centre(h).getY()));
+      for (Hex h : hs) {
+        Piece u = g().unitAt(h), l = g().leaderAt(h);
+        if (u != null && g().hidden(u) && !c.canAct(u.side)) u = null;
+        if (l != null && g().hidden(l) && !c.canAct(l.side)) l = null;
+        if (u == null && l == null) continue;
+        Point2D c0 = centre(h), q = toBoardUpright(pt.x, pt.y, c0);
+        double dx = q.getX() - c0.getX(), dy = q.getY() - c0.getY();
+        if (Math.abs(dx) < R * 0.62 && dy > -R * 0.85 && dy < R * 0.45) return h;
+      }
+    }
+    Point2D bp = toBoard(pt.x, pt.y); double x = bp.getX(), y = bp.getY();
+    Hex best = null; double bd = R * R * 0.85;
+    for (Hex h : g().board.allHexes()) { Point2D p = centre(h); double d = p.distanceSq(x, y); if (d < bd) { bd = d; best = h; } }
+    return best;
+  }
+
+  // ---------------------------------------------------------------- zoom buttons (top right of the battlefield)
+
+  /** Drawn for a film (GameFilm): no controls on the battlefield. */
+  boolean film;
+  // ---------------------------------------------------------------- Epic card shelf (Mark, 11 Nov 2026)
+  /**
+   * Under the battlefield, the Command cards issued this turn, each below the section it was issued to (a card for two
+   * sections between them, an Army card in the middle). At the end of the turn they move aside in their section and are
+   * greyed: a picture of the opponent's last cards, for Counter-Attack. In game terms they are discarded; this is only
+   * a reminder. Hover a card for it full size.
+   */
+  int shelfH() {
+    Game gm = g();
+    if (gm == null || gm.epic == null || panel == null || film) return 0;   // the film names the cards and marks their sections itself
+    return (int) Math.max(80, Math.min(170, getHeight() * 0.2));
+  }
+  private final List<Object[]> shelfHits = new ArrayList<>();   // {Rectangle, Card}
+  private final Map<Object, BufferedImage> greyCards = new HashMap<>();
+  private Object shelfKey;
+  /** The screen x range of a section (the board as drawn, turned or not), along the board's near edge (where the card
+   *  shelf is). */
+  double[] sectionRange(Section sec) { return sectionRange(sec, boardH()); }
+  /** The same along board row {@code by} (tilted, the board is narrower towards the far edge). */
+  double[] sectionRange(Section sec, double by) {
+    double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+    for (Hex h : g().board.allHexes()) {
+      EnumSet<Section> ss = g().board.screenSections(h);
+      if (!ss.contains(sec)) continue;
+      double x = centre(h).getX(); double half = ss.size() > 1 ? 0 : R;
+      lo = Math.min(lo, x - half); hi = Math.max(hi, x + half);
+    }
+    if (lo > hi) { lo = 0; hi = boardW(); }
+    return new double[] { toScreen(lo, by).getX(), toScreen(hi, by).getX() };
+  }
+  static Section sectionFor(Flank f, Side side) {
+    if (f == Flank.CENTER) return Section.CENTRE;
+    return (f == Flank.LEFT) == (side == Side.BOTTOM) ? Section.SCREEN_LEFT : Section.SCREEN_RIGHT;
+  }
+  /**
+   * The film: where this turn's cards act, across the map (Mark, 22 Nov 2026: "a clear indication of the scope of the card
+   * across the map"): a band along the army's own edge of the battlefield naming the card; an Army card (or a troop card) spans the whole width.
+   */
+  /** The card's scope band across the board (screen), kept clear by the battle close-up. */
+  Rectangle2D scopeBand;
+  void paintScope(Graphics2D g0) {
+    scopeBand = null;
+    Game gm = g(); if (gm == null || gm.phase() == Game.Phase.OVER) return;
+    Side act = gm.active();
+    List<Object[]> spans = new ArrayList<>();   // {Card, EnumSet<Flank>}
+    if (gm.epic != null) for (Epic.Issue is : gm.epic.issues) spans.add(new Object[] { is.card, is.army || is.secs.isEmpty() ? EnumSet.allOf(Flank.class) : is.secs });
+    else if (gm.played() != null) {
+      Card c = gm.played(); EnumSet<Flank> s = EnumSet.noneOf(Flank.class);
+      for (Flank f : Flank.values()) if (c.orders(f) > 0) s.add(f);
+      spans.add(new Object[] { c, s.isEmpty() ? EnumSet.allOf(Flank.class) : s });
+    }
+    if (spans.isEmpty()) return;
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    Color sc = sideColor(act);
+    double top = oy, bot = oy + boardH() * scale; boolean atBottom = (act == Side.BOTTOM) != flipped;
+    Font f = new Font("Serif", Font.BOLD, (int) Math.max(13, Math.min(20, getHeight() / 34.0))); g.setFont(f);
+    int bh = g.getFontMetrics().getHeight() + 6;
+    for (Object[] o : spans) {
+      @SuppressWarnings("unchecked") EnumSet<Flank> secs = (EnumSet<Flank>) o[1];
+      double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+      if (gm.board.sideways()) {   // ML03-ML05: the sections are bands of rows across the board
+        double ylo = Double.MAX_VALUE, yhi = -Double.MAX_VALUE;
+        for (Hex h : gm.board.allHexes()) if (!java.util.Collections.disjoint(gm.board.flanks(h, act), secs)) { double y = centre(h).getY(); ylo = Math.min(ylo, y - R); yhi = Math.max(yhi, y + R); }
+        if (ylo > yhi) continue;
+        double y0 = oy + Math.min(ylo, yhi) * scale, y1 = oy + Math.max(ylo, yhi) * scale;
+        // no tint over the sections (Mark, 28 Nov 2026: "do not highlight / low light sections of the board ... given that
+        // ordered are shown anyway"): the band names the card along its span
+        lo = ox; hi = ox + boardW() * scale;
+      } else {
+      for (Flank fl : secs) { double[] r = sectionRange(sectionFor(fl, act)); lo = Math.min(lo, Math.min(r[0], r[1])); hi = Math.max(hi, Math.max(r[0], r[1])); }
+      if (lo > hi) continue;
+      // (no tint over the sections: Mark, 28 Nov 2026)
+      }
+      // below the players' names on the army's band, never over them (Mark, 27 Nov 2026: who is who must read)
+      double nb = seatsOf(act).isEmpty() ? 0 : Math.max(BAND * scale, 24);
+      double by = atBottom ? bot - nb - bh - 4 : top + nb + 4;
+      scopeBand = new Rectangle2D.Double(0, by - 2, getWidth(), bh + 4);
+      Rectangle2D band = new Rectangle2D.Double(lo + 6, by, hi - lo - 12, bh);
+      g.setColor(new Color(sc.getRed(), sc.getGreen(), sc.getBlue(), 240)); g.fill(new RoundRectangle2D.Double(band.getX(), band.getY(), band.getWidth(), band.getHeight(), 10, 10));
+      g.setColor(new Color(255, 255, 255, 120)); g.draw(new RoundRectangle2D.Double(band.getX(), band.getY(), band.getWidth(), band.getHeight(), 10, 10));
+      String name = I18n.card((Card) o[0]);
+      g.setColor(Color.WHITE); FontMetrics fm = g.getFontMetrics();
+      g.drawString(name, (float) (band.getCenterX() - fm.stringWidth(name) / 2.0), (float) (by + (bh + fm.getAscent() - fm.getDescent()) / 2.0));
+    }
+    g.dispose();
+  }
+  // ---------------------------------------------------------------- First Strike (Mark, 23 Nov 2026: "show first strike
+  // on the board ... as a red banner in the section played (passive side of board) fade it when the battle moves on to
+  // applying dice results"); since 25 Nov 2026 the card itself beside the unit, fading as its dice are thrown
+  /** The First Strike on show: {defending side, its unit's hex, its battle's rolls when played, when it starts to fade
+   *  (0: not yet)}; null for none. */
+  private Object[] fsShow; private int fsSeen = -1; private Game fsGame;
+  static final int FS_FADE_MS = 700, FS_FLASH_MS = 900;
+  /** With balloons, the First Strike card waits for the melee's balloon to open (Mark, 26 Nov 2026: "display the bubble
+   *  for the melee first"), and is then placed beside it, clear of it. */
+  long fsAfterBalloon() { return balloonsHere() && ViewOptions.on(Opt.ANIMATION) ? 2 * (B_IN + 150) : 0; }
+  /** With balloons, the struck hex flashes this long after First Strike is played, before its card shows (Mark, 26 Nov
+   *  2026: "have both wait double that and flash the red hex after 0.6s"); without, just after the card. */
+  long fsFlashAt(long played) { long lead = fsAfterBalloon(); return lead > 0 ? played + FS_FLASH_LEAD : played + 150; }
+  static final int FS_FLASH_LEAD = 600;
+  { Sounds.firstStrikeLead = () -> (int) fsAfterBalloon(); }   // its call sounds as the card shows (Mark, 26 Nov 2026)
+  boolean firstStrikeFading(long now) { return fsShow != null && (Long) fsShow[3] > 0 && now < (Long) fsShow[3] + FS_FADE_MS; }
+  /** How long the First Strike card is shown before its dice are thrown. */
+  static final int FS_CARD_MS = 1400;
+  private int fsLogSeen = -1; private Game fsLogGame;
+  /** Whether the step just made played First Strike (its card is to be seen before the dice of its battle). */
+  boolean firstStrikePlayed(Game gm) {
+    List<ccue.engine.Msg> log = gm.logMsgs(); boolean fresh = gm == fsLogGame && fsLogSeen >= 0 && fsLogSeen <= log.size();
+    int from = fresh ? fsLogSeen : log.size(); fsLogGame = gm; fsLogSeen = log.size();
+    for (int i = from; i < log.size(); i++) if ("log.firstStrike".equals(log.get(i).key)) return true;
+    return false;
+  }
+  void paintFirstStrike(Graphics2D g0) {
+    Game gm = g(); if (gm == null) { fsShow = null; return; }
+    List<ccue.engine.Msg> log = gm.logMsgs();
+    if (gm != fsGame && (fsGame == null || log.size() < fsSeen || log.size() - fsSeen > 30)) fsSeen = log.size();
+    fsGame = gm;
+    if (fsSeen < 0 || log.size() < fsSeen || log.size() - fsSeen > 30) { fsSeen = log.size(); fsShow = null; }
+    for (int i = fsSeen; i < log.size(); i++) {
+      ccue.engine.Msg m = log.get(i);
+      if ("log.firstStrike".equals(m.key) && m.args.length > 1 && m.args[1] instanceof ccue.engine.Msg.P) {
+        try { Piece d = gm.piece(((ccue.engine.Msg.P) m.args[1]).id); Hex dh = d.hex != null ? d.hex : lastPos.containsKey(d.id) ? lastPos.get(d.id) : lastSeen.get(d.id); if (dh != null) fsShow = new Object[] { d.side, dh, stepRolled && rollsFrom < gm.rolls.size() ? rollsFrom : gm.rolls.size(), 0L, -1, -1, 0L, gm.historySize(), Clock.now() + fsAfterBalloon(), fsFlashAt(Clock.now()), null }; } catch (RuntimeException e) { }
+      }
+    }
+    fsSeen = log.size();
+    if (fsShow == null) return;
+    long now = Clock.now();
+    // it fades once the attacker it struck first starts to act (Mark, 24 Nov 2026: "once the original attacker starts
+    // acting (eliminated blocks lost, retreat starts or starts its own combat)")
+    // fsShow: [4] the attacker, [5] its blocks when struck, [6] when the First Strike's dice were seen, [7] history at play,
+    // [8] when the card shows, [9] when the struck hex flashes, [10] the card's place
+    int r0 = (Integer) fsShow[2];
+    if ((Integer) fsShow[4] < 0 && gm.rolls.size() > r0) {
+      Game.Roll fr = gm.rolls.get(r0); fsShow[4] = fr.targetId; fsShow[6] = now;
+      fsShow[5] = fr.result != null && fr.result.args.length > 0 && fr.result.args[0] instanceof Integer ? (Integer) fr.result.args[0] : 0;   // its hits
+    }
+    if ((Long) fsShow[3] == 0 && gm.rolls.size() > r0) {   // it fades as its dice are thrown (Mark, 25 Nov 2026: "once the part of the battle the dice roll, fade the card")
+      Long thrown = thrownAt.get(r0); if (thrown != null) fsShow[3] = thrown == 0 ? now : thrown;
+    }
+    if ((Long) fsShow[3] == 0 && (Integer) fsShow[4] >= 0) {
+      int att = (Integer) fsShow[4];
+      if (moving.containsKey(att)) fsShow[3] = now;   // its retreat starts
+      else if ((Integer) fsShow[5] > 0) fsShow[3] = Math.max(now, resultsAt);   // its blocks fall (after the volley)
+      else if (gm.rolls.size() > r0 + 1) fsShow[3] = Math.max(now, (Long) fsShow[6] + 900 + CU_IN);   // its own combat begins
+      else if (gm.historySize() > (Integer) fsShow[7] + 8) fsShow[3] = now;   // the battle long over
+    }
+    double a = (Long) fsShow[3] == 0 || now < (Long) fsShow[3] ? 1 : 1 - (now - (Long) fsShow[3]) / (double) FS_FADE_MS;
+    if (a <= 0) { fsShow = null; return; }
+    // the hex it strikes at flashes just after it is played (Mark, 26 Nov 2026: "flash the target hex outline just after the
+    // FS is played"; with balloons 0.6 s after, while the card still waits): the attacker's, its red outline flashing twice
+    long fl = now - (Long) fsShow[9];
+    if (fl >= 0 && fl < FS_FLASH_MS) {
+      Hex ah = null;
+      if ((Integer) fsShow[4] > 0) { try { Piece ap = gm.piece((Integer) fsShow[4]); ah = ap.hex != null ? ap.hex : lastSeen.get(ap.id); } catch (RuntimeException e) { } }
+      if (ah == null && combatHold != null && combatHold[1] instanceof Hex) ah = (Hex) combatHold[1];
+      if (ah != null) {
+        final Hex fh = ah; float pulse = (float) Math.abs(Math.sin(fl / (double) FS_FLASH_MS * Math.PI * 2));   // twice (Mark, 26 Nov 2026)
+        Graphics2D gf = (Graphics2D) g0.create(); gf.translate(ox, oy); gf.scale(scale, scale);
+        gf.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, pulse));
+        BoardColours.outline(gf, in -> hexPath(centre(fh), R - in), BoardColours.TARGET, true);
+        gf.setColor(new Color(255, 255, 255, (int) (200 * pulse))); gf.setStroke(new BasicStroke(3f)); gf.draw(hexPath(centre(fh), R - 2)); gf.dispose();
+      }
+      animTimer.start();
+    }
+    if (now < (Long) fsShow[8]) { animTimer.start(); return; }   // the melee's balloon first, then the card beside it
+    // the card itself, beside the unit that strikes first (Mark, 25 Nov 2026: "First Strike - show the card ... don't do
+    // a banner for it on the edge of the board")
+    Hex hex = (Hex) fsShow[1];
+    BufferedImage card = CardFaces.image(Card.FIRST_STRIKE); if (card == null) return;
+    // a film: the size of the cards in play below the battlefield, scaled down in halves so it is as sharp (Mark, 25 Nov
+    // 2026: "resolution and size to match the normal command cards display at the bottom of the screen")
+    double ch = fsCardH > 0 ? fsCardH : Math.max(110, Math.min(260, getHeight() * 0.26)), cw = Math.round(ch * card.getWidth() / card.getHeight());
+    // near the action, clear of both units, the balloons and the dice (Mark, 25 Nov 2026: "place it near the action, without
+    // obscuring any of the other components relating to the combat"): placed as a balloon is, again if a balloon opens over it
+    Rectangle2D spot = (Rectangle2D) fsShow[10];
+    Rectangle2D near = bPanA == null || !balloonOn() ? null : bPanB == null ? bPanA : bPanA.createUnion(bPanB);
+    if (spot == null || spot.getWidth() != cw || near != null && near.intersects(spot)) {
+      Point2D dc = centre(hex); Point2D other = null;
+      if (combatHold != null && combatHold[1] instanceof Hex) { Point2D ac = centre((Hex) combatHold[1]); if (ac.distance(dc) > 1) other = ac; }
+      // clear of the whole fight (Mark, 26 Nov 2026: "as near to the action as possible WITHOUT overlapping any other part
+      // of the action - including the melee bubble"): the balloons, their tails, the units fighting, and any other unit
+      if (near != null) for (Object[] tl : new Object[][] { { bPanA, bA }, { bPanB, bB } }) {
+        Rectangle2D pn = (Rectangle2D) tl[0]; Point2D u = (Point2D) tl[1]; if (pn == null || u == null) continue;
+        placeAvoid.add(new BasicStroke((float) (R * scale * 0.35)).createStrokedShape(new java.awt.geom.Line2D.Double(pn.getCenterX(), pn.getCenterY(), ox + u.getX() * scale, oy + u.getY() * scale)));
+      }
+      placeStrict = true;
+      try { spot = balloonPlace(cw, ch, new Point2D[] { dc }, other, near); } finally { placeStrict = false; placeAvoid.clear(); }
+      fsShow[10] = spot;
+    }
+    double x = spot.getX(), y = spot.getY();
+    card = fsSharp(card, (int) cw, (int) Math.round(ch));
+    double grow = Math.min(1, (now - (Long) fsShow[8]) / 300.0);   // dealt down: comes in a little larger
+    double sc = 1 + 0.12 * (1 - grow), dw = cw * sc, dh = ch * sc;
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) (a * Math.min(1, grow * 1.6))));
+    double dx = x - (dw - cw) / 2, dy = y - (dh - ch) / 2;
+    g.setColor(new Color(0, 0, 0, 90)); g.fill(new RoundRectangle2D.Double(dx + 4, dy + 6, dw, dh, 10, 10));
+    g.setClip(new RoundRectangle2D.Double(dx, dy, dw, dh, 10, 10));
+    g.drawImage(card, (int) Math.round(dx), (int) Math.round(dy), (int) Math.round(dw), (int) Math.round(dh), null);
+    g.setClip(null);
+    g.setColor(new Color(0xb3, 0x1b, 0x12)); g.setStroke(new BasicStroke(3f)); g.draw(new RoundRectangle2D.Double(dx, dy, dw, dh, 10, 10));
+    g.dispose();
+  }
+  /** The First Strike card's height on screen when set (a film: its cards' height, GameFilm), else 0. */
+  public int fsCardH;
+  private BufferedImage fsSharpImg; private BufferedImage fsSharpSrc;
+  /** The card scaled down in halves, then smoothly to its size: as sharp as the film's cards (GameFilm.sharp). */
+  BufferedImage fsSharp(BufferedImage src, int w, int h) {
+    if (fsSharpImg != null && fsSharpSrc == src && fsSharpImg.getWidth() == w && fsSharpImg.getHeight() == h) return fsSharpImg;
+    BufferedImage cur = src;
+    while (cur.getWidth() / 2 >= w && cur.getHeight() / 2 >= h) cur = scaledTo(cur, cur.getWidth() / 2, cur.getHeight() / 2);
+    if (cur.getWidth() != w || cur.getHeight() != h) cur = scaledTo(cur, w, h);
+    fsSharpSrc = src; fsSharpImg = cur; return cur;
+  }
+  static BufferedImage scaledTo(BufferedImage cur, int w, int h) {
+    BufferedImage nx = new BufferedImage(Math.max(1, w), Math.max(1, h), BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g2 = nx.createGraphics();
+    g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+    g2.drawImage(cur, 0, 0, w, h, null); g2.dispose(); return nx;
+  }
+  void paintShelf(Graphics2D g) {
+    shelfHits.clear();
+    int sh = shelfH(); Game gm = g();
+    if (sh == 0) return;
+    int top = getHeight() - sh, ch = sh - 14, cw = ch * 400 / 585;
+    g.setColor(new Color(255, 255, 255, 14)); g.fillRect(0, top, getWidth(), sh);
+    EnumMap<Section, double[]> cols = new EnumMap<>(Section.class);
+    for (Section sec : Section.values()) cols.put(sec, sectionRange(sec));
+    g.setColor(new Color(255, 255, 255, 60)); g.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1f, new float[] { 5, 5 }, 0));
+    for (Section sec : new Section[] { Section.SCREEN_LEFT, Section.SCREEN_RIGHT }) {   // the board's section lines carried down
+      double[] r = cols.get(Section.CENTRE); double x = sec == Section.SCREEN_LEFT ? Math.min(r[0], r[1]) : Math.max(r[0], r[1]);
+      g.draw(new Line2D.Double(x, top + 4, x, getHeight() - 4));
+    }
+    g.setStroke(new BasicStroke(1f));
+    Side act = gm.active(), opp = act.other();
+    // last turn's (the opponent's): greyed, moved to the outer side of their section; a flank card (Left and Right) on
+    // the mid line between them (Mark, 18 Nov 2026)
+    // they go once this turn's cards are all played: a Counter-Attack can no longer copy them (core standards "Last
+    // turn's cards and Counter-Attack"; Mark, 22 Nov 2026: "do not show the old cards once all the new ones have been played")
+    boolean played = !gm.epic.issues.isEmpty() && gm.phase() != Game.Phase.CARD;
+    List<Epic.Issue> last = played ? Collections.<Epic.Issue>emptyList() : gm.epic.lastIssues.getOrDefault(opp, Collections.emptyList());
+    Map<String, Integer> stack = new HashMap<>();
+    for (Epic.Issue is : last) {
+      double[] r = place(is, opp, cols); double x = flankCard(is) ? (r[0] + r[1]) / 2 - cw / 2.0 : Math.max(r[0], r[1]) - cw - 6;
+      String k = "L" + Math.round(x);
+      for (int c = 0; c < (is.inspired ? 2 : 1); c++) { int n = stack.merge(k, 1, Integer::sum) - 1; drawShelfCard(g, is, opp, (int) Math.round(x - n * cw * 0.45), top + 7, cw, ch, true); }   // Inspired: two cards
+    }
+    // this turn's: below the middle of their section(s)
+    stack.clear();
+    Map<Card, Integer> held = new HashMap<>();   // still landed on the battlefield: shown here once clicked down (a local view)
+    for (Epic.Issue is : gm.epic.issues) {
+      double[] r = place(is, act, cols); double x = (r[0] + r[1]) / 2 - cw / 2.0;
+      String k = "C" + Math.round(x);
+      for (int c = 0; c < (is.inspired ? 2 : 1); c++) {
+        int hold = held.computeIfAbsent(is.card, z -> landing.pending(z, act)); if (hold > 0) { held.put(is.card, hold - 1); continue; } int n = stack.merge(k, 1, Integer::sum) - 1; drawShelfCard(g, is, act, (int) Math.round(x + n * cw * 0.55), top + 7, cw, ch, false); }   // Inspired: two cards side by side (Mark, 16 Nov 2026)
+    }
+  }
+  /** A card issued to the Left and the Right Field Generals together (Out Flanked). */
+  static boolean flankCard(Epic.Issue is) { return !is.army && is.secs.contains(Flank.LEFT) && is.secs.contains(Flank.RIGHT) && !is.secs.contains(Flank.CENTER); }
+  /** Where a card goes: the span of the sections it was issued to (an Army card: the centre section). */
+  double[] place(Epic.Issue is, Side side, EnumMap<Section, double[]> cols) {
+    if (is.army || is.secs.isEmpty()) return cols.get(Section.CENTRE);
+    double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+    for (Flank f : is.secs) { double[] r = cols.get(sectionFor(f, side)); lo = Math.min(lo, Math.min(r[0], r[1])); hi = Math.max(hi, Math.max(r[0], r[1])); }
+    return new double[] { lo, hi };
+  }
+  void drawShelfCard(Graphics2D g, Epic.Issue is, Side side, int x, int y, int w, int h, boolean grey) {
+    Card shown = is.card;
+    // Counter-Attack shows the card it copied laid over it, that card in greyscale (core standards; Mark, 22 Nov 2026)
+    BufferedImage im = shown == Card.COUNTER_ATTACK && is.eff != null && is.eff != Card.COUNTER_ATTACK ? CardFaces.counter(is.eff) : CardFaces.image(shown); if (im == null) return;
+    final BufferedImage face = im;
+    if (grey) im = greyCards.computeIfAbsent(face == CardFaces.image(shown) ? shown : "CA|" + is.eff, k -> {
+      BufferedImage src = face;
+      BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+      new java.awt.image.ColorConvertOp(java.awt.color.ColorSpace.getInstance(java.awt.color.ColorSpace.CS_GRAY), null).filter(src, out);
+      return out;
+    });
+    Composite was = g.getComposite();
+    if (grey) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.55f));
+    g.drawImage(im, x, y, w, h, null);
+    g.setComposite(was);
+    g.setColor(sideColor(side)); g.fillRect(x, y + h - 4, w, 4);   // whose card
+    g.setColor(new Color(0, 0, 0, 120)); g.drawRect(x, y, w - 1, h - 1);
+    shelfHits.add(new Object[] { new Rectangle(x, y, w, h), face == CardFaces.image(shown) ? shown : "CA|" + is.eff, grey, face });
+  }
+  boolean shelfHover(Point p) {
+    for (int i = shelfHits.size() - 1; i >= 0; i--) {
+      Object[] o = shelfHits.get(i);
+      if (((Rectangle) o[0]).contains(p)) {
+        if (!Objects.equals(o[1], shelfKey)) {
+          shelfKey = o[1]; hover = null; Magnifier.hide();
+          BufferedImage im = (BufferedImage) o[3];   // a Counter-Attack's enlargement shows its copied card too
+          Point sp = new Point(p); SwingUtilities.convertPointToScreen(sp, this);
+          if (im != null) Magnifier.show(this, o[1], Magnifier.card(im, 300), new Point(sp.x + 20, sp.y - 460));
+        }
+        return true;
+      }
+    }
+    if (shelfKey != null) { shelfKey = null; Magnifier.hide(); }
+    return false;
+  }
+
+  /** Record video is on: a red dot and REC at the top left of the battlefield (never in the film itself). */
+  /** The Rules OFF strip as last drawn (screen), or null: Manual is shown as a red edge round the battlefield and a
+   *  strip at its top, in words as well as colour (as CCN UE); a click on the strip offers the rules back (core
+   *  standards, "The Rules OFF strip turns the rules back on"; Mark, 20 Nov 2026). */
+  Rectangle rulesStrip;
+  void paintRulesOff(Graphics2D sg) {
+    Color red = new Color(0xc0, 0x2a, 0x22);
+    sg.setColor(red); sg.setStroke(new BasicStroke(5f)); sg.drawRect(2, 2, getWidth() - 5, getHeight() - 5);
+    String text = I18n.t("ui.rulesOff.strip");
+    Font f = new Font("SansSerif", Font.BOLD, 13); sg.setFont(f); FontMetrics fm = sg.getFontMetrics();
+    int w = fm.stringWidth(text) + 44, h = fm.getHeight() + 10, x = (getWidth() - w) / 2, y = 6;
+    sg.setColor(red); sg.fillRoundRect(x, y, w, h, 10, 10); rulesStrip = new Rectangle(x, y, w, h);
+    int lx = x + 12, ly = y + h / 2 - 2;   // an open padlock: the rules unlocked
+    sg.setColor(Color.WHITE); sg.fillRoundRect(lx, ly, 13, 10, 3, 3);
+    sg.setStroke(new BasicStroke(2f)); sg.drawArc(lx + 6, ly - 9, 10, 14, 0, 180);
+    sg.drawString(text, x + 32, y + 5 + fm.getAscent());
+  }
+  boolean onRulesStrip(Point pt) { return rulesStrip != null && panel != null && rulesStrip.contains(pt) && panel.canTurnRulesOn(g()); }
+  // ---------------------------------------------------------------- the line of sight thread (LosThread; as CCN UE 0.1.214)
+
+  /** The tool is on (the eye under the zoom buttons); Esc or the button again turns it off. */
+  public boolean losMode;
+  /** This player's thread, and while it is being drawn. */
+  LosThread<Hex> los; boolean losDragging;
+  /** Other players' shared threads, by who drew them; each fades after LosThread.SHOWN_MS. */
+  final Map<String, LosThread<Hex>> losShared = new LinkedHashMap<>();
+  final javax.swing.Timer losTimer = new javax.swing.Timer(250, e -> {
+    long now = System.currentTimeMillis(); losShared.values().removeIf(t -> now - t.at > LosThread.SHOWN_MS);
+    if (losShared.isEmpty()) ((javax.swing.Timer) e.getSource()).stop();
+    repaint();
+  });
+  public void setLosMode(boolean on) {
+    losMode = on; losDragging = false; if (!on) los = null;
+    setCursor(on ? Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR) : Cursor.getDefaultCursor());
+    if (panel != null) panel.note(I18n.t(on ? "ui.los.on" : "ui.los.off", LosThread.shareKeyName()));
+    repaint();
+  }
+  void losModifiers(MouseEvent e) { if (los != null) los.shared = LosThread.shareDown(e); }
+  /** The drag ends: a thread from hex to hex stays shown (and goes to the other players when shared); a click clears it. */
+  void losReleased(MouseEvent e) {
+    if (los == null) { repaint(); return; }
+    Hex h = hexAt(e.getPoint()); if (h != null) los.to = h.equals(los.from) ? null : h;
+    losModifiers(e);
+    if (los.to == null) los = null;
+    else if (los.shared) c.shareLos(los.from, los.to);
+    repaint();
+  }
+  /** Another player's shared thread. */
+  public void losFrom(String who, Hex from, Hex to) {
+    String k = who == null ? "" : who;
+    losShared.remove(k);
+    if (from != null && to != null) { losShared.put(k, new LosThread<>(from, to, true, k)); losTimer.start(); }
+    repaint();
+  }
+  void paintLosThreads(Graphics2D g) {
+    long now = System.currentTimeMillis();
+    for (LosThread<Hex> t : losShared.values()) paintLosThread(g, t, Math.min(1f, (LosThread.SHOWN_MS - (now - t.at)) / 1500f));
+    if (los != null) paintLosThread(g, los, 1f);
+  }
+  void paintLosThread(Graphics2D g, LosThread<Hex> t, float alpha) {
+    Game gm = g(); if (gm == null || t.from == null) return;
+    Point2D a = centre(t.from), b = t.to == null ? null : centre(t.to);
+    Set<Hex> bl = t.to == null ? null : gm.losBlockers(t.from, t.to);
+    List<Shape> shapes = new ArrayList<>(); List<Point2D> crosses = new ArrayList<>();
+    if (bl != null) for (Hex h : bl) {
+      Point2D c0 = centre(h); shapes.add(hexPath(c0, R - 3));
+      double dx = b.getX() - a.getX(), dy = b.getY() - a.getY(), u = ((c0.getX() - a.getX()) * dx + (c0.getY() - a.getY()) * dy) / (dx * dx + dy * dy);
+      crosses.add(new Point2D.Double(a.getX() + u * dx, a.getY() + u * dy));   // an x where the line crosses that hex, nearest its centre
+    }
+    // fortifications on the first hex (a camp, a rampart side, a wall) that face the far one (core standards; Mark, 20 Nov
+    // 2026): the line dashed red, no key needed
+    Boolean protect = t.to == null ? null : gm.fortificationsProtect(t.from, t.to);
+    String label = null;
+    if (t.to != null) {
+      label = I18n.t(bl == null ? "ui.los.clear" : "ui.los.blocked", ccaue.engine.Board.distance(t.from, t.to));
+      if (protect != null) label += "\n" + I18n.t(protect ? "ui.los.worksProtect" : "ui.los.worksNot");
+      if (t.who != null) label = I18n.t("ui.los.from", t.who) + "\n" + label;
+      else if (t.shared) label += "\n" + I18n.t("ui.los.shared");
+    }
+    LosThread.paint(g, a, b, bl != null, shapes, crosses, hexPath(a, R - 4), b == null ? null : hexPath(b, R - 4), Boolean.TRUE.equals(protect), label, R, alpha);
+  }
+
+  void paintRec(Graphics2D g) {
+    g.setFont(new Font("SansSerif", Font.BOLD, 13)); FontMetrics fm = g.getFontMetrics();
+    String t = I18n.t("ui.film.rec"); int w = fm.stringWidth(t) + 30;
+    g.setColor(new Color(0, 0, 0, 150)); g.fillRoundRect(10, 10, w, 24, 12, 12);
+    g.setColor(new Color(0xe53935)); g.fillOval(18, 16, 12, 12);
+    g.setColor(Color.WHITE); g.drawString(t, 36, 10 + (24 + fm.getAscent() - fm.getDescent()) / 2);
+  }
+  /** The zoom buttons' left edge on screen: hover cards keep clear of them (as CCN UE). */
+  int buttonsLeft() { Point p = new Point(zoomButton(0).x - 6, 0); SwingUtilities.convertPointToScreen(p, this); return p.x; }
+  Rectangle zoomButton(int i) { return new Rectangle(getWidth() - 40, 10 + i * 36, 30, 30); }
+  /** The board's buttons (core BoardButtons, as CCN UE): zoom in, out, whole battlefield, the battlefield's own window
+   *  (or back), and a comment on the last action once there is one. */
+  static final int LOS_BUTTON = 4, COMMENT_BUTTON = 5, PHOTO_BUTTON = 6, VIDEO_BUTTON = 7;
+  /** The photo button (Mark, 21 Nov 2026): below the map's buttons once the game has begun; greyed once this action's
+   *  photo is taken. The video button under it once the game is over. */
+  java.io.File photoFile() { return panel == null || c == null ? null : c.photoFile(); }
+  boolean videoButton() { Game gm = g(); return panel != null && gm != null && gm.phase() == Game.Phase.OVER && photoFile() != null; }
+  /** Zoom in, out, whole battlefield and the window (core BoardButtons); then the line of sight thread's eye (as CCN UE
+   *  0.1.214), lit while it is on; then the comment button, below it. */
+  void paintZoomButtons(Graphics2D g) {
+    ccue.ui.BoardButtons.paint(g, getWidth(), ccue.ui.BattlefieldWindow.isOpen(), false);
+    if (panel != null) {
+      Rectangle r = zoomButton(LOS_BUTTON);
+      g.setColor(losMode ? new Color(255, 214, 120, 235) : new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(losMode ? new Color(0xb0402a) : new Color(0x8c7a52)); g.setStroke(new BasicStroke(losMode ? 2.2f : 1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      LosThread.icon(g, r, losMode);
+    }
+    if (commentButton()) {
+      Rectangle r = zoomButton(COMMENT_BUTTON);
+      g.setColor(new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(new Color(0x8c7a52)); g.setStroke(new BasicStroke(1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      ccue.ui.BoardButtons.commentIcon(g, r);
+    }
+    java.io.File pf = photoFile();
+    if (pf != null) {
+      boolean taken = pf.exists();
+      Rectangle r = zoomButton(PHOTO_BUTTON);
+      g.setColor(new Color(255, 250, 235, taken ? 120 : 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      Color ink = taken ? new Color(170, 160, 140) : new Color(0x4a3a1a);
+      g.setColor(taken ? new Color(190, 180, 160) : new Color(0x8c7a52)); g.setStroke(new BasicStroke(1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(ink);   // a camera
+      g.fillRoundRect(r.x + 5, r.y + 10, 20, 13, 4, 4); g.fillRect(r.x + 11, r.y + 7, 8, 4);
+      g.setColor(taken ? new Color(235, 230, 220) : new Color(255, 250, 235)); g.fillOval(r.x + 10, r.y + 12, 10, 10);
+      g.setColor(ink); g.fillOval(r.x + 12, r.y + 14, 6, 6);
+      if (pf.getName().endsWith(" end.jpg")) { g.setFont(new Font("SansSerif", Font.BOLD, 8)); g.setColor(new Color(0xb0402a)); g.drawString("END", r.x + 8, r.y + 30); }
+    }
+    if (videoButton()) {
+      Rectangle r = zoomButton(VIDEO_BUTTON);
+      g.setColor(new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(new Color(0x8c7a52)); g.setStroke(new BasicStroke(1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(new Color(0x4a3a1a)); g.fillRoundRect(r.x + 4, r.y + 9, 15, 12, 3, 3);   // a film camera
+      g.fillPolygon(new int[] { r.x + 19, r.x + 26, r.x + 26 }, new int[] { r.y + 15, r.y + 10, r.y + 20 }, 3);
+    }
+  }
+  /** A brief explanation of the map button under the point, null for none (Mark, 22 Nov 2026: "brief explanatory tooltips
+   *  on the map buttons", then "may as well put a brief tooltip on the +/-"). */
+  String buttonTip(Point pt) {
+    if (zoomButton(0).contains(pt)) return I18n.t("ui.mapTip.zoomIn");
+    if (zoomButton(1).contains(pt)) return I18n.t("ui.mapTip.zoomOut");
+    if (zoomButton(2).contains(pt)) return I18n.t("ui.mapTip.fit");
+    if (zoomButton(3).contains(pt)) return I18n.t(ccue.ui.BattlefieldWindow.isOpen() ? "ui.mapTip.windowBack" : "ui.mapTip.window");
+    if (panel != null && zoomButton(LOS_BUTTON).contains(pt)) return I18n.t(losMode ? "ui.mapTip.losOff" : "ui.mapTip.los");
+    if (commentButton() && zoomButton(COMMENT_BUTTON).contains(pt)) return I18n.t("ui.mapTip.comment");
+    java.io.File pf = photoFile();
+    if (pf != null && zoomButton(PHOTO_BUTTON).contains(pt)) return I18n.t(pf.exists() ? "ui.mapTip.photoTaken" : "ui.mapTip.photo");
+    if (videoButton() && zoomButton(VIDEO_BUTTON).contains(pt)) return I18n.t("ui.mapTip.video");
+    return null;
+  }
+  /** The comment button shows once the game has an action to comment on. */
+  public boolean commentButton() { return GamePanel.comment != null && g() != null && g().historySize() > 0; }
+  boolean zoomClick(Point pt) {
+    int hit = ccue.ui.BoardButtons.hit(getWidth(), pt, false);
+    if (hit == ccue.ui.BoardButtons.WINDOW && panel != null) { Magnifier.hide(); panel.toggleBattleWindow(); return true; }
+    if (panel != null && zoomButton(LOS_BUTTON).contains(pt)) { Magnifier.hide(); setLosMode(!losMode); return true; }
+    if (zoomButton(PHOTO_BUTTON).contains(pt) && photoFile() != null) { Magnifier.hide(); java.io.File f = photoFile(); if (f.exists()) panel.note(I18n.t("ui.photo.taken", f.getName())); else c.takePhoto(); return true; }
+    if (videoButton() && zoomButton(VIDEO_BUTTON).contains(pt)) { Magnifier.hide(); SwingUtilities.invokeLater(c::videoOfGame); return true; }
+    if (commentButton() && zoomButton(COMMENT_BUTTON).contains(pt)) { Magnifier.hide(); SwingUtilities.invokeLater(GamePanel.comment); return true; }
+    for (int i = 0; i < 3; i++) if (zoomButton(i).contains(pt)) closeUpCancel();
+    for (int i = 0; i < 3; i++) if (zoomButton(i).contains(pt)) {
+      if (i == 2) { userZoom = 1; panX = panY = 0; }
+      else {
+        double old = scale, z = Math.max(1, Math.min(4, userZoom * (i == 0 ? 1.25 : 0.8)));
+        double cx = getWidth() / 2.0, cy = getHeight() / 2.0; Point2D b0 = toBoard(cx, cy);
+        userZoom = z; layoutView(); Point2D s0 = toScreen(b0.getX(), b0.getY()); panX += cx - s0.getX(); panY += cy - s0.getY();
+      }
+      layoutView(); Magnifier.hide(); repaint(); return true;
+    }
+    return false;
+  }
+
+  // ---------------------------------------------------------------- painting
+
+  /** What the open hover card shows (the unit as the board shows it); a card open while the blocks come off is redrawn in
+   *  place (Mark, 25 Nov 2026: "So the card will update in place, once the dice roll? great!"). */
+  String hoverShown;
+  String hoverSig(Game gm, Hex h) {
+    if (gm == null || h == null) return "";
+    Piece u = shownUnitAt(gm, h), l = gm.leaderAt(h);
+    return (u == null ? "-" : u.id + ":" + u.blocks) + "/" + (l == null ? "-" : l.id + (l.gone ? "x" : ""));
+  }
+  void refreshHoverCard() {
+    if (hover == null || hoverShown == null || !Objects.equals(Magnifier.key(), hover)) return;
+    if (!hoverSig(g(), hover).equals(hoverShown)) { hoverShown = null; SwingUtilities.invokeLater(this::showHover); }
+  }
+  /** The film paints the balloons itself, over its own headlines and cards (paintBalloonLayer). */
+  boolean balloonsLater;
+  /** The balloons on the top layer, over everything else on the battlefield (Mark, 25 Nov 2026: "the balloon picture and
+   *  caption needs to be on the top layer - over anything else"): after the board, its cards, aids and child windows. */
+  @Override public void paint(Graphics g0) {
+    super.paint(g0);
+    if (!balloonsLater && g() != null) paintBalloonLayer(g0);
+  }
+  /** The combat balloons with their captions, then the dice on top of them; g0 in this component's own coordinates. */
+  /** A film's popups again, over whatever the film has drawn on the battlefield since (its left column over a zoomed
+   *  battlefield): the close-up vignette, the action's dice and their label, the combat window, forced-retreat and segue legends, the notes and
+   *  the First Strike card. A popup is always on top of what is there already (Mark, 3 Dec 2026: "a popup is placed
+   *  underneath another board element (the commander/side status on the left) - which is strictly not allowed. popups on
+   *  top!!! of what is there already"; core film standard). g0: as the canvas was printed; the caller clips it to what
+   *  it covered. Painting is idempotent at one film time (the dice's landing places and times are kept once set). */
+  public void paintFilmPopups(Graphics g0) {
+    if (g() == null || tilting()) return;
+    if (vignette()) {   // the close-up over the map is a popup too
+      Graphics2D vg = (Graphics2D) g0.create();
+      vg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      camera.paintVignette(vg, this::paintScene); vg.dispose();
+    }
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    g.translate(ox, oy); g.scale(scale, scale);
+    paintForced(g);
+    if (film && !inBalloon) paintSegueLegends(g);
+    if (!balloonOn()) paintCombatWindow(g);
+    g.dispose();
+    Graphics2D sg = (Graphics2D) g0.create();
+    sg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    sg.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    paintFirstStrike(sg);
+    paintNotes(sg);
+    sg.dispose();
+  }
+  public void paintBalloonLayer(Graphics g0) {
+    if (!balloonOn() || vignette()) return;
+    Graphics2D bg = (Graphics2D) g0.create(); paintBalloons(bg); bg.dispose();
+    Graphics2D lg = (Graphics2D) g0.create();   // the escape legends over the balloons, so they can always be read
+    lg.translate(ox, oy); lg.scale(scale, scale); legendsOverBalloons = true;
+    try { paintEscLegends(lg); } finally { legendsOverBalloons = false; lg.dispose(); }
+    Graphics2D dg = (Graphics2D) g0.create();
+    dg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    dg.translate(ox, oy); dg.scale(scale, scale); paintCombatWindow(dg); dg.dispose();
+  }
+  /** A log slip's hexes, marked in the film (Mark, 30 Nov 2026: "the rule seems to have been broken 'off screen' - so make
+   *  sure to pan to the event and highlight it immediately"): [0] where its move began, [1] where the players'
+   *  log has it. Null: none. */
+  Hex[] slipHexes; long slipAt;
+  /** The film goes straight to a log slip: the map zooms in on both its hexes (whatever the close-up option) and marks them. */
+  void slipFocus(Hex from, Hex to) {
+    slipHexes = new Hex[] { from, to }; slipAt = Clock.now();
+    if (tilting() || getWidth() <= 0 || getHeight() <= 0 || from == null || to == null) return;
+    if (balloonOn()) return;
+    if (!camera.active()) { camera.mode = ccue.ui.CloseUpCamera.Mode.ZOOM; camera.crowd = this::crowdIn; }
+    if (camera.mode != ccue.ui.CloseUpCamera.Mode.ZOOM) return;
+    zoomOn(centre(from), centre(to));
+  }
+  /** The slip's marks: a red ring on each hex, pulsing as it comes in, and a dashed red arrow from the rules' hex to the log's. */
+  void paintSlip(Graphics2D g) {
+    if (slipHexes == null) return;
+    double t = Math.max(0, (Clock.now() - slipAt) / 1000.0), a = Math.min(1, t / 0.4);
+    double pulse = 1 + 0.12 * Math.max(0, 1 - t / 2.4) * Math.sin(t * 9);
+    Graphics2D sg = (Graphics2D) g.create();
+    sg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    Color red = new Color(0xc0, 0x14, 0x1a, (int) (235 * a));
+    for (int k = 0; k < 2; k++) {
+      if (slipHexes[k] == null) continue;
+      Point2D c = centre(slipHexes[k]);
+      sg.setColor(new Color(255, 255, 255, (int) (150 * a))); sg.setStroke(new BasicStroke((float) (R * 0.16)));
+      sg.draw(hexPath(c, R * 0.93 * pulse));
+      sg.setColor(red); sg.setStroke(new BasicStroke((float) (R * 0.09)));
+      sg.draw(hexPath(c, R * 0.93 * pulse));
+    }
+    if (slipHexes[0] != null && slipHexes[1] != null) {
+      Point2D p = centre(slipHexes[0]), q = centre(slipHexes[1]);
+      double dx = q.getX() - p.getX(), dy = q.getY() - p.getY(), len = Math.hypot(dx, dy);
+      if (len > 1) {
+        double ux = dx / len, uy = dy / len, s0 = R * 0.55, s1 = len - R * 0.6;
+        sg.setColor(red); sg.setStroke(new BasicStroke((float) (R * 0.07), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10f, new float[] { (float) (R * 0.2), (float) (R * 0.14) }, 0f));
+        sg.draw(new java.awt.geom.Line2D.Double(p.getX() + ux * s0, p.getY() + uy * s0, p.getX() + ux * s1, p.getY() + uy * s1));
+        double hx = p.getX() + ux * (s1 + R * 0.05), hy = p.getY() + uy * (s1 + R * 0.05), w = R * 0.22;
+        Path2D head = new Path2D.Double(); head.moveTo(hx + ux * w, hy + uy * w); head.lineTo(hx - uy * w * 0.8, hy + ux * w * 0.8); head.lineTo(hx + uy * w * 0.8, hy - ux * w * 0.8); head.closePath();
+        sg.setStroke(new BasicStroke(1f)); sg.fill(head);
+      }
+    }
+    sg.dispose();
+  }
+  @Override protected void paintComponent(Graphics g0) {
+    refreshHoverCard();
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+    g.setColor(FRAME); g.fillRect(0, 0, getWidth(), getHeight());
+    if (g() == null) { g.dispose(); return; }
+    trackTurn();
+    layoutView();
+    g.translate(ox, oy); g.scale(scale, scale);
+    if (tilting()) paintTilted(g); else paintFlat(g);
+    g.dispose();
+    if (vignette()) {   // the close-up as a vignette over the map, the dice on top of it (core v0.34.0)
+      Graphics2D vg = (Graphics2D) g0.create();
+      vg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      camera.paintVignette(vg, this::paintScene); vg.dispose();
+      Graphics2D dg = (Graphics2D) g0.create();
+      dg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      dg.translate(ox, oy); dg.scale(scale, scale); paintCombatWindow(dg); dg.dispose();
+    }
+    Graphics2D sg = (Graphics2D) g0.create();   // pinned aids at screen scale, always readable
+    sg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    paintShelf(sg);
+    if (film) paintScope(sg);
+    paintFirstStrike(sg);
+    if (g() != null) for (Side sd : Side.values()) { Map<Character, String> seats = seatsOf(sd); if (!seats.isEmpty()) paintSeatScrolls(sg, sd, seats); }
+    paintAids(sg);
+    paintNotes(sg);
+    if ((manualDrag != null || ruleDrag != null && ruleDragMoved) && manualDragAt != null && g() != null) {   // #32: the piece being dragged, under the pointer
+      Piece p = g().piece(manualDrag != null ? manualDrag : ruleDrag); int r = (int) Math.max(14, 26 * scale);
+      sg.setColor(new Color(255, 215, 90, 150)); sg.fillOval(manualDragAt.x - r, manualDragAt.y - r, 2 * r, 2 * r);
+      sg.setColor(Color.BLACK); sg.setStroke(new BasicStroke(2f)); sg.drawOval(manualDragAt.x - r, manualDragAt.y - r, 2 * r, 2 * r);
+      sg.setFont(new Font("SansSerif", Font.BOLD, 11)); String t = I18n.piece(g(), p); sg.drawString(t, manualDragAt.x - sg.getFontMetrics().stringWidth(t) / 2, manualDragAt.y + r + 13);
+    }
+    rulesStrip = null; if (panel != null && !film && g().anyManual()) paintRulesOff(sg);   // the mode shown: Manual (Rules OFF)
+    if (panel != null && !film && !isPaintingForPrint()) paintZoomButtons(sg);   // not in a photo either   // not on the scenario browser's preview
+    if (panel != null && !film && c.recorder() != null && c.recorder().recording()) paintRec(sg);
+    sg.dispose();
+  }
+
+  /** The battlefield seen from above (g in board units). */
+  void paintFlat(Graphics2D g) {
+    boardLayer.paint(g, -R, -R, boardW() + R, boardH() + R, layerKey(), this::paintBoard);   // drawn once, reused each frame
+    paintHighlights(g);
+    paintCoords(g);
+    paintStates(g);
+    if (ViewOptions.on(Opt.ARROWS)) paintCameFrom(g);
+    paintPieces(g);
+    if (ViewOptions.on(Opt.MOVE_SIGNS)) paintMoveSigns(g);
+    if (film && !inBalloon) paintSegue(g);
+    if (film && !inBalloon) paintSlip(g);
+    emitDust(); if (figures()) paintDust(g);   // on the map in the figures view; in the blocks view only in the close-up's pictures
+    paintLosses(g);
+    paintLabels(g);
+    paintSiege(g);
+    paintForced(g);
+    if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
+    for (CombatAnim a : anims) a.paint(g, R);
+    if (film && !inBalloon) paintSegueLegends(g);
+    if (!vignette() && !balloonOn()) paintCombatWindow(g);
+    if (panel != null && !film) { landing.update(g()); landing.paint(g, g()); }
+    if (panel != null && !film) paintLosThreads(g);
+  }
+
+  // ---------------------------------------------------------------- the tilted battlefield (core v0.47.0 TiltView)
+
+  /** The tilted view's camera and board pictures. */
+  final TiltView tilt = new TiltView();
+  /** Drawing tilted now: the option is on, in a game window (never the scenario browser's preview, a setup sheet, a film
+   *  or a close-up's picture). */
+  boolean tilting() { return g() != null && (tiltPreview || panel != null && !film && !inVignette && !inBalloon && ViewOptions.on(Opt.TILT)); }
+  /** A scenario browser preview drawn tilted (its own choice, whatever the battlefield's setting; Mark, 25 Nov 2026, as CCN UE). */
+  boolean tiltPreview;
+  /** A shape in board units as it lies on this canvas (projected onto the tilted board when tilted). */
+  java.awt.Shape onScreen(java.awt.Shape s) {
+    if (!tilting()) { java.awt.geom.AffineTransform t = new java.awt.geom.AffineTransform(); t.translate(ox, oy); t.scale(scale, scale); return t.createTransformedShape(s); }
+    java.awt.geom.Path2D.Double p = new java.awt.geom.Path2D.Double(); double[] c = new double[6];
+    for (java.awt.geom.PathIterator it = s.getPathIterator(null, 0.4); !it.isDone(); it.next()) {
+      int k = it.currentSegment(c);
+      if (k == java.awt.geom.PathIterator.SEG_CLOSE) { p.closePath(); continue; }
+      Point2D q = toScreen(c[0], c[1]);
+      if (k == java.awt.geom.PathIterator.SEG_MOVETO) p.moveTo(q.getX(), q.getY()); else p.lineTo(q.getX(), q.getY());
+    }
+    return p;
+  }
+  /** Graphics in board units over this canvas's picture (g in its pixels): lying on the tilted board when tilted. */
+  public Graphics2D boardGraphics(Graphics2D g) {
+    Graphics2D g2 = (Graphics2D) g.create(); g2.translate(ox, oy); g2.scale(scale, scale);
+    if (!tilting()) return g2;
+    tiltSetup(); return new ccue.ui.ProjectingGraphics(g2, tilt, ccue.ui.ProjectingGraphics.Mode.PLANE);
+  }
+  /** The width and height that the view fits to the window: the board's, or the tilted board's. */
+  double viewW() { if (!tilting()) return boardW(); tiltSetup(); return tilt.width(); }
+  double viewH() { if (!tilting()) return boardH(); tiltSetup(); return tilt.height(); }
+  void tiltSetup() { tilt.setup(boardW(), boardH(), R * 1.3, R); }
+  /** A point on this canvas, in board units (on the board's plane when tilted). */
+  Point2D toBoard(double sx, double sy) {
+    double x = (sx - ox) / scale, y = (sy - oy) / scale;
+    if (!tilting()) return new Point2D.Double(x, y);
+    tiltSetup(); return tilt.toBoard(x, y);
+  }
+  /** A point in board units, on this canvas. */
+  Point2D toScreen(double bx, double by) {
+    if (tilting()) { tiltSetup(); Point2D t = tilt.toTilt(bx, by); bx = t.getX(); by = t.getY(); }
+    return new Point2D.Double(ox + bx * scale, oy + by * scale);
+  }
+  /** How many screen pixels one board unit is at this board point (R * this is a hex's radius there). */
+  double scaleAt(Point2D b) { if (!tilting()) return scale; tiltSetup(); return scale * tilt.scaleAt(b.getX(), b.getY()); }
+  /** A click, in board units, on the upright pieces drawn at board point a (the inverse of what paintPieces draws). */
+  Point2D toBoardUpright(double sx, double sy, Point2D a) {
+    if (!tilting()) return toBoard(sx, sy);
+    tiltSetup(); return tilt.toBoardUpright((sx - ox) / scale, (sy - oy) / scale, a);
+  }
+  /** A screen point is on this box (board units), as drawn: lying on the board when flat, standing up at its centre when
+   *  tilted (the combat window, the cards landed on the battlefield, the leader's die: ProjectingGraphics.Mode.UPRIGHT). */
+  boolean hitsUpright(Rectangle2D r, double sx, double sy) {
+    if (r == null) return false;
+    return r.contains(toBoardUpright(sx, sy, new Point2D.Double(r.getCenterX(), r.getCenterY())));
+  }
+  /** The part of the battlefield seen in this screen box, in board units (tilted: the box round it). */
+  Rectangle2D visibleBoard(double sx0, double sy0, double sx1, double sy1) {
+    double x0 = Double.MAX_VALUE, y0 = Double.MAX_VALUE, x1 = -Double.MAX_VALUE, y1 = -Double.MAX_VALUE;
+    for (double[] c : new double[][] { { sx0, sy0 }, { sx1, sy0 }, { sx1, sy1 }, { sx0, sy1 } }) {
+      Point2D b = toBoard(c[0], c[1]);
+      x0 = Math.min(x0, b.getX()); y0 = Math.min(y0, b.getY()); x1 = Math.max(x1, b.getX()); y1 = Math.max(y1, b.getY());
+    }
+    if (tilting() && toScreen(boardW() / 2, 0).getY() >= sy0) y0 = Math.min(y0, 0);   // the far edge in view: the screen's top lies beyond it
+    x0 = Math.max(x0, -R); y0 = Math.max(y0, -R); x1 = Math.min(x1, boardW() + R); y1 = Math.min(y1, boardH() + R);
+    return new Rectangle2D.Double(x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0));
+  }
+  /**
+   * The battlefield tilted (Mark, 25 Nov 2026, as CCN UE 0.1.250): g is in tilt units. The board picture comes warped
+   * from TiltView; what lies on the board is drawn through a PLANE ProjectingGraphics; the pieces stand up (paintPieces,
+   * each hex upright at its own place and size); what is held up to the player (signs, dice, the combat window, the cards
+   * landed, animations) is drawn UPRIGHT.
+   */
+  void paintTilted(Graphics2D g) {
+    tiltSetup();
+    Rectangle2D view = new Rectangle2D.Double(-ox / scale, -oy / scale, getWidth() / scale, getHeight() / scale);
+    tilt.paintBoard(g, layerKey(), this::paintBoard, -R, -R, boardW() + R, boardH() + R, view, this::repaint);
+    ProjectingGraphics pg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
+    try {
+      paintHighlights(pg);
+      paintCoords(pg);
+      paintStates(pg);
+      if (ViewOptions.on(Opt.ARROWS)) paintCameFrom(pg);
+      paintLabels(pg);
+      paintSiege(pg);
+      paintLosThreads(pg);
+    } finally { pg.dispose(); }
+    paintPieces(g);   // each hex upright (see paintPieces)
+    ProjectingGraphics ug = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.UPRIGHT);
+    try {
+      if (ViewOptions.on(Opt.MOVE_SIGNS)) paintMoveSigns(ug);
+      emitDust(); if (figures()) paintDust(ug);
+      paintLosses(ug);
+      if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(ug);
+      for (CombatAnim a : anims) a.paint(ug, R);
+      paintCombatWindow(ug);
+      landing.update(g()); landing.paint(ug, g());
+    } finally { ug.dispose(); }
+  }
+
+  void trackTurn() {
+    Game gm = g();
+    boolean other = gm != gameSeen, started = keyBeforeStart && gm.historySize() > 0;
+    if (other || started) {
+      List<String> h = gm.historySize() > 0 ? gm.encodedHistory() : Collections.emptyList();
+      String k = gm.scenario.code + "|" + gm.scenario.name + "|" + (h.isEmpty() ? "" : h.get(0));
+      if (other && !k.equals(gameKey)) turnSeen = Integer.MIN_VALUE;   // another game: afresh (the same game rebuilt keeps them)
+      gameSeen = gm; gameKey = k; keyBeforeStart = h.isEmpty();
+    }
+    if (gm.turn() != turnSeen) {
+      turnSeen = gm.turn(); turnStart.clear();
+      for (Piece p : gm.pieces()) if (!p.gone && p.hex != null) turnStart.put(p.id, p.hex);
+      selected = null;
+    }
+  }
+
+  Color sideColor(Side s) {
+    Game gm = g();
+    if (gm == null) return s == Side.BOTTOM ? new Color(0x77777a) : new Color(0x7a4f33);
+    return colour(gm.scenario.colour.get(s));
+  }
+
+  /** The players in this side's seats at the table, by seat letter (O the army or its Overall Commander, L C R F). */
+  Map<Character, String> seatsOf(Side sd) {
+    Map<Character, String> m = new LinkedHashMap<>();
+    // a film names the players too, from the log's seat record (Mark, 27 Nov 2026: "players can't tell who is who")
+    Map<String, String> holders = film ? GameFilm.SEATS : c == null ? Collections.<String, String>emptyMap() : c.seatHolders();
+    String base = sd == Side.TOP ? ScenarioBrowser.TOP : ScenarioBrowser.BOTTOM;
+    for (Map.Entry<String, String> e : holders.entrySet()) if (base.equals(ScenarioBrowser.baseOf(e.getKey()))) m.put(ScenarioBrowser.seatOf(e.getKey()), e.getValue());
+    return m;
+  }
+  /** A player's own colour: their side's, varied by seat (PlayerColours; Mark, 21 Nov 2026). */
+  Color seatColour(Side sd, char pos) { return PlayerColours.of(sideColor(sd), Math.max(0, ScenarioBrowser.SEAT_POS.indexOf(pos))); }
+  /** The side's band with its players' names in scrolls (Mark, 21 Nov 2026), at screen size so they read at any zoom: a
+   *  Field General's over the middle of their section, the army's or Overall Commander's at the band's far end (the army's
+   *  name at the near end). Screen coordinates. */
+  void paintSeatScrolls(Graphics2D sg, Side sd, Map<Character, String> seats) {
+    boolean top = (sd == Side.TOP) != flipped;
+    double by = top ? 0 : boardH() - BAND, cy = toScreen(0, by + BAND / 2).getY(), h = 20;
+    if (top && cy - h / 2 < 2) cy = h / 2 + 2;
+    double left = toScreen(0, by + BAND / 2).getX(), right = Math.min(toScreen(boardW(), by + BAND / 2).getX(), zoomButton(0).x - 6);
+    // no army name: the top bar already names each army and its commander (Mark, 23 Nov 2026); the army's or Overall
+    // Commander's scroll first, at the band's near end
+    double armyEnd = Math.max(left, 0) + 8;
+    String cic = seats.get('O');
+    if (cic != null) { double w = NameScroll.width(sg, cic, h, 160); NameScroll.paint(sg, cic, seatColour(sd, 'O'), armyEnd + w / 2, cy, h, 160); armyEnd += w + 10; }
+    for (Map.Entry<Character, String> e : seats.entrySet()) {
+      char p = e.getKey(); Color col = seatColour(sd, p);
+      if (p == 'O') continue;
+      for (Flank f : p == 'F' ? new Flank[] { Flank.LEFT, Flank.RIGHT } : new Flank[] { Flank.values()["LCR".indexOf(p)] }) {
+        double[] r = sectionRange(sectionFor(f, sd), by + BAND / 2);
+        double cx = (r[0] + r[1]) / 2, w = Math.min(220, Math.max(70, (r[1] - r[0]) * 0.8));
+        if (cx - w / 2 < armyEnd) cx = armyEnd + w / 2;
+        if (cx + w / 2 > right) cx = right - w / 2;
+        NameScroll.paint(sg, e.getValue(), col, cx, cy, h, w);
+      }
+    }
+  }
+
+  /** The board as {@link #paintBoard} draws it, kept as a picture between frames (Mark, 24 Nov 2026: the biggest win). */
+  final BoardLayer boardLayer = new BoardLayer();
+  /** Everything {@link #paintBoard} reads that can change: the picture is redrawn when this does. */
+  Object layerKey() {
+    Game gm = g(); Board b = gm.board;
+    long sig = 1;
+    for (Hex h : b.allHexes())
+      sig = sig * 31 + (b.terrain(h).ordinal() << 4 | (gm.captured(h) ? 1 : 0) | (gm.dug(h) ? 2 : 0) | (gm.wall(h) ? 4 : 0) | (b.hasRamparts(h) ? 8 : 0));
+    return Arrays.asList(gm, b, gm.scenario, sig, flipped, boardArt(), gm.option("HEDGES"), boardW(), boardH(),
+        sideColor(Side.TOP).getRGB(), sideColor(Side.BOTTOM).getRGB(), I18n.side(gm, Side.TOP), I18n.side(gm, Side.BOTTOM));
+  }
+  void paintBoard(Graphics2D g) {
+    Game gm = g(); Board b = gm.board;
+    if (b.sideways()) {   // ML03-ML05: the baselines are the side edges; each band names both armies at their own ends
+      for (int i = 0; i < 2; i++) {
+        double y = i == 0 ? 0 : boardH() - BAND;
+        g.setColor(new Color(0x3a3a3a)); g.fill(new Rectangle2D.Double(0, y, boardW(), BAND));
+        g.setFont(new Font("Serif", Font.BOLD, 19)); FontMetrics fm = g.getFontMetrics();
+        for (Side sd : Side.values()) {
+          boolean left = (b.edge(sd) == 'W') != flipped;
+          String name = left ? "\u25C0 " + I18n.side(gm, sd).toUpperCase(Locale.ROOT) : I18n.side(gm, sd).toUpperCase(Locale.ROOT) + " \u25B6";
+          double w = fm.stringWidth(name) + 20, x = left ? 8 : boardW() - 8 - w;
+          g.setColor(sideColor(sd)); g.fill(new RoundRectangle2D.Double(x, y + 4, w, BAND - 8, 10, 10));
+          g.setColor(new Color(255, 255, 255, 235)); g.drawString(name, (float) (x + 10), (float) (y + BAND / 2 + 7));
+        }
+      }
+    } else
+    for (Side sd : Side.values()) {   // side bands, named for the army whose baseline they border
+      boolean top = (sd == Side.TOP) != flipped;
+      double y = top ? 0 : boardH() - BAND;
+      g.setColor(sideColor(sd)); g.fill(new Rectangle2D.Double(0, y, boardW(), BAND));
+      // the band only marks the army's baseline in its colour: the top bar names the army and its commander, so the band
+      // does not repeat it (Mark, 23 Nov 2026: "naming its CIC when the HUD already does that"); the players' scrolls
+      // are drawn along it at screen size (paintSeatScrolls)
+    }
+    BufferedImage art = boardArt();
+    if (art != null) {
+      AffineTransform at = new AffineTransform();
+      if (flipped) { at.translate(boardW(), boardH() - BAND); at.rotate(Math.PI); } else at.translate(0, BAND);
+      at.scale(artW() * S / art.getWidth(), artH() * S / art.getHeight());
+      g.drawImage(art, at, null);
+    } else {
+      g.setColor(new Color(0xd8c48a)); g.fill(new Rectangle2D.Double(0, BAND, boardW(), artH() * S));
+      g.setColor(new Color(0x8a7a50)); g.setStroke(new BasicStroke(1.5f));
+      for (Hex h : b.allHexes()) g.draw(hexPath(centre(h), R));
+    }
+    Scenario sc = gm.scenario;
+    for (Hex h : b.allHexes()) {
+      Terrain t = b.terrain(h);
+      String[] rt = sc.riverTiles.get(h);
+      if (rt != null) tile(g, h, rt[0] + ".png", Integer.parseInt(rt[1]));
+      else if (t == Terrain.WATER) tile(g, h, "water.png", 0);
+      boolean taken = gm.captured(h);   // X41: a captured hex loses its drawn look (the camp flips to a hill)
+      String base = tileFor(gm.dug(h) ? Terrain.CAMP : taken ? t : sc.lookAs.getOrDefault(h, t));   // X68: works dug in
+      if (base != null) tile(g, h, base, 0);
+      if (t == Terrain.BRIDGE) tile(g, h, "bridge01-trasp.png", rt == null ? 0 : Integer.parseInt(rt[1]));
+      String[] ot = sc.tiles.get(h);
+      if (ot != null && !(taken && sc.lookAs.containsKey(h) && !ot[0].startsWith("rampart")) && (!ot[0].startsWith("rampart") || b.hasRamparts(h) || gm.wall(h) || (sc.lookAs.containsKey(h) && !taken))) tile(g, h, ot[0] + ".png", Integer.parseInt(ot[1]));   // a torn-down rampart is gone (223)
+      else if (b.hasRamparts(h)) paintRampartSides(g, h);
+    }
+    if (gm.option("HEDGES")) for (List<Hex> e : sc.hedgeList) paintHedge(g, e.get(0), e.get(1));   // X29: the hedges (optional rule)
+  }
+  /** Siege markers (GC04): the siege towers, damage to the wall, units in testudo and with hot oil, as small tags. */
+  void paintSiege(Graphics2D g) {
+    Game gm = g();
+    for (Piece p : gm.pieces()) if (!p.gone && p.hex != null && gm.onFire(p)) siegeTag(g, p.hex, I18n.t("ui.board.onFire"), new Color(0xc0461a), 0.42);   // BS09: an engine set on fire
+    if (gm.scenario.siegeSide == null) return;
+    for (Hex h : gm.board.allHexes()) {
+      if (gm.tower(h)) siegeTag(g, h, I18n.t("ui.board.tower"), new Color(0x6b4a24), -0.78);
+      int dmg = gm.wallDamage(h);
+      if (dmg > 0) siegeTag(g, h, I18n.t("ui.board.wallDamage", dmg), new Color(0xa02818), 0.62);
+    }
+    for (Piece p : gm.pieces()) {
+      if (p.gone || p.hex == null || p.isLeader()) continue;
+      if (p.testudo) siegeTag(g, p.hex, I18n.t("ui.board.testudo"), new Color(0x8a1c1c), 0.42);
+      if (p.oil) siegeTag(g, p.hex, I18n.t("ui.board.oil"), new Color(0x2f6b2a), 0.42);
+    }
+  }
+  private void siegeTag(Graphics2D g, Hex h, String t, Color c, double dy) {
+    Point2D p = centre(h);
+    g.setFont(new Font("SansSerif", Font.BOLD, 13)); FontMetrics fm = g.getFontMetrics();
+    int w = fm.stringWidth(t) + 10, hh = fm.getHeight() + 2;
+    int x = (int) Math.round(p.getX() - w / 2.0), y = (int) Math.round(p.getY() + R * dy - hh / 2.0);
+    g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 225)); g.fillRoundRect(x, y, w, hh, 8, 8);
+    g.setColor(new Color(255, 255, 255, 240)); g.drawString(t, x + 5, y + 1 + fm.getAscent());
+  }
+  /** A terrain tile (130 × 150, pointy-topped) on a hex, turned k × 60° clockwise (half a turn more on a turned board). */
+  void tile(Graphics2D g, Hex h, String file, int k) {
+    BufferedImage im = Art.get(file);
+    if (im == null) im = Art.get(file.replace('_', ' '));   // scenario names carry '_' for spaces ("Rampart_Inner")
+    if (im == null) return;
+    Point2D p = centre(h);
+    Graphics2D g2 = (Graphics2D) g.create();
+    int rot = Math.floorMod(k + (flipped ? 3 : 0), 6);
+    if (rot != 0) g2.rotate(rot * Math.PI / 3, p.getX(), p.getY());
+    double w = SQ3 * R * 1.005, hh = 2 * R * 1.005;   // the art's hex is a hair smaller than the board's
+    if (im.getWidth() != 130) { w = im.getWidth() * S; hh = im.getHeight() * S; }   // laager, baggage: a block on the hex
+    g2.drawImage(im, (int) Math.round(p.getX() - w / 2), (int) Math.round(p.getY() - hh / 2), (int) Math.round(w), (int) Math.round(hh), null);
+    g2.dispose();
+  }
+  static String tileFor(Terrain t) {
+    switch (t) {
+      case HILL: return "hill.png"; case FOREST: case PALM: return "woods.png"; case BROKEN: return "broken ground.png"; case MARSH: return "marsh.png";   // X06: palms drawn as trees (no palm art)
+      case CAMP: return "camp.png"; case BUILDINGS: return "buildings.png"; case LAAGER: return "laager.png"; case BAGGAGE: return "baggage.png";
+      default: return null;
+    }
+  }
+  /** Ramparts without a tile of their own: an earth bank along each fortified hexside. */
+  void paintRampartSides(Graphics2D g, Hex h) {
+    Board b = g().board; Point2D p = centre(h);
+    for (Hex n : b.ramparts(h)) {
+      Point2D q = centre(n);
+      double a = Math.atan2(q.getY() - p.getY(), q.getX() - p.getX()), rr = R - 8;
+      Point2D c1 = new Point2D.Double(p.getX() + rr * Math.cos(a - Math.PI / 6), p.getY() + rr * Math.sin(a - Math.PI / 6));
+      Point2D c2 = new Point2D.Double(p.getX() + rr * Math.cos(a + Math.PI / 6), p.getY() + rr * Math.sin(a + Math.PI / 6));
+      g.setStroke(new BasicStroke(10f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(new Color(110, 60, 30, 230)); g.draw(new Line2D.Double(c1, c2));
+      g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(new Color(176, 120, 70)); g.draw(new Line2D.Double(c1, c2));
+    }
+  }
+
+  /** X29: a hedge along the hexside between two hexes, a row of dark green bushes. */
+  void paintHedge(Graphics2D g, Hex a, Hex b) {
+    Point2D p = centre(a), q = centre(b);
+    double ang = Math.atan2(q.getY() - p.getY(), q.getX() - p.getX()), rr = Math.hypot(q.getX() - p.getX(), q.getY() - p.getY()) / 2;
+    double mx = (p.getX() + q.getX()) / 2, my = (p.getY() + q.getY()) / 2, half = rr / Math.sqrt(3) * 0.95;
+    double ux = -Math.sin(ang) * half, uy = Math.cos(ang) * half;
+    g.setStroke(new BasicStroke(12f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.setColor(new Color(30, 70, 25, 235)); g.draw(new Line2D.Double(mx - ux, my - uy, mx + ux, my + uy));
+    g.setColor(new Color(70, 125, 50));
+    for (int i = 0; i <= 4; i++) { double t = -1 + i * 0.5; double cx = mx + ux * t, cy = my + uy * t; g.fill(new java.awt.geom.Ellipse2D.Double(cx - 5, cy - 5, 10, 10)); }
+  }
+  /** Place names, drawn above the pieces along the hex's lower edge. */
+  /** Hex coordinates (Display option; A1 the bottom left hex): small, at the top of each hex, under the pieces. The log
+   *  always shows them. */
+  void paintCoords(Graphics2D g) {
+    if (!ViewOptions.on(Opt.HEX_COORDS)) return;
+    Game gm = g();
+    g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 17)); FontMetrics fm = g.getFontMetrics();
+    for (Hex h : gm.board.allHexes()) {
+      String t = gm.board.coord(h); Point2D c = centre(h);
+      float x = (float) (c.getX() - fm.stringWidth(t) / 2.0), y = (float) (c.getY() - R * 0.62);
+      g.setColor(new Color(255, 255, 255, 170)); g.drawString(t, x + 1, y + 1);
+      g.setColor(new Color(40, 30, 10, 200)); g.drawString(t, x, y);
+    }
+  }
+  void paintLabels(Graphics2D g) {
+    if (!ViewOptions.on(Opt.PLACE_LABELS) && g().historySize() > 0) return;   // every place name before the start; Hide: none once it has begun
+    Game gm = g(); Board b = gm.board;
+    // place names scale with the hexes, so they read in a film frame and on a small table (Mark, 27 Nov 2026: "the
+    // locations in this video - can you read them"; 14 px on a 150 px hex was too small once the board is scaled down)
+    g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, (int) Math.round(R * PLACE_FONT))); g.setColor(new Color(0x2a1d0a));
+    FontMetrics fm = g.getFontMetrics();
+    List<Shape> rivers = new ArrayList<>();   // the river names' boxes, so the other names keep clear of them
+    for (Hex h : b.allHexes()) {
+      String l = b.label(h); if (l == null || l.isEmpty()) continue;
+      double[] along = riverLine(b, h); if (along == null) continue;
+      String t = I18n.text().scenarioText(gm, "label." + h, l);
+      double half = fm.stringWidth(t) / 2.0 + 4, base = (fm.getAscent() - fm.getDescent()) / 2.0;
+      rivers.add(labelBox(along[0], along[1], along[2], half + R * 0.5, base - fm.getAscent() - R * 0.7, base + fm.getDescent() + R * 0.7));
+    }
+    for (Hex h : b.allHexes()) {
+      String l = b.label(h); if (l == null || l.isEmpty()) continue;
+      String t = I18n.text().scenarioText(gm, "label." + h, l);
+      double[] along = riverLine(b, h);
+      double half = fm.stringWidth(t) / 2.0 + 4, x, y, ang, base;
+      if (along != null) {   // a river's name runs along the river (Mark, 27 Nov 2026: "the river name should ideally be along the river too. not on the land beside it")
+        x = along[0]; y = along[1]; ang = along[2]; base = (fm.getAscent() - fm.getDescent()) / 2.0;
+      } else {
+        Point2D p = centre(h); x = p.getX(); y = p.getY() + R * 0.92; ang = 0; base = 0;   // kept on the board: never cut at its edge (core: wrap, never truncate)
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (Hex e : b.allHexes()) { double ex = centre(e).getX(); lo = Math.min(lo, ex - R * SQ3 / 2); hi = Math.max(hi, ex + R * SQ3 / 2); }
+        if (hi - lo > 2 * half) x = Math.max(lo + half, Math.min(hi - half, x));
+        Shape mine = labelBox(x, y, 0, half, -fm.getAscent(), fm.getDescent());
+        for (Shape r : rivers) if (r.intersects(mine.getBounds2D())) { y = p.getY() - R * 0.92 + fm.getAscent(); break; }   // clear of a river's name: above the hex instead (Mark, 27 Nov 2026: "the river and sea names are too close")
+      }
+      java.awt.geom.AffineTransform was = g.getTransform(); java.awt.Composite c0 = g.getComposite();
+      g.translate(x, y); g.rotate(ang);
+      // a name under figures fades, so the figures read through it (Mark, 27 Nov 2026: "fade these legends when overlaid with figures")
+      if (underFigures(gm, x, y, ang, half, base - fm.getAscent(), base + fm.getDescent())) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, LABEL_UNDER));
+      if (along != null && RIVER_WHITE) { Color c = g.getColor(); g.setColor(Color.WHITE); drawCentred(g, t, 0, base, RIVER_HALO); g.setColor(c); }
+      else drawCentred(g, t, 0, base, 3);
+      g.setComposite(c0); g.setTransform(was);
+    }
+  }
+  /** A river's name is plain white on the water (Mark, 27 Nov 2026, of dark ink, white, and white with a dark edge: "B for sure"). */
+  static final boolean RIVER_WHITE = true;
+  static final int RIVER_HALO = 0;
+  static Shape labelBox(double x, double y, double ang, double half, double top, double bottom) {
+    java.awt.geom.AffineTransform t = new java.awt.geom.AffineTransform(); t.translate(x, y); t.rotate(ang);
+    return t.createTransformedShape(new java.awt.geom.Rectangle2D.Double(-half, top, 2 * half, bottom - top));
+  }
+  /** How strongly a place name shows where figures stand on it. */
+  static final float LABEL_UNDER = 0.3f;
+  /** Whether a place name's box (centred on x, y, turned by ang, from top to bottom about its baseline) overlaps a unit or
+   *  leader's figures (a square of 1.2 R about the hex centre). */
+  boolean underFigures(Game gm, double x, double y, double ang, double half, double top, double bottom) {
+    java.awt.geom.AffineTransform t = new java.awt.geom.AffineTransform(); t.translate(x, y); t.rotate(ang);
+    Shape box = t.createTransformedShape(new java.awt.geom.Rectangle2D.Double(-half, top, 2 * half, bottom - top));
+    for (Hex h : gm.board.allHexes()) {
+      if (gm.unitAt(h) == null && gm.leaderAt(h) == null) continue;
+      Point2D c = centre(h);
+      if (box.intersects(c.getX() - R * 0.6, c.getY() - R * 0.6, R * 1.2, R * 1.2)) return true;
+    }
+    return false;
+  }
+  /** Place names' size, a share of the hex radius (27 px at R 75). */
+  static final double PLACE_FONT = 0.36;
+  /** A label on a river hex: {x, y, angle} to write it along the river through that hex (the line through the river
+   *  hexes within two steps of it, along the river), else null. Upright: the angle stays within a quarter turn. */
+  double[] riverLine(Board b, Hex h) {
+    if (!river(b.terrain(h))) return null;
+    List<Hex> run = new ArrayList<>(); run.add(h);
+    List<Hex> edge = new ArrayList<>(run);
+    for (int step = 0; step < 2; step++) {
+      List<Hex> next = new ArrayList<>();
+      for (Hex e : edge) for (Hex n : b.neighbours(e)) if (river(b.terrain(n)) && !run.contains(n)) { run.add(n); next.add(n); }
+      edge = next;
+    }
+    Point2D c = centre(h); double ang = 0;
+    if (run.size() > 1) {   // the run's main axis (principal component of the hex centres)
+      double mx = 0, my = 0; for (Hex x : run) { Point2D p = centre(x); mx += p.getX(); my += p.getY(); }
+      mx /= run.size(); my /= run.size();
+      double sxx = 0, syy = 0, sxy = 0;
+      for (Hex x : run) { Point2D p = centre(x); double dx = p.getX() - mx, dy = p.getY() - my; sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }
+      ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
+      if (ang > Math.PI / 2) ang -= Math.PI; else if (ang <= -Math.PI / 2) ang += Math.PI;
+    }
+    return new double[] { c.getX(), c.getY(), ang };
+  }
+  static boolean river(Board.Terrain t) { return t == Board.Terrain.RIVER || t == Board.Terrain.FORDABLE_RIVER; }
+
+  void paintHighlights(Graphics2D g) {
+    List<Hex> tour = panel == null ? Collections.emptyList() : panel.tourHexes();
+    if (!tour.isEmpty()) {
+      for (Hex h : tour) {
+        Path2D hp = hexPath(centre(h), R - 3);
+        ccue.ui.TourHighlight.light(g, hp);   // medium blue (core v0.39.5: tour and tutorial highlights; Mark, 22 Nov 2026)
+      }
+      return;
+    }
+    if (panel != null) for (Hex h : panel.lessonHexes()) {   // a lesson step's light, under the play's own highlights
+      Path2D hp = hexPath(centre(h), R - 3);
+      ccue.ui.TourHighlight.light(g, hp);
+    }
+    Decision d = g().decision(); if (d == null) return;
+    boolean mine = c.canActOn(d) && !holdPrompt(d);   // nothing offered before the dice it follows have been shown
+    retreatLabels.clear();
+    Color col = null;
+    List<Hex> hs = new ArrayList<>();
+    if ((d.kind == Kind.MOVE) && selected != null && mine) { hs.addAll(g().destinations(g().piece(selected)).keySet()); col = new Color(80, 200, 90, 110); }
+    else if (d.kind == Kind.COMBAT && selected != null && mine) { hs.addAll(g().targets(g().piece(selected))); col = new Color(230, 60, 40, 120); }
+    else if (d.kind == Kind.SOLO_FIRST_STRIKE && selected != null && mine) { hs.addAll(soloFsTargets(g(), g().piece(selected))); col = new Color(230, 60, 40, 120); }
+    else if (d.kind == Kind.RETREAT && mine && !retreatEnds().isEmpty()) {   // retreats in one go: every hex the retreat can end on
+      Map<Hex, List<Hex>> ends = retreatEnds();
+      hs.addAll(ends.keySet()); col = new Color(255, 160, 40, 150);
+      Piece rp = g().piece(d.subject);
+      if (rp != null && rp.hex != null) for (Hex h : ends.keySet()) retreatLabels.put(h, I18n.t("ui.board.retreatHexes", Board.distance(rp.hex, h)));
+      Color step = new Color(255, 160, 40, 200);
+      for (Hex h : d.hexes) if (!ends.containsKey(h)) { g.setColor(step); g.setStroke(new BasicStroke(2.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 8, 6 }, 0)); g.draw(hexPath(centre(h), R - 6)); }
+      List<Hex> way = hover == null ? null : ends.get(hover);
+      Piece ru = g().piece(d.subject);
+      if (way != null && ru.hex != null) {   // pointing at an end hex: the way there
+        Path2D line = new Path2D.Double(); Point2D p0 = centre(ru.hex); line.moveTo(p0.getX(), p0.getY());
+        for (Hex w : way) { Point2D q = centre(w); line.lineTo(q.getX(), q.getY()); }
+        if (!way.get(way.size() - 1).equals(hover)) { Point2D q = centre(hover); line.lineTo(q.getX(), q.getY()); }
+        g.setColor(new Color(120, 60, 0, 200)); g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 2, 10 }, 0)); g.draw(line);
+      }
+    }
+    else if (d.kind == Kind.IGNORE_FLAGS && mine) {   // flags on the board: where each answer would retreat to, and the unit to hold
+      Map<Hex, Object[]> ends = flagEnds();
+      Piece fu = g().piece(d.subject);
+      for (Map.Entry<Hex, Object[]> e : ends.entrySet()) if (fu == null || !e.getKey().equals(fu.hex)) hs.add(e.getKey());
+      col = new Color(255, 160, 40, 150);
+      if (fu != null && fu.hex != null && ends.containsKey(fu.hex)) {   // Stay: the unit's own hex, dashed green
+        g.setColor(new Color(60, 170, 70, 230)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 9, 6 }, 0)); g.draw(hexPath(centre(fu.hex), R - 9));
+      }
+      for (Map.Entry<Hex, Object[]> e : ends.entrySet()) {   // each lit hex says what it is: Stay, or how far
+        boolean st = fu != null && e.getKey().equals(fu.hex);
+        retreatLabels.put(e.getKey(), st ? I18n.t("ui.board.stay") : I18n.t("ui.board.retreatHexes", fu == null || fu.hex == null ? 0 : Board.distance(fu.hex, e.getKey())));
+      }
+      Object[] end = hover == null ? null : ends.get(hover);
+      if (end != null && fu != null && fu.hex != null) {
+        @SuppressWarnings("unchecked") List<Hex> way = (List<Hex>) end[1];
+        Path2D line = new Path2D.Double(); Point2D p0 = centre(fu.hex); line.moveTo(p0.getX(), p0.getY());
+        for (Hex w : way) { Point2D q = centre(w); line.lineTo(q.getX(), q.getY()); }
+        if (way.isEmpty() || !way.get(way.size() - 1).equals(hover)) { Point2D q = centre(hover); line.lineTo(q.getX(), q.getY()); }
+        g.setColor(new Color(120, 60, 0, 200)); g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 2, 10 }, 0)); g.draw(line);
+      }
+    }
+    else if (!d.hexes.isEmpty() && mine) {
+      hs.addAll(d.hexes);
+      col = d.kind == Kind.RETREAT || d.kind == Kind.EVADE || d.kind == Kind.LEADER_RETREAT ? new Color(255, 160, 40, 130) : d.kind == Kind.BONUS_ATTACK ? new Color(230, 60, 40, 120) : new Color(80, 200, 90, 110);
+    }
+    Set<Hex> marked = Tour.objectiveHexes(g().scenario);
+    if (col != null) for (Hex h : hs) {
+      Path2D hp = hexPath(centre(h), R - 3);
+      if (marked.contains(h)) { ccue.ui.MarkerContrast.ring(g, hp, col, 5f); continue; }   // core "Markers stand off highlights": the objective's middle keeps the board's own colour
+      g.setColor(col); g.fill(hp);
+      g.setColor(col.darker()); g.setStroke(new BasicStroke(3f)); g.draw(hp);
+    }
+    if (d.subject > 0) {   // the unit the decision is about (the retreating unit, the defender…)
+      Piece s = g().piece(d.subject);
+      if (s.hex != null) { g.setColor(new Color(255, 230, 90, 220)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 10, 6 }, 0)); g.draw(hexPath(centre(s.hex), R - 5)); }
+    }
+    if (hover != null) { g.setColor(new Color(255, 255, 255, 120)); g.setStroke(new BasicStroke(3f)); g.draw(hexPath(centre(hover), R - 2)); }
+  }
+
+  /** Movement signs (core standards, MoveSigns; Mark, 20 Nov 2026): while a picked unit's reachable hexes show, each
+   *  carries at its upper right a Stop sign where the terrain stops its movement and a No Battle sign where it could not
+   *  battle after moving there, as its move would work it out (nothing changed). */
+  void paintMoveSigns(Graphics2D g) {
+    Decision d = g().decision();
+    if (d == null || d.kind != Kind.MOVE || selected == null || !c.canActOn(d) || (panel != null && !panel.tourHexes().isEmpty())) return;
+    Piece p = g().piece(selected);
+    for (Map.Entry<Hex, Integer> e : g().destinations(p).entrySet()) {
+      if (e.getValue() == 0) continue;
+      boolean[] s = g().moveSigns(p, e.getKey(), e.getValue());
+      if (!s[0] && !s[1]) continue;
+      Point2D ct = centre(e.getKey());
+      ccue.ui.MoveSigns.paint(g, ct.getX(), ct.getY(), R, s[0], s[1]);
+    }
+  }
+
+  /** Where a unit came from (standards, Mark 9 Nov 2026): pointing at a unit or Leader that has moved this turn shows,
+   *  in the movement and combat phases, the hex it started the turn on (a faint dotted blue outline) and a faint
+   *  dotted line from there to where it is. */
+  void paintCameFrom(Graphics2D g) {
+    Game gm = g();
+    if (gm.historySize() == 0 || hover == null) return;
+    Game.Phase ph = gm.phase();
+    if (ph != Game.Phase.MOVE && ph != Game.Phase.MOVE2 && ph != Game.Phase.COMBAT) return;
+    for (Piece p : new Piece[] { gm.unitAt(hover), gm.leaderAt(hover) }) {
+      if (p == null || p.gone || moving.containsKey(p.id)) continue;
+      Hex s = turnStart.get(p.id);
+      if (s == null || s.equals(p.hex)) continue;
+      Color c = BoardColours.CAME_FROM;
+      Point2D a = centre(s), b = centre(p.hex);
+      BoardColours.outline(g, in -> hexPath(a, R - in), new Color(c.getRed(), c.getGreen(), c.getBlue(), 170), true);
+      double dx = b.getX() - a.getX(), dy = b.getY() - a.getY(), len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      double ux = dx / len, uy = dy / len;
+      g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 150));
+      g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 3, 9 }, 0));
+      g.draw(new Line2D.Double(a.getX() + ux * R * 0.4, a.getY() + uy * R * 0.4, b.getX() - ux * R * 0.4, b.getY() - uy * R * 0.4));
+      return;
+    }
+  }
+
+  /** Unit states as outlines (standards, Mark 11 Nov 2026): ordered mid-blue, moved light blue (a unit that may
+   *  still battle keeps its blue: core v0.30.4, Mark 20 Nov 2026), attacking yellow, the target dotted red, finished grey; each fading into its hex. */
+  void paintStates(Graphics2D g) {
+    Game gm = g();
+    if (gm.historySize() == 0 || gm.phase() == Game.Phase.OVER) return;
+    Decision d = gm.decision();
+    Game.Phase ph = gm.phase();
+    Object[] bt = gm.battleNow();
+    int att = bt == null ? 0 : (Integer) bt[0], def = bt == null ? 0 : (Integer) bt[1];
+    Hex tgt = bt == null ? null : (Hex) bt[2];
+    Integer aim = selected != null && d != null && d.kind == Kind.COMBAT ? selected : null;
+    Set<Hex> drawn = new HashSet<>();
+    // the attack just made keeps its yellow and its target its red until its dice, volleys, falling blocks and moves have
+    // all been shown (Mark, 25 Nov 2026: never grey "before the combat has completely finished - including animations")
+    Object[] hold = combatHeld(gm);
+    if (hold != null) {
+      long now = Clock.now();
+      Object[] m0 = moving.get((Integer) hold[0]), m1 = moving.get((Integer) hold[2]);
+      Hex ah = (Hex) hold[1], th = (Hex) hold[3];
+      if (m1 == null || now < (Long) m1[1]) { BoardColours.outline(g, in -> hexPath(centre(th), R - in), BoardColours.TARGET, true); drawn.add(th); }   // until it moves off
+      if ((m0 == null || now < (Long) m0[1]) && !drawn.contains(ah)) {
+        g.setColor(new Color(255, 226, 60, 120)); g.fill(hexPath(centre(ah), R - 1));
+        BoardColours.outline(g, in -> hexPath(centre(ah), R - in), BoardColours.ATTACKING_EDGE, false); drawn.add(ah);
+      }
+      if (gm.piece((Integer) hold[0]).hex != null) drawn.add(gm.piece((Integer) hold[0]).hex);
+      if (gm.piece((Integer) hold[2]).hex != null) drawn.add(gm.piece((Integer) hold[2]).hex);
+    }
+    if (hold == null && tgt != null) { BoardColours.outline(g, in -> hexPath(centre(tgt), R - in), BoardColours.TARGET, true); drawn.add(tgt); }
+    else if (hold == null && def > 0 && gm.piece(def).hex != null) { Hex h = gm.piece(def).hex; BoardColours.outline(g, in -> hexPath(centre(h), R - in), BoardColours.TARGET, true); drawn.add(h); }
+    for (Piece p : gm.pieces()) {
+      if (p.gone || p.hex == null || p.side != gm.active() || drawn.contains(p.hex)) continue;
+      if (p.isLeader() && gm.unitAt(p.hex) != null) continue;   // the unit's outline stands for both
+      Color c = stateColour(gm, p, d, ph, att, aim);
+      if (c == null) continue;
+      Hex h = p.hex; drawn.add(h);
+      if (c == BoardColours.ATTACKING) {   // the attacker's whole hex shaded yellow, a deeper orange-yellow at its edge (Mark, Issus Game 011)
+        g.setColor(new Color(255, 226, 60, 120)); g.fill(hexPath(centre(h), R - 1));
+        BoardColours.outline(g, in -> hexPath(centre(h), R - in), BoardColours.ATTACKING_EDGE, false);
+        continue;
+      }
+      BoardColours.outline(g, in -> hexPath(centre(h), R - in), c, false);
+    }
+  }
+  /** The outline colour of one of the active side's pieces, or null for none. */
+  Color stateColour(Game gm, Piece p, Decision d, Game.Phase ph, int att, Integer aim) {
+    if (p.id == att || (aim != null && aim == p.id)) return BoardColours.ATTACKING;
+    if (!p.ordered && !p.detached) return null;
+    boolean cand = d != null && d.pieces.contains(p.id);
+    switch (ph) {
+      case ORDER: return BoardColours.ORDERED;
+      case MOVE: case MOVE2: {
+        boolean canMove = cand && d.kind == Kind.MOVE, canBattle = ph == Game.Phase.MOVE && !p.isLeader() && !p.battled && !p.noBattle;
+        if (!canMove && !canBattle) return BoardColours.FINISHED;
+        return p.moved > 0 ? BoardColours.MOVED : BoardColours.ORDERED;
+      }
+      case COMBAT: {
+        boolean can = d != null && d.kind == Kind.COMBAT ? cand : !p.isLeader() && !p.battled && !p.noBattle;
+        if (!can) return BoardColours.FINISHED;
+        return p.moved > 0 ? BoardColours.MOVED : BoardColours.ORDERED;   // may still battle: its blue (core v0.30.4)
+      }
+      default: return BoardColours.ORDERED;   // ordered and waiting (Epic: the Field General's Initiative comes after the orders; Mark's Issus game, 0.1.72: the outlines went and the orders looked cancelled)
+    }
+  }
+  // ---------------------------------------------------------------- blocks
+
+  /** The block picture of a piece (its sticker on a block of its army's colour). */
+  static BufferedImage art(Piece p) { BufferedImage im = Art.get(p.art + ".png"); return im; }
+  /** The unit's art with its marks on, for the reference cards: the bow icon at the top left of a bow-armed unit. */
+  static BufferedImage markedArt(Piece p) {
+    BufferedImage im = art(p);
+    if (im == null || !p.bowArmed()) return im;
+    BufferedImage out = new BufferedImage(im.getWidth(), im.getHeight(), BufferedImage.TYPE_INT_ARGB);
+    Graphics2D g = out.createGraphics(); g.drawImage(im, 0, 0, null);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    int s = Math.max(14, im.getWidth() * 30 / 100);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR); g.drawImage(bowIcon(s * 3), 2, 2, s, s, null); g.dispose();
+    return out;
+  }
+  private static final Map<Integer, BufferedImage> bowIcons = new HashMap<>();
+  /**
+   * The bow icon of bow-armed units: C&C Medieval's bow marker in a white disc, at any size (the v4 module's copy is
+   * 14 pixels square, too small for the reference cards; Mark, 22 Nov 2026).
+   */
+  static synchronized BufferedImage bowIcon(int px) {
+    return bowIcons.computeIfAbsent(px, n -> {
+      BufferedImage b = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D g = b.createGraphics();
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+      g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+      g.scale(n / 14.0, n / 14.0);
+      g.setColor(Color.WHITE); g.fill(new Ellipse2D.Double(0.4, 0.4, 13.2, 13.2));
+      g.setColor(new Color(0x7a7a7a)); g.setStroke(new BasicStroke(0.7f)); g.draw(new Ellipse2D.Double(0.4, 0.4, 13.2, 13.2));
+      // C&C Medieval's own bow marker, enlarged (tools/build_bow_icon.py; Mark, 22 Nov 2026: "should be" the original)
+      BufferedImage orig = Art.get("bow_icon.png");
+      if (orig != null) {
+        int th = Math.max(4, (int) Math.round(10.2 * n / 14)), tw = Math.max(3, th * orig.getWidth() / orig.getHeight());
+        BufferedImage fit = new BufferedImage(tw, th, BufferedImage.TYPE_INT_ARGB);   // area-averaged, so thin strokes keep their weight
+        Graphics2D f = fit.createGraphics(); f.drawImage(orig.getScaledInstance(tw, th, java.awt.Image.SCALE_AREA_AVERAGING), 0, 0, null); f.dispose();
+        g.setTransform(new java.awt.geom.AffineTransform());
+        g.drawImage(fit, (n - tw) / 2 + Math.max(1, n / 70), (n - th) / 2, null);
+        g.dispose();
+        return b;
+      }
+      // without it, a bow drawn to match
+      g.setColor(new Color(0x1a1a1a));
+      // the bow: its string from top left to bottom right, its limbs curving out towards the top right
+      g.setStroke(new BasicStroke(1.25f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+      Path2D bow = new Path2D.Double(); bow.moveTo(3.2, 3.6); bow.curveTo(6.2, 1.4, 12.4, 7.6, 10.4, 10.8); g.draw(bow);
+      g.setStroke(new BasicStroke(0.55f)); g.draw(new Line2D.Double(3.2, 3.6, 10.4, 10.8));
+      // the arrow, nocked on the string, its head beyond the bow at the top right, fletched at the bottom left
+      g.setStroke(new BasicStroke(0.9f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+      g.draw(new Line2D.Double(3.0, 11.0, 10.6, 3.4));
+      Path2D head = new Path2D.Double(); head.moveTo(11.6, 2.4); head.lineTo(8.9, 3.3); head.lineTo(10.7, 5.1); head.closePath(); g.fill(head);
+      g.setStroke(new BasicStroke(0.7f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+      g.draw(new Line2D.Double(3.0, 11.0, 2.2, 9.4)); g.draw(new Line2D.Double(3.0, 11.0, 4.6, 11.8));
+      g.draw(new Line2D.Double(4.0, 10.0, 3.2, 8.4)); g.draw(new Line2D.Double(4.0, 10.0, 5.6, 10.8));
+      g.dispose();
+      return b;
+    });
+  }
+  /** Figures view: the unit's figures cut out of its sticker (made 2x the sticker's size, see tools/fig), or null. */
+  BufferedImage figArt(Piece p) {
+    return p.isLeader() || !figures() ? null : Art.get("fig_" + p.art + ".png");
+  }
+  /** The battlefield drawn as figures: the display's choice, or a battle close-up under way. */
+  boolean figures() { return !panelPaint && (ViewOptions.on(Opt.FIGURES) || inBalloon || camera.active() && (camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM || inVignette)); }
+  /** The board is being painted inside the vignette (its figures, the battle at the close-up's view). */
+  boolean inVignette;
+  /** " by the Left Field General": the general who ordered the piece, in team play (Mark, 22 Nov 2026: "The mouseover ...
+   *  should clearly indicate which section ordered the unit or leader"), and the general it is with now when that is
+   *  another (it moved into his section); "" otherwise. */
+  static String orderedBy(Game gm, Piece p) {
+    String by = Seats.orderedBy(gm, p); if (by.isEmpty()) return "";
+    String s = I18n.t("ui.board.hover.orderedBy", generals(by));
+    String now = Seats.ofPiece(gm, p);
+    if (now.length() < 4 && !Seats.meets(now, by)) s += I18n.t("ui.board.hover.nowWith", generals(now));
+    return s;
+  }
+  static String generals(String secs) {
+    StringBuilder b = new StringBuilder();
+    for (char ch : secs.toCharArray()) { if (b.length() > 0) b.append(" / "); b.append(I18n.t("ui.seat." + ch)); }
+    return b.toString();
+  }
+  boolean vignette() { return camera.active() && camera.mode != ccue.ui.CloseUpCamera.Mode.ZOOM; }
+  /** The duel panel's names and caption, fixed as the close-up starts (a unit may be gone before it ends). */
+  String duelAtt, duelDef, duelCap;
+  /** The attacker's dice (the preview as it starts, then the roll itself) and side, for the caption; -1 not known. */
+  int duelDice = -1, duelRange; Side duelSide;
+  /** Where the battle's dice will land (board units), fixed as the close-up starts, so the two pictures keep clear of
+   *  them from the start instead of moving when the dice come down (core v0.39.0 CloseUpCamera.avoid). */
+  final List<Shape> duelKeepOff = new ArrayList<>();
+  void duelNames(Point2D a, Point2D b) {
+    duelAtt = duelDef = duelCap = null; duelDice = -1; duelSide = null; duelKeepOff.clear();
+    Game gm = g(); if (gm == null) return;
+    Hex ha = null, hb = null; Piece pa = null;
+    for (Piece p : gm.pieces()) {
+      if (p.hex == null || p.gone || p.isLeader()) continue;
+      Point2D c = centre(p.hex);
+      if (c.distance(a) < 1) { ha = p.hex; pa = p; duelAtt = I18n.piece(gm, p); }
+      if (c.distance(b) < 1) { hb = p.hex; duelDef = I18n.piece(gm, p); }
+    }
+    if (ha != null && hb != null) {
+      int r = Board.distance(ha, hb); duelRange = r; duelCap = r <= 1 ? I18n.t("ui.duel.close") : I18n.t("ui.duel.ranged", r);
+      try { duelDice = gm.previewDice(pa, hb); duelSide = pa.side; } catch (RuntimeException e) { duelDice = -1; }
+      // the attacker's dice land beside the defender, the battle back's beside the attacker (as paintCombatWindow places them)
+      for (Hex[] th : new Hex[][] { { hb, ha }, { ha, hb } }) {
+        Point2D land = diceSpot(gm, th[0], centre(th[1]), Math.max(3, duelDice));
+        double[] ex = diceExtent(Math.max(3, duelDice));   // the room the dice and their result take (larger on a film)
+        duelKeepOff.add(new Rectangle2D.Double(land.getX() - ex[0], land.getY() - ex[1], ex[0] * 2, ex[1] + ex[2]));
+      }
+      // the volley between the two hexes
+      duelKeepOff.add(new BasicStroke((float) (R * 1.4), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(new java.awt.geom.Line2D.Double(centre(ha), centre(hb))));
+    }
+  }
+  // ---------------------------------------------------------------- notes on the board (Ask CiC, the Table spec)
+  /** Notes shown along the top of the battlefield for a while (a Field General asking his Overall Commander). */
+  final List<Object[]> notes = new ArrayList<>();
+  static final int NOTE_MS = 30000;
+  public void addNote(String text) {
+    notes.add(new Object[] { text, System.currentTimeMillis() + NOTE_MS });
+    while (notes.size() > 3) notes.remove(0);
+    repaint();
+    javax.swing.Timer t = new javax.swing.Timer(NOTE_MS + 50, e -> repaint()); t.setRepeats(false); t.start();
+  }
+  void paintNotes(Graphics2D g) {
+    long now = System.currentTimeMillis(); notes.removeIf(n -> (Long) n[1] < now);
+    if (notes.isEmpty()) return;
+    g.setFont(getFont().deriveFont(Font.BOLD, 14f)); FontMetrics fm = g.getFontMetrics();
+    int y = 12;
+    for (Object[] n : notes) {
+      String t = (String) n[0]; int max = Math.max(200, getWidth() - 80);   // a long note wraps (core "Wrap, never truncate")
+      int tw = TextFit.widest(fm, t, max), w = tw + 24, h = fm.getHeight() * TextFit.count(fm, t, max) + 10, x = (getWidth() - w) / 2;
+      g.setColor(new Color(40, 30, 20, 220)); g.fillRoundRect(x, y, w, h, 12, 12);
+      g.setColor(new Color(250, 236, 200)); g.drawRoundRect(x, y, w, h, 12, 12);
+      TextFit.draw(g, t, x + 12, y + 5 + fm.getAscent(), tw, 0);
+      y += h + 6;
+    }
+  }
+  /** Where a roll at a unit in th lands: beside it, the neighbouring hex with fewest pieces, away from the unit that rolled (at src). */
+  Point2D diceSpot(Game gm, Hex th, Point2D src) { return diceSpot(gm, th, src, 3); }
+  /** The room n dice and their result take round where they land (board units): {half width, above, below}, as
+   *  paintBoardDice lays them out. */
+  double[] diceExtent(int n) {
+    boolean rings = ViewOptions.on(Opt.RING_DICE);
+    double unitsPerMm = R * SQ3 / 54, fz = film ? FILM_DICE : ViewOptions.diceScale();
+    double dieU = dieEdge(unitsPerMm), gap = dieU * (rings ? 0.62 : 0.32);
+    int per = Math.min(3, Math.max(1, n)), rows = (n + per - 1) / per;
+    double rowW = per * dieU + (per - 1) * gap, rowH = dieU * (rings ? 1.6 : 1.15);
+    double capH = Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9 * fz)) * 1.25 + 8;
+    return new double[] { Math.max(rowW / 2 + dieU * 0.9, R * 2 + 7), (rows - 1) * rowH / 2 + dieU * 0.9, (rows - 1) * rowH / 2 + dieU * 0.9 + 4 + capH };
+  }
+  /**
+   * Where a battle's dice land: beside the target, clear of it (Mark, 24 Nov 2026: "dice are overlaying the target too
+   * much - should be clear of target, better to overlay the attacker or a unit that is not involved at all"), on open
+   * ground if there is some near, else over the attacker or a unit not in the fight rather than the target; inside the
+   * view, as near the target as that allows.
+   */
+  Point2D diceSpot(Game gm, Hex th, Point2D src, int n) {
+    double[] ex = diceExtent(n); double hw = ex[0], up = ex[1], dn = ex[2];
+    Point2D tc = centre(th); Point2D best = null; double bestScore = Double.MAX_VALUE;
+    Rectangle2D view = diceView();
+    for (int k = 0; k < 24; k++) {
+      double ang = k * Math.PI / 12, dx = Math.cos(ang), dy = Math.sin(ang);
+      for (double d = R * 1.2; d <= R * 9; d += R * 0.3) {
+        Point2D c = new Point2D.Double(tc.getX() + dx * d, tc.getY() + dy * d);
+        Rectangle2D box = new Rectangle2D.Double(c.getX() - hw, c.getY() - up, hw * 2, up + dn);
+        double score = d / R * 4;
+        if (box.intersects(tc.getX() - R, tc.getY() - R, R * 2, R * 2)) score += 10000;   // the target, figures and all: never
+        if (view != null && !view.contains(box)) score += 3000;
+        for (Piece p : gm.pieces()) {
+          if (p.gone || p.hex == null || p.hex.equals(th)) continue;
+          Point2D pc = centre(p.hex);
+          boolean attacker = src != null && pc.distance(src) < 1;
+          double kk = attacker ? R : R * 0.75;   // the attacker's whole hex, its figures and all
+          if (!box.intersects(pc.getX() - kk, pc.getY() - kk, kk * 2, kk * 2)) continue;
+          // never over a unit in the fight (Mark, 26 Nov 2026: "take care not to roll dice over involved units in a combat
+          // or otherwise obscure the key part of the combat animation"); over another, only if it must
+          score += attacker ? 5000 : p.isLeader() ? 300 : 400;   // open ground first, a long way if it must (Mark, 1 Dec 2026: "take advantage of available unused board space ... no need to cover a unit")
+        }
+        for (Point2D kp : keys) if (box.intersects(kp.getX() - R * 1.6, kp.getY() - R * 1.6, R * 3.2, R * 3.2)) { score += 2000; break; }   // nor over the key area (kept in view first: a spot off the view is pushed back onto it) (Mark, 30 Nov 2026)
+        Rectangle2D fsc = fsShow != null ? (Rectangle2D) fsShow[10] : null;   // nor over the First Strike card
+        for (Rectangle2D bp : new Rectangle2D[] { balloonOn() ? bPanA : null, balloonOn() ? bPanB : null, fsc }) {   // nor under a balloon
+          if (bp != null && box.intersects((bp.getX() - ox) / scale, (bp.getY() - oy) / scale, bp.getWidth() / scale, bp.getHeight() / scale)) score += 3000;
+        }
+        if (score < bestScore) { bestScore = score; best = c; }
+        if (score < 250) break;   // the nearest clear of the fight and of every unit in this direction (Mark, 29 Nov 2026: "dice are rolling directly over the battling units ... we need to see the units that are battling")
+      }
+    }
+    return best != null ? best : tc;
+  }
+
+  /** The hexes of the fight now on show (the attacker's and the target's, red and yellow, and the step's key area). */
+  List<Point2D> fightHexes(Hex th, Point2D src) {
+    List<Point2D> l = new ArrayList<>(keys);
+    if (th != null) l.add(centre(th));
+    if (src != null) l.add(src);
+    if (fightA != null) l.add(fightA);
+    if (fightB != null) l.add(fightB);
+    return l;
+  }
+  /** How badly dice laid out round {@code land} cover the fight: 1000 for each die whose middle is on a hex of the fight
+   *  (its middle nearer the hex's centre than 0.55 R and half a die) and 1000 more for each hex holding two or more; a die's edge on one is allowed. */
+  int fightCover(Point2D land, List<Point2D> fight, int n, int per, int again, double rowW, double rowH, double dieU, double gap, double shift, int rows) {
+    double x0 = land.getX() - rowW / 2 + dieU / 2, y0 = land.getY() - (rows - 1) * rowH / 2;
+    int firstRows = (again + per - 1) / per, bad = 0; int[] in = new int[fight.size()];
+    for (int i = 0; i < n; i++) {
+      int slot = i < again ? i : i - again, row = i < again ? slot / per : firstRows + slot / per;
+      double lx = x0 + (slot % per) * (dieU + gap), ly = y0 + row * rowH + (i >= again ? shift : 0);
+      for (int k = 0; k < fight.size(); k++) {
+        double d = fight.get(k).distance(lx, ly);
+        if (d < R * 0.55 + dieU * 0.5) bad += 1000;   // the die's middle well clear of the hex's: only its edge may lie on it
+        if (d < R * 0.95) in[k]++;
+      }
+    }
+    for (int c : in) if (c >= 2) bad += 1000;
+    return bad;
+  }
+  /** Dice that would sit on the fight are moved: tried round each of its hexes in turn, nearest first, inside the view
+   *  and clear of the step's other dice (so two throws fall as two groups round the hexes). Null: where they are is fine. */
+  final Map<Game.Roll, Point2D[]> clearAt = new HashMap<>();
+  Point2D clearOfFight(Game.Roll r, Point2D land, Hex th, Point2D src, int n, int per, int again, double rowW, double rowH, double dieU, double gap, double shift, double halfW, double up, double down, Rectangle2D all) {
+    Point2D[] was = clearAt.get(r);
+    if (was != null && was[0].distance(land) < 0.5) return was[1];
+    List<Point2D> fight = fightHexes(th, src);
+    int rows = (again + per - 1) / per + (n - again + per - 1) / per;
+    Point2D best = null;
+    if (fightCover(land, fight, n, per, again, rowW, rowH, dieU, gap, shift, rows) > 0) {
+      Rectangle2D view = diceView(); double bestScore = Double.MAX_VALUE;
+      List<Point2D> round = new ArrayList<>(fight);
+      for (Point2D c0 : round) for (int k = 0; k < 24; k++) {
+        double ang = k * Math.PI / 12;
+        for (double d = R * 1.4; d <= R * 7; d += R * 0.35) {
+          Point2D c = new Point2D.Double(c0.getX() + Math.cos(ang) * d, c0.getY() + Math.sin(ang) * d);
+          Rectangle2D box = new Rectangle2D.Double(c.getX() - halfW, c.getY() - up, halfW * 2, up + down);
+          double score = fightCover(c, fight, n, per, again, rowW, rowH, dieU, gap, shift, rows) + c.distance(land) / R * 3;
+          if (view != null && !view.contains(box)) score += 5000;
+          if (all != null && all.intersects(box)) score += 3000;
+          for (Point2D f : fight) if (box.contains(f)) score += 40;   // the caption over a hex's middle: better not
+          score += unitsUnder(box, th) * 300;   // and over no other unit, while there is open ground (Mark, 1 Dec 2026)
+          if (score < bestScore) { bestScore = score; best = c; }
+        }
+      }
+    }
+    if (clearAt.size() > 64) clearAt.clear();
+    clearAt.put(r, new Point2D[] { land, best });
+    return best;
+  }
+  /** How many units (not the target) lie under a box of dice. */
+  int unitsUnder(Rectangle2D box, Hex th) {
+    Game gm = gameSeen; if (gm == null) return 0; int c = 0;
+    for (Piece p : gm.pieces()) {
+      if (p.gone || p.hex == null || p.hex.equals(th)) continue;
+      Point2D pc = centre(p.hex); double kk = R * 0.75;
+      if (box.intersects(pc.getX() - kk, pc.getY() - kk, kk * 2, kk * 2)) c++;
+    }
+    return c;
+  }
+  /** Whether dice laid out round {@code land} would cover the target's hex or the attacker's. */
+  boolean overFight(Point2D land, double halfW, double up, double down, Hex th, Point2D src) {
+    Rectangle2D box = new Rectangle2D.Double(land.getX() - halfW, land.getY() - up, halfW * 2, up + down);
+    Point2D tc = centre(th);
+    if (box.intersects(tc.getX() - R * 0.85, tc.getY() - R * 0.85, R * 1.7, R * 1.7)) return true;
+    for (Point2D kp : keys) if (box.intersects(kp.getX() - R * 1.4, kp.getY() - R * 1.4, R * 2.8, R * 2.8)) return true;
+    return src != null && box.intersects(src.getX() - R * 0.85, src.getY() - R * 0.85, R * 1.7, R * 1.7);
+  }
+  /** The caption: the kind of combat, and with the two pictures (narrower) the attacker's dice, short ("Range 2 · 2 dice"). */
+  String duelCaption() {
+    if (duelCap == null || camera.mode != ccue.ui.CloseUpCamera.Mode.PAIR || duelDice <= 0) return duelCap;
+    String kind = duelRange <= 1 ? I18n.t("ui.duel.close") : I18n.t("ui.duel.range", duelRange);
+    return duelDice == 1 ? I18n.t("ui.duel.die", kind) : I18n.t("ui.duel.dice", kind, duelDice);
+  }
+  /** The places to keep the pictures off, on screen: the dice as they will land and as they lie, the volley. */
+  List<Shape> duelAvoid() {
+    List<Shape> l = new ArrayList<>();
+    java.awt.geom.AffineTransform t = new java.awt.geom.AffineTransform(); t.translate(ox, oy); t.scale(scale, scale);
+    for (Shape s : duelKeepOff) l.add(t.createTransformedShape(s));
+    if (cwBounds != null) l.add(t.createTransformedShape(cwBounds));
+    if (film && scopeBand != null) l.add(scopeBand);
+    return l;
+  }
+  { camera.duelName = att -> att ? duelAtt : duelDef; camera.duelCaption = this::duelCaption; camera.avoid = this::duelAvoid; }
+  /**
+   * The vignette's inside (core CloseUpCamera.Scene): the battlefield painted as it is at the close-up's view, into a w x
+   * h area, with the figures, the volleys and the losses falling; the dice stay on the map, drawn over the vignette.
+   */
+  /**
+   * The close-up's picture of the board. While nothing on the board is moving it is drawn once and reused, since it paints
+   * the whole battlefield at the close-up's size on every repaint (the responsiveness benchmark's profile, 22 Nov 2026:
+   * the close-ups took about a sixth of the screen's time late in an 8-player game). Keyed by its view and by what it
+   * shows (the game's step, the decision, the selection, the view of pieces).
+   */
+  void paintScene(Graphics2D g, double z, double px, double py, int w, int h) {
+    Game gm = g();
+    boolean still = !film && gm != null && anims.isEmpty() && moving.isEmpty() && losses.isEmpty() && dust.isEmpty() && pendingAnims == 0;
+    if (!still || w <= 0 || h <= 0 || NO_SCENE_CACHE) { sceneCache.clear(); paintSceneNow(g, z, px, py, w, h); return; }
+    double ds = Math.max(1, Math.min(3, Math.abs(g.getTransform().getScaleX())));
+    String key = z + "|" + px + "|" + py + "|" + w + "|" + h + "|" + ds + "|" + gm.historySize() + "|" + System.identityHashCode(gm.decision())
+        + "|" + selected + "|" + figures() + "|" + flipped + "|" + gm.phase();
+    BufferedImage im = sceneCache.get(key);
+    if (im == null) {
+      im = new BufferedImage((int) Math.ceil(w * ds), (int) Math.ceil(h * ds), BufferedImage.TYPE_INT_RGB);
+      Graphics2D ig = im.createGraphics();
+      ig.setRenderingHints(g.getRenderingHints());
+      ig.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      ig.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      ig.scale(ds, ds);
+      steadyPulse = true;
+      try { paintSceneNow(ig, z, px, py, w, h); } finally { steadyPulse = false; ig.dispose(); }
+      sceneCache.put(key, im);
+    }
+    g.drawImage(im, 0, 0, w, h, null);
+  }
+  /** The close-up pictures kept (a few: a duel draws two halves, and the panel settles over a few frames). */
+  private final Map<String, BufferedImage> sceneCache = new LinkedHashMap<String, BufferedImage>(8, 0.75f, true) {
+    @Override protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> e) { return size() > 4; }
+  };
+  /** While a close-up's picture is kept, a flashing outline is drawn steady (it would otherwise freeze at any brightness). */
+  static boolean steadyPulse;
+  static final boolean NO_SCENE_CACHE = "0".equals(System.getProperty("ccaue.sceneCache"));
+  void paintSceneNow(Graphics2D g, double z, double px, double py, int w, int h) {
+    double fit = Math.min(w / boardW(), h / boardH()), sc = fit * z;   // core v0.34.1 sizes it by the circle (vignetteHexes)
+    double s0 = scale, x0 = ox, y0 = oy;
+    scale = sc; ox = (w - boardW() * sc) / 2 + px; oy = (h - boardH() * sc) / 2 + py; inVignette = true;
+    try {
+      g.setColor(FRAME); g.fillRect(0, 0, w, h);
+      g.translate(ox, oy); g.scale(sc, sc);
+      paintBoard(g); paintStates(g); paintPieces(g); paintDust(g); paintLosses(g);
+      for (CombatAnim a : anims) a.paint(g, R);
+    } finally { scale = s0; ox = x0; oy = y0; inVignette = false; }
+  }
+  /** How many pieces are drawn in a part of the screen (for placing the vignette on the clearest side). */
+  /** balloonPlace for the First Strike card: also clear of these (screen) shapes, and of every unit it would touch. */
+  final List<Shape> placeAvoid = new ArrayList<>(); boolean placeStrict;
+  /** The units a (screen) shape would cover any part of. */
+  int touched(Shape s) {
+    Game gm = g(); if (gm == null) return 0;
+    int n = 0; double rs = R * scale * 0.8;
+    for (Piece p : gm.pieces()) if (!p.gone && p.hex != null) { Point2D c = centre(p.hex); if (s.intersects(ox + c.getX() * scale - rs, oy + c.getY() * scale - rs, rs * 2, rs * 2)) n++; }
+    return n;
+  }
+  double crowdIn(java.awt.Shape s) {
+    Game gm = g(); if (gm == null) return 0;
+    int n = 0;
+    for (Piece p : gm.pieces()) if (!p.gone && p.hex != null) { Point2D c = centre(p.hex); if (s.contains(ox + c.getX() * scale, oy + c.getY() * scale)) n++; }
+    return n;
+  }
+  /** Figures stand a little larger than the picture on the block, and spread wider than blocks. */
+  static final double FIG_SIZE = 1.18, FIG_SPREAD_X = 1.30, FIG_SPREAD_Y = 1.20;
+  private static final Map<String, Color> frameColours = new HashMap<>();
+  /** The colour of an army's blocks, read off the sticker's frame (left edge, half way down). */
+  Color armyColour(Piece p) {
+    return frameColours.computeIfAbsent(p.art, k -> {
+      BufferedImage im = Art.get(k + ".png");
+      if (im == null) return sideColor(p.side);
+      int y = im.getHeight() / 2; long r = 0, gg = 0, b = 0; int n = 0;
+      for (int x = 1; x < Math.max(2, im.getWidth() / 30); x++) { int c = im.getRGB(x, y); if ((c >>> 24) < 128) continue; r += (c >> 16) & 255; gg += (c >> 8) & 255; b += c & 255; n++; }
+      return n == 0 ? sideColor(p.side) : new Color((int) (r / n), (int) (gg / n), (int) (b / n));
+    });
+  }
+  /** Foot units stand two up (two files side by side); mounted units, chariots and elephants in one file. */
+  static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4(); }
+  /** The v4 counters (Mark, 24 Nov 2026: "the block icon option known from Vassal module v4.2"): one block for each unit,
+   *  as the v4 module drew it, its strength as small block icons (v4.2's "Show unit blocks as: Icons") and its unit code
+   *  above (v4's "Show unit code"). Figures, when on, are drawn instead. */
+  static boolean v4() { return ViewOptions.on(Opt.V4_COUNTERS) && !ViewOptions.on(Opt.FIGURES); }
+  /** The blocks drawn in a unit's formation: one for a v4 counter. */
+  static int shown(Piece u) { return v4() ? 1 : Math.max(1, Math.min(u.blocks, 6)); }
+  static final double V4_SIZE = 1.22;
+  static final double FILE_DX = 0.27, FILE_DY = 0.21, TWO_UP_GAP = 0.98;
+  /** The size (board units) a unit's blocks are drawn at: the art's own proportions, smaller if the formation would
+   *  not fit the hex. */
+  static double blockScale(Piece u, BufferedImage im) {
+    int n = shown(u); boolean two = twoUp(u);
+    int deep = two ? (n + 1) / 2 : n;
+    double across = two ? 1 + TWO_UP_GAP : 1;
+    double w = im.getWidth() * (across + (deep - 1) * FILE_DX), max = R * 1.70;
+    if (v4()) return R * V4_SIZE / Math.max(im.getWidth(), im.getHeight());   // one counter, the same size for every unit
+    return Math.min(BLOCK, max / w);
+  }
+  /** Block centres (board units, from the hex centre), back block first. */
+  static double[][] formation(Piece u, double bw, double bh) {
+    int n = shown(u);
+    double dx = bw * FILE_DX, dy = bh * FILE_DY;
+    if (twoUp(u)) {
+      int deep = (n + 1) / 2; double gap = bw * TWO_UP_GAP;
+      double cx = (gap + (deep - 1) * dx) / 2, cy = -(deep - 1) * dy / 2;
+      List<double[]> l = new ArrayList<>();
+      for (int k = deep - 1; k >= 0; k--) for (int col = 0; col < 2; col++) { int idx = k * 2 + col; if (idx >= n) continue; l.add(new double[] { col * gap + k * dx - cx, -k * dy - cy }); }
+      return l.toArray(new double[0][]);
+    }
+    double[][] f = new double[n][];
+    for (int i = 0; i < n; i++) { int j = n - 1 - i; f[i] = new double[] { (j - (n - 1) / 2.0) * dx, -(j - (n - 1) / 2.0) * dy }; }
+    return f;
+  }
+  /** Where an attached leader stands (offset from the hex centre): tucked in behind the unit, its top showing. */
+  Point2D leaderOffset(Piece u) {
+    BufferedImage im = art(u);
+    if (im == null) return new Point2D.Double(-R * 0.45, -R * 0.42);
+    double sc = blockScale(u, im), iw = im.getWidth() * sc, ih = im.getHeight() * sc;
+    int n = shown(u);
+    double dx = iw * FILE_DX, dy = ih * FILE_DY;
+    if (twoUp(u)) {
+      int deep = (n + 1) / 2; double gap = iw * TWO_UP_GAP, cx = (gap + (deep - 1) * dx) / 2, cy = -(deep - 1) * dy / 2;
+      return new Point2D.Double(deep * dx - cx - iw * 0.35, -deep * dy - cy - ih * 0.30);
+    }
+    return new Point2D.Double(-(n - 1) / 2.0 * dx - iw * 0.30, -(n - 1) / 2.0 * dy - ih * 0.46);
+  }
+  Point2D leaderSpot(Point2D p, Piece u) {
+    if (u == null) return p;
+    if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
+    Point2D o = leaderOffset(u);
+    return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY());
+  }
+  static final double LEADER_ATTACHED = 0.85, LEADER_ALONE = 1.05;
+  /** The leader himself on the battlefield (board units): a circle round his badge or block where it stands, for a
+   *  highlight that picks him out rather than his hex (Mark, 27 Nov 2026: the tour's stop for Alexander). */
+  Ellipse2D leaderMark(Game gm, Piece l) {
+    Point2D c = centre(l.hex); Piece u = gm.unitAt(l.hex);
+    Point2D p = u != null ? leaderSpot(c, u) : c;
+    BufferedImage im = art(l);
+    double sc = u != null ? LEADER_ATTACHED : LEADER_ALONE, iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
+    double r = figures() && im != null ? iw * (u != null ? 1.22 : 1.35) / 2 + 6 : Math.hypot(iw, ih) / 2 + 4;
+    if (figures() && im != null && u == null) p = new Point2D.Double(p.getX(), p.getY() - iw * 0.7);
+    return new Ellipse2D.Double(p.getX() - r, p.getY() - r, 2 * r, 2 * r);
+  }
+  /** The hex of an attached leader whose block is under the point, or null. */
+  Hex leaderHexAt(Point pt) {
+    for (Piece l : g().pieces()) {
+      if (!l.isLeader() || l.gone || l.hex == null) continue;
+      Piece u = g().unitAt(l.hex); if (u == null) continue;
+      Point2D q = toBoardUpright(pt.x, pt.y, centre(l.hex)); double x = q.getX(), y = q.getY();   // standing up on its hex when tilted
+      Point2D c0 = leaderSpot(centre(l.hex), u);
+      BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2;
+      if (Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1)) return l.hex;   // the leader's visible top only: the rest is the unit
+    }
+    return null;
+  }
+  /** True when a click lands on the attached leader's block rather than the unit. */
+  boolean onLeader(Hex h, MouseEvent e) {
+    Piece u = g().unitAt(h), l = g().leaderAt(h);
+    if (l == null) return false;
+    if (u == null) return true;
+    Point2D c0 = leaderSpot(centre(h), u);
+    BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2 + 3;
+    Point2D q = toBoardUpright(e.getX(), e.getY(), centre(h)); double x = q.getX(), y = q.getY();
+    return Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1);
+  }
+
+  /** Power of Three First Strike: the enemy units next to the chosen unit. */
+  static List<Hex> soloFsTargets(Game gm, Piece p) {
+    List<Hex> l = new ArrayList<>();
+    if (p == null || p.hex == null) return l;
+    for (Hex n : gm.board.neighbours(p.hex)) { Piece e = gm.unitAt(n); if (e != null && e.side != p.side) l.add(n); }
+    return l;
+  }
+
+  /** Where each piece's blocks (or figures) were drawn at the last paint (board units), for a tour's outlines. */
+  final Map<Integer, Rectangle2D> pieceBoxes = new HashMap<>();
+  void noteBox(int id, double x, double y, double w, double h) {
+    Rectangle2D r = new Rectangle2D.Double(x, y, w, h), o = pieceBoxes.get(id);
+    pieceBoxes.put(id, o == null ? r : o.createUnion(r));
+  }
+  /** A probe's blocks laid out as its preview draws them (nothing drawn), once, so a tour step can outline them. */
+  public void layoutPieces() {
+    if (!pieceBoxes.isEmpty()) return;
+    BufferedImage b = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB); Graphics2D g = b.createGraphics();
+    try { paintPieces(g); } finally { g.dispose(); }
+  }
+  /**
+   * A tour step's units, Leaders or terrain hexes outlined in the ordered units' mid-blue with a dark keyline, no fill
+   * (core standards "Tours outline what a step is about"; Mark, 21 Nov 2026: "outline the units or leader blocks or
+   * terrain hexes ... flash them if there's less than 2 adjacent to each other"): round the blocks for a step about
+   * units (kind 1) or Leaders (kind 2; a Leader alone in his hex counts as a unit), round the hex for terrain (kind 0).
+   * Drawn on g0 in this canvas's pixels (a preview picture's); a hex lies on the board, a piece's outline stands round
+   * the standing piece when tilted. True if any has no lit neighbour (it pulses with {@code pulse}).
+   */
+  public boolean outlineTour(Graphics2D g0, List<Hex> tour, int kind, double pulse) {
+    Game gm = g(); if (gm == null) return false;
+    Set<Hex> lit = new HashSet<>(tour);
+    boolean any = false, tilted = tilting();
+    Graphics2D g = boardGraphics(g0);
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    for (Hex h : tour) {
+      boolean alone = true;
+      for (Hex n : gm.board.neighbours(h)) if (lit.contains(n)) { alone = false; break; }
+      any |= alone;
+      float a = alone ? (float) (0.25 + 0.75 * pulse) : 1f;
+      List<Shape> shapes = new ArrayList<>();
+      if (kind != 0) {
+        Piece u = gm.unitAt(h), l = gm.leaderAt(h);
+        Rectangle2D bu = u != null ? pieceBoxes.get(u.id) : null, bl = l != null ? pieceBoxes.get(l.id) : null;
+        if ((kind & 1) != 0 && (bu != null || bl != null)) shapes.add(round(bu != null ? bu : bl));   // its unit (or a Leader on his own)
+        if ((kind & 2) != 0 && bl != null && (shapes.isEmpty() || bu != null)) shapes.add(round(bl));
+        if (shapes.size() == 2 && bu.intersects(bl)) { shapes.clear(); shapes.add(round(bu.createUnion(bl))); }
+      }
+      if (shapes.isEmpty()) { ccue.ui.TourHighlight.outline(g, hexPath(centre(h), R - 3), (float) a); continue; }
+      Graphics2D gp = g;
+      if (tilted) {   // round the piece as it stands: board units through the hex's upright transform, as the pieces are drawn
+        gp = (Graphics2D) g0.create(); gp.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        gp.translate(ox, oy); gp.scale(scale, scale); gp.transform(tilt.upright(centre(h)));
+      }
+      for (Shape sh : shapes) ccue.ui.TourHighlight.outline(gp, sh, (float) a);   // core v0.39.5
+      if (gp != g) gp.dispose();
+    }
+    g.dispose();
+    return any;
+  }
+  static Shape round(Rectangle2D r) { double m = 4; return new RoundRectangle2D.Double(r.getX() - m, r.getY() - m, r.getWidth() + 2 * m, r.getHeight() + 2 * m, 9, 9); }
+  /** A lone outline's flash, 0 to 1: a slow pulse, or a steady 1 with animation off. */
+  public static double tourPulse() {
+    if (!ViewOptions.on(Opt.ANIMATION) || steadyPulse) return 1;
+    return 0.5 + 0.5 * Math.cos(2 * Math.PI * (Clock.now() % 1100) / 1100.0);
+  }
+  void paintPieces(Graphics2D g0) {
+    pieceBoxes.clear();
+    Game gm = g(); Decision d = gm.decision();
+    List<Hex> hexes = new ArrayList<>(gm.board.allHexes());
+    hexes.sort(Comparator.comparingDouble(h -> centre(h).getY()));
+    boolean tilted = tilting();
+    for (Piece w : gm.wagons()) if (!w.gone && w.hex != null) {   // Expansion 4: under any unit that shares its hex
+      if (!tilted) { paintWagon(g0, w, d); continue; }
+      Point2D mw = movingAt(w.id); Graphics2D gw = (Graphics2D) g0.create(); gw.transform(tilt.upright(mw != null ? mw : centre(w.hex)));
+      try { paintWagon(gw, w, d); } finally { gw.dispose(); }
+    }
+    Graphics2D g = g0;
+    try {
+    for (Hex h : hexes) {
+      Piece u = gm.unitAt(h), l = gm.leaderAt(h);
+      if (u != null && gm.hidden(u) && !c.canAct(u.side)) u = null;   // AC01, BR01, TT01: the enemy does not see hidden units
+      if (l != null && gm.hidden(l) && !c.canAct(l.side)) l = null;
+      // the units as the board has shown the game so far: hits whose dice are still landing stand in their unit, and a unit
+      // eliminated stands where it was until its blocks fall (core standard "The board never runs ahead of the game")
+      Piece gone = heldGoneAt(gm, h);
+      if (u != null) u = drawn(u);
+      if (u == null && gone != null) { u = gone; gone = null; }
+      if (u == null && l == null) continue;
+      Point2D p = centre(h);
+      Point2D mv = u != null ? movingAt(u.id) : movingAt(l.id);
+      if (mv != null) p = mv;
+      if (tilted) {   // tilted: this hex's pieces stand up, placed and sized as the board is where they stand
+        if (g != g0) g.dispose();
+        g = (Graphics2D) g0.create(); g.transform(tilt.upright(p));
+      }
+      Piece wm = gm.stackedMachine(h);   // X11: a war machine sharing the hex, drawn behind the unit, up and to the left
+      if (wm != null) paintUnit(g, wm, new Point2D.Double(p.getX() - R * 0.45, p.getY() - R * 0.45), d);
+      if (gone != null) paintUnit(g, gone, centre(h), d);   // under a unit moving in once it has fallen
+      if (u != null && l != null && !figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
+      if (u != null) {
+        Point2D pu = p;
+        for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
+        Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
+        paintUnit(g, u, pu, d);
+        if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
+      } else paintLeader(g, l, p, false, d);
+      if (l != null) for (Piece l2 : gm.leadersAt(h)) if (l2 != l && !(gm.hidden(l2) && !c.canAct(l2.side))) { Point2D q = u != null ? leaderSpot(p, u) : p; paintLeader(g, l2, new Point2D.Double(q.getX() + R * 0.42, q.getY() + R * 0.14), u != null, d); }   // X45: a second leader on the hex
+    }
+    } finally { if (g != g0) g.dispose(); }
+    // a leader lost escaping: on his way and in the enemy unit's hex until its dice have been read
+    for (Iterator<Map.Entry<Integer, Piece>> it = escapeGhosts.entrySet().iterator(); it.hasNext(); ) {
+      Piece l = it.next().getValue(); Point2D at = movingAt(l.id);
+      if (at == null) { it.remove(); continue; }
+      Graphics2D gl = (Graphics2D) g0.create(); if (tilted) gl.transform(tilt.upright(at));
+      double out = Math.max(Math.max(-at.getY(), at.getY() - boardH()), Math.max(-at.getX(), at.getX() - boardW()));   // off the edge: fading as it goes
+      if (out > 0) gl.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.max(0, 1 - out / (R * 1.6))));
+      try { if (l.isLeader()) paintLeader(gl, l, at, false, d); else paintUnit(gl, l, at, d); } finally { gl.dispose(); }
+    }
+    paintLeaderGhosts(g0, d);
+    paintEscLegends(g0);
+  }
+
+  /** A Baggage Wagon (Expansion 4): its block on the hex, outlined when it may take an order or move (dashed), when
+   *  ordered (white) or picked (yellow). */
+  void paintWagon(Graphics2D g, Piece w, Decision d) {
+    Point2D mv = movingAt(w.id); Point2D p = mv != null ? mv : centre(w.hex);
+    BufferedImage im = Art.get(w.ship ? "ship.png" : "baggage.png");
+    double bw = im != null && im.getWidth() != 130 ? im.getWidth() * S : R * 1.3, bh = im != null && im.getWidth() != 130 ? im.getHeight() * S : R * 0.8;
+    java.awt.geom.RoundRectangle2D box = new java.awt.geom.RoundRectangle2D.Double(p.getX() - bw / 2 - 3, p.getY() - bh / 2 - 3, bw + 6, bh + 6, 10, 10);
+    if (im != null) g.drawImage(im, (int) Math.round(p.getX() - bw / 2), (int) Math.round(p.getY() - bh / 2), (int) Math.round(bw), (int) Math.round(bh), null);
+    else if (w.ship) paintShip(g, p, bw, bh);   // BR08: a drawn galley when there is no ship art
+    else { g.setColor(new Color(150, 110, 60)); g.fill(box); }
+    boolean cand = d != null && d.pieces.contains(w.id) && c.canActPiece(d, w) && ViewOptions.on(Opt.ORDER_HINTS);
+    boolean sel = selected != null && selected == w.id;
+    if (sel) { g.setColor(new Color(255, 250, 120)); g.setStroke(new BasicStroke(5f)); g.draw(box); }
+    else if (w.ordered) { g.setColor(Color.WHITE); g.setStroke(new BasicStroke(3.5f)); g.draw(box); }
+    else if (cand) { g.setColor(new Color(255, 255, 255, 230)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 8, 5 }, 0)); g.draw(box); }
+  }
+
+  /** BR08: a simple galley: dark hull with oars, a mast and a square sail in the side's colour. */
+  void paintShip(Graphics2D g, Point2D p, double bw, double bh) {
+    double x = p.getX(), y = p.getY();
+    java.awt.geom.Path2D hull = new java.awt.geom.Path2D.Double();
+    hull.moveTo(x - bw / 2, y + bh * 0.05); hull.lineTo(x + bw / 2, y + bh * 0.05); hull.lineTo(x + bw * 0.38, y + bh * 0.38); hull.lineTo(x - bw * 0.42, y + bh * 0.38); hull.closePath();
+    g.setStroke(new BasicStroke(1.5f));
+    g.setColor(new Color(60, 40, 20, 200));
+    for (int i = -3; i <= 3; i++) g.draw(new java.awt.geom.Line2D.Double(x + i * bw / 9, y + bh * 0.3, x + i * bw / 9 - bw / 14, y + bh * 0.5));
+    g.setColor(new Color(110, 70, 35)); g.fill(hull); g.setColor(new Color(50, 30, 15)); g.draw(hull);
+    g.draw(new java.awt.geom.Line2D.Double(x, y + bh * 0.05, x, y - bh * 0.5));
+    java.awt.geom.Rectangle2D sail = new java.awt.geom.Rectangle2D.Double(x - bw * 0.22, y - bh * 0.45, bw * 0.44, bh * 0.4);
+    g.setColor(new Color(235, 225, 200)); g.fill(sail); g.setColor(new Color(90, 70, 50)); g.draw(sail);
+  }
+
+  /** The base cue: the front half of an elliptical base, outlined by state (ordered, can act, selected). */
+  void base(Graphics2D g, Piece p, Point2D c0, double w, double hgt, Decision d) {
+    Arc2D front = new Arc2D.Double(c0.getX() - w / 2, c0.getY() - hgt / 2, w, hgt, 180, 180, Arc2D.OPEN);
+    boolean cand = d != null && d.pieces.contains(p.id) && c.canActPiece(d, p) && ViewOptions.on(Opt.ORDER_HINTS) && (!manualMine(p) || ViewOptions.on(Opt.MANUAL_HINTS) && !ViewOptions.correction);
+    boolean sel = selected != null && selected == p.id;
+    if (cand && !p.ordered) { g.setColor(new Color(255, 255, 255, 230)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 8, 5 }, 0)); g.draw(front); }
+    if (sel) { g.setColor(new Color(255, 250, 120)); g.setStroke(new BasicStroke(6.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(front); }
+  }
+
+  void paintUnit(Graphics2D g, Piece u, Point2D p, Decision d) {
+    BufferedImage im = art(u);
+    int n = u.blocks;
+    double sc = im == null ? BLOCK : blockScale(u, im);
+    double iw = im == null ? 50 : im.getWidth() * sc, ih = im == null ? 50 : im.getHeight() * sc;
+    double[][] f = formation(u, iw, ih);
+    double minY = 0, maxY = 0; for (double[] o : f) { minY = Math.min(minY, o[1]); maxY = Math.max(maxY, o[1]); }
+    BufferedImage fig = figArt(u);
+    if (fig != null) {   // figures: spread the formation out; each block is one group of figures
+      for (double[] o : f) { o[0] *= FIG_SPREAD_X; o[1] *= FIG_SPREAD_Y; }
+      minY = 0; maxY = 0; for (double[] o : f) { minY = Math.min(minY, o[1]); maxY = Math.max(maxY, o[1]); }
+      paintFigures(g, u, p, d, im, fig, sc, iw, ih, f, maxY);
+      return;
+    }
+    base(g, u, new Point2D.Double(p.getX(), p.getY() + maxY + ih * 0.42), Math.min(R * 1.65, iw * (twoUp(u) ? 2.3 : 1.6)), R * 0.5, d);
+    Composite old = g.getComposite();
+    double frontX = Double.NaN, frontY = 0;
+    for (double[] o : f) {
+      double bx = p.getX() + o[0], by = p.getY() + o[1];
+      g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
+      if (im != null) g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null);
+      else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
+      noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
+      if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
+    }
+    g.setComposite(old);
+    double frontLX = frontX; for (double[] o : f) if (Math.abs(p.getY() + o[1] - frontY) <= 1) frontLX = Math.min(frontLX, p.getX() + o[0]);
+    if (v4()) paintV4(g, u, p, iw, ih, n);
+    paintUnitMarks(g, u, iw, ih, frontX, frontY, frontLX, n);
+    paintSpecialOnBlock(g, u, iw, ih, frontLX, frontY);
+  }
+  /**
+   * The blocks view's special unit shield, centred on the top left corner of the unit's front block, on top of the
+   * blocks like the bow badge (Mark, 25 Nov 2026: "when it's blocks, a special unit badge - eg for companion cav should
+   * appear top left of the front block of the unit"). The figures view keeps it at the top right of the group.
+   */
+  void paintSpecialOnBlock(Graphics2D g, Piece u, double iw, double ih, double frontLX, double frontY) {
+    if (u.special == null || u.bowArmed() || u.isLeader() || Double.isNaN(frontLX)) return;
+    double sz = Math.max(14, Math.min(22, ih * 0.40));
+    double x = frontLX - iw / 2 - sz * 0.30, y = frontY - ih / 2 - sz * 0.30;   // most of it on the block, a little standing out
+    if (u.noRanged && Art.get("marker-NoRanged-circle.png") != null) x += 19;   // beside the no-ranged marker, never over it
+    specialShield(g, u, x, y, sz);
+  }
+  /** A v4 counter's strength as block icons, one small block for each block the unit has, in a row along the counter's
+   *  foot (as v4.2's "Icons"), and its unit code above the counter. */
+  void paintV4(Graphics2D g0, Piece u, Point2D p, double iw, double ih, int n) {
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    Color ac = armyColour(u);
+    int k = Math.max(0, Math.min(n, 6));
+    double s = Math.min(iw * 0.17, R * 0.20), gap = s * 0.22, d = s * 0.22;   // face size, gap, the block's depth
+    double row = k * s + (k - 1) * gap, x0 = p.getX() - row / 2, y0 = p.getY() + ih / 2 - s - d - ih * 0.06;
+    for (int i = 0; i < k; i++) {
+      double x = x0 + i * (s + gap);
+      Path2D side = new Path2D.Double(); side.moveTo(x + s, y0); side.lineTo(x + s + d, y0 - d); side.lineTo(x + s + d, y0 + s - d); side.lineTo(x + s, y0 + s); side.closePath();
+      Path2D top = new Path2D.Double(); top.moveTo(x, y0); top.lineTo(x + d, y0 - d); top.lineTo(x + s + d, y0 - d); top.lineTo(x + s, y0); top.closePath();
+      g.setColor(new Color(0, 0, 0, 90)); g.fill(new Rectangle2D.Double(x + 1.5, y0 + 1.5, s + d, s));
+      g.setColor(ac.darker()); g.fill(side);
+      g.setColor(ac.brighter()); g.fill(top);
+      g.setColor(ac); g.fill(new Rectangle2D.Double(x, y0, s, s));
+      g.setColor(Color.WHITE); g.setStroke(new BasicStroke(1.1f)); g.draw(new Rectangle2D.Double(x, y0, s, s));
+      g.setColor(ac.darker().darker()); g.setStroke(new BasicStroke(0.8f)); g.draw(side); g.draw(top);
+    }
+    String code = u.kind.name();
+    g.setFont(new Font("SansSerif", Font.BOLD, 11));
+    FontMetrics fm = g.getFontMetrics();
+    double tw = fm.stringWidth(code) + 8, th = 14, tx = p.getX() - tw / 2, ty = p.getY() - ih / 2 - th - 1;
+    g.setColor(new Color(255, 255, 255, 225)); g.fill(new RoundRectangle2D.Double(tx, ty, tw, th, 6, 6));
+    g.setColor(ac.darker()); g.setStroke(new BasicStroke(1f)); g.draw(new RoundRectangle2D.Double(tx, ty, tw, th, 6, 6));
+    g.setColor(new Color(0x2a1d0a)); g.drawString(code, (float) (tx + 4), (float) (ty + th - 3.5));
+    g.dispose();
+  }
+
+  /** Figures view: where each block's figure group stands (board units from the hex centre), back first: a back row
+   *  and a front row, inside the hex. */
+  static double[][] figLayout(Piece u, double figW) {
+    int n = Math.max(1, Math.min(u.blocks, 6));
+    int back = n / 2, front = n - back;
+    double step = Math.min(figW * 0.80, R * (front >= 3 ? 0.50 : 0.66));
+    List<double[]> l = new ArrayList<>();
+    double by = n == 1 ? -R * 0.05 : -R * 0.26, fy = n == 1 ? -R * 0.05 : R * 0.12;
+    for (int i = 0; i < back; i++) l.add(new double[] { (i - (back - 1) / 2.0) * step + (back == front ? step * 0.30 : 0), by });
+    for (int i = 0; i < front; i++) l.add(new double[] { (i - (front - 1) / 2.0) * step - (back == front ? step * 0.30 : 0), fy });
+    return l.toArray(new double[0][]);
+  }
+  // ---------------------------------------------------------------- figures face their fight (Mark, 22 Nov 2026: "units
+  // facing the direction that they are firing or meleeing in ... at least when it's directly achievable by mirroring the
+  // unit left to right. horses reversing into melee is not a good effect"). Each picture's own facing, looked at by eye:
+  // L faces left, R right; any other (head-on, or both ways) is never mirrored.
+  static final Set<String> FACES_LEFT = new HashSet<>(Arrays.asList(
+      "bar_cav_hvy", "bar_cav_med", "bar_char", "est_cav_camel", "est_cav_camel_cat", "est_cav_hvy", "est_cav_lt", "est_cav_lt_bow",
+      "est_cav_med", "est_char_hvy", "est_elephants", "rom2_cav_lt", "rom3_cav_hvy_cat", "rom_cav_hv", "rom_cav_lt", "rom_cav_md",
+      "rom_char", "rom_elephant", "est_inf_lt_bow", "greek_hop_med", "grk_inf_aux", "grk_inf_med", "grk_inf_silver", "rom2_inf_lt",
+      "rom2_inf_war", "rom3_inf_lt", "rom_inf_lt", "rom_inf_lt_bow", "spa_inf_hop", "spa_inf_hvy", "spa_inf_lt_sling", "spa_inf_med"));
+  static final Set<String> FACES_RIGHT = new HashSet<>(Arrays.asList(
+      "car_cav_hv", "car_cav_lt", "car_cav_md", "car_char", "car_elephant", "cath_char_lt", "est_cav_hvy_cat", "est_char_lt",
+      "grk_camels", "grk_cav_hvy", "grk_cav_lt", "grk_cav_lt_bow", "grk_cav_med", "grk_char_hvy", "grk_char_lt", "grk_elephant",
+      "rom2_elephant", "rom3_cav_lt", "rom3_cav_med", "spa_cav_lt", "spa_cav_med", "bar_inf_aux", "bar_inf_lt_bow",
+      "bar_inf_lt_sling", "car_inf_lt", "car_inf_lt_bow", "car_inf_lt_slings", "car_inf_wa", "est_inf_lt", "grk_inf_hvy",
+      "grk_inf_lt", "grk_inf_lt_bow", "spa_inf_lt", "spa_inf_war"));
+  /** The two units of the battle being shown (board units), set as its close-up or volleys begin. */
+  Point2D fightA, fightB;
+  /** Whether a unit's figures are mirrored to face the unit it fights (only a picture with a side it faces). */
+  boolean faceFlip(Piece u, Point2D at) {
+    Boolean way = travelFacing(u); if (way != null) return way;
+    if (fightA == null || fightB == null || !(closeUp() || !anims.isEmpty())) return false;
+    boolean left = FACES_LEFT.contains(u.art), right = FACES_RIGHT.contains(u.art);
+    if (!left && !right) return false;
+    Point2D other = at.distance(fightA) < R * 0.6 ? fightB : at.distance(fightB) < R * 0.6 ? fightA : null;
+    if (other == null) return false;
+    double dx = other.getX() - at.getX();
+    if (Math.abs(dx) < R * 0.2) return false;   // straight up or down: as drawn
+    return dx < 0 ? right : left;
+  }
+  /** A unit moving, taking ground or breaking through faces its way while it goes (Mark, 25 Nov 2026: "just like in melee
+   *  - show units facing the direction of travel when it is just a left-right mirror that is needed to show this in
+   *  movement or take ground/ breakthrough"): whether to mirror it, or null when it is not on such a move. A retreat or
+   *  an evade keeps its facing (it backs away from the enemy), as does a move straight up or down the board. */
+  Boolean travelFacing(Piece u) {
+    Object[] m = moving.get(u.id); if (m == null || m.length < 3 || !Boolean.TRUE.equals(m[2])) return null;
+    boolean left = FACES_LEFT.contains(u.art), right = FACES_RIGHT.contains(u.art);
+    if (!left && !right) return null;
+    @SuppressWarnings("unchecked") List<Point2D> pts = (List<Point2D>) m[0]; if (pts.size() < 2) return null;
+    int i = (int) Math.max(0, Math.min(pts.size() - 2, (Clock.now() - (Long) m[1]) / (double) hexMs()));
+    double dx = pts.get(i + 1).getX() - pts.get(i).getX();
+    if (Math.abs(dx) < R * 0.2) dx = pts.get(pts.size() - 1).getX() - pts.get(0).getX();   // this hex straight up or down: the move's way
+    if (Math.abs(dx) < R * 0.2) return null;
+    return dx < 0 ? right : left;
+  }
+  /** Figures view: the height a unit's figures are drawn at (board units). */
+  static double figHeight(Piece u) {
+    if (u.kind.elephant()) return R * FIG_ELEPHANT;
+    if (u.kind.chariot()) return R * FIG_CHARIOT;
+    return u.kind.foot ? R * FIG_FOOT : R * FIG_CAVALRY;
+  }
+  /** Figure heights (of the hex radius), in the proportions of the game's blocks: elephants the largest, cavalry the
+   *  middle, foot the smallest (Mark, 28 Nov 2026: "elephants should be larger than cavalry - as they are in the art").
+   *  Chariots are wide (horizontal blocks) and fit by width ({@link #FIG_WIDE}). */
+  /** Under the figures: "rim", a ground shadow and a slim arc of the army colour at the front (Mark, 29 Nov 2026: chose
+   *  "Shadows + army-colour edge" over the army-coloured bases: "i'm not sure what good bases do full stop"); "base" (the
+   *  old bases) and "shadow" (no edge) remain for comparison (-Dfigbase=). */
+  static String FIG_BASE = System.getProperty("figbase", "rim");
+  static double FIG_FOOT = 0.82, FIG_CAVALRY = 0.96, FIG_ELEPHANT = 1.36, FIG_CHARIOT = 0.86, FIG_WIDE = 1.45;   // C (Mark, 28 Nov 2026: "C it is then")
+
+  /** Figures view: a base in the army's block colour, then the figures (back first) with a soft shadow at their feet. */
+  void paintFigures(Graphics2D g, Piece u, Point2D p, Decision d, BufferedImage im, BufferedImage fig, double sc, double iw, double ih, double[][] unused, double unusedY) {
+    double fh = figHeight(u), fw = fig.getWidth() * fh / fig.getHeight();
+    if (fw > R * FIG_WIDE) { fw = R * FIG_WIDE; fh = fig.getHeight() * fw / fig.getWidth(); }   // wide chariots and elephants
+    double[][] f = figLayout(u, fw);
+    double minX = 0, maxX = 0; for (double[] o : f) { minX = Math.min(minX, o[0]); maxX = Math.max(maxX, o[0]); }
+    double bw = Math.min(R * 1.62, (maxX - minX) + fw * 0.90), bh = R * 0.66;
+    Color ac = armyColour(u);
+    Ellipse2D baseE = new Ellipse2D.Double(p.getX() - bw / 2, p.getY() + R * 0.22 - bh / 2, bw, bh);
+    String look = FIG_BASE;
+    if ("base".equals(look)) {
+      g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 105)); g.fill(baseE);
+      g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
+    } else {   // a soft ground shadow under the group instead of a base (Mark, 29 Nov 2026: "Shadow rather than bases might be an improvement, no?")
+      Ellipse2D sh = new Ellipse2D.Double(p.getX() - bw * 0.46, p.getY() + R * 0.30 - bh * 0.30, bw * 0.92, bh * 0.60);
+      for (int k = 0; k < 6; k++) {
+        double gr = 1 + k * 0.07; Ellipse2D e = new Ellipse2D.Double(sh.getCenterX() - sh.getWidth() * gr / 2, sh.getCenterY() - sh.getHeight() * gr / 2, sh.getWidth() * gr, sh.getHeight() * gr);
+        g.setColor(new Color(40, 30, 10, 26)); g.fill(e);
+      }
+      if ("rim".equals(look)) { g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 220)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new java.awt.geom.Arc2D.Double(baseE.getX(), baseE.getY(), baseE.getWidth(), baseE.getHeight(), 200, 140, java.awt.geom.Arc2D.OPEN)); }
+    }
+    base(g, u, new Point2D.Double(p.getX(), baseE.getCenterY()), bw + 8, bh + 8, d);
+    paintSpecialBlock(g, u, p, f, fw * 0.8, fh * 0.8);
+    Composite old = g.getComposite();
+    double frontX = Double.NaN, frontY = 0;
+    boolean flip = faceFlip(u, p);
+    double[] st = strideAt(u.id); ccue.ui.Stride.Gait gt = gait(u); int k = 0;
+    for (double[] o : f) {
+      double bx = p.getX() + o[0], by = p.getY() + o[1];
+      g.setColor(new Color(20, 20, 0, 70)); g.fill(new Ellipse2D.Double(bx - fw * 0.40, by + fh * 0.42, fw * 0.80, fh * 0.12));
+      if (st != null) {   // on the move: the figures stride (core standard "Figures walk"); foot in step, riders a little apart
+        Graphics2D q = (Graphics2D) g.create();
+        try {
+          if (flip) { q.translate(bx, 0); q.scale(-1, 1); q.translate(-bx, 0); }
+          ccue.ui.Stride.draw(q, fig, bx - fw / 2, by - fh / 2, fw, fh, gt, st[0], st[1], gt == ccue.ui.Stride.Gait.FOOT ? 0 : k * 0.23);
+        } finally { q.dispose(); }
+      } else if (flip) g.drawImage(fig, (int) (bx + fw / 2), (int) (by - fh / 2), -(int) fw, (int) fh, null);
+      else g.drawImage(fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, null);
+      k++;
+      noteBox(u.id, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // the figures, not the picture's clear margins
+      if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
+    }
+    g.setComposite(old);
+    double frontLX = frontX; for (double[] o : f) if (Math.abs(p.getY() + o[1] - frontY) <= 1) frontLX = Math.min(frontLX, p.getX() + o[0]);
+    // the bow badge at the top right of the group, where a special unit's shield goes, still inside the hex: the top left
+    // is the leader's (Mark, 25 Nov 2026: "the leader standard / badge must not obscure key information about the unit")
+    double gx = -1e9, gy = 1e9; for (double[] o : f) { gx = Math.max(gx, o[0]); gy = Math.min(gy, o[1]); }
+    bowSpot = new Point2D.Double(Math.min(p.getX() + gx + fw * 0.30, p.getX() + R * 0.72 - 13), Math.max(p.getY() + gy - fh * 0.30, p.getY() - R * 0.80 + 13));
+    try { paintUnitMarks(g, u, fw, fh, frontX, frontY, frontLX, u.blocks); } finally { bowSpot = null; }
+  }
+  /** Where the bow badge goes when not on the front block (the figures view), or null. */
+  private Point2D bowSpot;
+
+  /**
+   * Markers on the front block (special unit gold star, no ranged weapons) and the block count. A bow-armed unit
+   * (Immortals, bow auxilia and camels, towers) has the bow badge instead of the star, larger, centred on the top left
+   * corner of the front left block so half of it stands out (Mark, 23 Nov 2026).
+   */
+  void paintUnitMarks(Graphics2D g, Piece u, double iw, double ih, double frontX, double frontY, double frontLX, int n) {
+    double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
+    boolean bow = u.bowArmed();
+    BufferedImage nr = u.noRanged ? Art.get("marker-NoRanged-circle.png") : null;
+    if (nr != null) { g.drawImage(nr, (int) mx, (int) my, 18, 18, null); mx += 19; }
+    if (bow && !Double.isNaN(frontLX)) {   // drawn down smoothly, so the bow's thin string stays
+      Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION); g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      int s = 26; double cx = frontLX - iw / 2 + 0.2 * s, cy = frontY - ih / 2;   // a fifth of the badge right of the corner, clear of the next hex (Mark, 23 Nov 2026)
+      if (bowSpot != null) { cx = bowSpot.getX(); cy = bowSpot.getY(); }
+      g.drawImage(bowIcon(78), (int) Math.round(cx - s / 2.0), (int) Math.round(cy - s / 2.0), s, s, null);
+      if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
+    }
+    if (ViewOptions.on(Opt.STRENGTH) && !v4() && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right (a v4 counter has its block icons)
+      double px = frontX + iw / 2 - 8, py = frontY + ih / 2 - 8;
+      g.setFont(new Font("SansSerif", Font.BOLD, 12));
+      g.setColor(new Color(0, 0, 0, 175)); g.fill(new Ellipse2D.Double(px - 9, py - 9, 18, 18));
+      g.setColor(Color.WHITE); drawCentred(g, String.valueOf(n), px, py + 4, 0);
+    }
+  }
+  /**
+   * The game's special unit marker as a square shield at the top right of the group (Mark, 25 Nov 2026), drawn under the
+   * unit's blocks, so an attached leader is not covered and the marker shows more as blocks are lost (Mark, 23 Nov 2026).
+   * Not for bow-armed units, which have the bow badge instead.
+   */
+  void paintSpecialBlock(Graphics2D g, Piece u, Point2D p, double[][] f, double iw, double ih) {
+    if (u.special == null || u.bowArmed() || u.isLeader()) return;
+    double maxX = -1e9, minY = 1e9; for (double[] o : f) { maxX = Math.max(maxX, o[0]); minY = Math.min(minY, o[1]); }
+    // a square shield in the army's colour with the gold star, standing by the figures (Mark, 25 Nov 2026: "that companion
+    // cav marker should be a square not a rectangle - maybe craft it as some kind of shield for the figures")
+    double sz = Math.max(12, ih * 0.46);
+    double x = p.getX() + maxX + iw * 0.5 - sz * 0.45, y = p.getY() + minY - ih * 0.5 - sz * 0.05;   // clear of an attached leader, who sits above the middle
+    specialShield(g, u, x, y, sz);
+  }
+  /** The special unit shield (square, bronze rim, army colour, gold star) with its top left corner at (x, y). */
+  void specialShield(Graphics2D g, Piece u, double x, double y, double sz) {
+    double rim = Math.max(1.5, sz * 0.09), arc = sz * 0.28;
+    Color ac = armyColour(u);
+    Graphics2D g2 = (Graphics2D) g.create();
+    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g2.setColor(new Color(0, 0, 0, 70)); g2.fill(new RoundRectangle2D.Double(x + 2.5, y + 3.5, sz, sz, arc, arc));   // shadow
+    g2.setColor(new Color(150, 110, 40)); g2.fill(new RoundRectangle2D.Double(x, y, sz, sz, arc, arc));               // the bronze rim
+    g2.setPaint(new GradientPaint((float) x, (float) y, ac.brighter(), (float) (x + sz), (float) (y + sz), ac.darker()));
+    g2.fill(new RoundRectangle2D.Double(x + rim, y + rim, sz - 2 * rim, sz - 2 * rim, arc * 0.7, arc * 0.7));           // its face
+    g2.setColor(new Color(70, 45, 10)); g2.setStroke(new BasicStroke(1f)); g2.draw(new RoundRectangle2D.Double(x, y, sz, sz, arc, arc));
+    g2.setColor(new Color(255, 235, 170, 90)); g2.setStroke(new BasicStroke((float) Math.max(1, rim * 0.5)));
+    g2.draw(new Arc2D.Double(x + rim * 1.6, y + rim * 1.6, sz - rim * 3.2, sz - rim * 3.2, 100, 70, Arc2D.OPEN));     // a glint
+    double bw = sz, bh = sz;
+    star(g2, x + bw / 2, y + bh / 2, (sz - 2 * rim) * 0.36);   // the emblem
+    g2.dispose();
+  }
+  static void star(Graphics2D g, double x, double y, double r) {
+    Path2D s = new Path2D.Double();
+    for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 == 0 ? r : r * 0.45; if (i == 0) s.moveTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); else s.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+    s.closePath();
+    g.setColor(new Color(255, 205, 50)); g.fill(s); g.setColor(new Color(90, 60, 0)); g.setStroke(new BasicStroke(1.2f)); g.draw(s);
+  }
+
+  void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
+    BufferedImage im = art(l);
+    double sc = attached ? LEADER_ATTACHED : LEADER_ALONE;
+    double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
+    if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
+    else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
+      base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.4, 16, d);
+    if (figures() && im != null) paintLeaderBadge(g, l, im, attached ? p : new Point2D.Double(p.getX(), p.getY() - iw * 0.7), iw * (attached ? 1.22 : 1.35));   // figures: a badge, not a block
+    else {
+    if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(iw, ih) * 0.62);
+    g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2 + 3, p.getY() - ih / 2 + 3, iw, ih));
+    if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
+    else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
+    }
+    noteBox(l.id, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih);
+    if (!ViewOptions.on(Opt.LEADER_NAMES) || !l.named()) return;   // no label on a leader without a name of his own
+    g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
+    drawCentred(g, I18n.piece(g(), l), p.getX(), attached ? p.getY() - ih / 2 - 3 : p.getY() + ih / 2 + 15, 3);
+  }
+
+  /** The figures view's leader (Mark, 25 Nov 2026: "leader blocks as now when displayed with blocks but as a badge when
+   *  with figures"): his portrait in a round medal, a gold rim inside a ring of his army's colour, with a shadow, so he
+   *  is never taken for a unit; carried on a standard. */
+  private final Map<String, BufferedImage> badgeFaces = new HashMap<>();
+  void paintLeaderBadge(Graphics2D g0, Piece l, BufferedImage im, Point2D p, double dia) {
+    BufferedImage face = badgeFaces.computeIfAbsent(l.art, k -> {   // the portrait inside the block's bevel, as a disc
+      int n = 160, in = Math.round(im.getWidth() * 0.11f), w = im.getWidth() - 2 * in;
+      BufferedImage o = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB); Graphics2D q = o.createGraphics();
+      q.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      q.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+      q.setClip(new Ellipse2D.Double(0, 0, n, n)); q.drawImage(im, 0, 0, n, n, in, in, in + w, in + w, null); q.dispose();
+      return o;
+    });
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+    double r = dia / 2, x = p.getX(), y = p.getY(), ring = Math.max(2.5, dia * 0.09), rim = Math.max(1.5, dia * 0.045);
+    // carried on a standard (Mark, 25 Nov 2026: "badge / standard"): a staff, a crossbar with two ribbons of the army's
+    // colour hanging from it, the medal on top
+    double staff = dia * 0.8, sw = Math.max(1.6, dia * 0.07), bar = dia * 0.62, by = y + r + dia * 0.12;
+    Color ac = armyColour(l);
+    g.setColor(new Color(0, 0, 0, 70)); g.fill(new Rectangle2D.Double(x - sw / 2 + 2, y + 3, sw, r + staff));             // its shadow
+    g.setColor(new Color(92, 62, 28)); g.fill(new Rectangle2D.Double(x - sw / 2, y, sw, r + staff));                         // the staff
+    g.setColor(new Color(60, 38, 14)); g.fill(new Ellipse2D.Double(x - sw * 0.9, y + r + staff - sw * 0.6, sw * 1.8, sw * 1.2));   // its butt
+    for (int k = -1; k <= 1; k += 2) {   // two ribbons, swallow-tailed
+      double rx = x + k * bar * 0.27, rw = bar * 0.30, rh = dia * 0.55;
+      Path2D rb = new Path2D.Double(); rb.moveTo(rx - rw / 2, by); rb.lineTo(rx + rw / 2, by); rb.lineTo(rx + rw / 2, by + rh); rb.lineTo(rx, by + rh * 0.8); rb.lineTo(rx - rw / 2, by + rh); rb.closePath();
+      g.setColor(ac.darker()); g.fill(rb); g.setColor(new Color(214, 172, 62)); g.setStroke(new BasicStroke(1f)); g.draw(rb);
+    }
+    g.setColor(new Color(214, 172, 62)); g.fill(new RoundRectangle2D.Double(x - bar / 2, by - sw * 0.7, bar, sw * 1.4, sw, sw));   // the gilt crossbar
+    if (spotlit(l)) paintSpotlight(g, x, y, r);   // his own dice on show: the leader lit, more than his hex
+    g.setColor(new Color(0, 0, 0, 80)); g.fill(new Ellipse2D.Double(x - r + 2.5, y - r + 3.5, dia, dia));          // shadow
+    g.setColor(armyColour(l)); g.fill(new Ellipse2D.Double(x - r, y - r, dia, dia));                                 // the army's ring
+    g.setColor(new Color(214, 172, 62)); g.fill(new Ellipse2D.Double(x - r + ring, y - r + ring, dia - 2 * ring, dia - 2 * ring));   // gold rim
+    double fr = r - ring - rim;
+    g.drawImage(face, (int) Math.round(x - fr), (int) Math.round(y - fr), (int) Math.round(2 * fr), (int) Math.round(2 * fr), null);
+    g.setStroke(new BasicStroke(1.2f)); g.setColor(new Color(60, 40, 10, 200)); g.draw(new Ellipse2D.Double(x - r, y - r, dia, dia));
+    g.setColor(new Color(255, 240, 190, 110)); g.setStroke(new BasicStroke((float) Math.max(1, rim * 0.6)));
+    g.draw(new Arc2D.Double(x - r + ring * 0.5, y - r + ring * 0.5, dia - ring, dia - ring, 95, 80, Arc2D.OPEN));     // a glint
+    g.dispose();
+  }
+
+  void paintTargetsInfo(Graphics2D g) {
+    Decision d = g().decision();
+    if (d != null && holdPrompt(d)) return;   // after the dice it follows (GamePanel.promptHold draws it then)
+    if (d != null && d.kind == Kind.LEADER_CHECK && d.subject > 0 && c.canActOn(d)) { paintLeaderDie(g, g().piece(d.subject)); return; }
+    if (d != null && d.kind == Kind.IGNORE_FLAGS && d.subject > 0 && c.canActOn(d)) {   // the unit to click to hold: a dashed green outline, above the pieces
+      Piece fu = g().piece(d.subject);
+      if (fu != null && fu.hex != null) { g.setColor(new Color(40, 150, 60, 235)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 9, 6 }, 0)); g.draw(hexPath(centre(fu.hex), R - 2)); }
+      return;
+    }
+    if (d == null || d.kind != Kind.COMBAT || selected == null || !c.canActOn(d)) return;
+    Piece a = g().piece(selected);
+    for (Hex h : g().targets(a)) {
+      Point2D p = centre(h);
+      paintDieCount(g, p.getX() + R * 0.42, p.getY() - R * 0.74, g().previewDice(a, h));   // the hex's top right, clear of the block and its strength
+    }
+  }
+  /** The battle's dice on a target (Mark, Issus Game 011: "a smaller icon, CCA version of the CCN isomorphic icon with
+   *  number of dice ... in the apex / right gap of the hex, not obscuring the unit nor the strength label"): a small
+   *  parchment cell at the hex's top right, an isometric CCA die (black, white swords on top, a green circle and a red square on
+   *  its sides) and the count. */
+  void paintDieCount(Graphics2D g, double x, double y, int n) {
+    double d0 = 24;
+    String t = String.valueOf(n); g.setFont(new Font("SansSerif", Font.BOLD, (int) Math.round(d0 * 0.66))); FontMetrics fm = g.getFontMetrics();
+    double w = d0 * 0.95 + fm.stringWidth(t) + 8, h = d0 * 0.95, x0 = x - w / 2, y0 = y - h / 2;
+    RoundRectangle2D cell = new RoundRectangle2D.Double(x0, y0, w, h, 8, 8);
+    g.setColor(new Color(0, 0, 0, 100)); g.fill(new RoundRectangle2D.Double(x0 + 1.5, y0 + 2.5, w, h, 8, 8));
+    g.setColor(new Color(0xf6, 0xea, 0xc8)); g.fill(cell);
+    g.setColor(new Color(0x8c, 0x5a, 0x2a)); g.setStroke(new BasicStroke(1.4f)); g.draw(cell);
+    isoDie(g, x0 + d0 * 0.5, y0 + h / 2, d0 * 0.86);
+    g.setColor(new Color(0x2a, 0x1d, 0x0a)); g.drawString(t, (float) (x0 + d0 * 0.95), (float) (y0 + h / 2 + (fm.getAscent() - fm.getDescent()) / 2.0));
+  }
+  /** A small isometric CCA battle die centred on (cx, cy0), about size high. */
+  static void isoDie(Graphics2D g, double cx, double cy0, double size) {
+    double k = size / 28.0, top = cy0 - 14 * k + 1 * k, w = 11 * k, h = 6.5 * k, side = 13 * k;
+    Path2D topF = new Path2D.Double(); topF.moveTo(cx, top); topF.lineTo(cx + w, top + h); topF.lineTo(cx, top + 2 * h); topF.lineTo(cx - w, top + h); topF.closePath();
+    Path2D left = new Path2D.Double(); left.moveTo(cx - w, top + h); left.lineTo(cx, top + 2 * h); left.lineTo(cx, top + 2 * h + side); left.lineTo(cx - w, top + h + side); left.closePath();
+    Path2D right = new Path2D.Double(); right.moveTo(cx + w, top + h); right.lineTo(cx, top + 2 * h); right.lineTo(cx, top + 2 * h + side); right.lineTo(cx + w, top + h + side); right.closePath();
+    Color edge = new Color(0x6a, 0x6a, 0x6a);   // a black die (Mark, 20 Nov 2026: "main colour should be black, white swords, green and red")
+    g.setColor(new Color(0x2b, 0x2b, 0x2b)); g.fill(topF); g.setColor(new Color(0x16, 0x16, 0x16)); g.fill(left); g.setColor(new Color(0x0a, 0x0a, 0x0a)); g.fill(right);
+    g.setColor(Color.WHITE); g.setStroke(new BasicStroke((float) (1.5 * k), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));   // white crossed swords on top
+    g.draw(new Line2D.Double(cx - 5 * k, top + h - 2 * k, cx + 5 * k, top + h + 2 * k)); g.draw(new Line2D.Double(cx + 5 * k, top + h - 2 * k, cx - 5 * k, top + h + 2 * k));
+    double lx = cx - w / 2, ly = top + 1.5 * h + side / 2;   // green circle on the left side
+    g.setColor(new Color(0x2e, 0xb8, 0x4a)); g.fill(new java.awt.geom.Ellipse2D.Double(lx - 3.2 * k, ly - 3.6 * k, 6.4 * k, 7.2 * k));
+    double rx = cx + w / 2, ry = top + 1.5 * h + side / 2;   // red square on the right side
+    Path2D sq = new Path2D.Double(); sq.moveTo(rx - 3 * k, ry - 1.2 * k); sq.lineTo(rx + 3 * k, ry - 3.4 * k); sq.lineTo(rx + 3 * k, ry + 2.6 * k); sq.lineTo(rx - 3 * k, ry + 4.8 * k); sq.closePath();
+    g.setColor(new Color(0xe0, 0x26, 0x26)); g.fill(sq);
+    g.setColor(edge); g.setStroke(new BasicStroke((float) (1.2 * k), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+    g.draw(topF); g.draw(left); g.draw(right);
+  }
+  /** The leader check waiting (as CCN UE): CCA's leader die on the leader, where to click to roll. */
+  void paintLeaderDie(Graphics2D g, Piece l) {
+    if (l == null || l.gone || l.hex == null) return;
+    Piece u = g().unitAt(l.hex); Point2D p = u == null ? centre(l.hex) : leaderSpot(centre(l.hex), u);
+    BufferedImage im = face(Face.LEADER); double s = 46, x = p.getX() + R * 0.30, y = p.getY() - R * 0.30;
+    double pulse = 1 + 0.06 * Math.sin(Clock.now() / 180.0);
+    double ss = s * pulse;
+    g.setColor(new Color(0, 0, 0, 120)); g.fill(new RoundRectangle2D.Double(x - ss / 2 + 2, y - ss / 2 + 2, ss, ss, 8, 8));
+    if (im != null) g.drawImage(im, (int) (x - ss / 2), (int) (y - ss / 2), (int) ss, (int) ss, null);
+    g.setColor(new Color(212, 175, 55)); g.setStroke(new BasicStroke(2.4f)); g.draw(new RoundRectangle2D.Double(x - ss / 2, y - ss / 2, ss, ss, 8, 8));
+    leaderDieAt = new Rectangle2D.Double(x - ss / 2, y - ss / 2, ss, ss);
+    if (!pulseTimer.isRunning()) pulseTimer.start();
+  }
+  /** The leader die's place while a check waits (board units), so a click on it rolls. */
+  Rectangle2D leaderDieAt;
+  final javax.swing.Timer pulseTimer = new javax.swing.Timer(60, e -> { Decision dd = g() == null ? null : g().decision(); if (dd == null || dd.kind != Kind.LEADER_CHECK) { ((javax.swing.Timer) e.getSource()).stop(); leaderDieAt = null; } repaint(); });
+
+  // ---------------------------------------------------------------- dice
+
+  /** The die face pictures of the v4 module. */
+  public static BufferedImage face(Face f) {
+    switch (f) {
+      case LIGHT: return Art.get("light.png"); case MEDIUM: return Art.get("medium.png"); case HEAVY: return Art.get("heavy.png");
+      case LEADER: return Art.get("leader.png"); case FLAG: return Art.get("banner.png"); default: return Art.get("sword.png");
+    }
+  }
+  // ---------------------------------------------------------------- dice thrown onto the battlefield (as CCN UE #189)
+  /** When each roll was first shown (roll index -> ms), for the throw; a roll already on show when the game was drawn
+   *  (a load, a replay) lies at rest. */
+  final Map<Integer, Long> thrownAt = new HashMap<>(); private Game thrownGame;
+  private final javax.swing.Timer diceTimer = new javax.swing.Timer(33, e -> repaint());
+  /**
+   * The battle's dice thrown onto the battlefield instead of the combat window (Mark, 12 Nov 2026; CCN UE #189): each
+   * roll flies from the unit that rolled it, tumbles and settles beside its target with the rolled faces up, true to
+   * size (17 mm on the 54 mm hex, as GMT's, never under about 30 px); a battle back's dice land beside the attacker. The scoring dice
+   * can be ringed (an option, off by default): a hit red, a flag yellow. The caption says who rolls while they fly and
+   * the result once they have settled. They stay until the next roll; a click clears them, a drag moves them.
+   */
+  /** Where each roll's dice landed (and were thrown from): kept while they are on show. */
+  final Map<Game.Roll, Point2D[]> landedAt = new IdentityHashMap<>();
+  /** How much larger the dice and their result are on a film than on a player's screen. */
+  static final double FILM_DICE = 1.7;
+  /** A die's edge on the board (board units): GMT's 17 mm against the 54 mm hex, so it grows and shrinks with the board
+   *  (Mark, 30 Nov 2026: "dice need to scale as the board scale. Dice seem too big at the moment"; there was a 30 px
+   *  floor, and films drew them 1.7 times); a player may still choose them larger (View › Dice size). The writing beside
+   *  them keeps its own size (FILM_DICE, diceScale). */
+  double dieEdge(double unitsPerMm) { return Dice3D.EDGE_MM * unitsPerMm * (film ? 1 : ViewOptions.diceScale()); }
+  /** Leaders whose own dice are on show (a leader casualty check, an escape): lit more than the hex they stand in (Mark,
+   *  27 Nov 2026: "leader highlighting - for commentary, lcc etc needs to highlight the leader more than the hex hex is
+   *  in - for figures at least"). Refreshed as the dice are drawn. */
+  final Set<Integer> spotLeaders = new HashSet<>();
+  boolean spotlit(Piece l) {
+    if (spotLeaders.contains(l.id)) return true;
+    Game gm = g(); Decision d = gm == null ? null : gm.decision();
+    return d != null && d.kind == Kind.LEADER_CHECK && (d.subject == l.id || d.pieces.contains(l.id));
+  }
+  /** A leader in the spotlight: a soft gold glow and a bright pulsing ring round him, drawn under his badge or block. */
+  static void paintSpotlight(Graphics2D g0, double x, double y, double rad) {
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    double pulse = 0.5 + 0.5 * Math.sin(Clock.now() / 1000.0 * Math.PI * 2 / 0.9);
+    double gr = rad * (1.85 + 0.15 * pulse);
+    g.setPaint(new RadialGradientPaint(new Point2D.Double(x, y), (float) gr, new float[] { 0f, 0.5f, 0.75f, 1f },
+        new Color[] { new Color(255, 210, 40, 255), new Color(255, 190, 20, 235), new Color(255, 150, 0, 120), new Color(255, 150, 0, 0) }));
+    g.fill(new Ellipse2D.Double(x - gr, y - gr, 2 * gr, 2 * gr));
+    double rr = rad * (1.12 + 0.06 * pulse);
+    g.setStroke(new BasicStroke((float) Math.max(3, rad * 0.22)));
+    g.setColor(new Color(255, 250, 215, (int) (200 + 55 * pulse))); g.draw(new Ellipse2D.Double(x - rr, y - rr, 2 * rr, 2 * rr));
+    g.setStroke(new BasicStroke((float) Math.max(1.2, rad * 0.06)));
+    g.setColor(new Color(120, 70, 0, 230)); g.draw(new Ellipse2D.Double(x - rr - rad * 0.1, y - rr - rad * 0.1, 2 * (rr + rad * 0.1), 2 * (rr + rad * 0.1)));
+    g.dispose();
+  }
+  void paintBoardDice(Graphics2D g, Game gm, List<Game.Roll> show, int from) {
+    spotLeaders.clear();
+    for (Game.Roll r : show) if (r.targetId > 0) try { if (gm.piece(r.targetId).isLeader()) spotLeaders.add(r.targetId); } catch (RuntimeException e) { }
+    if (show.isEmpty()) return;
+    if (gm != thrownGame) { thrownGame = gm; landedAt.clear(); clearAt.clear(); thrownAt.clear(); for (int i = 0; i < gm.rolls.size(); i++) thrownAt.put(i, 0L); }
+    long now = Clock.now();
+    boolean rings = ViewOptions.on(Opt.RING_DICE), anim = ViewOptions.on(Opt.ANIMATION) && (!film || Clock.filming());
+    double hexMm = 54, unitsPerMm = R * SQ3 / hexMm;
+    double fz = film ? FILM_DICE : ViewOptions.diceScale();   // the film's dice and their result larger, to be read on a video (Mark, 23 Nov 2026)
+    double dieU0 = dieEdge(unitsPerMm), gap0 = dieU0 * (rings ? 0.62 : 0.32), jit = rings ? 0.12 : 0.6;
+    Rectangle2D all = null; boolean moving = false; long prevEnd = 0;
+    for (int b = 0; b < show.size(); b++) {
+      Game.Roll r = show.get(b); int idx = from + b;
+      Long t0 = thrownAt.get(idx);
+      if (t0 == null) { t0 = anim ? Math.max(now, prevEnd) : 0L; thrownAt.put(idx, t0); }   // rolls of one step land one after another
+      double t = t0 == 0 ? 99 : (now - t0) / 1000.0;
+      if (t < 0) { moving = true; continue; }
+      List<Face> dice = r.faces;
+      // the film: an Epic Initiative die large, its result named beside it (Mark, 22 Nov 2026: "Initiative dice rolls and
+      // result should be shown also")
+      boolean bigInit = film && initiativeRoll(r); double dieU = bigInit ? dieU0 * 2.2 : dieU0, gap = bigInit ? gap0 * 2.2 : gap0;
+      Hex th = null;
+      if (r.targetId > 0) { Piece tp = gm.piece(r.targetId); th = tp.hex != null ? tp.hex : lastPos.containsKey(tp.id) ? lastPos.get(tp.id) : lastSeen.get(tp.id); }
+      if (r.at != null) th = r.at;   // an escape: beside the enemy unit's hex the leader is escaping through
+      Point2D src = null;
+      if (r.at != null) src = centre(r.at);
+      else if (r.title != null && r.title.args.length > 0 && r.title.args[0] instanceof ccue.engine.Msg.Ref) {
+        try { Piece pc = gm.piece(((ccue.engine.Msg.Ref) r.title.args[0]).id()); Hex sh = pc.hex != null ? pc.hex : lastPos.containsKey(pc.id) ? lastPos.get(pc.id) : lastSeen.get(pc.id); if (sh != null) { src = centre(sh); if (th == null) th = sh; } } catch (RuntimeException ignored) { }
+      }
+      Point2D land;
+      { Long tt = thrownAt.get(idx); if (film && (tt != null && tt > now || camera.zoomingIn())) landedAt.remove(r); }   // a film's dice not yet thrown: placed for the view they will land in (the close-up may move first)
+      Point2D sec = initiativeSpot(gm, r);   // Epic: the Field General's Initiative die lands in the section it was rolled for (Mark, 18 Nov 2026)
+      if (sec != null) land = sec;
+      else if (th == null) {   // nothing to name a hex: beside the fight on the board, never in the middle of nowhere
+        Hex near = fightB != null ? hexNear(fightB) : null;
+        land = near != null ? diceSpot(gm, near, fightA, Math.max(3, r.faces.size())) : src != null ? src : new Point2D.Double(boardW() / 2, boardH() / 2);
+      }
+      else { Point2D[] was0 = landedAt.get(r); land = was0 != null ? was0[0] : diceSpot(gm, th, src, Math.max(3, r.faces.size())); }   // worked out once a roll
+      // the dice stay where they landed (Mark, 19 Nov 2026): a unit that then retreats or advances does not take them along
+      { Point2D[] was = landedAt.get(r); if (was == null) { if (landedAt.size() > 64) landedAt.clear(); landedAt.put(r, new Point2D[] { land, src }); if (film && Boolean.getBoolean("film.debug")) System.out.println("DICE " + r.title.key + " land=" + land + " th=" + th + " keys=" + keys + " view=" + diceView()); } else { land = was[0]; src = was[1]; } }
+      Rectangle2D secBox = sec == null ? null : initiativeBox(gm, r);
+      if (secBox != null) {   // an Initiative die dragged stays in its own section (Mark, 19 Nov 2026)
+        if (rollsKey().equals(initDragKey)) land = new Point2D.Double(land.getX() + initDrag.getX(), land.getY() + initDrag.getY());
+        land = new Point2D.Double(Math.max(secBox.getMinX(), Math.min(secBox.getMaxX(), land.getX())), Math.max(secBox.getMinY(), Math.min(secBox.getMaxY(), land.getY())));
+      } else if (cwPos != null) land = new Point2D.Double(cwPos.getX() + (cwLandOff != null ? cwLandOff.getX() : R), cwPos.getY() + (cwLandOff != null ? cwLandOff.getY() : R));   // the dice box's corner where it was put
+      int n = dice.size(), per = Math.min(3, Math.max(1, n)), again = r.again > 0 && r.again < n ? r.again : n;
+      int rows = (again + per - 1) / per + (n - again + per - 1) / per;   // the swords rolled again: a row (or two) of their own under the first throw
+      double rowW = per * dieU + (per - 1) * gap, rowH = dieU * (rings ? 1.6 : 1.15);
+      double capH = Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9 * fz)) * 1.25 + 8;
+      {   // room for the caption as it wraps (a long title is two or three lines: Raphia's First Strike went off the board)
+        Font cf = new Font("SansSerif", Font.BOLD, (int) Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9 * fz * (bigInit ? 1.6 : 1))));
+        FontMetrics cfm = g.getFontMetrics(cf); int cw0 = (int) (R * (bigInit ? 7 : 4) * fz), lines = 1;
+        for (ccue.engine.Msg cm : new ccue.engine.Msg[] { r.title, r.result }) if (cm != null) try { lines = Math.max(lines, TextFit.count(cfm, I18n.r(gm, cm), cw0)); } catch (RuntimeException e) { }
+        capH = Math.max(capH, cfm.getHeight() * lines + 4 + 8);
+      }
+      double shift = again < n ? rowH * 1.1 : 0;   // room between the two throws for the label
+      double halfW = Math.max(rowW / 2 + dieU * 0.9, R * 2 + 7), up = (rows - 1) * rowH / 2 + dieU * 0.9, down = (rows - 1) * rowH / 2 + dieU * 0.9 + 4 + capH + shift;
+      // on screen (Mark, 18 Nov 2026): inside the view, the close-up's own during the zoom sequence, and the one on screen now
+      for (int pass = 0; pass < 2; pass++) {
+        for (Rectangle2D v : new Rectangle2D[] { diceView(), liveView() }) {
+          Point2D in = keepIn(v, land.getX() - halfW, land.getY() - up, halfW * 2, up + down);
+          land = new Point2D.Double(in.getX() + halfW, in.getY() + up);
+        }
+        // kept in a view smaller than the one they were placed for (the close-up zoomed in after the roll was placed),
+        // they could come down on the fight: placed again for the view on screen, once
+        Point2D[] was = landedAt.get(r);
+        if (pass > 0 || th == null || secBox != null || cwPos != null || was == null || was.length > 2 || !overFight(land, halfW, up, down, th, src)) break;
+        land = diceSpot(gm, th, src, Math.max(3, r.faces.size()));
+        landedAt.put(r, new Point2D[] { land, was[1], land });
+      }
+      if (secBox == null && all != null && all.intersects(land.getX() - halfW, land.getY() - up, halfW * 2, up + down)) {   // beside the roll before when they would overlap, else under it
+        Rectangle2D v = diceView();
+        if (all.getMaxY() + up + 6 + down <= v.getMaxY()) land = new Point2D.Double(land.getX(), all.getMaxY() + up + 6);
+        else if (all.getMaxX() + halfW * 2 + 6 <= v.getMaxX()) land = new Point2D.Double(all.getMaxX() + halfW + 6, land.getY());
+        else if (all.getX() - halfW * 2 - 6 >= v.getX()) land = new Point2D.Double(all.getX() - halfW - 6, land.getY());
+        else if (all.getY() - up - down - 6 >= v.getY()) land = new Point2D.Double(land.getX(), all.getY() - down - 6);
+      }
+      if (film && secBox == null && cwPos == null) {   // the last word: no die on the middle of a hex in the fight, never two in one (Mark, 30 Nov 2026)
+        Point2D ok = clearOfFight(r, land, th, src, n, per, again, rowW, rowH, dieU, gap, shift, halfW, up, down, all);
+        if (ok != null) { if (Boolean.getBoolean("film.debug")) System.out.println("DICE-MOVED " + r.title.key + " to " + ok); land = ok; }
+      }
+      double x0 = land.getX() - rowW / 2 + dieU / 2, y0 = land.getY() - (rows - 1) * rowH / 2;
+      if (src == null) src = new Point2D.Double(land.getX() + R * 2, land.getY() - R);
+      src = new Point2D.Double(Math.max(dieU, Math.min(boardW() - dieU, src.getX())), Math.max(dieU * 1.3, Math.min(boardH() - dieU, src.getY())));
+      List<Dice3D.Throw> throwsL = new ArrayList<>(); double end = 0, fEnd = firstEnd(r, idx);
+      int firstRows = (again + per - 1) / per;
+      for (int i = 0; i < n; i++) {
+        Random jr = new Random(idx * 7919L + i);
+        int slot = i < again ? i : i - again, row = i < again ? slot / per : firstRows + slot / per;
+        double lx = x0 + (slot % per) * (dieU + gap) + (jr.nextDouble() - 0.5) * gap * jit, ly = y0 + row * rowH + (i >= again ? shift : 0) + (jr.nextDouble() - 0.5) * gap * jit;
+        Dice3D.Throw d = new Dice3D.Throw(dice.get(i), src.getX(), src.getY(), lx, ly, idx * 104729L + i, throwDelay(r, i, fEnd));
+        throwsL.add(d); end = Math.max(end, d.end());
+      }
+      if (t0 > 0) prevEnd = t0 + (long) ((end + 0.4) * 1000);
+      List<Dice3D.Throw> order = new ArrayList<>(throwsL); final double tt = t; order.sort(Comparator.comparingDouble(d -> d.landed(tt) ? 0 : 1));
+      Graphics2D gd = (Graphics2D) g.create();
+      gd.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      boolean settled = t >= end + 0.15;
+      if (!settled) moving = true;
+      if (settled && rings && r.hitFaces != null) {   // the dice that counted, ringed on the table round their base
+        int[] eff = DiceEffect.of(gm, idx); int hitsLeft = eff[0], flagsLeft = eff[1];   // only the dice that took effect (no overkill, no flags on the eliminated or ignored)
+        for (Dice3D.Throw d : throwsL) {
+          boolean hit = r.hitFaces.contains(d.face), flag = !hit && d.face == Face.FLAG;
+          if (hit) { if (hitsLeft <= 0) continue; hitsLeft--; } else if (flag) { if (flagsLeft <= 0) continue; flagsLeft--; } else continue;
+          Ellipse2D ring = new Ellipse2D.Double(d.lx - dieU * 0.8, d.ly + dieU * 0.3 - dieU * 0.44, dieU * 1.6, dieU * 0.88);
+          gd.setColor(new Color(0, 0, 0, 120)); gd.setStroke(new BasicStroke((float) (dieU * 0.11))); gd.draw(ring);
+          gd.setColor(hit ? new Color(225, 35, 25) : new Color(255, 212, 30)); gd.setStroke(new BasicStroke((float) (dieU * 0.07))); gd.draw(ring);
+        }
+      }
+      for (Dice3D.Throw d : order) Dice3D.paint(gd, d, t, dieU);
+      if (again < n && t >= fEnd) {   // the swords rolled again: a thin line between the two throws and its label
+        double ly = y0 + (firstRows - 0.5) * rowH + shift / 2;
+        Graphics2D gl = (Graphics2D) g.create(); gl.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        gl.setColor(new Color(255, 255, 255, 150)); gl.setStroke(new BasicStroke((float) Math.max(1, dieU * 0.04), BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { (float) (dieU * 0.12), (float) (dieU * 0.12) }, 0));
+        gl.draw(new java.awt.geom.Line2D.Double(x0 - dieU * 0.6, ly, x0 + rowW - dieU * 0.4, ly));
+        String lab = n - again == 1 ? I18n.t("ui.board.swordAgain") : I18n.t("ui.board.swordsAgain", n - again);
+        gl.setFont(new Font("SansSerif", Font.BOLD, (int) Math.max(9, Math.round(11 / Math.max(scale, 0.35) * 0.9 * fz)))); FontMetrics lm = gl.getFontMetrics();
+        double lw = lm.stringWidth(lab) + 10, lh = lm.getHeight() + 2, lxx = x0 + rowW / 2 - dieU / 2 - lw / 2;
+        gl.setColor(new Color(20, 22, 18, 200)); gl.fill(new RoundRectangle2D.Double(lxx, ly - lh / 2, lw, lh, 8, 8));
+        gl.setColor(new Color(255, 225, 150)); gl.drawString(lab, (float) (lxx + 5), (float) (ly - lh / 2 + lm.getAscent() + 1));
+        gl.dispose();
+      }
+      String cap; try { cap = settled && r.result != null ? I18n.r(gm, r.result) : r.title != null ? I18n.r(gm, r.title) : ""; } catch (RuntimeException e) { cap = ""; }
+      if (bigInit && settled && r.title != null && !dice.isEmpty()) {
+        try { cap = I18n.r(gm, r.title) + ": " + I18n.t("face." + dice.get(0).name()) + (r.result != null ? " (" + I18n.r(gm, r.result) + ")" : ""); } catch (RuntimeException e) { }
+      }
+      Rectangle2D box = new Rectangle2D.Double(x0 - dieU * 0.9, y0 - dieU * 0.9, rowW + dieU * 0.8, (rows - 1) * rowH + shift + dieU * 1.8);
+      if (cap != null && !cap.isEmpty()) {
+        Font f = new Font("SansSerif", Font.BOLD, (int) Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9 * fz * (bigInit ? 1.6 : 1)))); gd.setFont(f);
+        FontMetrics fm = gd.getFontMetrics(); double maxW = R * (bigInit ? 7 : 4) * fz;
+        int lw = (int) maxW, tw = TextFit.widest(fm, cap, lw), nl = TextFit.count(fm, cap, lw);   // wrapped, never cut (core "Wrap, never truncate")
+        double cw = tw + 14, chh = fm.getHeight() * nl + 4, cx = land.getX() - cw / 2, cy = box.getMaxY() + 4;
+        gd.setColor(new Color(20, 22, 18, 200)); gd.fill(new RoundRectangle2D.Double(cx, cy, cw, chh, 10, 10));
+        gd.setColor(sideColor(r.side)); gd.fill(new Rectangle2D.Double(cx + 3, cy + 3, 4, chh - 6));
+        gd.setColor(Color.WHITE); TextFit.draw(gd, cap, cx + 10, cy + fm.getAscent() + 2, tw, -1);
+        box.add(new Rectangle2D.Double(cx, cy, cw, chh));
+      }
+      gd.dispose();
+      if (all == null) { all = box; if (secBox == null) cwLandOff = new Point2D.Double(land.getX() - box.getX(), land.getY() - box.getY()); } else all.add(box);
+    }
+    cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
+    if (diceFlying && !moving) SwingUtilities.invokeLater(this::repaint);   // landed: what waited for them (the attack's outlines) is drawn once more
+    diceFlying = moving;
+    if (moving) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
+  }
+  /** The rolls on show: those of the latest step that rolled ({@link #rollBatch} on), until a card is drawn after them. */
+  private int shownSeen = -1, rollBatch, logAtBatch; private String shownGame;
+  private static final java.util.Set<String> DRAWS = new java.util.HashSet<>(java.util.Arrays.asList(
+      "log.draws", "log.firstStrikeDraw", "log.handGrows", "log.bannerCards", "log.cdgDiscardDrawn", "log.epicDrawThree", "log.epicDraws", "log.manualDraw", "log.cdgForced"));
+  boolean latestRolls(Game gm) {
+    int n = gm.rolls.size(), logN = gm.logMsgs().size();
+    if (!java.util.Objects.equals(shownGame, gameKey) || n < shownSeen || shownSeen < 0) {   // another game, an undo, a load: the last roll alone
+      // (with the battle's earlier rolls when they are of the same battle: a First Strike's dice, then the attack's, Raphia
+      // 28 Nov 2026, where a film segment opening on the strike showed the attack's dice alone)
+      shownGame = gameKey; shownSeen = n; rollBatch = Math.max(0, gm.battleRollStart < n ? Math.min(n - 1, gm.battleRollStart) : n - 1); logAtBatch = logN;
+      for (int i = logN - 1; i >= 0 && i >= logN - 60; i--) { String k = gm.logMsgs().get(i).key; if (k.equals("log.roll") || k.startsWith("log.epicInit")) break; if (DRAWS.contains(k)) { logAtBatch = -1; break; } }
+    } else if (n > shownSeen) { rollBatch = shownSeen; shownSeen = n; logAtBatch = logN; }
+    if (logAtBatch < 0) return false;
+    java.util.List<ccue.engine.Msg> lm = gm.logMsgs();
+    for (int i = logAtBatch; i < lm.size(); i++) if (DRAWS.contains(lm.get(i).key)) { logAtBatch = -1; return false; }
+    logAtBatch = lm.size();
+    return true;
+  }
+  /** Where an Epic Initiative die lands: the middle of its section, on the rolling side's half of the battlefield (board
+   *  units), or null for any other roll. */
+  /** The step count when each roll was first drawn (the Initiative die shows for that step only). */
+  final Map<Game.Roll, Integer> rollSeenAt = new IdentityHashMap<>();
+  /** When each roll was first drawn (ms), and how long a battle's dice stay once a leader check waits on them. */
+  final Map<Game.Roll, Long> shownMs = new IdentityHashMap<>();
+  static final long CHECK_CLEAR_MS = Long.getLong("ccaue.checkClearMs", 2200);
+  static boolean initiativeRoll(Game.Roll r) { return r.title != null && "roll.epicInitiative".equals(r.title.key); }
+  /** An Initiative die's drag since its roll (board units), for the rolls it was made on. */
+  Point2D initDrag = new Point2D.Double(); String initDragKey;
+  /** Where the dice land in their box (from its top left): a dragged box then stays exactly where it was put. */
+  Point2D cwLandOff;
+  /** The hex centres of an Initiative die's section on the rolling side's half (where the die may be put), or null. */
+  Rectangle2D initiativeBox(Game gm, Game.Roll r) {
+    if (r.title == null || !"roll.epicInitiative".equals(r.title.key) || r.title.args.length == 0 || !(r.title.args[0] instanceof ccue.engine.Msg.K)) return null;
+    String code = ((ccue.engine.Msg.K) r.title.args[0]).key.replace("epic.secs.", "").replace("epic.short.", "");
+    int fi = "LCR".indexOf(code.isEmpty() ? '?' : code.charAt(0)); if (fi < 0) return null;
+    Flank f = Flank.values()[fi]; Rectangle2D box = null;
+    for (Hex h : gm.board.allHexes()) {
+      EnumSet<Flank> fs = gm.board.flanks(h, r.side);
+      if (fs.size() != 1 || !fs.contains(f)) continue;
+      Point2D c = centre(h); if ((c.getY() > boardH() / 2) != ((r.side == Side.BOTTOM) != flipped)) continue;
+      if (box == null) box = new Rectangle2D.Double(c.getX(), c.getY(), 0, 0); else box.add(c);
+    }
+    return box;
+  }
+  Point2D initiativeSpot(Game gm, Game.Roll r) {
+    if (r.title == null || !"roll.epicInitiative".equals(r.title.key) || r.title.args.length == 0 || !(r.title.args[0] instanceof ccue.engine.Msg.K)) return null;
+    String code = ((ccue.engine.Msg.K) r.title.args[0]).key.replace("epic.secs.", "").replace("epic.short.", "");
+    int fi = "LCR".indexOf(code.isEmpty() ? '?' : code.charAt(0)); if (fi < 0) return null;
+    Flank f = Flank.values()[fi];
+    double x = 0, y = 0; int k = 0;
+    for (Hex h : gm.board.allHexes()) {
+      EnumSet<Flank> fs = gm.board.flanks(h, r.side);
+      if (fs.size() != 1 || !fs.contains(f)) continue;
+      Point2D c = centre(h); boolean ownHalf = (c.getY() > boardH() / 2) == ((r.side == Side.BOTTOM) != flipped);
+      if (!ownHalf) continue;
+      x += c.getX(); y += c.getY(); k++;
+    }
+    return k == 0 ? null : new Point2D.Double(x / k, y / k);
+  }
+  /** The combat window: every roll of the current battle (attack, battle back, leader checks…), stacked beside the target. */
+  /** The combat window's place (board units) while painted, a position the player dragged it to, and the rolls it was closed at. */
+  Rectangle2D cwBounds; Point2D cwPos; String cwClosedAt; Point cwPress; boolean cwMoved;
+  /** Identifies what the window shows: closing hides it until another roll is made. */
+  String rollsKey() { Game gm = g(); return gm == null ? "" : gm.historySize() > 0 ? gm.rolls.size() + "@" + gm.turnRollStart : ""; }
+  boolean cwHit(Point p) { return hitsUpright(cwBounds, p.x, p.y); }
+  void paintCombatWindow(Graphics2D g) {
+    if (panelUp() || film && filmPanel && gm0PanelRoll()) { cwBounds = null; return; }   // a film's combat panel holds the dice (and they are not shown again after it)
+    spotLeaders.clear();   // set again below while a leader's own dice are on show
+    Game gm = g();
+    cwBounds = null;
+    if (!ViewOptions.on(Opt.COMBAT_WINDOW)) return;
+    if (rollsKey().equals(cwClosedAt)) return;   // closed by the player until the next roll
+    int from = Math.max(gm.battleRollStart, gm.turnRollStart);
+    // a step whose dice end the turn (a battle back that ends the last fight, the card drawn in the same step) keeps them
+    // on show until they have landed and been read (Mark, 29 Nov 2026, Raphia: "his elephant is killed in battle back but
+    // I see no dice roll"): the card drawn cleared them before they were thrown
+    long seenBy = resultsAt; for (Long v : rollShownAt.values()) seenBy = Math.max(seenBy, v);
+    boolean ending = stepRolled && rollsFrom < gm.rolls.size() && gm.rolls.size() <= gm.turnRollStart && Clock.now() < seenBy + READ_MS;
+    if (ending) {
+      from = rollsFrom;
+      if (!film) { javax.swing.Timer t = new javax.swing.Timer((int) Math.max(20, seenBy + READ_MS - Clock.now() + 20), e -> repaint()); t.setRepeats(false); t.start(); }
+    } else {
+    if (from >= gm.rolls.size()) {               // nothing rolled yet in this battle: keep the previous roll of this turn on show
+      if (gm.rolls.size() <= gm.turnRollStart) return;
+      if (film) return;   // not in a film: dice already read are not shown again by the next fight (Mark, 30 Nov 2026: "do not re-dispaly used dice either- it is confusing to the viewer")
+      from = gm.rolls.size() - 1;
+    }
+    // each new roll replaces the last set, and a card drawn clears it (Mark, 18 Nov 2026): only the rolls of the latest
+    // step that rolled, until a card is drawn
+    if (!latestRolls(gm)) return;
+    }
+    if (camera.zoomingIn()) return;   // the close-up's rolls show once the board has zoomed in, beside the battle (Mark, 18 Nov 2026)
+    { Decision dn = gm.decision();   // the dice leave once a leader check waits, after they have been seen, so the check stands alone (Mark, 19 Nov 2026, as CCN UE)
+      if (dn != null && dn.kind == Kind.LEADER_CHECK && gm.rolls.size() > 0) {
+        Game.Roll last = gm.rolls.get(gm.rolls.size() - 1);
+        long seen = shownMs.computeIfAbsent(last, r -> Clock.now()), left = Math.max(seen + CHECK_CLEAR_MS, resultsAt + READ_MS * 2) - Clock.now();   // never before they have landed and their hits come off
+        if (left <= 0) return;
+        javax.swing.Timer t = new javax.swing.Timer((int) left + 20, e -> repaint()); t.setRepeats(false); t.start();
+      } }
+    if (!ending) from = Math.max(from, rollBatch);
+    if (gm == rampGame && rampDiceFrom > from && rampDiceFrom < gm.rolls.size() && Clock.now() >= rampDiceAt) from = rampDiceFrom;   // a Rampage's phase: the attack's dice have gone
+    if (film && from < filmDiceFrom) { from = filmDiceFrom; if (from >= gm.rolls.size()) return; }   // a film's segue: the dice of before the jump are not shown
+    List<Game.Roll> show = gm.rolls.subList(Math.max(from, gm.rolls.size() - 4), gm.rolls.size());
+    // an Initiative die goes once its order is taken or play moves on (Mark, 19 Nov 2026): it shows for the step it was rolled in only
+    for (Game.Roll r : show) rollSeenAt.putIfAbsent(r, gm.historySize());
+    if (show.stream().anyMatch(r -> initiativeRoll(r) && rollSeenAt.get(r) < gm.historySize())) {
+      List<Game.Roll> keep = new ArrayList<>(); for (Game.Roll r : show) if (!(initiativeRoll(r) && rollSeenAt.get(r) < gm.historySize())) keep.add(r);
+      if (keep.isEmpty()) return;
+      if (keep.size() < show.size()) { if (ViewOptions.on(Opt.DICE_ON_BOARD)) { paintBoardDice(g, gm, keep, gm.rolls.indexOf(keep.get(0))); return; } show = keep; }
+    }
+    if (ViewOptions.on(Opt.DICE_ON_BOARD)) { paintBoardDice(g, gm, show, gm.rolls.size() - show.size()); return; }
+    Game.Roll first = show.get(0);
+    for (Game.Roll r : show) if (r.targetId > 0) try { if (gm.piece(r.targetId).isLeader()) spotLeaders.add(r.targetId); } catch (RuntimeException e) { }
+    Point2D at = new Point2D.Double(boardW() / 2, boardH() / 2);
+    if (first.targetId > 0) { Piece t = gm.piece(first.targetId); Hex th = first.at != null ? first.at : t.hex != null ? t.hex : lastPos.get(t.id); if (th != null) at = centre(th); }
+    { int fi = gm.rolls.size() - show.size(); if (gm == cwAnchorGame && fi == cwAnchorRoll && cwAnchor != null) at = cwAnchor; else { cwAnchorGame = gm; cwAnchorRoll = fi; cwAnchor = at; } }   // where the battle was: the window does not follow a retreat or an advance (Mark, 19 Nov 2026)
+    { Point2D sec = initiativeSpot(gm, show.get(show.size() - 1)); if (sec != null) at = sec; }   // Epic: the Initiative die in the section it was rolled for (Mark, 18 Nov 2026)
+    int dw = 46, maxN = 1; for (Game.Roll r : show) maxN = Math.max(maxN, r.faces.size());
+    double w = Math.max(440, maxN * (dw + 6) + 30), h = 124;
+    double[] hs = new double[show.size()]; double total = 6 * (show.size() - 1);   // a box grows for a title or result that wraps
+    { int i = 0; for (Game.Roll r : show) { hs[i] = h + rollExtra(r, w); total += hs[i++]; } }
+    // the window keeps the size it has in the player's own view through the close-up (at least 360 pixels wide), and never takes more than half
+    // the width or two thirds of the height of the view it is shown in (Mark, 18 Nov 2026)
+    Rectangle2D view = diceView();
+    double k = 1;
+    if (camera.active() && cuView != null && cuSaved != null && cuZ > 0 && userZoom > 0) {
+      double fit = scale / userZoom;   // at least 360 pixels wide on screen in the close-up, so it reads at a glance
+      k = Math.max(cuSaved[0] / cuZ, Math.min(1, 360 / (w * fit * cuZ)));
+    }
+    k = Math.min(k, Math.min(view.getWidth() * 0.5 / w, view.getHeight() * 0.67 / total));
+    double kw = w * k, kt = total * k;
+    Point2D best = clearSpot(gm, show, at, kw, kt, view);
+    double x = best.getX(), y = best.getY();
+    if (cwPos != null) { x = cwPos.getX(); y = cwPos.getY(); }
+    Point2D in = keepIn(liveView(), x, y, kw, kt);   // on screen at every step of the zoom
+    x = in.getX(); y = in.getY();
+    cwBounds = new Rectangle2D.Double(x, y, kw, kt);
+    Graphics2D gk = (Graphics2D) g.create();
+    gk.translate(x, y); gk.scale(k, k);
+    double yy = 0;
+    { int i = 0; for (Game.Roll r : show) { paintRollBox(gk, r, 0, yy, w, hs[i], dw); yy += hs[i++] + 6; } }
+    // close mark (the whole window closes on a click; drag it by any part to move it)
+    gk.setColor(Color.WHITE); gk.setStroke(new BasicStroke(2.4f));
+    double cx = w - 20, cy = 15;
+    gk.draw(new Line2D.Double(cx - 6, cy - 6, cx + 6, cy + 6)); gk.draw(new Line2D.Double(cx - 6, cy + 6, cx + 6, cy - 6));
+    gk.dispose();
+  }
+  /** Where the combat window goes: clear of every unit and leader in or near the battle (the targets and their
+   *  neighbours, the ordered pieces, the hexes and pieces the current decision offers), as near the target as possible. */
+  private String cwSpotKey; private Point2D cwSpot;
+  private Game cwAnchorGame; private int cwAnchorRoll = -1; private Point2D cwAnchor;
+  Point2D clearSpot(Game gm, List<Game.Roll> show, Point2D at, double w, double h, Rectangle2D view) {
+    Decision d = gm.decision();
+    // chosen once for a set of rolls and a view: later steps (a retreat, an advance, the next decision) do not move it (Mark, 19 Nov 2026)
+    String key = System.identityHashCode(gm) + "|" + gm.rolls.size() + "|" + flipped + "|" + (int) w + "x" + (int) h
+        + "|" + Math.round(view.getX() / 8) + "," + Math.round(view.getY() / 8) + "," + Math.round(view.getWidth() / 8) + "," + Math.round(view.getHeight() / 8);
+    if (key.equals(cwSpotKey)) return cwSpot;
+    Set<Hex> busy = new HashSet<>();
+    for (Game.Roll r : show) if (r.targetId > 0) {
+      Piece t = gm.piece(r.targetId); Hex th = r.at != null ? r.at : t.hex != null ? t.hex : lastPos.get(t.id);
+      if (th != null) { busy.add(th); busy.addAll(gm.board.neighbours(th)); }
+    }
+    for (Piece p : gm.pieces()) if (!p.gone && p.hex != null && (p.ordered || p.detached || (selected != null && p.id == selected))) {
+      busy.add(p.hex);
+      if (!p.isLeader() && p.side == gm.active()) try { busy.addAll(gm.targets(p)); } catch (RuntimeException e) { /* not in a battle phase */ }
+    }
+    if (d != null) {
+      busy.addAll(d.hexes);
+      for (int id : d.pieces) { Piece p = gm.piece(id); if (p.hex != null) busy.add(p.hex); }
+      if (d.subject > 0) { Piece p = gm.piece(d.subject); if (p.hex != null) { busy.add(p.hex); busy.addAll(gm.board.neighbours(p.hex)); } }
+    }
+    List<Point2D> discs = new ArrayList<>(); for (Hex hx : busy) discs.add(centre(hx));
+    List<Point2D> others = new ArrayList<>();   // other pieces: avoided too where the board allows
+    for (Piece p : gm.pieces()) if (!p.gone && p.hex != null && !busy.contains(p.hex)) others.add(centre(p.hex));
+    // only where it is on screen (the view), off the side bands where the view allows
+    double minX = view.getX(), maxX = Math.max(minX, view.getMaxX() - w);
+    double minY = Math.max(view.getY(), Math.min(BAND, view.getMaxY() - h)), maxY = Math.max(minY, Math.min(view.getMaxY(), boardH() - BAND) - h);
+    double step = Math.max(4, Math.min(16, Math.min(view.getWidth(), view.getHeight()) / 40));
+    double rr = R * 0.9, bestScore = Double.MAX_VALUE; Point2D best = new Point2D.Double(minX, minY);
+    for (double y = minY; y <= maxY + 0.1; y += step) for (double x = minX; x <= maxX + 0.1; x += step) {
+      int hits = 0;
+      for (Point2D c : discs) {
+        double nx = Math.max(x, Math.min(c.getX(), x + w)), ny = Math.max(y, Math.min(c.getY(), y + h));
+        if ((c.getX() - nx) * (c.getX() - nx) + (c.getY() - ny) * (c.getY() - ny) < rr * rr) hits++;
+      }
+      int near = 0;
+      for (Point2D c : others) {
+        double nx = Math.max(x, Math.min(c.getX(), x + w)), ny = Math.max(y, Math.min(c.getY(), y + h));
+        if ((c.getX() - nx) * (c.getX() - nx) + (c.getY() - ny) * (c.getY() - ny) < rr * rr * 0.6) near++;
+      }
+      double cx = x + w / 2, cy = y + h / 2;
+      double score = hits * 1e7 + near * 1e4 + at.distance(cx, cy);
+      if (score < bestScore) { bestScore = score; best = new Point2D.Double(x, y); }
+    }
+    cwSpotKey = key; cwSpot = best;
+    return best;
+  }
+  static final Font ROLL_FONT = new Font("SansSerif", Font.BOLD, 13);
+  /** The lines a roll box's title and result take beyond one each, wrapped (core "Wrap, never truncate"). */
+  int[] rollLines(Game.Roll r, double w) {
+    FontMetrics fm = getFontMetrics(ROLL_FONT);
+    return new int[] { TextFit.count(fm, I18n.r(g(), r.title), (int) (w - 44)), TextFit.count(fm, I18n.r(g(), r.result), (int) (w - 30)) };
+  }
+  double rollExtra(Game.Roll r, double w) { int[] n = rollLines(r, w); return (n[0] - 1 + n[1] - 1) * getFontMetrics(ROLL_FONT).getHeight(); }
+  void paintRollBox(Graphics2D g, Game.Roll r, double x, double y, double w, double h, int dw) {
+    int[] nl = rollLines(r, w); int lh = getFontMetrics(ROLL_FONT).getHeight(), top = (nl[0] - 1) * lh;
+    RoundRectangle2D box = new RoundRectangle2D.Double(x, y, w, h, 16, 16);
+    g.setColor(new Color(0, 0, 0, 90)); g.fill(new RoundRectangle2D.Double(x + 5, y + 6, w, h, 16, 16));
+    g.setColor(new Color(0xf6f0dc)); g.fill(box);
+    Color sc = r.side == null ? Color.DARK_GRAY : sideColor(r.side);
+    g.setColor(sc); g.fill(new RoundRectangle2D.Double(x, y, w, 30 + top, 16, 16)); g.fill(new Rectangle2D.Double(x, y + 15, w, 15 + top));
+    g.setColor(new Color(0x8c7a52)); g.setStroke(new BasicStroke(2f)); g.draw(box);
+    g.setColor(Color.WHITE); g.setFont(ROLL_FONT);
+    TextFit.draw(g, I18n.r(g(), r.title), x + 12, y + 20, w - 44, -1);
+    double dx = x + 15, dy = y + 38 + top;
+    for (Face f : r.faces) {
+      BufferedImage im = face(f);
+      if (im != null) g.drawImage(im, (int) dx, (int) dy, dw, dw, null);
+      else { g.setColor(Color.GRAY); g.fillRect((int) dx, (int) dy, dw, dw); }
+      dx += dw + 6;
+    }
+    if (r.faces.isEmpty()) { g.setColor(Color.DARK_GRAY); g.setFont(new Font("SansSerif", Font.ITALIC, 13)); g.drawString(I18n.t("ui.board.noDice"), (float) x + 15, (float) (dy + 28)); }
+    g.setColor(new Color(0x3a2a10)); g.setFont(ROLL_FONT);
+    TextFit.draw(g, I18n.r(g(), r.result), x + 15, y + h - 13 - (nl[1] - 1) * lh, w - 30, -1);
+  }
+  static void drawCentred(Graphics2D g, String s, double x, double y, int halo) {
+    FontMetrics fm = g.getFontMetrics(); float sx = (float) (x - fm.stringWidth(s) / 2.0);
+    Color c0 = g.getColor();
+    if (halo < 0) {   // a dark halo (white text on water)
+      g.setColor(new Color(10, 30, 50, 170));
+      for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) g.drawString(s, sx + dx * 1.6f, (float) y + dy * 1.6f);
+    }
+    if (halo > 0) {
+      g.setColor(new Color(255, 255, 240, 210));
+      for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) g.drawString(s, sx + dx * 1.6f, (float) y + dy * 1.6f);
+    }
+    g.setColor(c0);
+    g.drawString(s, sx, (float) y);
+  }
+
+  // ---------------------------------------------------------------- pinned aids (right-click › Show the unit's aid)
+
+  void paintAids(Graphics2D g) {
+    Game gm = g();
+    for (Iterator<Integer> it = aids.iterator(); it.hasNext();) {
+      Piece u = gm.piece(it.next());
+      if (u.gone || u.hex == null) { it.remove(); continue; }
+      JLabel lab = new JLabel("<html>" + MiniAid.unit(gm, u) + "<br><font size=2>" + I18n.t("ui.board.aidCloseHint") + "</font></html>");
+      lab.setOpaque(true); lab.setBackground(new Color(0xf6f0dc));
+      lab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(sideColor(u.side), 3), BorderFactory.createEmptyBorder(2, 4, 2, 4)));
+      BufferedImage sticker = art(u);
+      Dimension d = lab.getPreferredSize();
+      int iw = sticker == null ? 0 : 58;
+      Point2D bp = centre(u.hex);
+      Point2D p = toScreen(bp.getX(), bp.getY());
+      double rr = R * scaleAt(bp);
+      double w = d.width + iw, h = Math.max(d.height, iw);
+      double x = p.getX() + rr * 0.9, y = p.getY() - h / 2;
+      if (x + w > getWidth() - 4) x = p.getX() - rr * 0.9 - w;
+      y = Math.max(4, Math.min(y, getHeight() - h - 4));
+      g.setColor(new Color(0, 0, 0, 80)); g.fill(new Rectangle2D.Double(x + 4, y + 5, w, h));
+      g.setColor(new Color(0xf6f0dc)); g.fill(new Rectangle2D.Double(x, y, w, h));
+      if (sticker != null) g.drawImage(sticker, (int) x + 3, (int) (y + (h - 52) / 2), 52, 52 * sticker.getHeight() / sticker.getWidth(), null);
+      lab.setSize(d);
+      Graphics2D lg = (Graphics2D) g.create((int) (x + iw), (int) y, d.width, d.height);
+      lab.paint(lg); lg.dispose();
+    }
+  }
+
+  // ---------------------------------------------------------------- hover
+
+  String hoverHtml(Hex at) {
+    Game gm = g();
+    StringBuilder sb = new StringBuilder("<html>");
+    boolean full = ViewOptions.on(Opt.ACCESSIBLE_TEXT);
+    // the heading only when it adds something: a place name (a city, a river), or the full description; the terrain itself
+    // is named once, in the terrain aid below (Mark, 19 Nov 2026: the terrain name was shown twice)
+    String lbl = gm.board.placeName(at);
+    if (full || (lbl != null && !lbl.isEmpty())) sb.append("<b>").append(I18n.cap(full ? I18n.describe(gm, at) : I18n.place(gm, at))).append("</b><br>");
+    Piece u = shownUnitAt(gm, at), l = gm.leaderAt(at);
+    if (u != null && gm.hidden(u) && !c.canAct(u.side)) u = null;   // hidden units: nothing to see
+    if (l != null && gm.hidden(l) && !c.canAct(l.side)) l = null;
+    if (u != null) {
+      sb.append(MiniAid.unit(gm, u));
+      if (u.ordered) sb.append("<br><font size=2>").append(I18n.t("ui.board.hover.ordered")).append(orderedBy(gm, u)).append(u.moved > 0 ? I18n.t("ui.board.stateMoved", u.moved) : "")
+        .append(u.battled ? I18n.t("ui.board.stateBattled") : u.noBattle ? I18n.t("ui.board.stateMayNotBattle") : "").append("</font>");
+    } else if (l != null) sb.append(I18n.t("ui.board.hover.leaderAlone", I18n.piece(gm, l))).append(l.ordered || l.detached ? I18n.t("ui.board.hover.leaderOrdered") + orderedBy(gm, l) : "");
+    if (sb.length() > "<html>".length()) sb.append("<hr>");
+    sb.append(MiniAid.terrain(gm, at));
+    Decision d = gm.decision();
+    if (d != null && d.kind == Kind.COMBAT && selected != null) {
+      Piece a = gm.piece(selected);
+      if (gm.targets(a).contains(at)) sb.append("<br><font color='#aa1111'><b>").append(I18n.t("ui.dice", gm.previewDice(a, at))).append("</b></font>");
+    }
+    return sb.append("</html>").toString();
+  }
+
+  void showHover() {
+    if (hover == null || g() == null || !ViewOptions.on(Opt.TOOLTIPS) || !isShowing()) return;
+    { Piece hp = g().unitAt(hover) != null ? g().unitAt(hover) : g().leaderAt(hover); if (manualMine(hp) && (!ViewOptions.on(Opt.MANUAL_HOVER) || ViewOptions.correction)) return; }   // #32
+    Game gm = g();
+    Piece u = shownUnitAt(gm, hover), l = gm.leaderAt(hover);
+    // nothing to tell on open clear ground (Mark, 19 Nov 2026): no unit, no leader, no place name, no ramparts
+    String lbl = gm.board.placeName(hover);
+    if (u == null && l == null && gm.board.terrain(hover) == Terrain.CLEAR && (lbl == null || lbl.isEmpty()) && !gm.board.hasRamparts(hover)) { Magnifier.hide(); return; }
+    Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
+    JComponent card = c.studyPieces() && (u != null || l != null) ? UnitStudy.card(gm, u, u == null ? l : null)
+        : Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(hover));
+    // the card stays inside the module's window (Mark, 21 Nov 2026): placed so that it fits, else beside the pointer
+    Point at = new Point(sp.x + 22, sp.y + 22); int right = buttonsLeft();
+    Window w = SwingUtilities.getWindowAncestor(this);
+    if (w != null && w.isShowing()) {
+      Rectangle wb = new Rectangle(w.getLocationOnScreen(), w.getSize()); Dimension d = card.getPreferredSize();
+      right = Math.min(right, wb.x + wb.width - 6);
+      if (at.x + d.width > right) at.x = Math.max(wb.x + 6, sp.x - 22 - d.width);
+      if (at.y + d.height > wb.y + wb.height - 6) at.y = Math.max(wb.y + 6, sp.y - 22 - d.height);
+    }
+    Magnifier.show(this, hover, card, at, right);
+    hoverShown = hoverSig(gm, hover);
+  }
+
+  // ---------------------------------------------------------------- input
+
+  /** Is this player playing that piece's army in Manual (its hints, hover and clicks follow the Manual settings)? */
+  boolean manualMine(Piece p) { return p != null && g() != null && c.canCorrect(p.side); }
+  /** A single click that would take back an order waits out the double-click time: a double-click on an ordered unit
+   *  (on to its move) no longer takes the order back and gives it again (Mark's Akragas games, 23 Nov 2026). */
+  private javax.swing.Timer pendingUnorder; private Runnable pendingUnorderRun;
+  private void flushUnorder(boolean run) {
+    if (pendingUnorder == null) return;
+    pendingUnorder.stop(); pendingUnorder = null; Runnable r = pendingUnorderRun; pendingUnorderRun = null;
+    if (run && r != null) r.run();
+  }
+  void click(Hex h, MouseEvent e) {
+    flushUnorder(e.getClickCount() < 2);   // a second click of a double-click: the order stays
+    Game gm = g(); Decision d = gm.decision();
+    if (d == null) return;
+    if (manualAttacker == null && manualMovePiece == null) {   // #32: correction mode selects; Click-o-Matic orders, marks the attacker
+      Piece mp = gm.unitAt(h) != null ? gm.unitAt(h) : gm.leaderAt(h);
+      if (manualMine(mp)) {
+        if (ViewOptions.correction) { selected = Objects.equals(selected, mp.id) ? null : mp.id; repaint(); panel.refresh(); return; }
+        if (ViewOptions.on(Opt.MANUAL_CLICKOMATIC)) {
+          if (!mp.ordered) manual("ORDER", String.valueOf(mp.id), "1");
+          else if (!mp.isLeader()) { manualAttacker = mp.id; panel.flash(I18n.t("ui.manual.clickTarget", I18n.piece(gm, mp))); }
+          else manual("ORDER", String.valueOf(mp.id), "0");
+          return;
+        }
+      }
+    }
+    if (manualAttacker != null) {   // #32: the target of a combat by hand
+      int at = manualAttacker; manualAttacker = null;
+      Piece t = g().unitAt(h) != null ? g().unitAt(h) : g().leaderAt(h);
+      if (t != null && t.id == at) { manual("ORDER", String.valueOf(at), "0"); return; }   // Click-o-Matic: a third click cancels its order
+      if (t != null && t.side != g().piece(at).side) panel.manualCombat(g().piece(at), t); else panel.flash(I18n.t("ui.manual.noTarget"));
+      return;
+    }
+    if (manualMovePiece != null) { String id = manualMovePiece; manualMovePiece = null; manual("PLACE", id, h.toString()); return; }
+    if (overrideMovePiece != null) { String id = overrideMovePiece; overrideMovePiece = null; panel.overrideWithReason("PLACE", id, h.toString()); return; }
+    if (!c.canActOn(d)) return;
+    if (holdPrompt(d)) return;   // the dice it follows are still being shown
+    if (e.getClickCount() >= 2 && skipToNextPhase(gm, d, h, e)) return;   // double-click: on to the next phase
+    Piece u = gm.unitAt(h), l = gm.leaderAt(h);
+    boolean leaderClick = l != null && onLeader(h, e);
+    List<Piece> pairL = gm.leadersAt(h);   // X45: two leaders on the hex: a click takes the one not yet ordered, or the other one
+    if (pairL.size() > 1 && d.kind == Kind.ORDER) for (Piece q : pairL) if (!q.ordered && !q.detached && d.pieces.contains(q.id)) { l = q; break; }
+    if (pairL.size() > 1 && d.kind == Kind.MOVE && l != null && Objects.equals(selected, l.id)) for (Piece q : pairL) if (q != l && d.pieces.contains(q.id)) { l = q; break; }
+    switch (d.kind) {
+      case ORDER: {
+        if (Epic.sim(gm)) { simOrderClick(gm, d, u, l, leaderClick, e); return; }
+        // the hex orders its unit (an attached leader goes with it); a click on the leader's own block orders the leader
+        // separately (to detach)
+        Piece p = leaderClick ? l : u != null ? u : l;
+        if (p == null) p = gm.wagonAt(h);   // Expansion 4: a Baggage Wagon on its own hex
+        if (p == null) return;
+        if (!p.ordered && !p.detached && !d.pieces.contains(p.id)) {
+          if (p == u && l != null && d.pieces.contains(l.id)) p = l;   // only the leader can take an order
+          else return;
+        }
+        if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return; }
+        if ((p.ordered || p.detached) && e.getClickCount() == 1 && !"NONE".equals(ViewOptions.doubleClick()) && c.canFinish(d)) {
+          final int id = p.id, step = gm.historySize();
+          pendingUnorderRun = () -> { Game now = g(); Piece q = now.piece(id); if (now.historySize() == step && q != null && (q.ordered || q.detached)) toggleOrder(q); };
+          Object iv = java.awt.Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
+          pendingUnorder = new javax.swing.Timer(iv instanceof Integer ? (Integer) iv + 20 : 520, ev -> flushUnorder(true));
+          pendingUnorder.setRepeats(false); pendingUnorder.start();
+          return;
+        }
+        toggleOrder(p); return;
+      }
+      case MOVE: {
+        if (selected != null && gm.destinations(gm.piece(selected)).containsKey(h)) {
+          int id = selected; selected = null;
+          act(new Action(Action.Type.MOVE, String.valueOf(id), h.toString()));
+          Decision nd = g().decision();   // the unit can move on (Move-Fire-Move, a leader joining…): keep it picked
+          if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id) && !g().destinations(g().piece(id)).isEmpty()) selected = id;
+          repaint(); return;
+        }
+        if (Epic.sim(gm) && spareClick(gm, d, u, l, leaderClick, e)) return;   // EPIC_SIM: a spare order
+        if (selected != null && u == null && l == null) {   // a picked unit, an empty hex it may not reach: why not (core RulesNote)
+          String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.MOVE, h);
+          if (rn != null) { panel.flash(rn); repaint(); return; }
+        }
+        Integer pick = null;
+        if (leaderClick && (d.pieces.contains(l.id) || gm.canUnorder(l))) pick = l.id;
+        else if (u != null && (d.pieces.contains(u.id) || gm.canUnorder(u))) pick = u.id;
+        else if (l != null && (d.pieces.contains(l.id) || gm.canUnorder(l))) pick = l.id;
+        else if (gm.wagonAt(h) != null && (d.pieces.contains(gm.wagonAt(h).id) || gm.canUnorder(gm.wagonAt(h)))) pick = gm.wagonAt(h).id;   // Expansion 4
+        if (pick != null && !c.canActPiece(d, gm.piece(pick))) { panel.flash(I18n.t("ui.panel.notYourSection")); pick = null; }
+        selected = Objects.equals(pick, selected) ? null : pick; repaint(); panel.refresh(); return;
+      }
+      case COMBAT: {
+        if (selected != null && gm.targets(gm.piece(selected)).contains(h)) { attack(selected, h); return; }
+        if (selected != null && u != null && u.side != gm.piece(selected).side) {   // an enemy it may not attack: why not (core RulesNote)
+          String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.ATTACK, h);
+          if (rn != null) { panel.flash(rn); repaint(); return; }
+        }
+        Piece due = gm.secondRoundDue();   // DS2: another unit refuses until this one has fired its second round or cancelled it
+        if (due != null && u != null && u != due && u.side == due.side && u.ordered && !gm.canUnorder(u)) { panel.flash(I18n.t("ui.panel.dsFirst", I18n.piece(gm, due))); return; }
+        Piece wmc = gm.stackedMachine(h);   // X11: the war machine under the unit fires when the unit cannot, or on a second click
+        if (wmc != null && d.pieces.contains(wmc.id) && (!d.pieces.contains(u.id) || Objects.equals(selected, u.id))) { selected = Objects.equals(selected, wmc.id) ? null : wmc.id; repaint(); panel.refresh(); return; }
+        selected = (u != null && (d.pieces.contains(u.id) || gm.canUnorder(u)) && !Objects.equals(selected, u.id)) ? u.id : null;   // an ordered unit may be picked to take its order back
+        if (selected != null && !c.canActPiece(d, u)) { panel.flash(I18n.t("ui.panel.notYourSection")); selected = null; }
+        repaint(); panel.refresh(); return;
+      }
+      case EPIC_INITIATIVE: {   // Field General's Initiative: the unit (or leader) the result applies to
+        Piece p = u != null && d.pieces.contains(u.id) ? u : l != null && d.pieces.contains(l.id) ? l : null;
+        if (p != null) act(new Action(Action.Type.SELECT_PIECE, String.valueOf(p.id)));
+        return;
+      }
+      case SOLO_FIRST_STRIKE: {   // Power of Three: the First Strike unit, then its adjacent target
+        if (selected != null && soloFsTargets(gm, gm.piece(selected)).contains(h)) { attack(selected, h); return; }
+        selected = (u != null && d.pieces.contains(u.id) && !Objects.equals(selected, u.id)) ? u.id : null;
+        repaint(); panel.refresh(); return;
+      }
+      case RESPOND: {
+        if (u == null || u.id != d.subject) return;
+        JPopupMenu m = new JPopupMenu();
+        for (String o : d.options) m.add(item(GamePanel.respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o))));
+        m.show(this, e.getX(), e.getY()); return;
+      }
+      case IGNORE_FLAGS: {   // flags on the board (Mark, 19 Nov 2026): a lit hex retreats there in one go; the unit holds (one flag) or offers the choices
+        Object[] end = flagEnds().get(h);
+        if (end != null && (u == null || u.id != d.subject)) {
+          @SuppressWarnings("unchecked") List<Hex> way = (List<Hex>) end[1];
+          retreatUnit = d.subject; retreatQueue = new ArrayList<>(way);
+          act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(end[0]))); return;
+        }
+        Object[] stay = flagEnds().get(gm.piece(d.subject).hex);
+        if (u != null && u.id == d.subject) { if (stay != null) act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(stay[0]))); else if (d.max == 1) act(new Action(Action.Type.IGNORE_FLAGS, "1")); else ignoreMenu(d, e); }
+        return;
+      }
+      case RETREAT: {   // retreats in one go (Mark, 19 Nov 2026): a click on an end hex makes every step of the way
+        List<Hex> way = retreatEnds().get(h);
+        if (way != null) { retreatUnit = d.subject; retreatQueue = new ArrayList<>(way.subList(1, way.size())); act(new Action(Action.Type.RETREAT, way.get(0).toString())); return; }
+        if (d.hexes.contains(h)) act(new Action(Action.Type.RETREAT, h.toString()));
+        else { String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(d.subject), ccue.engine.RulesNote.Kind.RETREAT, h); if (rn != null) panel.flash(rn); }   // why not (core RulesNote)
+        return;
+      }
+      case EVADE: if (d.hexes.contains(h)) act(new Action(Action.Type.RETREAT, h.toString())); return;
+      case LEADER_RETREAT: if (d.hexes.contains(h)) act(new Action(Action.Type.LEADER_RETREAT, h.toString())); return;
+      case PLACE_LEADER: if (d.hexes.contains(h)) act(new Action(Action.Type.SELECT_HEX, h.toString())); return;
+      case ADVANCE: if (d.hexes.contains(h)) { act(new Action(Action.Type.ADVANCE, h.toString())); return; } stayByClick(d, u); return;
+      case BONUS_ATTACK: if (d.hexes.contains(h)) { act(new Action(Action.Type.BONUS_ATTACK, h.toString())); return; } stayByClick(d, u); return;
+      case LEADER_CHECK: {
+        boolean onDie = hitsUpright(leaderDieAt, e.getX(), e.getY());
+        if (onDie || (l != null && l.id == d.subject)) act(new Action(Action.Type.ROLL));
+        return;
+      }
+      case BATTLE_BACK: {
+        if (u == null || u.id != d.subject) return;
+        JPopupMenu m = new JPopupMenu();
+        for (String o : d.options) m.add(item(GamePanel.respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o))));
+        m.show(this, e.getX(), e.getY()); return;
+      }
+      case DEFECT:
+      case RAMPAGE_ORDER:
+      case CHAMPION_BLOCK:
+      case SELECT_PIECE: {
+        Piece p = u != null && d.pieces.contains(u.id) ? u : l != null && d.pieces.contains(l.id) ? l : null;
+        if (p != null && c.canActPiece(d, p)) act(new Action(Action.Type.SELECT_PIECE, String.valueOf(p.id)));
+        return;
+      }
+      default:
+    }
+  }
+
+  /** The unit's menu when it must decide on flags: retreat in full, or ignore 1 or more (as the prompt's buttons). */
+  void ignoreMenu(Decision d, MouseEvent e) {
+    JPopupMenu m = new JPopupMenu();
+    for (int i = 0; i <= d.max; i++) { final int n = i; m.add(item(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))))); }
+    m.show(this, e.getX(), e.getY());
+  }
+
+  /**
+   * Double-click on a piece (setting "Double-click"): end the current phase where that is legitimate (orders are done,
+   * movement ends), but only if the piece can act in the next phase; then the piece gets its single click there. The
+   * skip is tried on a copy of the game first: if the piece could not act, or (setting "only if it can be undone") the
+   * skip would roll dice or draw cards, nothing happens.
+   */
+  boolean skipToNextPhase(Game gm, Decision d, Hex h, MouseEvent e) {
+    String mode = ViewOptions.doubleClick();
+    if ("NONE".equals(mode) || !c.canFinish(d)) return false;
+    Piece u = gm.unitAt(h), l = gm.leaderAt(h);
+    Piece p = u != null && !(l != null && onLeader(h, e)) ? u : l;
+    if (p == null || p.side != d.side) return false;
+    List<Action> skip = new ArrayList<>();
+    switch (d.kind) {
+      case ORDER: if (!p.ordered && d.pieces.contains(p.id)) skip.add(new Action(Action.Type.ORDER, String.valueOf(p.id))); skip.add(new Action(Action.Type.ORDERS_DONE)); break;
+      case MOVE: skip.add(new Action(Action.Type.MOVES_DONE)); break;
+      default: return false;
+    }
+    Game copy;
+    try {
+      copy = gm.copyOrReplay();
+      for (Action a : skip) {
+        copy.apply(a);
+        if ("UNDOABLE".equals(mode) && copy.lastStepRevealed()) return true;   // would reveal dice or cards: no action
+      }
+    } catch (RuntimeException ex) { return false; }
+    Decision nd = copy.decision();
+    if (nd == null || !nd.pieces.contains(p.id) || !(nd.kind == Kind.MOVE || nd.kind == Kind.COMBAT)) return true;   // not eligible: no action
+    for (Action a : skip) act(a);
+    Decision now = g().decision();
+    if (now != null && c.canActOn(now)) { selected = null; click(h, new MouseEvent(this, MouseEvent.MOUSE_CLICKED, e.getWhen(), e.getModifiersEx(), e.getX(), e.getY(), 1, false, e.getButton())); }
+    return true;
+  }
+
+  /** EPIC_SIM: a card's name and its section(s), for the click menu and the Done buttons. */
+  static String cardLabel(Epic.Issue t) {
+    return I18n.t("ui.order.card", I18n.card(t.card), I18n.t("epic.secs." + (t.army ? "LCR" : Epic.SECS_CODE(t.secs))));
+  }
+  /** The cards the player's own seats were given come first (a general orders under his own card first). */
+  List<Epic.Issue> ownFirst(Game gm, Decision d, List<Epic.Issue> l) {
+    String mine = c.seats(d.side); List<Epic.Issue> a = new ArrayList<>(), b = new ArrayList<>();
+    for (Epic.Issue t : l) (t.army || Seats.meets(mine, Epic.SECS_CODE(t.secs)) ? a : b).add(t);
+    a.addAll(b); return a;
+  }
+  boolean own(Game gm, Decision d, Epic.Issue t) { return t.army || Seats.meets(c.seats(d.side), Epic.SECS_CODE(t.secs)); }
+  /** Last menu built (for the test harness). */
+  ClickChoices lastChoices;
+  /**
+   * EPIC_SIM (Mark, 22 Nov 2026): a click while the generals order. An unordered unit is ordered under the clicker's own
+   * card (a menu when only other cards, or several, could take it). An ordered one offers "Take back the order" and
+   * "Move the order to <card>" for each card with room. A unit with an attached leader offers the unit (the leader goes
+   * with it), the leader alone (he detaches), or both, as the cards allow. With one choice it is made at once.
+   */
+  void simOrderClick(Game gm, Decision d, Piece u, Piece l, boolean leaderClick, MouseEvent e) {
+    Piece p = leaderClick ? l : u != null ? u : l;
+    if (p == null) return;
+    if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return; }
+    Epic ep = gm.epic;
+    ClickChoices m = new ClickChoices(I18n.piece(gm, p));
+    Piece other = p == u ? (l != null && u != null ? l : null) : (u != null ? u : null);   // the unit's attached leader, or the leader's unit
+    if (p.ordered || p.detached) {
+      final int id = p.id;
+      if (gm.canUnorderAny(p)) m.add(I18n.t("ui.order.takeBack"), () -> act(new Action(Action.Type.UNORDER, String.valueOf(id))));
+      for (Epic.Issue t : ownFirst(gm, d, ep.switchTargets(gm, p))) { final int ti = t.index; m.add(I18n.t("ui.order.moveTo", cardLabel(t)), () -> act(new Action(Action.Type.ORDER, String.valueOf(id), String.valueOf(ti)))); }
+      if (other != null && !other.ordered && !other.detached && c.canActPiece(d, other)) {
+        final int oid = other.id;
+        for (Epic.Issue t : ownFirst(gm, d, ep.orderTargets(gm, other))) { final int ti = t.index; m.add(I18n.t(other.isLeader() ? "ui.order.alsoLeader" : "ui.order.alsoUnit", I18n.piece(gm, other), cardLabel(t)), () -> act(new Action(Action.Type.ORDER, String.valueOf(oid), String.valueOf(ti)))); }
+      }
+    } else if (u != null && l != null && !u.ordered && !l.detached && !l.ordered) {   // a unit and its attached leader
+      List<Epic.Issue> tu = ownFirst(gm, d, ep.orderTargets(gm, u)), tl = ownFirst(gm, d, ep.orderTargets(gm, l));
+      boolean many = tu.size() + tl.size() > 1;
+      for (Epic.Issue t : tu) { final int ti = t.index; m.add(I18n.t("ui.order.unitWith", I18n.piece(gm, u), many ? " · " + cardLabel(t) : ""), () -> act(new Action(Action.Type.ORDER, String.valueOf(u.id), String.valueOf(ti)))); }
+      for (Epic.Issue t : tl) { final int ti = t.index; m.add(I18n.t("ui.order.leaderAlone", I18n.piece(gm, l), many ? " · " + cardLabel(t) : ""), () -> act(new Action(Action.Type.ORDER, String.valueOf(l.id), String.valueOf(ti)))); }
+      for (Epic.Issue t : tu) {
+        List<Epic.Issue> t2 = ownFirst(gm, d, ep.leaderAfter(gm, u, t, l));
+        if (t2.isEmpty()) continue;
+        final int ti = t.index, t2i = t2.get(0).index;
+        m.add(I18n.t("ui.order.both", I18n.piece(gm, u), I18n.piece(gm, l)), () -> { act(new Action(Action.Type.ORDER, String.valueOf(u.id), String.valueOf(ti))); act(new Action(Action.Type.ORDER, String.valueOf(l.id), String.valueOf(t2i))); });
+        break;
+      }
+    } else {
+      List<Epic.Issue> t = ownFirst(gm, d, ep.orderTargets(gm, p));
+      final int id = p.id;
+      if (!t.isEmpty() && own(gm, d, t.get(0)) && (t.size() == 1 || !own(gm, d, t.get(1)))) { act(new Action(Action.Type.ORDER, String.valueOf(id), String.valueOf(t.get(0).index))); return; }   // his own card: at once
+      for (Epic.Issue x : t) { final int ti = x.index; m.add(I18n.t("ui.order.under", cardLabel(x)), () -> act(new Action(Action.Type.ORDER, String.valueOf(id), String.valueOf(ti)))); }
+    }
+    if (m.size() == 0 && d.pieces.contains(p.id)) { act(new Action(Action.Type.ORDER, String.valueOf(p.id))); return; }   // the engine makes room (EP3: a line unit takes its order from another card)
+    lastChoices = m;
+    if (!m.show(this, e.getX(), e.getY())) panel.flash(I18n.t(p.ordered || p.detached ? "ui.order.fixed" : "ui.order.nothing", I18n.piece(gm, p)));
+  }
+
+  /** EPIC_SIM spare orders (docs/spare-orders.md): a click in movement on a piece with no order that a card's unused
+   *  order could take gives it that order and picks it up to move; a unit with an attached leader offers the unit, the
+   *  leader alone, or both. False: not a spare order (the click goes on as usual). */
+  boolean spareClick(Game gm, Decision d, Piece u, Piece l, boolean leaderClick, MouseEvent e) {
+    Piece p = leaderClick ? l : u != null ? u : l;
+    if (p == null || p.ordered || p.detached) return false;
+    if (u != null && l != null && !leaderClick && u.ordered) return false;
+    List<Epic.Issue> tp = ownFirst(gm, d, gm.spareTargets(p));
+    Piece ld = u != null && l != null && p == u ? l : null;
+    List<Epic.Issue> tl = ld == null || ld.ordered || ld.detached ? Collections.emptyList() : ownFirst(gm, d, gm.spareTargets(ld));
+    if (tp.isEmpty() && tl.isEmpty()) return false;
+    if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return true; }
+    ClickChoices m = new ClickChoices(I18n.piece(gm, p));
+    if (!tp.isEmpty()) { final int ti = tp.get(0).index, id = p.id; m.add(I18n.t(ld == null ? "ui.order.spare" : "ui.order.spareUnit", I18n.piece(gm, p), cardLabel(tp.get(0))), () -> { act(new Action(Action.Type.ORDER, String.valueOf(id), String.valueOf(ti))); pickUp(id); }); }
+    if (!tl.isEmpty()) { final int ti = tl.get(0).index, id = ld.id; m.add(I18n.t("ui.order.spareLeader", I18n.piece(gm, ld), cardLabel(tl.get(0))), () -> { act(new Action(Action.Type.ORDER, String.valueOf(id), String.valueOf(ti))); pickUp(id); }); }
+    if (!tp.isEmpty() && !tl.isEmpty() && gm.spareTargets(p).size() + gm.spareTargets(ld).size() >= 2) {
+      final int ti = tp.get(0).index, t2 = tl.get(0).index, uid = p.id, lid = ld.id;
+      m.add(I18n.t("ui.order.spareBoth", I18n.piece(gm, p), I18n.piece(gm, ld)), () -> {
+        act(new Action(Action.Type.ORDER, String.valueOf(uid), String.valueOf(ti)));
+        act(new Action(Action.Type.ORDER, String.valueOf(lid), String.valueOf(t2)));
+        pickUp(uid);
+      });
+    }
+    lastChoices = m;
+    m.show(this, e.getX(), e.getY());
+    return true;
+  }
+  private void pickUp(int id) { Game gm = g(); Decision nd = gm.decision(); if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id)) { selected = id; repaint(); panel.refresh(); } }
+
+  void toggleOrder(Piece p) {
+    act(new Action(p.ordered || p.detached ? Action.Type.UNORDER : Action.Type.ORDER, String.valueOf(p.id)));
+    if (p.detached) panel.note(I18n.t("ui.panel.detached", I18n.piece(g(), p)));   // make a detach order unmistakable
+  }
+  void attack(int att, Hex h) {
+    selected = null;
+    Action a = new Action(Action.Type.ATTACK, String.valueOf(att), h.toString());
+    if (clickToRoll(att, h, () -> act(a))) return;
+    act(a);
+  }
+  /** The history size when a Click to Roll preview went up (the preview goes if the game moves on). */
+  int previewAt = -1;
+  /** Click to Roll (core RollPreview, v0.82.0): the dice and the symbols that hit, by the target, before the attack is
+   *  sent; Cancel sends nothing and leaves the unit picked. False: not wanted here (the attack goes at once). */
+  boolean clickToRoll(int att, Hex h, Runnable go) {
+    Game gm = g();
+    if (panel == null || film || gm == null || !ViewOptions.on(ViewOptions.Opt.CLICK_TO_ROLL) || gm.anyManual() || GraphicsEnvironment.isHeadless()) return false;
+    Piece a = gm.piece(att), d = gm.unitAt(h); if (d == null) d = gm.leaderAt(h);
+    if (a == null || d == null || a.hex == null) return false;
+    int n = gm.diceByRules(a, d), dist = Board.distance(a.hex, h);
+    boolean close = dist <= 1;
+    ccue.ui.RollPreview.Spec s = new ccue.ui.RollPreview.Spec(close ? I18n.t("ui.roll.preview.close", I18n.piece(gm, a), I18n.piece(gm, d)) : I18n.t("ui.roll.preview.ranged", I18n.piece(gm, a), I18n.piece(gm, d), dist), n);
+    for (Face f : gm.hitFaces(a, d)) s.hit(new ImageIcon(face(f).getScaledInstance(22, 22, Image.SCALE_SMOOTH)), I18n.t("face." + f.name()));
+    if (d.isLeader()) s.why(I18n.t("ui.roll.preview.leader"));
+    else if (d.kind != null) s.flags(I18n.t("ui.roll.preview.flags", I18n.piece(gm, d), d.kind.retreat));
+    previewAt = gm.historySize();
+    final int stepAt = previewAt, id = att;
+    Point2D c0 = centre(h), sp = toScreen(c0.getX(), c0.getY());   // a point on this component, by the target
+    Point at = new Point((int) Math.round(sp.getX()), (int) Math.round(sp.getY()));
+    ccue.ui.RollPreview.show(this, at, s, I18n::t, go, () -> { Game now = g(); if (now != null && now.historySize() == stepAt) { selected = id; repaint(); if (panel != null) panel.refresh(); } });
+    return true;
+  }
+  /** Stay without the button (Mark, 19 Nov 2026): after Take Ground or a Breakthrough (and for the bonus Close Combat),
+   *  a click on the unit itself stays, and a click on the next unit to act stays and picks that unit. */
+  void stayByClick(Decision d, Piece u) {
+    if (u == null || !d.canDecline) return;
+    boolean self = u.id == d.subject;
+    Game before = g();
+    if (!self) {   // only a unit of the same side that still has its combat to make
+      Piece s = before.piece(d.subject); if (s == null || u.side != s.side || !u.ordered) return;
+    }
+    act(new Action(Action.Type.DECLINE));
+    Game gm = g(); Decision next = gm == null ? null : gm.decision();
+    if (!self && next != null && next.kind == Kind.COMBAT && next.pieces.contains(u.id) && c.canActPiece(next, u)) { selected = u.id; repaint(); panel.refresh(); }
+  }
+  void act(Action a) {
+    if (panel != null) panel.ordersBegun(a);
+    try { c.act(a); } catch (IllegalArgumentException ex) { retreatQueue = null; panel.flash(I18n.err(g(), ex)); }
+    panel.refresh();
+  }
+
+  // ---------------------------------------------------------------- retreats in one go (Mark, 19 Nov 2026)
+  private String retreatKey; private Map<Hex, List<Hex>> retreatMap = Collections.emptyMap();
+  /** The steps still to make of a retreat the player chose in one click, and its unit. */
+  List<Hex> retreatQueue; int retreatUnit;
+  /** For the player's own retreat decision: each hex the retreat can end on, and the choices that take it there. */
+  Map<Hex, List<Hex>> retreatEnds() {
+    Game gm = g(); Decision d = gm == null ? null : gm.decision();
+    if (d == null || d.kind != Kind.RETREAT || !c.canActOn(d) || panel == null || film) return Collections.emptyMap();
+    String key = gameKey + "#" + gm.historySize() + "#" + d.subject;
+    if (!key.equals(retreatKey)) { retreatKey = key; retreatMap = RetreatPaths.of(gm); }
+    return retreatMap;
+  }
+  private String flagKey; private Map<Hex, Object[]> flagMap = Collections.emptyMap();
+  /**
+   * For the player's own flags decision: each hex a retreat could end on, with the number of flags ignored to get there
+   * and the steps of the way (tried on a copy of the game). Where two answers end on the same hex, the one ignoring more
+   * flags (it can lose no more blocks). Elephant retreats and anything unexpected: no hexes, the buttons stay.
+   */
+  Map<Hex, Object[]> flagEnds() {
+    Game gm = g(); Decision d = gm == null ? null : gm.decision();
+    if (d == null || d.kind != Kind.IGNORE_FLAGS || !c.canActOn(d) || panel == null || film) return Collections.emptyMap();
+    String key = gameKey + "#" + gm.historySize() + "#" + d.subject;
+    if (key.equals(flagKey)) return flagMap;
+    flagKey = key; flagMap = Collections.emptyMap();
+    // tried on copies off the event thread (a long game's copy takes a moment); the hexes light up when they are known
+    final List<String> h = gm.encodedHistory(); final Scenario sc = gm.scenario; final int max = d.max, unit = d.subject; final Hex at = gm.piece(unit).hex;
+    final Game snap = gm.copy();   // copied here; each try copies the copy (0.1.137)
+    Thread t = new Thread(() -> {
+      Map<Hex, Object[]> m = new LinkedHashMap<>();
+      try {
+        for (int k = 0; k <= max; k++) {
+          Game cp = snap == null ? null : snap.copy(); if (cp == null) cp = Game.replay(sc, h, new Random(0));
+          cp.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
+          Decision x = cp.decision();
+          if (x != null && x.kind == Kind.RETREAT && x.subject == unit) {   // a retreat with choices: each end, and the choices that take it there
+            for (Map.Entry<Hex, List<Hex>> e : cp.retreatEnds().entrySet()) {
+              List<Hex> w = e.getValue();
+              if (!w.isEmpty() && !x.hexes.contains(w.get(0))) continue;   // not as the engine asks
+              if (!e.getKey().equals(at)) m.put(e.getKey(), new Object[] { k, w });   // its own hex (a retreat blocked at once) is the unit's click
+            }
+          } else {   // no choice to make: the retreat has been made (the unit's hex now), if it moved and survived
+            Piece pu = cp.piece(unit);
+            if (!pu.gone && pu.hex != null && !pu.hex.equals(at)) m.put(pu.hex, new Object[] { k, new ArrayList<Hex>() });
+            else if (k == max && !pu.gone && at.equals(pu.hex)) m.put(at, new Object[] { k, new ArrayList<Hex>(), "STAY" });   // every flag ignored: Stay (core "Point-and-click retreats")
+          }
+        }
+      } catch (RuntimeException ex) { m.clear(); }
+      SwingUtilities.invokeLater(() -> { if (key.equals(flagKey)) { flagMap = m; flagReady = key; repaint(); } });
+    }, "flag-ends");
+    t.setDaemon(true); t.start();
+    return flagMap;
+  }
+  /** The labels on lit retreat hexes this paint ("Stay", "2 hexes"). */
+  final Map<Hex, String> retreatLabels = new LinkedHashMap<>();
+  /** The key of the flags decision whose hexes are known (tests wait for it). */
+  volatile String flagReady;
+  String flagKeyForTest() { return flagKey; }
+  /** After each step of a retreat chosen in one go: the next step, once the last one has been seen to move. */
+  void continueRetreat() {
+    if (retreatQueue == null) return;
+    Game gm = g(); Decision d = gm == null ? null : gm.decision();
+    if (retreatQueue.isEmpty() || d == null || d.kind != Kind.RETREAT || d.subject != retreatUnit || !c.canActOn(d) || !d.hexes.contains(retreatQueue.get(0))) { retreatQueue = null; return; }
+    final int at = gm.historySize();
+    javax.swing.Timer t = new javax.swing.Timer(60, null);
+    t.addActionListener(e -> {
+      if (!moving.isEmpty()) return;   // let the step before be seen
+      t.stop();
+      Game now = g(); Decision x = now == null ? null : now.decision();
+      if (retreatQueue == null || retreatQueue.isEmpty() || now != gm || now.historySize() != at || x == null || x.kind != Kind.RETREAT || !x.hexes.contains(retreatQueue.get(0))) return;
+      Hex next = retreatQueue.remove(0);
+      act(new Action(Action.Type.RETREAT, next.toString()));
+    });
+    t.start();
+  }
+  /** A change made in Manual: at once, logged, with "Manual" as its reason. */
+  void manual(String op, String... args) {
+    List<String> a = new ArrayList<>(); a.add(op); a.addAll(Arrays.asList(args)); a.add("Manual");
+    act(new Action(Action.Type.OVERRIDE, a.toArray(new String[0])));
+  }
+  static JMenuItem item(String s, Runnable r) { JMenuItem i = new JMenuItem(s); i.addActionListener(ev -> r.run()); return i; }
+
+  /** Right-click: the unit's aid and umpire overrides. */
+  void contextMenu(MouseEvent e, Hex h) {
+    if (h == null || g() == null) return;
+    Game gm = g();
+    JPopupMenu m = new JPopupMenu();
+    JMenuItem title = new JMenuItem(I18n.cap(I18n.describe(gm, h))); title.setEnabled(false); m.add(title);
+    Piece au = gm.unitAt(h);
+    if (au != null) m.add(item(I18n.t(aids.contains(au.id) ? "ui.board.hideAid" : "ui.board.showAid"), () -> { if (!aids.remove(au.id)) aids.add(au.id); repaint(); }));
+    // Manual (#32): this side's pieces are changed at once, each a logged override, no reason asked and no agreement
+    if (panel != null && gm.historySize() > 0) for (Piece p : new Piece[] { gm.unitAt(h), gm.leaderAt(h) }) {
+      if (p == null || !c.canCorrect(p.side)) continue;
+      String id = String.valueOf(p.id), who = I18n.piece(gm, p);
+      m.addSeparator();
+      if (!p.isLeader()) {
+        m.add(item(I18n.t("ui.manual.takeHit", who), () -> { if (p.blocks <= 1) manual("REMOVE", id); else manual("BLOCKS", id, String.valueOf(p.blocks - 1)); }));
+        JMenuItem rec = item(I18n.t("ui.manual.recoverHit", who), () -> manual("BLOCKS", id, String.valueOf(p.blocks + 1)));
+        rec.setEnabled(p.blocks < Math.max(p.kind.blocks, p.startBlocks)); m.add(rec);
+      }
+      m.add(item(I18n.t(p.ordered ? "ui.manual.unorder" : "ui.manual.order", who), () -> manual("ORDER", id, p.ordered ? "0" : "1")));
+      m.add(item(I18n.t("ui.manual.moveTo", who), () -> { manualMovePiece = id; panel.flash(I18n.t("ui.board.clickToPlace", who)); }));
+      m.add(item(I18n.t("ui.manual.eliminate", who), () -> manual("REMOVE", id)));
+      if (!p.isLeader()) m.add(item(I18n.t("ui.manual.attack", who), () -> { manualAttacker = p.id; panel.flash(I18n.t("ui.manual.clickTarget", who)); }));
+    }
+    if (panel != null && gm.historySize() > 0 && gm.unitAt(h) == null) {   // #32: a lost piece of an army in Manual brought back here
+      JMenu back = new JMenu(I18n.t("ui.manual.bringBack"));
+      for (Piece p : gm.pieces()) if (p.gone && c.canCorrect(p.side) && (!p.isLeader() || gm.leaderAt(h) == null)) back.add(item(I18n.piece(gm, p), () -> manual("BACK", String.valueOf(p.id), h.toString())));
+      if (back.getItemCount() > 0) { m.addSeparator(); m.add(back); }
+    }
+    // #32: the old Override submenu is gone; its changes are made in Manual (old saves keep their override actions)
+    m.show(this, e.getX(), e.getY());
+  }
+}

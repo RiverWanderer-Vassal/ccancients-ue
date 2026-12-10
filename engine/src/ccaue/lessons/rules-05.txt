@@ -1,0 +1,65 @@
+lesson: rules-05
+course: rules
+title: Close Combat
+rules: Rule book: Close Combat
+seed: 33
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_1_RIGHT
+pre: PLAY_CARD|ORDER_2_CENTER
+pre: ORDER|@6,5
+pre: ORDER|@7,5
+scenario:
+name: Lesson 5 — Close Combat
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 10,3
+terrain: FOREST 3,4
+unit: BOTTOM LC 2,7 art=rom_cav_lt
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+unit: BOTTOM LB 8,6 art=rom_inf_lt_bow
+unit: BOTTOM MC 10,6 art=rom_cav_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP HI 5,4 art=car_inf_hv
+unit: TOP MI 6,4 art=car_inf_md
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,4 art=car_cav_lt
+leader: TOP Hanno 5,4 art=car_leader
+end
+
+step:
+light: 6,5 7,5
+say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+do: MOVES_DONE
+
+step:
+light: 6,5 6,4
+say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+do: ATTACK|@6,5|6,4
+check: lost @6,4 1
+check: at @6,4 6,4
+done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+
+step:
+light: 7,5
+light: 7,5 7,4
+say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+do: ATTACK|@7,5|7,4
+check: at @7,4 7,4
+done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+
+step:
+say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+do: COMBAT_DONE
+
+try:
+from: pre
+say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+goal: enemylost 3
+success: A strong attack: 3 blocks or more.

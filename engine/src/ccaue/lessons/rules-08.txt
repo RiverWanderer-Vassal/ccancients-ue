@@ -1,0 +1,45 @@
+lesson: rules-08
+course: rules
+title: Evade
+rules: Rule book: Evade
+seed: 8
+player: BOTTOM
+hand: TOP ORDER_3_RIGHT ORDER_HEAVY ORDER_MEDIUM ORDER_LIGHT
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_1_RIGHT
+pre: PLAY_CARD|ORDER_3_RIGHT
+pre: ORDERS_DONE
+pre: MOVES_DONE
+pre: ATTACK|@4,5|4,6
+scenario:
+name: Lesson 8 — Evade
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car first
+side: BOTTOM Roman cards=5 colour=gray art=rom
+banners: 4
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 6,7 art=rom_inf_md
+unit: BOTTOM HI 7,7 art=rom_inf_hv
+unit: BOTTOM LC 10,7 art=rom_cav_lt
+unit: TOP HI 4,5 art=car_inf_hv
+unit: TOP MI 7,3 art=car_inf_md
+unit: TOP MC 10,3 art=car_cav_md
+leader: TOP Hanno 4,5 art=car_leader
+end
+
+step:
+light: 4,5 4,6
+say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+do: RESPOND|EVADE
+done: You chose to evade.
+
+step:
+say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+do: RETREAT|* x+
+done: It evaded. Each unit's card says whether it may evade, and from whom.
+
+try:
+from: pre
+say: Again: evade with your Light Infantry, and keep it on the battlefield.
+goal: retreated @4,6 and ended
+success: Your light infantry lives to fire another day.

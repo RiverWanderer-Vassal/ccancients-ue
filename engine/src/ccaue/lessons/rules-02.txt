@@ -1,0 +1,58 @@
+lesson: rules-02
+course: rules
+title: Command cards and orders
+rules: Rule book: The Game Turn, Command Cards, Ordering Units
+seed: 2
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_3_CENTER
+scenario:
+name: Lesson 2 — Command cards and orders
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 9,5
+terrain: FOREST 3,5
+unit: BOTTOM LC 2,8 art=rom_cav_lt
+unit: BOTTOM AX 3,8 art=rom_aux
+unit: BOTTOM LI 4,7 art=rom_inf_lt
+unit: BOTTOM MI 5,8 art=rom_inf_md
+unit: BOTTOM HI 6,8 art=rom_inf_hv
+unit: BOTTOM MI 7,8 art=rom_inf_md
+unit: BOTTOM LB 8,7 art=rom_inf_lt_bow
+unit: BOTTOM MC 11,8 art=rom_cav_md
+leader: BOTTOM Scipio 6,8 art=rom_leader_grey
+unit: TOP MI 4,3 art=car_inf_md
+unit: TOP HI 6,3 art=car_inf_hv
+unit: TOP MI 7,3 art=car_inf_md
+unit: TOP LS 8,4 art=car_inf_lt_slings
+unit: TOP LC 11,3 art=car_cav_lt
+leader: TOP Hanno 6,3 art=car_leader
+end
+
+step:
+say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and then draw a new card.
+say: Your hand is under the battlefield. Its size is your <b>Command</b>: 5 cards here.
+
+step:
+light: SECTION:CENTER
+say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in the centre section (lit).
+do: PLAY_CARD|ORDER_2_CENTER
+done: The card is played.
+
+step:
+light: 6,8 7,8
+say: Click your <b>Heavy Infantry</b>, then the <b>Medium Infantry</b> beside it, to order them. Scipio is attached to the Heavy Infantry, so he goes with it and needs no order of his own.
+do: ORDER|@6,8
+do: ORDER|@7,8
+done: Two units ordered: the card's orders are used, so play goes on to movement. Only ordered units may move and battle this turn.
+
+step:
+say: This lesson is about orders only: press <b>Done</b> to end your movement without moving. With no enemy in reach, there is no battle, and your turn ends.
+do: MOVES_DONE
+done: You drew a new card, and the Carthaginians had their turn. It is your turn again.
+
+try:
+say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
+goal: played ORDER_3_LEFT and orders 3
+success: Well done: 3 units ordered on the left.

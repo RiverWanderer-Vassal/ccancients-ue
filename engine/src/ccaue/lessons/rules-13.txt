@@ -1,0 +1,40 @@
+lesson: rules-13
+course: cards
+title: A whole turn
+rules: Rule book: The Game Turn
+seed: 13
+player: BOTTOM
+hand: BOTTOM ORDER_3_CENTER ORDER_LIGHT LEADERSHIP_ANY DOUBLE_TIME CLASH_OF_SHIELDS
+scenario:
+name: Lesson 13 — A whole turn
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 10,3
+terrain: FOREST 3,4
+unit: BOTTOM LC 2,7 art=rom_cav_lt
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+unit: BOTTOM LB 8,6 art=rom_inf_lt_bow
+unit: BOTTOM MC 10,6 art=rom_cav_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP HI 5,4 art=car_inf_hv
+unit: TOP MI 6,4 art=car_inf_md
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,4 art=car_cav_lt
+leader: TOP Hanno 5,4 art=car_leader
+end
+
+step:
+say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+
+try:
+from: start
+say: Play one turn and remove at least 3 Carthaginian blocks.
+goal: enemylost 3
+success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.

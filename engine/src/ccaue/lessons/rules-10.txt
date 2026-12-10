@@ -1,0 +1,59 @@
+lesson: rules-10
+course: rules
+title: Terrain and line of sight
+rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+seed: 3
+player: BOTTOM
+hand: BOTTOM COORDINATED_ATTACK ORDER_3_CENTER ORDER_2_LEFT ORDER_2_RIGHT ORDER_3_LEFT
+pre: PLAY_CARD|COORDINATED_ATTACK
+pre: ORDER|@4,6
+pre: ORDER|@6,6
+pre: ORDER|@9,7
+scenario:
+name: Lesson 10 — Terrain and line of sight
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 6,5
+terrain: FOREST 4,5 9,5
+unit: BOTTOM MI 4,6 art=rom_inf_md
+unit: BOTTOM MI 6,6 art=rom_inf_md
+unit: BOTTOM LB 9,7 art=rom_inf_lt_bow
+unit: BOTTOM HI 7,8 art=rom_inf_hv
+unit: TOP MI 6,5 art=car_inf_md
+unit: TOP LI 4,3 art=car_inf_lt
+unit: TOP LS 9,4 art=car_inf_lt_slings
+end
+
+step:
+light: T:HILL T:FOREST
+say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+
+step:
+light: 4,6 4,5
+say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+do: MOVE|@4,6|4,5
+done: It stopped in the forest, and will not battle this turn.
+
+step:
+say: Press <b>Done</b> to end movement.
+do: MOVES_DONE
+
+step:
+light: 6,6 6,5
+say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+do: ATTACK|@6,6|6,5
+done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+
+step:
+light: 9,7 9,5 9,4
+say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+do: COMBAT_DONE
+
+try:
+from: pre
+say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+goal: lost @6,5 1
+success: Hills make good defensive positions: the attacker rolls fewer dice.

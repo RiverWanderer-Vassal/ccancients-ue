@@ -1,0 +1,42 @@
+lesson: rules-11
+course: rules
+title: Victory
+rules: Rule book: Victory, End of the Turn
+seed: 11
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_1_RIGHT
+pre: PLAY_CARD|ORDER_2_CENTER
+pre: ORDER|@6,5
+pre: ORDER|@7,5
+pre: MOVES_DONE
+scenario:
+name: Lesson 11 — Victory
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 1
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP MI 6,4 art=car_inf_md blocks=1
+unit: TOP HI 7,4 art=car_inf_hv
+unit: TOP LS 9,3 art=car_inf_lt_slings
+end
+
+step:
+say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+
+step:
+light: 6,5 6,4
+say: Attack it with your Heavy Infantry and eliminate it.
+do: ATTACK|@6,5|6,4
+check: banners 1
+done: Eliminated: you gain a Victory Banner, and the battle is won.
+
+try:
+from: pre
+say: Win the battle again: eliminate the weakened unit.
+goal: banners 1
+success: Victory.

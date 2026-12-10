@@ -1,0 +1,99 @@
+lesson: cards-02
+course: cards
+title: Cards that change how foot move
+rules: Rule book: Command cards (Line Command, Double Time)
+seed: 22
+player: BOTTOM
+hand: BOTTOM LINE_COMMAND DOUBLE_TIME ORDER_2_CENTER ORDER_3_LEFT COORDINATED_ATTACK
+scenario:
+name: Course 2, lesson 2 — Line Command and Double Time
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 9,5
+terrain: FOREST 3,5
+unit: BOTTOM LC 2,8 art=rom_cav_lt
+unit: BOTTOM AX 3,8 art=rom_aux
+unit: BOTTOM LI 4,7 art=rom_inf_lt
+unit: BOTTOM MI 5,8 art=rom_inf_md
+unit: BOTTOM HI 6,8 art=rom_inf_hv
+unit: BOTTOM MI 7,8 art=rom_inf_md
+unit: BOTTOM LB 8,7 art=rom_inf_lt_bow
+unit: BOTTOM MC 11,8 art=rom_cav_md
+leader: BOTTOM Scipio 6,8 art=rom_leader_grey
+unit: TOP MI 4,4 art=car_inf_md
+unit: TOP HI 6,4 art=car_inf_hv
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,3 art=car_cav_lt
+leader: TOP Hanno 6,4 art=car_leader
+end
+
+step:
+card: LINE_COMMAND
+say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+do: PLAY_CARD|LINE_COMMAND
+done: The card is played.
+
+step:
+light: 5,8 6,8 7,8 8,7
+say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+do: ORDER|@6,8
+do: ORDERS_DONE x+
+done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+
+step:
+say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+do: MOVE|@6,8|*
+do: MOVES_DONE
+done: Your group has stepped forward together.
+
+step:
+say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+do: COMBAT_DONE
+done: Your turn is over, and the Carthaginians have had theirs.
+
+step:
+card: DOUBLE_TIME
+say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+do: PLAY_CARD|DOUBLE_TIME
+done: The card is played.
+
+step:
+light: 6,8
+say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+do: ORDER|@6,8
+do: ORDER|* x+
+do: ORDERS_DONE x+
+done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+
+step:
+light: 6,5
+say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+do: MOVE|@6,8|6,5
+do: MOVES_DONE
+done: A 2-hex move, and still in contact.
+
+step:
+light: 6,5 6,4
+say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+do: ATTACK|@6,8|6,4
+do: ROLL or IGNORE_FLAGS|* or RETREAT|* or RESPOND|* or ADVANCE|* or BONUS_ATTACK|* or DECLINE x+
+done: Double Time closes a gap the enemy thought was safe.
+
+step:
+say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+do: ADVANCE|* or BONUS_ATTACK|* or ROLL or IGNORE_FLAGS|* or RETREAT|* or ATTACK|* or DECLINE x+
+do: COMBAT_DONE x+
+
+try:
+from: start
+say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+goal: moved @5,8 and moved @6,8 and moved @7,8
+solve: PLAY_CARD|LINE_COMMAND
+solve: ORDER|@6,8
+solve: MOVE|@5,8|*
+solve: MOVE|@6,8|*
+solve: MOVE|@7,8|*
+success: A group that moves together protects its flanks.

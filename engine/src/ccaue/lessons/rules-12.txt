@@ -1,0 +1,55 @@
+lesson: rules-12
+course: cards
+title: First Strike
+rules: Rule book: Command cards (Tactic cards)
+seed: 12
+player: BOTTOM
+hand: TOP ORDER_3_CENTER ORDER_HEAVY ORDER_MEDIUM ORDER_LIGHT
+hand: BOTTOM FIRST_STRIKE ORDER_LIGHT ORDER_MOUNTED ORDER_2_CENTER LINE_COMMAND
+pre: PLAY_CARD|ORDER_3_CENTER
+pre: ORDERS_DONE
+pre: MOVES_DONE
+pre: ATTACK|@5,4|6,5
+scenario:
+name: Lesson 12 — First Strike
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car first
+side: BOTTOM Roman cards=5 colour=gray art=rom
+banners: 4
+terrain: HILL 10,3
+terrain: FOREST 3,4
+unit: BOTTOM LC 2,7 art=rom_cav_lt
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+unit: BOTTOM LB 8,6 art=rom_inf_lt_bow
+unit: BOTTOM MC 10,6 art=rom_cav_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP HI 5,4 art=car_inf_hv
+unit: TOP MI 6,4 art=car_inf_md
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,4 art=car_cav_lt
+leader: TOP Hanno 5,4 art=car_leader
+end
+
+step:
+say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+
+step:
+light: 6,5 5,4
+say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+do: RESPOND|FIRST_STRIKE
+do: IGNORE_FLAGS|* x+
+do: RETREAT|* x+
+do: ROLL x+
+do: RESPOND|BATTLE_BACK x+
+done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+
+try:
+from: pre
+say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+goal: lost @5,4 2
+success: Struck first, and hard.

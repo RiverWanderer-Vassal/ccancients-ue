@@ -1,0 +1,84 @@
+# Course 2: the other Command cards, grouped by what they change (CCA tutorial rules review, 22 Nov 2026).
+lesson: cards-01
+course: cards
+title: Troop cards
+rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+seed: 21
+player: BOTTOM
+hand: BOTTOM ORDER_LIGHT ORDER_MOUNTED ORDER_2_CENTER ORDER_3_LEFT COORDINATED_ATTACK
+scenario:
+name: Course 2, lesson 1 — Troop cards
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 9,5
+terrain: FOREST 3,5
+unit: BOTTOM LC 2,8 art=rom_cav_lt
+unit: BOTTOM AX 3,8 art=rom_aux
+unit: BOTTOM LI 4,7 art=rom_inf_lt
+unit: BOTTOM MI 5,7 art=rom_inf_md
+unit: BOTTOM LI 5,8 art=rom_inf_lt
+unit: BOTTOM HI 6,7 art=rom_inf_hv
+unit: BOTTOM LB 8,7 art=rom_inf_lt_bow
+unit: BOTTOM LC 10,8 art=rom_cav_lt
+unit: BOTTOM MC 11,8 art=rom_cav_md
+leader: BOTTOM Scipio 11,8 art=rom_leader_grey
+unit: TOP MI 4,3 art=car_inf_md
+unit: TOP HI 6,3 art=car_inf_hv
+unit: TOP MI 7,3 art=car_inf_md
+unit: TOP LS 8,4 art=car_inf_lt_slings
+unit: TOP LC 11,3 art=car_cav_lt
+leader: TOP Hanno 6,3 art=car_leader
+end
+
+step:
+card: ORDER_LIGHT
+say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+do: PLAY_CARD|ORDER_LIGHT
+done: The card is played.
+
+step:
+light: KIND:LI,LB,AX,LC
+say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+do: ORDER|@5,8
+do: ORDER|* x+
+do: ORDERS_DONE x+
+done: Five light units ordered, one left out.
+
+step:
+light: 5,8 5,7 5,6
+say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+do: MOVE|@5,8|5,6
+done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+
+step:
+say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+do: MOVE|* x+
+do: MOVES_DONE
+do: ATTACK|* or ROLL or IGNORE_FLAGS|* or RETREAT|* x+
+do: COMBAT_DONE x+
+done: The Carthaginians have had their turn. It is your turn again.
+
+step:
+card: ORDER_MOUNTED
+light: KIND:LC,MC
+say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+do: PLAY_CARD|ORDER_MOUNTED
+do: ORDER|* x+
+do: ORDERS_DONE x+
+done: Your mounted units are ordered: you have fewer than 5, so all of them.
+
+step:
+say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+do: MOVES_DONE
+do: ATTACK|* or ROLL or IGNORE_FLAGS|* or RETREAT|* x+
+do: COMBAT_DONE x+
+done: Troop cards gather one kind of unit from all over the battlefield.
+
+try:
+from: start
+say: Play <b>Order Light Troops</b> again and order 5 light units.
+goal: played ORDER_LIGHT and orders 5
+success: Five light units ordered, from every section.

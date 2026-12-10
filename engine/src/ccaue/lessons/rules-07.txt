@@ -1,0 +1,61 @@
+lesson: rules-07
+course: rules
+title: Momentum Advance and bonus Close Combat
+rules: Rule book: Momentum Advance, Bonus Close Combat
+seed: 7
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_1_RIGHT
+pre: PLAY_CARD|ORDER_2_CENTER
+pre: ORDER|@6,5
+pre: ORDER|@7,5
+pre: MOVES_DONE
+scenario:
+name: Lesson 7 — Momentum Advance
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 10,3
+terrain: FOREST 3,4
+unit: BOTTOM LC 2,7 art=rom_cav_lt
+unit: BOTTOM LI 4,6 art=rom_inf_lt
+unit: BOTTOM MI 5,6 art=rom_inf_md
+unit: BOTTOM HI 6,5 art=rom_inf_hv
+unit: BOTTOM MI 7,5 art=rom_inf_md
+unit: BOTTOM LB 8,6 art=rom_inf_lt_bow
+unit: BOTTOM MC 10,6 art=rom_cav_md
+leader: BOTTOM Scipio 6,5 art=rom_leader_grey
+unit: TOP HI 5,4 art=car_inf_hv
+unit: TOP MI 6,4 art=car_inf_md
+unit: TOP MI 7,4 art=car_inf_md
+unit: TOP LS 9,4 art=car_inf_lt_slings
+unit: TOP LC 11,4 art=car_cav_lt
+leader: TOP Hanno 5,4 art=car_leader
+end
+
+step:
+light: 6,5 6,4
+say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+do: ATTACK|@6,5|6,4
+check: retreated @6,4 or eliminated @6,4
+done: The target has gone from its hex.
+
+step:
+light: 6,4
+say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+do: ADVANCE|*
+done: Advancing gives up a strong position for a chance to strike again.
+
+step:
+say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+do: BONUS_ATTACK|*
+do: ROLL x+
+done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+
+try:
+from: start
+say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+goal: enemylost 3
+success: The Momentum Advance and bonus Close Combat made the difference.

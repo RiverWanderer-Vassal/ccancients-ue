@@ -1,0 +1,100 @@
+{
+ "label": "0.1.115 3",
+ "clients": 3,
+ "steps_acted": 696,
+ "click_to_shown_ms": {
+  "all": {
+   "n": 696,
+   "median": 5436,
+   "p90": 7706,
+   "worst": 19117
+  },
+  "early_1_100": {
+   "n": 100,
+   "median": 2583,
+   "p90": 4757,
+   "worst": 5128
+  },
+  "late_400_600": {
+   "n": 201,
+   "median": 7092,
+   "p90": 7718,
+   "worst": 17763
+  }
+ },
+ "reaches_every_seat_ms": {
+  "all": {
+   "n": 696,
+   "median": 4283,
+   "p90": 5373,
+   "worst": 19083
+  },
+  "early_1_100": {
+   "n": 100,
+   "median": 2695,
+   "p90": 3302,
+   "worst": 11609
+  },
+  "late_400_600": {
+   "n": 201,
+   "median": 4794,
+   "p90": 5311,
+   "worst": 17846
+  }
+ },
+ "screen_cpu_ms_per_step": {
+  "median_client": 2681.0,
+  "worst_client": 2793.8
+ },
+ "frozen_pct": {
+  "median_client": 44.6,
+  "worst_client": 47.2
+ },
+ "worst_freeze_ms": 8961,
+ "resets": 0,
+ "all_same_game": true,
+ "per_client": {
+  "BOTTOM:O": {
+   "screen_cpu_ms": 1947282,
+   "screen_cpu_ms_per_step": 2793.8,
+   "frozen_ms": 2019532,
+   "frozen_pct": 47.2,
+   "worst_freeze_ms": 8906,
+   "freezes_over_500ms": 373,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "291831631",
+   "fails": []
+  },
+  "OBS": {
+   "screen_cpu_ms": 223614,
+   "screen_cpu_ms_per_step": 320.8,
+   "frozen_ms": 41832,
+   "frozen_pct": 1.0,
+   "worst_freeze_ms": 467,
+   "freezes_over_500ms": 0,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "291831631",
+   "fails": []
+  },
+  "TOP:O": {
+   "screen_cpu_ms": 1868690,
+   "screen_cpu_ms_per_step": 2681.0,
+   "frozen_ms": 1908286,
+   "frozen_pct": 44.6,
+   "worst_freeze_ms": 8961,
+   "freezes_over_500ms": 326,
+   "resets": 0,
+   "refused": 0,
+   "auto": 0,
+   "steps": 697,
+   "hash": "291831631",
+   "fails": []
+  }
+ }
+}

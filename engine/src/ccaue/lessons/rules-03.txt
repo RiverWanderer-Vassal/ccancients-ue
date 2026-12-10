@@ -1,0 +1,70 @@
+lesson: rules-03
+course: rules
+title: Movement
+rules: Rule book: Movement
+seed: 3
+player: BOTTOM
+hand: BOTTOM ORDER_3_LEFT ORDER_2_CENTER ORDER_3_CENTER ORDER_2_RIGHT COORDINATED_ATTACK
+scenario:
+name: Lesson 3 — Movement
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 9,5
+terrain: FOREST 3,5
+unit: BOTTOM LC 2,8 art=rom_cav_lt
+unit: BOTTOM AX 3,8 art=rom_aux
+unit: BOTTOM LI 4,7 art=rom_inf_lt
+unit: BOTTOM MI 5,8 art=rom_inf_md
+unit: BOTTOM HI 6,8 art=rom_inf_hv
+unit: BOTTOM MI 7,8 art=rom_inf_md
+unit: BOTTOM LB 8,7 art=rom_inf_lt_bow
+unit: BOTTOM MC 11,8 art=rom_cav_md
+leader: BOTTOM Scipio 6,8 art=rom_leader_grey
+unit: TOP MI 4,3 art=car_inf_md
+unit: TOP HI 6,3 art=car_inf_hv
+unit: TOP MI 7,3 art=car_inf_md
+unit: TOP LS 8,4 art=car_inf_lt_slings
+unit: TOP LC 11,3 art=car_cav_lt
+leader: TOP Hanno 6,3 art=car_leader
+end
+step:
+light: SECTION:LEFT
+say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+do: PLAY_CARD|ORDER_3_LEFT
+done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+
+step:
+light: 4,7
+say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+do: MOVE|@4,7|*
+done: It has moved.
+
+step:
+light: 3,8
+say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+do: MOVE|@3,8|*
+done: Hover over a unit at any time to see how far it moves and when it may battle.
+
+step:
+light: 2,8 T:FOREST
+say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+do: MOVE|@2,8|*
+done: Mounted units move far, and decide many battles by their speed.
+
+step:
+say: Press <b>Done</b> to end movement.
+do: MOVES_DONE
+done: Movement is over.
+
+step:
+say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+do: COMBAT_DONE x+
+done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+
+try:
+say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+goal: moved @6,8 and moved @5,8 or moved @7,8
+success: Well done. Foot units are slow: their strength is in battle.
