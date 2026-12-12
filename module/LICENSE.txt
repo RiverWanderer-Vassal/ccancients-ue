@@ -87,8 +87,6 @@ point other players to that page.
 Vassal is separate software, licensed under the GNU LGPL 2.1 by its developers
 (https://vassalengine.org).
 
-This licence text is a plain-English draft, not legal advice.
-
 
 3. OTHER MATERIAL
 
