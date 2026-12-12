@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Convert the scenarios of the Commands & Colors: Ancients VASSAL module (v4.3.34) into CCA UE scenario text files.
 
 python3 -I cca_to_ue.py [--dec DIR] [--build buildFile.xml] [--out DIR] [code ...]

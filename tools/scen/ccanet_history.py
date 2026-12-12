@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Historical background for each scenario, from its page on commandsandcolors.net (as CCN UE; Mark, 4 Nov 2026).
 
   python3 -I tools/scen/ccanet_history.py <pages dir> engine/src/ccaue/scenarios

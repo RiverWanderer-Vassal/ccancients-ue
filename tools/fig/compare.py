@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 import sys
 from PIL import Image
 art, figs, out = sys.argv[1], sys.argv[2], sys.argv[3]; ns = sys.argv[4:]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """The battle films' own music and ending sound, made from nothing (no samples, no recordings, nobody's rights): plucked
 lyre, reed pipe (aulos), horns (cornu), frame and war drums, all synthesised here.
 

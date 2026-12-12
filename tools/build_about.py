@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """The About and start-up picture (art/about.png), as CCN UE's (Mark, 17 Nov 2026, cc-ue-issues #23: "missing the
 fanfold display of the cca series box covers (style used in CCN)"): the base game box in front with the five expansion
 boxes fanned out behind it, the title, and the credit lines. The version is not in the picture (the screens show it).

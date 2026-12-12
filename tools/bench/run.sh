@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 # Responsiveness benchmark (cc-ue-core docs/responsiveness.md): replay a played game through real VASSAL clients.
 #   tools/bench/run.sh quick|full <vmod with the art> <out dir> [plan] [extra -D... for the clients]
 # quick: 3 clients (both CiCs and an observer), steps 400-600 (the late game). full: 9 clients, the whole game.

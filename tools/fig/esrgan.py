@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Minimal RRDBNet (Real-ESRGAN x4plus_anime_6B) inference, no basicsr needed.
 
 Weights are loaded with torch.load(weights_only=True): tensors only, no pickled code.

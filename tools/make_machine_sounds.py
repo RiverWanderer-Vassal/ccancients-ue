@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """War machine fire (Mark, 24 Nov 2026: "War Machines - will need a slower, heavier (but lower number) of sounds similar
 to the slingers"): made from the slingers' own sound, snd_sling.wav. The sling's whirl slowed and lowered (the throwing
 arm winding and loosing), a moment's flight, then a few heavy stones striking: the sling's strikes slowed and darkened.

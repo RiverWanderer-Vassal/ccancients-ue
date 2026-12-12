@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 # A finished game as a video (ccaue.ui.GameFilm): replays a CCA UE log or save step by step and films the screen.
 #   tools/film.sh <game.vlog|.vsav> <out dir> [-Dw=1920 -Dh=1080 -Dfrom=N -Dto=N -Dfast=1 -Dscreen=1]
 # Needs tools/dev_build.sh first (build/mod), the art in art/, and ffmpeg for the .mp4 (without it: the frames,

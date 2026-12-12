@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Figure cut-outs for the CCA UE "figures" view.
 
 Input: a CCA block sticker (a 3D block: coloured frame and sides, a sky-and-sand

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Make the two leader-loss calls (Mark, 19 Nov 2026: "short sad sound for a leader loss on LCC1 or in melee, very sad
 for a leader loss on 2 dice. CCN has example (lost temp banner)"), synthesised here so they carry no rights at all, with
 CCN UE's muted-brass voice (tools/make_banner_sounds.py there), pitched low as a Roman cornu:

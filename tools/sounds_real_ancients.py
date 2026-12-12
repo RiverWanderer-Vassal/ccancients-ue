@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Battle sounds for CCA UE built from real recordings (Mark, 17 Nov 2026: the synthesised clashes, trumpets and shouts
 were rejected; "check for other real sounds"). Every source is CC0 from OpenGameArt (no credit required):
 

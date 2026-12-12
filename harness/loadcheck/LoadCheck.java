@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 import VASSAL.build.GameModule;
 import java.io.*;
 import java.lang.reflect.*;
@@ -52,8 +53,9 @@ public class LoadCheck {
       Class<?> art = Class.forName("ccaue.ui.Art", true, cl);
       Object im = art.getMethod("get", String.class).invoke(null, "Card Back.gif");
       Object snd = art.getMethod("stream", String.class).invoke(null, "snd_arrows.wav");
+      // no GMT rule book in the module: Help › Rules links to GMT's published copies (GMT's Fan Creation Policy, 12 Dec 2026)
       boolean book = (Boolean) Class.forName("ccaue.ui.RuleBooks", true, cl).getMethod("has", String.class).invoke(null, "rules_base.pdf");
-      System.out.println(im != null && snd != null && book ? "LOADCHECK ART OK" : "LOADCHECK ART MISSING image " + (im != null) + " sound " + (snd != null) + " rule book " + book);
+      System.out.println(im != null && snd != null && !book ? "LOADCHECK ART OK" : "LOADCHECK ART MISSING image " + (im != null) + " sound " + (snd != null) + " (or a GMT rule book carried: " + book + ")");
       if (snd instanceof java.io.Closeable) ((java.io.Closeable) snd).close();
     } catch (Throwable e) { System.out.println("LOADCHECK ART FAILED " + e); }
     if (Boolean.getBoolean("menus")) javax.swing.SwingUtilities.invokeAndWait(() -> {   // the Help menu as the player sees it
