@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """The bow icon of bow-armed units from C&C Medieval's own marker (Mark, 22 Nov 2026: use the original).
 
   python3 -I tools/build_bow_icon.py <CCMedievalV1_4/images/marker-bow.png> art/bow_icon.png

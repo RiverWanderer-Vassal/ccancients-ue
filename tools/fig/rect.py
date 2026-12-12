@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Find the picture inside a CCA block sticker (front face minus its coloured frame)."""
 import numpy as np
 

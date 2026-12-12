@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Touch up a figure cut-out against its block sticker (Mark, 29 Nov 2026: sky and sand left between bow and string,
 between reins and a horse's head; bows and strings lost).
 

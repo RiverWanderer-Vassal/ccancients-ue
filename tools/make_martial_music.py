@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """The battle films' martial intro music, one or two pieces per culture of the game series, all synthesised here (no
 samples, no recordings, nobody's rights), so a film can go on YouTube. Builds on make_film_music.py's instruments.
 

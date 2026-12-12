@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Synthesise candidate battle sounds for CCA UE (Mark, 17 Nov 2026: "develop some sounds and let me choose").
 No samples: every sound is made here, so it carries no rights. Deterministic (fixed seeds).
 

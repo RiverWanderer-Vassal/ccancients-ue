@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """The calls for an unusually lucky or unlucky battle roll (Mark, 23 Nov 2026: "Sound effects for super lucky or unlucky
 rolls - not LCC ones. Only for spartacus and rally rolls if most of the dice are useless"), synthesised with the leader
 calls' brass voice (tools/make_leader_sounds.py), so they carry no rights at all:

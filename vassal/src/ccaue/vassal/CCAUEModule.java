@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.vassal;
 import ccue.vassal.DiceService;
 import ccue.engine.Side;
@@ -48,7 +49,19 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.302";
+  public static final String VERSION = "0.1.303";
+  /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
+   *  off), LICENSE.txt and the README. */
+  public static final String[] GMT_NOTICE = {
+      "Vassal module produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx).",
+      "All original game content for Commands & Colors: Ancients is copyright and TM GMT Games, LLC, and may be used only under that policy.",
+      "An unofficial community project; not an official GMT Games release." };
+  /** The notice for an HTML label (About's line, which wraps). */
+  static String gmtNoticeHtml() {
+    StringBuilder b = new StringBuilder();
+    for (String l : GMT_NOTICE) { if (b.length() > 0) b.append("<br>"); b.append(l.replace("&", "&amp;").replace("<", "&lt;")); }
+    return b.toString();
+  }
   /** A line of sight thread shared with Cmd / Ctrl (LosThread): who, from, to, and a flag kept for 0.1.111 (no longer used). Never logged;
    *  older modules skip it. */
   static final String P_LOS = "CCAUEH\t";
@@ -833,8 +846,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { PlayerAids.show(GameModule.getGameModule().getPlayerWindow()); }
     }));
     VASSAL.tools.menu.MenuProxy rules = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.rules.menu"));   // GMT's rule books (both builds)
-    for (String[] b : ccaue.ui.RuleBooks.BOOKS) if (ccaue.ui.RuleBooks.has(b[1])) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b[0])) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccaue.ui.RuleBooks.show(GameModule.getGameModule().getPlayerWindow(), b[1]); }
+    for (String[] b : ccaue.ui.RuleBooks.BOOKS) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b[0])) {   // GMT's published copies (GMT's Fan Creation Policy; Mark, 12 Dec 2026)
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccaue.ui.RuleBooks.showBook(b); }
     }));
     for (String[] s : ccaue.ui.RuleBooks.SOLO) {   // the CDG Solo System's rules and playsheet: live with no game, or in a CDG game of their format
       AbstractAction a = new AbstractAction(I18n.t(s[0])) {
@@ -925,7 +938,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     a.picture = ccaue.ui.AboutTitle.withVersion(aboutPicture(), dot < 0 ? line : line.substring(0, dot), dot < 0 ? "v" + VERSION : line.substring(dot + 3));
     if (a.picture == null || a.picture == aboutPicture()) a.versionLine = line;   // a picture without the version keeps the line
     if (!Edition.LITE) a.pictureAreas = ccaue.ui.Boxes.aboutAreas();   // each box opens its own page at GMT
-    a.line = st("about.line");
+    a.line = st("about.line") + "<br><br>" + gmtNoticeHtml();   // GMT's Fan Creation Policy notice, wrapped (Mark, 12 Dec 2026)
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuCredits"), null, this::showCredits));
     if (!Edition.LITE) a.buttons.add(new ccue.ui.FrontDoor.Action(I18n.t("ui.guest.buy"), null, (w, btn) -> ccaue.ui.Boxes.show(btn)));
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuLicence"), null, this::showLicence));

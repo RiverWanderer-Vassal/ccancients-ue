@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.ui;
 import ccaue.engine.*; import ccue.results.GameLog; import java.nio.file.*; import java.util.*;
 /** Times what a click's check costs on a long saved game: the whole-game replay used up to 0.1.136 against the copy

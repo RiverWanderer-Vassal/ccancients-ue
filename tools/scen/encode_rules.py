@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Encode recurring CCA expansion rules in the converted scenarios.
 
 For each scenario, a "# TODO rule N: ..." (or label / river) line whose text this script recognises is replaced by the

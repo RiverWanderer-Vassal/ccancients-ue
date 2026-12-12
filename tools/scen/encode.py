@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Encode a scenario's special rules by hand-checked edits (CCA UE, 6 Nov 2026): add rule keys and clear the
 converter's TODO lines once the engine enforces the rule.
   python3 -I tools/scen/encode.py <scenario dir> <code> [op ...]

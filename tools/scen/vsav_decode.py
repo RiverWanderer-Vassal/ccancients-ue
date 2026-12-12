@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Decode VASSAL .vsav saves into the input cca_to_ue.py reads.
 
 python3 -I vsav_decode.py OUT_DIR save.vsav [save.vsav ...]

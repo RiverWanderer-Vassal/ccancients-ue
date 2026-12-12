@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Hit, elimination and banner sounds for the battle films (Mark, 24 Nov 2026, chose option B of three samples): a soft low
 thud for each block lost, a quieter collapse with a short low horn note for a unit eliminated, and a light chime as the
 won banner lands in the winning side's bar. Made with ffmpeg; the collapse from the module's own snd_collapse.wav.

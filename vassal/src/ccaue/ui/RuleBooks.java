@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.ui;
 
 import java.awt.Component;
@@ -8,31 +9,32 @@ import java.nio.file.StandardCopyOption;
 import javax.swing.JOptionPane;
 
 /**
- * Help › Rules (Mark, 22 Nov 2026: "All C&C modules should have rule books."): GMT's own rule books, carried in the
- * module as they are (images/rules_base.pdf, the 5th edition rule book of 2018; images/rules_epic.pdf, the Epic
- * Ancients II rules), opened in the computer's PDF viewer so they can be searched, zoomed and printed. Copied into art/
- * from iCloud CCUE/CCA/src/rules (README, "Art"). Possibly core: a game names its books, core opens them.
+ * Help › Rules: GMT's own published rule books, opened in the browser (Mark, 12 Dec 2026: GMT's Fan Creation Policy
+ * allows box and component art with attribution, not "lengthy passages from our rules, charts or playbooks", so the
+ * module carries no GMT rule book, playbook or CDG Solo System PDF and links to GMT's published copies instead: the
+ * Living Rules and the CDG Solo System packs' pages on gmtgames.com, read 12 Dec 2026). Until 0.1.302 the full builds
+ * carried the 5th edition rule book, the Epic rules and the CDG PDFs.
  */
 public final class RuleBooks {
   private RuleBooks() {}
 
-  /** The books: {menu label key, file in images/}. */
-  public static final String[][] BOOKS = { { "ui.rules.base", "rules_base.pdf" }, { "ui.rules.epic", "rules_epic.pdf" } };
+  /** The books: {menu label key, GMT's published copy}. */
+  public static final String[][] BOOKS = {
+    { "ui.rules.base", "https://www.gmtgames.com/living_rules/CC_Rules_2009.pdf" },
+    { "ui.rules.epic", "https://www.gmtgames.com/living_rules/CC-EPIC_Rules.pdf" } };
 
   /**
-   * Help › Rules › Solo Rules (Mark, 29 Nov 2026: "include a link to the solo rules and relevant player sheet
-   * (combined)"): GMT's CDG Solo System Rules Summary with the C&C Ancients playsheet (Pack 1) and with the EPIC Ancients
-   * II playsheet (Pack 2), one PDF each (art/cdg_rules_cca*.pdf, tools/make_cdg_rules.py). {menu label key, file, epic,
-   * GMT's own published Rules Summary and playsheets, opened instead in a build without the file (the Guest: Mark,
-   * 29 Nov 2026, "just provide links to the GMT published rules then")}.
+   * Help › Rules › Solo Rules (Mark, 29 Nov 2026: "include a link to the solo rules and relevant player sheet"): GMT's
+   * CDG Solo System Rules Summary and playsheets, Pack 1 (C&amp;C Ancients) and Pack 2 (EPIC Ancients II). {menu label
+   * key, (unused), epic, GMT's published Rules Summary and playsheets, space-separated}.
    */
   public static final String[][] SOLO = {
-    { "ui.rules.cdgSolo", "cdg_rules_cca.pdf", "false", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf" },
-    { "ui.rules.cdgSoloEpic", "cdg_rules_cca_epic.pdf", "true", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_Solo_Pack2/CDG_Solo_Pack2_Final_Rules.pdf https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_Solo_Pack2/CDG_Solo_System_Pack2_Playsheets.pdf" } };
-  /** A Solo Rules entry: the module's PDF, or GMT's published ones in the browser. */
-  public static void showSolo(Component near, String[] e) {
-    if (has(e[1])) show(near, e[1]); else for (String u : e[3].split(" ")) VASSAL.tools.BrowserSupport.openURL(u);
-  }
+    { "ui.rules.cdgSolo", "", "false", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf" },
+    { "ui.rules.cdgSoloEpic", "", "true", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_Solo_Pack2/CDG_Solo_Pack2_Final_Rules.pdf https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_Solo_Pack2/CDG_Solo_System_Pack2_Playsheets.pdf" } };
+  /** A Solo Rules entry: GMT's published PDFs in the browser. */
+  public static void showSolo(Component near, String[] e) { for (String u : e[3].split(" ")) VASSAL.tools.BrowserSupport.openURL(u); }
+  /** A rule book: GMT's published copy in the browser. */
+  public static void showBook(String[] b) { VASSAL.tools.BrowserSupport.openURL(b[1]); }
 
   /** Whether the module carries this book. */
   public static boolean has(String file) {

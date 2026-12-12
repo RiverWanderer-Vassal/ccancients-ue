@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 # Build build/CCAncientsUltimate.vmod: engine + UI + VASSAL classes, scenarios, i18n, art (as built by build_art.py,
 # copied unchanged), buildFile, moduledata, CHANGELOG, CREDITS, LICENSE; and the full source as a private git bundle beside
 # it. The module carries no source code (Mark, 12 Nov 2026, #29): a check after packaging fails the build if any gets in.
@@ -63,10 +64,9 @@ cp $ROOT/art/* $ROOT/build/vmod/art/
 mkdir -p $ROOT/build/vmod/sounds && mv $ROOT/build/vmod/art/*.wav $ROOT/build/vmod/sounds/ && { mv $ROOT/build/vmod/art/*.mp3 $ROOT/build/vmod/sounds/ 2>/dev/null || true; }   # sounds in sounds/ (core repo standard; VASSAL warned about .wav in images/)
 for f in about.png ue_tile.png; do if [ -f $ROOT/build/vmod/art/$f ]; then mv $ROOT/build/vmod/art/$f $ROOT/build/vmod/images/; fi; done
 [ -n "$LITE" ] && rm -f $ROOT/build/vmod/art/box_*.jpg
-# GMT's CDG Solo System PDFs (Help › Rules › Solo Rules, tools/make_cdg_rules.py): full builds only, GMT sells the
-# packs; the Guest's menu opens GMT's own published PDFs instead (Mark, 29 Nov 2026)
-[ -n "$LITE" ] && rm -f $ROOT/build/vmod/art/cdg_rules_*
-[ -n "$LITE" ] || { [ -f $ROOT/art/cdg_rules_cca.pdf ] && [ -f $ROOT/art/cdg_rules_cca_epic.pdf ]; } || echo "WARNING: art/cdg_rules_cca*.pdf missing (Help › Rules › Solo Rules will open GMT's web PDFs): python3 tools/make_cdg_rules.py <cdg-solo-pack1> <cdg-solo-pack2> art"
+# no GMT rule book, playbook or CDG Solo System PDF in the module (GMT's Fan Creation Policy; Mark, 12 Dec 2026): Help ›
+# Rules opens GMT's published copies
+find $ROOT/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" $ROOT/module/buildFile.xml > $ROOT/build/vmod/buildFile.xml
 sed "s/@VERSION@/$VER/; s/@DATE@/$(date +%s)000/" $ROOT/module/moduledata > $ROOT/build/vmod/moduledata
 if [ -n "$GUEST" ]; then   # Mark, 15 Nov 2026
@@ -80,7 +80,8 @@ if [ -n "$GUEST" ]; then   # Mark, 15 Nov 2026
     $ROOT/build/vmod/moduledata > $ROOT/build/vmod/moduledata.tmp && mv $ROOT/build/vmod/moduledata.tmp $ROOT/build/vmod/moduledata
 fi
 rm -f $ROOT/build/$OUT
-(cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images art sounds ccaue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt)
+# the full licence texts travel with every copy of the module (LICENSE-FAN-MODULE.md, section 1.4; Mark, 12 Dec 2026)
+(cd $ROOT/build/vmod && cp $ROOT/module/CHANGELOG.txt $ROOT/module/CREDITS.txt $ROOT/module/LICENSE.txt $ROOT/LICENSE-FAN-MODULE.md $ROOT/LICENSE-LGPL-2.1.txt . && zip -qr -X ../$OUT buildFile.xml moduledata images art sounds ccaue ccue CHANGELOG.txt CREDITS.txt LICENSE.txt LICENSE-FAN-MODULE.md LICENSE-LGPL-2.1.txt)
 ls -la $ROOT/build/$OUT
 # No source in the module: no .java file, nothing under src/ or docs/ (javac's default debug lines are kept, so stack
 # traces in bug reports still name classes, methods and lines).

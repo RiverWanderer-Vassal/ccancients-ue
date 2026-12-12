@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.ui;
 import ccaue.engine.*; import ccue.results.GameLog; import java.nio.file.*; import java.util.*;
 /** Replays every CCA UE log or save given (each step through the engine as recorded) and reports any refused: old games

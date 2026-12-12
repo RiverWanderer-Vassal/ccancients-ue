@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Build the module's art folder from the v4.3.34 CCA module (GMT's art, used under GMT's VASSAL permission).
 
 python3 -I tools/build_art.py <v4 module unpacked dir> <out dir (art/)>
