@@ -3079,3 +3079,10 @@ Next build - Solo Rules
 - Help › Privacy… is short and plain (Mark, 13 Dec 2026): what is sent and why, with no passwords, no retention
   promises and no legal headings. New section "Turn-based games and Discord" (what the server and our Discord server
   keep for turn-based play, Discord accounts forgotten after a year unused, and the Discord status line); "Your rights" becomes "Your data", a contact point.
+
+0.1.306 (13 Dec 2026) - About: shorter heading, boxes come to the front on hover
+- About: hovering any visible part of a box in the picture brings that box to the front, whole, and the whole box then
+  opens its page at GMT Games while the pointer stays on it (Mark, 13 Dec 2026). Full builds (the Guest has no covers).
+- About: the line under the module's description listing what it covers is gone (Mark, 13 Dec 2026: "drop that").
+- About: the heading reads simply "A Vassal module for Richard Borg's Commands & Colors: Ancients." (Mark,
+  13 Dec 2026).

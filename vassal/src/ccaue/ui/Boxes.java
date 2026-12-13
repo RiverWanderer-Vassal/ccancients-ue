@@ -62,6 +62,17 @@ public final class Boxes {
     }
     return l;
   }
+  /** The same boxes as {@link #aboutAreas}, in the same order, drawn whole when the pointer lifts one to the front. */
+  public static List<AboutLinks.Lift> aboutLifts() {
+    List<AboutLinks.Lift> l = new ArrayList<>();
+    l.add(new AboutLinks.Lift(ALL[0].cover(), 450, 210, 232, 0));
+    String[] fan = { "exp1", "exp23", "exp4", "exp5", "exp6" }; int[] angles = { -48, -24, 0, 24, 48 };
+    for (int i : new int[] { 2, 1, 3, 0, 4 }) {
+      double a = Math.toRadians(angles[i]);
+      l.add(new AboutLinks.Lift(byId(fan[i]).cover(), 450 + 318 * Math.sin(a), 440 - 318 * Math.cos(a), 206, angles[i]));
+    }
+    return l;
+  }
   static double aspect(Box b) { BufferedImage im = b.cover(); return im == null ? 0.74 : (double) im.getWidth() / im.getHeight(); }
   static ccue.ui.FrontDoor.Area area(Box b, java.awt.Shape s) { return new ccue.ui.FrontDoor.Area(s, b.url, I18n.t("ui.box.open", b.title())); }
 

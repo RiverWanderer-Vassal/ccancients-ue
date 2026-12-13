@@ -49,7 +49,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.305";
+  public static final String VERSION = "0.1.306";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -944,7 +944,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (!Edition.LITE) a.pictureAreas = ccaue.ui.Boxes.aboutAreas();   // each box opens its own page at GMT
     // all About's words are here, readable, none in the picture (Mark, 12 Dec 2026: "rationalise why text is in the top
     // box"): what the module is and covers, then GMT's notice, once each
-    a.line = st("about.line") + "<br>" + st("about.scope") + "<br><br>" + gmtNoticeHtml();
+    a.line = st("about.line") + "<br><br>" + gmtNoticeHtml();   // no scope line (Mark, 13 Dec 2026: "drop that")
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuCredits"), null, this::showCredits));
     if (!Edition.LITE) a.buttons.add(new ccue.ui.FrontDoor.Action(I18n.t("ui.guest.buy"), null, (w, btn) -> ccaue.ui.Boxes.show(btn)));
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuLicence"), null, this::showLicence));
@@ -952,6 +952,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     a.footerRight = ccue.vassal.ModuleAbout.vassalBadge(new java.awt.Color(0x9aa4c0));   // VASSAL's badge, footer right
     JDialog d = ccue.ui.FrontDoor.about(owner, a);
     ccaue.ui.AboutLinks.apply(d);   // the policy's name clickable
+    if (a.picture != null && a.pictureAreas != null) ccaue.ui.AboutLinks.liftBoxes(d, a.pictureAreas, ccaue.ui.Boxes.aboutLifts(), a.picture.getWidth());   // the box under the pointer comes to the front
     ccue.ui.OneWindow.track("cca.about", d);
   }
   /** The Start Screen's words (core StartStrings: this module's text, else core's English). */
