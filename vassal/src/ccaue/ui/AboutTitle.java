@@ -15,6 +15,8 @@ public final class AboutTitle {
   private AboutTitle() {}
   /** As tools/build_about.py: the picture's size, its colours and where the gold line is. */
   static final int W = 900, H = 600, TOP = 398, BOTTOM = 439, SIZE = 24;
+  /** The picture's height once cut under the gold line. */
+  static final int CUT = 456;
   static final int[] NAVY = { 16, 28, 64 }, NAVY2 = { 38, 58, 112 };
   static final Color GOLD = new Color(217, 165, 32);
 
@@ -35,9 +37,12 @@ public final class AboutTitle {
    */
   public static BufferedImage withVersion(BufferedImage pic, String title, String version) {
     if (pic == null || pic.getWidth() != W || pic.getHeight() != H) return pic;
-    BufferedImage im = new BufferedImage(W, H, BufferedImage.TYPE_INT_RGB);
+    // the picture ends under the gold line (Mark, 12 Dec 2026: "the top text is unreadable - too small. rationalise why
+    // text is in the top box"): the credit lines build_about.py set below it are now readable text under the picture
+    BufferedImage im = new BufferedImage(W, CUT, BufferedImage.TYPE_INT_RGB);
     Graphics2D g = im.createGraphics(); g.drawImage(pic, 0, 0, null);
-    for (int y = TOP; y < BOTTOM; y++) for (int x = 9; x < W - 9; x++) im.setRGB(x, y, background(x, y));
+    for (int y = TOP; y < CUT; y++) for (int x = 6; x < W - 6; x++) im.setRGB(x, y, background(x, y));
+    g.setColor(GOLD); g.setStroke(new BasicStroke(2f)); g.drawRect(7, 7, W - 15, CUT - 15);
     g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
     g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
     Font big = new Font(Font.SERIF, Font.ITALIC, SIZE), small = big.deriveFont(SIZE - 2f);
