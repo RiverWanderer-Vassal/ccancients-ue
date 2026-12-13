@@ -108,7 +108,7 @@ final class BugReports implements BugHandler {
     SwingUtilities.invokeLater(() -> {
       // in a game in play: the one stop shop, its test report with the error (Mark, 6 Dec 2026), in place of this report
       try { if (TestReports.crashed(thrown)) return; } catch (RuntimeException | LinkageError e) { LOG.warn("test report prompt", e); }
-      IssueReporter.autoSend(HOST, thrown, context, () -> {
+      ccue.vassal.IssueReporter.autoSend(HOST, thrown, context, () -> {
         if (SHOWN.compareAndSet(false, true)) show(thrown, context);   // one dialog per session, as VASSAL does
       });
     });
@@ -132,12 +132,12 @@ final class BugReports implements BugHandler {
     int choice = JOptionPane.showOptionDialog(parent,
       I18n.t("ui.bug.message", logPath()), I18n.t("ui.bug.title"),
       JOptionPane.DEFAULT_OPTION, JOptionPane.ERROR_MESSAGE, null, options, options[0]);
-    if (choice == 0) IssueReporter.open(HOST, thrown, context);
-    else if (choice == 1) Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(IssueReporter.details(HOST, thrown, context)), null);
+    if (choice == 0) ccue.vassal.IssueReporter.open(HOST, thrown, context);
+    else if (choice == 1) Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(ccue.vassal.IssueReporter.details(HOST, thrown, context)), null);
   }
 
-  /** Help › Report an issue (GitHub)…: the same report, with no error attached. */
-  static void reportManually() { IssueReporter.open(HOST, null, null); }
+  /** Help › Report an issue…: the same report, with no error attached (sent through the relay only: core v0.93.0). */
+  static void reportManually() { ccue.vassal.IssueReporter.open(HOST, null, null); }
 
   /** Feedback from the tutorial and the scenario browser (cc-ue-core v0.41.0 Feedback): through the report relay. */
   static void installFeedback() {
@@ -151,8 +151,8 @@ final class BugReports implements BugHandler {
     });
   }
 
-  /** This module, as the shared reporter sees it. */
-  static final IssueReporter.Host HOST = new IssueReporter.Host() {
+  /** This module, as core's reporter sees it (core v0.93.0: CCA's own copy of the reporter is gone; reports go only through the relay). */
+  static final ccue.vassal.IssueReporter.Host HOST = new ccue.vassal.IssueReporter.Host() {
     public String shortName() { return MODULE; }
     public String fullName() { return FULL_NAME; }
     public String version() { return CCAUEModule.VERSION; }
@@ -165,7 +165,7 @@ final class BugReports implements BugHandler {
     public boolean gameOpen() { CCAUEModule m = CCAUEModule.getInstance(); return m != null && m.game != null; }
     public String text(String key, Object... args) { return I18n.t(key, args); }
     public java.awt.Window window() { GameModule gm = GameModule.getGameModule(); return gm == null ? null : gm.getPlayerWindow(); }
-    public String debug() { return debugDetails(); }
+    public String debugDetails() { return BugReports.debugDetails(); }
     public String relayModule() { return TestReports.RELAY_MODULE; }   // reports need no GitHub account (Mark, 17 Nov 2026)
   };
   /** This game's debug details (Help › Copy debug details, More… › Copy debug details, and every problem report). */
