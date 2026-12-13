@@ -353,9 +353,14 @@ public class CCAHarness {
     java.lang.reflect.Field ls = VASSAL.build.module.GameState.class.getDeclaredField("lastSave"); ls.setAccessible(true);
     Object lastBefore = ls.get(gm.getGameState());
     java.lang.reflect.Method rm = br.getDeclaredMethod("reportManually"); rm.setAccessible(true);
+    // Vassal's own "Set your username and password" (a fresh harness home has none) would sit over the report window
+    SwingUtilities.invokeAndWait(() -> { for (Window w : Window.getWindows()) if (w.isShowing() && w.getClass().getSimpleName().equals("UsernameAndPasswordDialog")) w.dispose(); });
     new Thread(() -> SwingUtilities.invokeLater(() -> { try { rm.invoke(null); } catch (Exception e) { e.printStackTrace(log); } })).start();
-    Thread.sleep(2500);
-    Window dlg = null; for (Window w : Window.getWindows()) if (w instanceof javax.swing.JDialog && w.isShowing() && "Report an issue".equals(((javax.swing.JDialog) w).getTitle())) dlg = w;
+    Window dlg = null;   // the window opens once its files are ready (a few seconds)
+    for (long end = System.currentTimeMillis() + 20000; dlg == null && System.currentTimeMillis() < end; ) {
+      Thread.sleep(250);
+      for (Window w : Window.getWindows()) if (w instanceof javax.swing.JDialog && w.isShowing() && "Report an issue".equals(((javax.swing.JDialog) w).getTitle())) dlg = w;
+    }
     log.println("REPORT DIALOG " + (dlg == null ? "not shown" : ((javax.swing.JDialog) dlg).getTitle() + " " + dlg.getWidth() + "x" + dlg.getHeight()));
     if (dlg != null) {
       BufferedImage im = new BufferedImage(dlg.getWidth(), dlg.getHeight(), BufferedImage.TYPE_INT_RGB);
