@@ -49,18 +49,22 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.304";
+  public static final String VERSION = "0.1.305";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
       "Vassal module produced under GMT Games' Fan Creation Policy (gmtgames.com/t-licensing.aspx).",
       "All original game content for Commands & Colors: Ancients is copyright and TM GMT Games, LLC, and may be used only under that policy.",
       "An unofficial community project; not an official GMT Games release." };
-  /** The notice for an HTML label (About's line, which wraps). */
+  /** About's last line in place of the notice's third (Mark, 12 Dec 2026: "let's not keep repeating 'unofficial'"; the
+   *  About picture's old wording, "nice and succinct"). LICENSE.txt and the README keep the notice's three lines. */
+  static final String ABOUT_UNOFFICIAL = "Unofficial: not a GMT product, and not endorsed by GMT Games or Richard Borg.";
+  /** GMT's notice as About shows it (an HTML line, which wraps; Mark, 12 Dec 2026): "Produced under GMT Games' Fan
+   *  Creation Policy", the policy's name a link ({@link ccaue.ui.AboutLinks}), the copyright line, and
+   *  {@link #ABOUT_UNOFFICIAL}. */
   static String gmtNoticeHtml() {
-    StringBuilder b = new StringBuilder();
-    for (String l : GMT_NOTICE) { if (b.length() > 0) b.append("<br>"); b.append(l.replace("&", "&amp;").replace("<", "&lt;")); }
-    return b.toString();
+    return "Produced under GMT Games' " + ccaue.ui.AboutLinks.POLICY_LINK + ".<br>"
+        + GMT_NOTICE[1].replace("&", "&amp;").replace("<", "&lt;") + "<br>" + ABOUT_UNOFFICIAL;
   }
   /** A line of sight thread shared with Cmd / Ctrl (LosThread): who, from, to, and a flag kept for 0.1.111 (no longer used). Never logged;
    *  older modules skip it. */
@@ -938,13 +942,16 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     a.picture = ccaue.ui.AboutTitle.withVersion(aboutPicture(), dot < 0 ? line : line.substring(0, dot), dot < 0 ? "v" + VERSION : line.substring(dot + 3));
     if (a.picture == null || a.picture == aboutPicture()) a.versionLine = line;   // a picture without the version keeps the line
     if (!Edition.LITE) a.pictureAreas = ccaue.ui.Boxes.aboutAreas();   // each box opens its own page at GMT
-    a.line = st("about.line") + "<br><br>" + gmtNoticeHtml();   // GMT's Fan Creation Policy notice, wrapped (Mark, 12 Dec 2026)
+    // all About's words are here, readable, none in the picture (Mark, 12 Dec 2026: "rationalise why text is in the top
+    // box"): what the module is and covers, then GMT's notice, once each
+    a.line = st("about.line") + "<br>" + st("about.scope") + "<br><br>" + gmtNoticeHtml();
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuCredits"), null, this::showCredits));
     if (!Edition.LITE) a.buttons.add(new ccue.ui.FrontDoor.Action(I18n.t("ui.guest.buy"), null, (w, btn) -> ccaue.ui.Boxes.show(btn)));
     a.buttons.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.module.menuLicence"), null, this::showLicence));
     a.closeLabel = I18n.t("ui.module.close");
     a.footerRight = ccue.vassal.ModuleAbout.vassalBadge(new java.awt.Color(0x9aa4c0));   // VASSAL's badge, footer right
     JDialog d = ccue.ui.FrontDoor.about(owner, a);
+    ccaue.ui.AboutLinks.apply(d);   // the policy's name clickable
     ccue.ui.OneWindow.track("cca.about", d);
   }
   /** The Start Screen's words (core StartStrings: this module's text, else core's English). */
