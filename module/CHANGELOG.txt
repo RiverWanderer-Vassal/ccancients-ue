@@ -3090,3 +3090,6 @@ Next build - Solo Rules
 0.1.307 (13 Dec 2026) - Start Screen: boxes come to the front on hover
 - Start Screen: hovering any visible part of a box in the picture brings that box to the front, whole, and the whole
   box then opens its page at GMT Games, as on About (Mark, 13 Dec 2026: "have it work in the startup screen too").
+
+0.1.308 (13 Dec 2026) - Licence: plain heading
+- Licence: the heading reads "Commands & Colors: Ancients - Ultimate Edition" (Mark, 13 Dec 2026).
