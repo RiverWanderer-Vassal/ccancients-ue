@@ -49,7 +49,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.303";
+  public static final String VERSION = "0.1.304";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2410,7 +2410,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
           if (p.ret != null && !returnGameOf(r.game.toFile(), p.ret)) {   // the same players on the same sides: not a return game
             Object[] o = { I18n.t("ui.report.matchAnyway"), I18n.t("ui.film.modeCancel") };
             if (JOptionPane.showOptionDialog(GameModule.getGameModule().getPlayerWindow(), "<html><body style='width:380px'>" + Lobby.esc(I18n.t("ui.report.notReturn", p.ret.getName())) + "</body></html>",
-                I18n.t("ui.report.title"), JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, o, o[1]) != 0) return;
+                I18n.t("ui.report.gameTitle"), JOptionPane.DEFAULT_OPTION, JOptionPane.WARNING_MESSAGE, null, o, o[1]) != 0) return;
           }
         case ONE: { File f = r.game.toFile(); report(f, f, f.getName().replaceAll("\\.(vlog|vsav)$", ""), false, p); return; }
         case CHAIN: {
@@ -2471,7 +2471,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    *  and music are asked, and nothing when no video is wanted. */
   void report(File gameFile, File log, String name, boolean deleteAfter, ReportPreset pre) {
     java.awt.Component owner = panel != null && panel.isShowing() ? panel : GameModule.getGameModule().getPlayerWindow();
-    if (filming != null && filming.isAlive()) { JOptionPane.showMessageDialog(owner, I18n.t("ui.report.busy"), I18n.t("ui.report.title"), JOptionPane.INFORMATION_MESSAGE); if (deleteAfter) gameFile.delete(); return; }
+    if (filming != null && filming.isAlive()) { JOptionPane.showMessageDialog(owner, I18n.t("ui.report.busy"), I18n.t("ui.report.gameTitle"), JOptionPane.INFORMATION_MESSAGE); if (deleteAfter) gameFile.delete(); return; }
     java.util.prefs.Preferences fp = java.util.prefs.Preferences.userRoot().node("ccaue/report");
     String[] levels = { "overview", "extended", "full" };
     JRadioButton[] lv = new JRadioButton[3]; ButtonGroup lg = new ButtonGroup();
@@ -2518,7 +2518,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     for (java.awt.Component c : op.getComponents()) ((JComponent) c).setAlignmentX(0f);
     Object[] opts = { I18n.t("ui.report.make"), I18n.t("ui.film.modeCancel") };
     int pick = pre != null && !vid.isSelected() ? 0   // Report a game asked all there is to ask
-        : JOptionPane.showOptionDialog(owner, op, I18n.t(pre != null ? "ui.report.video" : "ui.report.title"), JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opts, opts[0]);
+        : JOptionPane.showOptionDialog(owner, op, I18n.t(pre != null ? "ui.report.video" : "ui.report.gameTitle"), JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, opts, opts[0]);
     if (pick != 0) { if (deleteAfter) gameFile.delete(); return; }
     String level = "overview"; for (int i = 0; i < 3; i++) if (lv[i].isSelected()) level = levels[i];
     fp.put("music", MUSIC[music.getSelectedIndex()]); fp.put("pace", ccaue.ui.GameFilm.PACES[pace.getSelectedIndex()]);
@@ -2540,7 +2540,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     cmd.addAll(Arrays.asList("-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccaue.ui.GameReport", gameFile.getPath(), dir.getPath()));
     JProgressBar bar = new JProgressBar(0, 1); bar.setStringPainted(true); bar.setIndeterminate(true);
     JButton stop = new ccue.ui.ReadableButton(I18n.t("ui.film.cancel"));
-    JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(owner), I18n.t("ui.report.title"), java.awt.Dialog.ModalityType.MODELESS); ccue.ui.OneWindow.track("cca.film", dlg); dlg.getRootPane().putClientProperty("ccaue.keep", true);
+    JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(owner), I18n.t("ui.report.gameTitle"), java.awt.Dialog.ModalityType.MODELESS); ccue.ui.OneWindow.track("cca.film", dlg); dlg.getRootPane().putClientProperty("ccaue.keep", true);
     JPanel pp = new JPanel(new BorderLayout(8, 8)); pp.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
     bar.setPreferredSize(new Dimension(360, 24)); pp.add(bar, BorderLayout.CENTER); pp.add(stop, BorderLayout.EAST);
     JLabel where = new JLabel("<html><div style='width:420px'>" + I18n.t("ui.report.where", dir.getPath()).replace("&", "&amp;").replace("<", "&lt;") + "</div></html>");
@@ -2571,7 +2571,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       final String fo = folder, err = error, rep = report, z = zip, pg = page, vv = video0;
       SwingUtilities.invokeLater(() -> {
         dlg.dispose();
-        if (fo == null || rep == null) { if (err != null) JOptionPane.showMessageDialog(owner, I18n.t("ui.report.failed", err), I18n.t("ui.report.title"), JOptionPane.WARNING_MESSAGE); return; }
+        if (fo == null || rep == null) { if (err != null) JOptionPane.showMessageDialog(owner, I18n.t("ui.report.failed", err), I18n.t("ui.report.gameTitle"), JOptionPane.WARNING_MESSAGE); return; }
         List<File> made = new ArrayList<>();
         if (pg != null) made.add(new File(pg));
         if (rep != null) made.add(new File(rep));
@@ -2582,7 +2582,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
           java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new java.awt.datatransfer.StringSelection(text), null);
           msg += "\n" + I18n.t("ui.report.copied");
         } catch (Exception | Error ignored) { }
-        ccaue.ui.SavedFiles.show(owner, I18n.t("ui.report.title"), msg, made, null, true);
+        ccaue.ui.SavedFiles.show(owner, I18n.t("ui.report.gameTitle"), msg, made, null, true);
       });
     }, "CCAUE report"); t.setDaemon(true); t.start();
   }
