@@ -72,13 +72,6 @@ Vassal itself. The source is at
 https://github.com/RiverWanderer-Vassal/ccancients-ue, whose LICENSE says
 which files each licence covers.
 
-Versions published before 0.1.303 (12 December 2026) were published under the
-LGPL 2.1 as a whole, and copies taken then keep that licence.
-
-Neither licence covers section 1 (GMT Games' material) or section 3 (material
-from other sources). That material is not in the public source repository and
-is not licensed by it.
-
 The built module file (the .vmod) carries GMT Games' material under section 1,
 so it is published only on its page in the Vassal Game Library at
 vassalengine.org: do not publish or share copies of it anywhere else, and
