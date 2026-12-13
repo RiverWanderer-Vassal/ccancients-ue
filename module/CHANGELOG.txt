@@ -3086,3 +3086,7 @@ Next build - Solo Rules
 - About: the line under the module's description listing what it covers is gone (Mark, 13 Dec 2026: "drop that").
 - About: the heading reads simply "A Vassal module for Richard Borg's Commands & Colors: Ancients." (Mark,
   13 Dec 2026).
+
+0.1.307 (13 Dec 2026) - Start Screen: boxes come to the front on hover
+- Start Screen: hovering any visible part of a box in the picture brings that box to the front, whole, and the whole
+  box then opens its page at GMT Games, as on About (Mark, 13 Dec 2026: "have it work in the startup screen too").

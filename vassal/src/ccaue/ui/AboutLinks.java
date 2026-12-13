@@ -68,15 +68,20 @@ public final class AboutLinks {
   }
 
   /**
-   * In the About dialog {@code d}, the box under the pointer comes to the front: its cover is drawn whole over the
+   * In the About dialog {@code d} (or a page, below), the box under the pointer comes to the front: its cover is drawn whole over the
    * picture, and while the pointer stays on any part of it, the whole box opens its page. {@code areas} is the list
    * given to the picture (core FrontDoor.link reads it at each move and click, front-most first), {@code lifts} the same
    * boxes in the same order, {@code pictureWidth} the picture's own width. Boxes without a cover (the Guest) are not
    * lifted. Possibly core (cc-ue-core docs/seeding.md): FrontDoor.Area could carry its lift.
    */
   public static void liftBoxes(JDialog d, java.util.List<ccue.ui.FrontDoor.Area> areas, java.util.List<Lift> lifts, int pictureWidth) {
-    if (d == null || areas == null || lifts == null || areas.size() != lifts.size()) return;
-    JLabel pic = picture(d.getContentPane());
+    if (d != null) liftBoxes(d.getContentPane(), areas, lifts, pictureWidth);
+  }
+  /** The same in any page holding the picture, such as the Start Screen (Mark, 13 Dec 2026: "have it work in the startup
+   *  screen too"). */
+  public static void liftBoxes(Container page, java.util.List<ccue.ui.FrontDoor.Area> areas, java.util.List<Lift> lifts, int pictureWidth) {
+    if (page == null || areas == null || lifts == null || areas.size() != lifts.size()) return;
+    JLabel pic = picture(page);
     if (pic == null) return;
     java.util.List<ccue.ui.FrontDoor.Area> visible = new java.util.ArrayList<>(areas);
     Icon base = pic.getIcon();

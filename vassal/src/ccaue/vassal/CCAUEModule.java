@@ -1033,7 +1033,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     java.awt.image.BufferedImage pic = aboutPicture(); if (pic == null) return;
     JLabel l = pictureLabel(page); if (l == null) return;
     double scale = (double) l.getIcon().getIconWidth() / pic.getWidth();
-    ccue.ui.FrontDoor.link(l, ccaue.ui.Boxes.aboutAreas(), scale, null, null);   // only the box art links (Mark, 21 Nov 2026; core v0.30.5)
+    java.util.List<ccue.ui.FrontDoor.Area> areas = ccaue.ui.Boxes.aboutAreas();
+    ccue.ui.FrontDoor.link(l, areas, scale, null, null);   // only the box art links (Mark, 21 Nov 2026; core v0.30.5)
+    ccaue.ui.AboutLinks.liftBoxes(page, areas, ccaue.ui.Boxes.aboutLifts(), pic.getWidth());   // the box under the pointer comes to the front, as on About
   }
   static JLabel pictureLabel(Container c) {
     for (Component k : c.getComponents()) {
