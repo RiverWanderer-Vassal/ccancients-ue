@@ -3059,11 +3059,11 @@ Next build - Solo Rules
   play changes.
 
 0.1.304 (13 Dec 2026) - reports only from the module, with only its own files
-- Reports now go only from the module (Mark, 13 Dec 2026: "I don't want to entertain the possibility of malicious
-  attachments"). Help › Report an issue… sends through the report service, no GitHub account needed; there is no
-  "Open on GitHub" any more, and the browser's GitHub forms are gone from the tracker. Only the module's own files go
-  with a report: this game's log, a saved game of it now and the debug details (one zip), and a picture of the window.
-  The "Other files / Add…" choice is gone. If the service can't be reached, the report is kept and Try again sends it.
+- Reports now go only from the module (Mark, 13 Dec 2026: "don't allow anonymous, arbitrary attachments"). Help › Report
+  an issue… sends through the report service, no GitHub account needed; there is no "Open on GitHub" any more, and the
+  browser's GitHub forms are gone from the tracker. Only the module's own files go with a report: this game's log, a
+  saved game of it now and the debug details (one zip), and a picture of the window. The "Other files / Add…" choice is
+  gone. If the service can't be reached, the report is kept and Try again sends it.
 - Feedback from the tutorial and the scenario browser: the same, with Try again instead of the GitHub form.
 - Test reports leave out files of other kinds that share the game's name (its film, Report.html, pictures).
 - Help › Report an issue… is titled "Report an issue" again (it showed the game report's title, "Report on this game").
