@@ -3078,4 +3078,4 @@ Next build - Solo Rules
   Fan Creation Policy" with the policy as a clickable link, GMT's copyright line, and one "Unofficial" line.
 - Help › Privacy… is short and plain (Mark, 13 Dec 2026): what is sent and why, with no passwords, no retention
   promises and no legal headings. New section "Turn-based games and Discord" (what the server and our Discord server
-  keep for turn-based play, and the Discord status line); "Your rights" becomes "Your data", a contact point.
+  keep for turn-based play, Discord accounts forgotten after a year unused, and the Discord status line); "Your rights" becomes "Your data", a contact point.
