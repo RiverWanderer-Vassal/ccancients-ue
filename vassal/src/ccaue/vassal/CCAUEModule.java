@@ -49,7 +49,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.308";
+  public static final String VERSION = "0.1.309";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -549,6 +549,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       gm.getPrefs().addOption(PREFS_TAB, du);
       if (System.getProperty("ccaue.diceUrl") == null && du.getValueString() != null && !du.getValueString().trim().isEmpty()) DiceService.url = du.getValueString().trim();
       du.addPropertyChangeListener(e -> { String v = du.getValueString(); if (v != null && !v.trim().isEmpty()) DiceService.url = v.trim(); });
+      ccue.vassal.FairPlaySignIn.checkAtStart();   // signed in with Discord? new games then tell Fair Play who started them (core v0.95.0)
     }
     { // hover delay: VASSAL's own module-wide setting (General tab), registered here since the battlefield is the module's own
       String label, tab; try { label = VASSAL.i18n.Resources.getString("CounterDetailViewer.delay_prompt"); tab = VASSAL.i18n.Resources.getString("Prefs.general_tab"); }
@@ -756,7 +757,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (at < 0) { tools.addSeparator(); at = tools.getMenuComponentCount(); }
       // Start Screen first below the line, then the game's own utilities (core standards, "Module utilities in Tools")
       JMenuItem front = new JMenuItem(st("start.title")); front.addActionListener(e -> showFront());
-      tools.insert(front, at); tools.insert(it, at + 1);
+      // Tools › Sign in with Discord… (Mark, 13 Dec 2026: "add discord sign in to all"; core FairPlaySignIn, v0.95.0)
+      JMenuItem signIn = new JMenuItem(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menu")); signIn.setToolTipText(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menuTip"));
+      signIn.addActionListener(e -> ccue.vassal.FairPlaySignIn.window(GameModule.getGameModule().getPlayerWindow(), I18n::t, null));
+      tools.insert(front, at); tools.insert(signIn, at + 1); tools.insert(it, at + 2);
       if (!Edition.LITE) {   // a v4.3 log into UE, straight to its video, and kept as a UE save (Mark, 27 Nov 2026)
         JMenuItem v4 = new JMenuItem(I18n.t("ui.v4.menu")); v4.setToolTipText(I18n.t("ui.v4.menuTip"));
         v4.addActionListener(e -> importV4());
@@ -3048,7 +3052,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         // capacity limits and network trouble: the player may roll here (unsecured); a refused number is a fault to report
         boolean fault = fail instanceof DiceService.Refused && !((DiceService.Refused) fail).capacity() && ((DiceService.Refused) fail).status == 409;
         String why = fail == null ? "" : (fail instanceof DiceService.Refused ? ((DiceService.Refused) fail).status + ": " : "") + fail.getMessage();
-        int ok = JOptionPane.showConfirmDialog(holder, I18n.t(fault ? "ui.module.serviceRefused" : "ui.module.serviceDown", why), I18n.t("ui.module.secureTitle"), JOptionPane.YES_NO_OPTION, fault ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE);
+        // banned (core v0.95.0): said plainly once in the chat, and rolled here, marked not secured; no question
+        int ok = ccue.vassal.FairPlaySignIn.refused(fail, holder, I18n::t, null) ? JOptionPane.YES_OPTION : JOptionPane.showConfirmDialog(holder, I18n.t(fault ? "ui.module.serviceRefused" : "ui.module.serviceDown", why), I18n.t("ui.module.secureTitle"), JOptionPane.YES_NO_OPTION, fault ? JOptionPane.WARNING_MESSAGE : JOptionPane.QUESTION_MESSAGE);
         if (ok != JOptionPane.YES_OPTION) { queued.clear(); return; }   // not rolled: what was made after it goes too
         Action local = Action.decode(x.core());
         try { if (start != null) startWith(local); else actLocal(local); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); }
