@@ -12,8 +12,9 @@ public final class ViewOptions {
     FIGURES(false),
     /** One counter for each unit, its strength as block icons, as in the v4 module (Mark, 24 Nov 2026). */
     V4_COUNTERS(false),
-    /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). */
-    BATTLE_CLOSEUP(true),
+    /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). Off by default
+     *  and never switched on by the Quick setup: by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand"). */
+    BATTLE_CLOSEUP(false),
     /** The films' combat balloons at the table instead of the close-up camera (Mark chose it, 25 Nov 2026: "Yes, as an
      *  option, off by default"): each attack grows a balloon out of the attacker showing the fight as figures. */
     COMBAT_BALLOONS(false),

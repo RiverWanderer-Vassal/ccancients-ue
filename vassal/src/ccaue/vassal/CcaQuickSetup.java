@@ -31,7 +31,8 @@ final class CcaQuickSetup implements QuickSetupGame {
         : "ALWAYS".equals(dc) ? (on(Opt.AUTO_END_PHASE) ? Profile.Automation.FULL : Profile.Automation.ASSISTED)
         : Profile.Automation.STANDARD;
     p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
-    p.show = on(Opt.BATTLE_CLOSEUP) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
+    // the battle close-up plays no part: switched on by hand only (Mark, 16 Dec 2026)
+    p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
         : on(Opt.ANIMATION) ? Profile.Show.BRISK : Profile.Show.NONE;
     p.sound = !on(Opt.SOUND) ? Profile.Sound.OFF : on(Opt.SOUND_KEY_ONLY) ? Profile.Sound.KEY_MOMENTS : Profile.Sound.ON;
     p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : on(Opt.V4_COUNTERS) ? Profile.Units.LABELS : Profile.Units.BLOCKS;
@@ -75,13 +76,13 @@ final class CcaQuickSetup implements QuickSetupGame {
     ViewOptions.set(Opt.CARD_ZOOM, !clean);
     // Show (the close-up's own parts, vignette, duel and pair, stay as they are: they pick the kind, not how much)
     Profile.Show s = p.show;
-    boolean closeUp = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
-    ViewOptions.set(Opt.BATTLE_CLOSEUP, closeUp);
-    ViewOptions.set(Opt.DICE_ON_BOARD, closeUp);
+    // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")
+    boolean shown = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
+    ViewOptions.set(Opt.DICE_ON_BOARD, shown);
     ViewOptions.set(Opt.RING_DICE, s == Profile.Show.CINEMATIC);
     ViewOptions.set(Opt.ANIMATION, !none);
     ViewOptions.set(Opt.COMBAT_WINDOW, !none);
-    ViewOptions.set(Opt.MOVE_ANIM, closeUp);
+    ViewOptions.set(Opt.MOVE_ANIM, shown);
     // Sound: On, Key moments (the dice, the hits, the losses) or Off
     ViewOptions.set(Opt.SOUND, p.sound != Profile.Sound.OFF);
     ViewOptions.set(Opt.SOUND_KEY_ONLY, p.sound == Profile.Sound.KEY_MOMENTS);

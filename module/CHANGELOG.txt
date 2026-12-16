@@ -3100,3 +3100,10 @@ Next build - Solo Rules
   new game starts at once with dice rolled here (marked not secured) and the module offers the sign-in once a session.
 - A player banned from Fair Play is told so plainly, once, in the chat; the game goes on with dice rolled here.
 - A day's share of Fair Play dice used up counts like the service being busy, not a fault (core v0.95.0).
+
+0.1.310 (16 Dec 2026) - Zoom and figures only by hand
+- The Battle close-up (combat zoom) is now off on a new install and no Quick setup level turns it on (Mark,
+  16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"). Switch it on yourself in
+  the Display menu or Preferences; if you had already chosen it, your choice is kept. Figures appear only when you pick
+  them (Display › Pieces, or Units: Figures in the Quick setup). The Quick setup's Show levels (Cinematic, Standard,
+  Brisk, None) now set only the dice, animation and moves, and their descriptions no longer mention close-ups.
