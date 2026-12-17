@@ -2796,7 +2796,7 @@ public final class BoardCanvas extends JComponent {
     if (film && !inBalloon) paintSegueLegends(g);
     if (!vignette() && !balloonOn()) paintCombatWindow(g);
     if (panel != null && !film) { landing.update(g()); landing.paint(g, g()); }
-    if (panel != null && !film) paintLosThreads(g);
+    if (panel != null && !film) paintLosThreads(g);   // last: the line of sight on top (core standard, Mark 17 Dec 2026)
   }
 
   // ---------------------------------------------------------------- the tilted battlefield (core v0.47.0 TiltView)
@@ -2883,7 +2883,6 @@ public final class BoardCanvas extends JComponent {
       if (ViewOptions.on(Opt.ARROWS)) paintCameFrom(pg);
       paintLabels(pg);
       paintSiege(pg);
-      paintLosThreads(pg);
     } finally { pg.dispose(); }
     paintPieces(g);   // each hex upright (see paintPieces)
     ProjectingGraphics ug = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.UPRIGHT);
@@ -2896,6 +2895,10 @@ public final class BoardCanvas extends JComponent {
       paintCombatWindow(ug);
       landing.update(g()); landing.paint(ug, g());
     } finally { ug.dispose(); }
+    if (panel != null && !film) {   // uppermost, lying on the board: the blocks standing in front never hide it (core standard "The line of sight on top", Mark 17 Dec 2026)
+      ProjectingGraphics lg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
+      try { paintLosThreads(lg); } finally { lg.dispose(); }
+    }
   }
 
   void trackTurn() {
