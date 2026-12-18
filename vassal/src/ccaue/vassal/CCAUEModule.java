@@ -41,6 +41,7 @@ import VASSAL.command.NullCommand;
  * ("Top: Carthaginian").
  */
 public final class CCAUEModule extends AbstractConfigurable implements GameComponent, CommandEncoder, Controller {
+  static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(CCAUEModule.class);   // Vassal's errorLog (light graphics summary)
   static final String P_ACTION = "CCAUEA\t", P_STATE = "CCAUES\t", P_REQUEST = "CCAUEQ\t", P_REPLY = "CCAUEY\t", P_SETUP = "CCAUEU\t", P_TEXT = "CCAUET\t", P_GUEST = "CCAUEG\t", P_CHECK = "CCAUEK\t", P_TABLE = "CCAUEW\t", P_VERSION = "CCAUEV\t", P_SEATS = "CCAUEP\t";
   /** The pointer (Pointer.java), live: who, where, x, y, flashing, on; never logged. Its flashes in the log (by email).
    *  Older modules skip both. */
@@ -49,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.310";
+  public static final String VERSION = "0.1.311";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -503,29 +504,77 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // VASSAL's chat (server play, PBEM messages) where the player chose: below the game, beside it, in its own window or
     // folded to the typing line (core v0.46.0 ChatPlace; Mark, 24 Nov 2026: "I think we need detach and/or placement options")
     gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccaue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
-    startDiscord();   // the player's Discord status: "Playing Vassal · C&C Ancients · Issus (333 BC)" (core v0.50.0)
+    ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Ancients · Issus (333 BC)" (core v0.50.0)
     ccaue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
-    migratePrefs(gm);   // the module's settings carried over from its old name (core v0.6.4 names)
+    ccue.vassal.VassalHooks.guard("old settings", () -> migratePrefs(gm));   // the module's settings carried over from its old name (core v0.6.4 names)
     newInstall = gm.getPrefs().getStoredValue("ccaue.QUICK_START") == null;   // none of this module's settings yet: Quick setup first
     // display options in File > Preferences > CCA Ultimate Edition (persisted by VASSAL)
+    java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
+    java.util.Map<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> severalCfgs = new java.util.EnumMap<>(ViewOptions.Several.class);
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+      ViewOptions.Several sv = ViewOptions.Several.of(o);
+      if (sv != null) {   // ticks that contradicted each other, now one choice of several (core standard of 14 Dec 2026); each
+        // option keeps its own stored key, not shown
+        VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), null, o.def);
+        gm.getPrefs().addOption(null, stored);
+        ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
+        stored.addPropertyChangeListener(e -> { ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue())); syncSeveral(severalCfgs); });
+        if (sv.listedAt(o) && !sv.sub()) { severalPref(gm, sv, severalCfgs); if (sv == ViewOptions.Several.FIGHTS) severalPref(gm, ViewOptions.Several.CLOSEUP_STYLE, severalCfgs); }
+        continue;
+      }
       Object[] ch = ViewOptions.choice(o);
       if (ch != null) {   // a choice of two in Preferences too (standards, "The same option, the same words"); stored as before
         VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), null, o.def);
         gm.getPrefs().addOption(null, stored);   // kept, not shown
         String onT = I18n.t((String) ch[2]), offT = I18n.t((String) ch[3]);
-        VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccaue." + o.name() + ".choice", I18n.t((String) ch[1]), new String[] { onT, offT });
+        VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccaue." + o.name() + ".choice", (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + I18n.t((String) ch[1]), new String[] { onT, offT });
         gm.getPrefs().addOption(PREFS_TAB, pick);
         pick.setValue(Boolean.TRUE.equals(stored.booleanValue()) ? onT : offT);   // the stored setting decides (the shown words may change with the language)
         ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
         pick.addPropertyChangeListener(e -> { boolean v = onT.equals(pick.getValueString()); stored.setValue(v); ViewOptions.setQuiet(o, v); });
         stored.addPropertyChangeListener(e -> { boolean v = Boolean.TRUE.equals(stored.booleanValue()); ViewOptions.setQuiet(o, v); String t = v ? onT : offT; if (!t.equals(pick.getValueString())) pick.setValue(t); });
+        optCfgs.put(o, pick);
         continue;
       }
-      VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), o.text(), o.def);
+      // a sub-option under its parent with the branch mark (core standard of 14 Dec 2026)
+      VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + o.text(), o.def);
       gm.getPrefs().addOption(PREFS_TAB, cfg);
       ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue()));
       cfg.addPropertyChangeListener(e -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
+      optCfgs.put(o, cfg);
+    }
+    for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) {   // greyed while the parent is off
+      VASSAL.configure.Configurer child = optCfgs.get(e.getKey()), up = optCfgs.get(e.getValue());
+      if (child == null || !(up instanceof VASSAL.configure.BooleanConfigurer)) continue;
+      VASSAL.configure.BooleanConfigurer pc = (VASSAL.configure.BooleanConfigurer) up;
+      subOf(child, () -> Boolean.TRUE.equals(pc.booleanValue()), pc);
+    }
+    if (severalCfgs.get(ViewOptions.Several.CLOSEUP_STYLE) != null && severalCfgs.get(ViewOptions.Several.FIGHTS) != null) {   // the close-up's style: only with the close-up
+      VASSAL.configure.StringEnumConfigurer fc = severalCfgs.get(ViewOptions.Several.FIGHTS);
+      String closeUp = ViewOptions.Several.FIGHTS.text("CLOSEUP");
+      subOf(severalCfgs.get(ViewOptions.Several.CLOSEUP_STYLE), () -> closeUp.equals(fc.getValueString()), fc);
+    }
+    // ---- Graphics (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers"; Mark, 17 Dec 2026: "not just
+    // allow - actually turn off and grey out the option to switch it on"): Automatic (light on a computer measured as
+    // slow) / Full / Light; the heavy options greyed with the reason while light, the saved choices kept
+    { final String[] gk = { "AUTO", "FULL", "LIGHT" }; final String[] gn = new String[3];
+      for (int i = 0; i < 3; i++) gn[i] = I18n.t("ui.light." + gk[i]);
+      VASSAL.configure.StringEnumConfigurer gc = new VASSAL.configure.StringEnumConfigurer("ccaue.GRAPHICS", I18n.t("ui.light.pref"), gn);
+      gc.setValue(gn[0]); gm.getPrefs().addOption(PREFS_TAB, gc);
+      Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, java.util.Arrays.asList(gn).indexOf(gc.getValueString()))]));
+      ap.run(); gc.addPropertyChangeListener(e -> ap.run());
+      // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
+      final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccaue.GRAPHICS_SLOW", null, false);
+      gm.getPrefs().addOption(null, slow);
+      ccue.ui.GraphicsPower.restore(Boolean.TRUE.equals(slow.booleanValue()));
+      ccue.ui.GraphicsPower.setSaver(v -> SwingUtilities.invokeLater(() -> { slow.setValue(v); try { gm.getPrefs().save(); } catch (IOException ignored) { } }));
+      gc.addPropertyChangeListener(e -> { if (gn[1].equals(gc.getValueString()) && Boolean.TRUE.equals(slow.booleanValue())) slow.setValue(false); });
+      ccue.ui.GraphicsPower.addListener(() -> SwingUtilities.invokeLater(() -> {
+        LOG.info("CCAue: " + ccue.ui.GraphicsPower.summary());
+        ViewOptions.lightChanged(); lightPrefs(optCfgs, severalCfgs);
+        if (ccue.ui.GraphicsPower.light() && panel != null && game != null) gm.warn(I18n.t("ui.light.now"));
+      }));
+      lightPrefs(optCfgs, severalCfgs);
     }
     { // dice to the table, once, for players who had the old default (Mark, 19 Nov 2026; core standards): the tray stays a choice
       VASSAL.configure.BooleanConfigurer moved = new VASSAL.configure.BooleanConfigurer("ccaue.DICE_TABLE_091", null, Boolean.FALSE);
@@ -540,7 +589,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       gm.getPrefs().setValue("ccaue." + o.name(), v);
       try { gm.getPrefs().save(); } catch (IOException ignored) { }
     });
-    Tours.register(gm);
+    ccue.vassal.VassalHooks.guard("tours", () -> Tours.register(gm));
     ScenarioBrowser.toursOff = Tours::off; ScenarioBrowser.setToursOff = Tours::setOff;
     ccaue.ui.GamePanel.debugHeader = () -> BugReports.environment();   // the debug details start with the module and computer
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
@@ -602,20 +651,113 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       new javax.swing.Timer(4000, e -> announceGuest()).start();
     } else computerSeatSetUp(gm);   // play against the computer (core v0.7.0 computer seat), when a computer player is here
     AutoLog.quietPrompts();   // games are logged automatically: no "Start new logfile?" question
-    quickStart(gm);
-    SwingUtilities.invokeLater(() -> {
+    ccue.vassal.VassalHooks.guard("quick start", () -> quickStart(gm));
+    SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("server hooks", () -> {
       VASSAL.build.module.ServerConnection sv = gm.getServer();
       if (sv != null) sv.addPropertyChangeListener(VASSAL.build.module.ServerConnection.CONNECTED, ev -> SwingUtilities.invokeLater(() -> { updateRetire(); if (Boolean.TRUE.equals(ev.getNewValue())) openChat(CHAT_ONLINE); }));   // online: a chat strip below opens to a readable height
       updateRetire();
-    });
-    addHelpMenu();
+    }));
+    ccue.vassal.VassalHooks.guard("Help menu", this::addHelpMenu);   // optional start-up steps never stop the module loading (core v0.91.0 VassalHooks.guard)
     JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids"));
     aids.setToolTipText(I18n.t("ui.module.playerAidsTip"));
     PlayerAids.game = () -> game;
     aids.addActionListener(e -> PlayerAids.show(gm.getPlayerWindow()));
     gm.getToolBar().add(aids);
+    measureGraphics();   // light graphics on a slow computer (core v0.97.0): the drawing timed a few seconds after opening
     // #50 (Mark, 14 Nov 2026): no Play online or Resync on the toolbar. Hosting and joining go through New game › Online
     // and Join; Get the game from… and Join a game… are on the More… menu during a game.
+  }
+
+  /** The branch mark of a sub-option in Preferences (core standard of 14 Dec 2026). */
+  static final String PREF_SUB_MARK = "    \u2514 ";
+  /** Preferences: one choice of several in place of the ticks that contradicted each other; each option keeps its key. */
+  void severalPref(GameModule gm, ViewOptions.Several sv, java.util.Map<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> cfgs) {
+    String[] names = new String[sv.modes.length];
+    for (int i = 0; i < names.length; i++) names[i] = sv.text(sv.modes[i]);
+    VASSAL.configure.StringEnumConfigurer c = new VASSAL.configure.StringEnumConfigurer("ccaue." + sv.name(), (sv.sub() ? PREF_SUB_MARK : "") + I18n.t(sv.label), names);
+    gm.getPrefs().addOption(PREFS_TAB, c);
+    c.setValue(sv.text(sv.chosen()));   // the stored options decide (the shown words may change with the language)
+    c.addPropertyChangeListener(e -> {
+      int i = java.util.Arrays.asList(names).indexOf(c.getValueString());
+      if (i < 0 || sv.modes[i].equals(sv.chosen())) return;
+      sv.choose(sv.modes[i], false);
+      for (ViewOptions.Opt o : sv.members) gm.getPrefs().setValue("ccaue." + o.name(), ViewOptions.raw(o));
+    });
+    cfgs.put(sv, c);
+  }
+  /** A choice of several follows its options when they change elsewhere (the Display menu, the Quick setup). */
+  static void syncSeveral(java.util.Map<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> cfgs) {
+    for (java.util.Map.Entry<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> e : cfgs.entrySet()) {
+      String t = e.getKey().text(e.getKey().chosen());
+      if (!t.equals(e.getValue().getValueString())) e.getValue().setValue(t);
+    }
+  }
+  /** A sub-option's control greyed while its parent does not call for it; follows the parent's control as it is changed
+   *  in the dialog (Vassal holds back the preference's own change events until OK). */
+  static void subOf(VASSAL.configure.Configurer child, java.util.function.BooleanSupplier parentOn, VASSAL.configure.Configurer parent) {
+    Runnable ap = () -> SwingUtilities.invokeLater(() -> setControlsEnabled(child, parentOn.getAsBoolean() && !lightOff(child)));
+    parent.addPropertyChangeListener(e -> ap.run());
+    for (java.awt.Component x : all(parent.getControls())) {   // the dialog's own control, before OK
+      if (x instanceof javax.swing.AbstractButton) ((javax.swing.AbstractButton) x).addActionListener(e -> ap.run());
+      if (x instanceof JComboBox) ((JComboBox<?>) x).addActionListener(e -> ap.run());
+    }
+    ap.run();
+  }
+  static final String LIGHT_OFF = "ccaue.lightOff";
+  /** Is this control greyed for light graphics just now (lightPrefs marks it)? */
+  static boolean lightOff(VASSAL.configure.Configurer c) { return c.getControls() instanceof JComponent && Boolean.TRUE.equals(((JComponent) c.getControls()).getClientProperty(LIGHT_OFF)); }
+  static void setControlsEnabled(VASSAL.configure.Configurer c, boolean on) { for (java.awt.Component x : all(c.getControls())) x.setEnabled(on); }
+  /** The component and everything inside it. */
+  static java.util.List<java.awt.Component> all(java.awt.Component c) {
+    java.util.List<java.awt.Component> out = new java.util.ArrayList<>(); if (c == null) return out; out.add(c);
+    if (c instanceof java.awt.Container) for (java.awt.Component k : ((java.awt.Container) c).getComponents()) out.addAll(all(k));
+    return out;
+  }
+  /** Light graphics (core GraphicsPower): each heavy option's control greyed, with the reason as its hover, while the
+   *  computer is judged too slow (its sub-options greyed with it); back as its parent says once it is not. The saved
+   *  values stay. How fights are shown: greyed as a whole while both its heavy choices are off. */
+  static void lightPrefs(java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> cfgs, java.util.Map<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> several) {
+    String tip = "<html><body style='width:340px'>" + ViewOptions.lightTip() + "</body></html>";
+    java.util.List<Object[]> rows = new java.util.ArrayList<>();   // { configurer, light off now, on by its parent }
+    for (java.util.Map.Entry<ViewOptions.Opt, VASSAL.configure.Configurer> e : cfgs.entrySet()) {
+      ViewOptions.Opt o = e.getKey(), p = ViewOptions.PARENT.get(o);
+      boolean off = ViewOptions.heavyOff(o) || p != null && ViewOptions.heavyOff(p);
+      boolean byParent = p == null || !(cfgs.get(p) instanceof VASSAL.configure.BooleanConfigurer) || Boolean.TRUE.equals(((VASSAL.configure.BooleanConfigurer) cfgs.get(p)).booleanValue());
+      rows.add(new Object[] { e.getValue(), off, byParent });
+    }
+    VASSAL.configure.StringEnumConfigurer fights = several.get(ViewOptions.Several.FIGHTS), style = several.get(ViewOptions.Several.CLOSEUP_STYLE);
+    boolean fightsOff = ViewOptions.Several.FIGHTS.heavyOff("CLOSEUP") && ViewOptions.Several.FIGHTS.heavyOff("BALLOONS");
+    if (fights != null) rows.add(new Object[] { fights, fightsOff, true });
+    if (style != null) rows.add(new Object[] { style, fightsOff, fights == null || ViewOptions.Several.FIGHTS.text("CLOSEUP").equals(fights.getValueString()) });
+    VASSAL.configure.StringEnumConfigurer pieces = several.get(ViewOptions.Several.PIECES);   // the units: Figures read as blocks meanwhile
+    if (pieces != null) for (java.awt.Component x : all(pieces.getControls()))
+      if (x instanceof JComboBox) ((JComboBox<?>) x).setToolTipText(ViewOptions.heavyOff(ViewOptions.Opt.FIGURES) ? "<html><body style='width:340px'>" + I18n.t("ui.light.figures") + " " + ViewOptions.lightTip() + "</body></html>" : null);
+    for (Object[] r : rows) {
+      VASSAL.configure.Configurer c = (VASSAL.configure.Configurer) r[0]; boolean off = (Boolean) r[1], byParent = (Boolean) r[2];
+      if (c.getControls() instanceof JComponent) ((JComponent) c.getControls()).putClientProperty(LIGHT_OFF, off);
+      for (java.awt.Component x : all(c.getControls())) {
+        if (!(x instanceof JComponent)) continue;
+        JComponent j = (JComponent) x;
+        if (off) { j.setEnabled(false); j.setToolTipText(tip); }
+        else { if (tip.equals(j.getToolTipText())) j.setToolTipText(null); j.setEnabled(byParent); }
+      }
+    }
+  }
+  /** Light graphics (core GraphicsPower; as CCN 0.1.396): a few seconds after the module opens, a battlefield-like drawing
+   *  the size of the module's window (in the screen's own pixels: twice each way on a Retina screen) is timed on a
+   *  background thread. Once per session; never in a film's own process. */
+  static boolean graphicsMeasured;
+  void measureGraphics() {
+    if (graphicsMeasured || Boolean.getBoolean("ccaue.noGraphicsMeasure") || java.awt.GraphicsEnvironment.isHeadless()) return;
+    graphicsMeasured = true;
+    javax.swing.Timer d = new javax.swing.Timer(4000, e -> {
+      JFrame pw = GameModule.getGameModule().getPlayerWindow();
+      if (pw == null) return;
+      double sc = pw.getGraphicsConfiguration() == null ? 1 : pw.getGraphicsConfiguration().getDefaultTransform().getScaleX();
+      int w = (int) Math.round(Math.max(800, pw.getWidth()) * sc), h = (int) Math.round(Math.max(600, pw.getHeight()) * sc);
+      ccue.ui.GraphicsPower.measure(w, h, ccue.ui.GraphicsPower.typicalFrame(w, h), () -> LOG.info("CCAue: " + ccue.ui.GraphicsPower.summary() + " (" + w + "x" + h + ")"));
+    });
+    d.setRepeats(false); d.start();
   }
 
   static final int CHAT_ONLINE = 130;
@@ -630,7 +772,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     try {
       if (cp.getTopLevelAncestor() == null) sc.toggleVisible();
       VASSAL.tools.swing.SplitPane sp = null;
-      try { java.lang.reflect.Field f = VASSAL.chat.ui.ChatServerControls.class.getDeclaredField("splitPane"); f.setAccessible(true); sp = (VASSAL.tools.swing.SplitPane) f.get(sc); } catch (Exception e) { }
+      javax.swing.JSplitPane js = ccue.vassal.VassalHooks.chatSplit(sc);   // core's one door to Vassal's internals (v0.91.0)
+      if (js instanceof VASSAL.tools.swing.SplitPane) sp = (VASSAL.tools.swing.SplitPane) js;
       if (sp != null) {
         sp.showRight();
         final VASSAL.tools.swing.SplitPane split = sp;
@@ -674,15 +817,14 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     try {
       GameModule gm = GameModule.getGameModule();
       VASSAL.chat.ui.ChatServerControls sc = gm.getServerControls(); if (sc == null) return;
-      java.lang.reflect.Field lf = VASSAL.chat.ui.ChatServerControls.class.getDeclaredField("launch"); lf.setAccessible(true);
-      javax.swing.AbstractButton b = (javax.swing.AbstractButton) lf.get(sc);
+      javax.swing.AbstractButton b = ccue.vassal.VassalHooks.chatLaunch(sc);
       if (b != null) {
         for (java.awt.event.ActionListener l : b.getActionListeners()) b.removeActionListener(l);
         b.addActionListener(e -> onlineMenu(b));
         b.setToolTipText(I18n.t("ui.online.buttonTip"));
         serverButtonHooked = true;
       }
-    } catch (ReflectiveOperationException | RuntimeException e) { /* VASSAL's button as it was */ }
+    } catch (RuntimeException e) { /* VASSAL's button as it was */ }
   }
   void onlineMenu(java.awt.Component near) {
     GameModule gm = GameModule.getGameModule();
@@ -849,7 +991,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    *  tracker yet). */
   void addHelpMenu() {
     VASSAL.tools.menu.MenuManager mm = VASSAL.tools.menu.MenuManager.getInstance();
-    if (!Edition.LITE) SwingUtilities.invokeLater(this::addFileMenuVideo);
+    if (!Edition.LITE) SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("Tools menu", this::addFileMenuVideo));
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuPlayerAids")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { PlayerAids.show(GameModule.getGameModule().getPlayerWindow()); }
     }));
@@ -917,9 +1059,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }));
     // About where the system puts it (core ModuleAbout, standards): Vassal's own About entry on every system (the macOS
     // application menu's; elsewhere the last item of Help, in place of About VASSAL, core v0.87.0)
-    ccue.vassal.ModuleAbout.install(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Ancients UE"), this::showAbout);
+    ccue.vassal.VassalHooks.guard("About", () -> ccue.vassal.ModuleAbout.install(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Ancients UE"), this::showAbout));
     // the module's own Dock icon (core DockIcon, standards "The module's own Dock icon"; Mark, 8 Dec 2026): images/ue_tile.png
-    ccue.vassal.DockIcon.install();
+    ccue.vassal.VassalHooks.guard("Dock icon", ccue.vassal.DockIcon::install);
   }
   /** Help › About (the full module): the box picture, the title line, Credits, Find a copy, Licence and Close. */
   /** The module's picture (art/about.png: the box covers fanned, the title, the credits; tools/build_about.py), or null. */
@@ -1133,8 +1275,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    */
   void quickStart(GameModule gm) {
     try {
-      java.lang.reflect.Field f = GameModule.class.getDeclaredField("wizardSupport"); f.setAccessible(true);
-      f.set(gm, new VASSAL.build.module.WizardSupport() {
+      ccue.vassal.VassalHooks.set(gm, "VASSAL.build.GameModule", "wizardSupport", new VASSAL.build.module.WizardSupport() {
         @Override public void showWelcomeWizard() {
           if (!ViewOptions.on(ViewOptions.Opt.QUICK_START)) { super.showWelcomeWizard(); return; }
           gm.getPlayerWindow().setVisible(true);
@@ -1179,8 +1320,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         if (!f.exists() || f.equals(now)) continue;
         Properties p = new Properties();
         try (FileInputStream in = new FileInputStream(f)) { p.load(in); }
-        java.lang.reflect.Field sv = VASSAL.preferences.Prefs.class.getDeclaredField("storedValues"); sv.setAccessible(true);
-        Properties stored = (Properties) sv.get(prefs);
+        Properties stored = ccue.vassal.VassalHooks.storedPrefs(prefs);
+        if (stored == null) return;
         for (String k : p.stringPropertyNames()) {
           VASSAL.configure.Configurer c = prefs.getOption(k);
           if (c != null) c.setValue(p.getProperty(k)); else stored.setProperty(k, p.getProperty(k));
@@ -1196,9 +1337,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     hookServerButton();
     GameModule gm = GameModule.getGameModule();
     try {
-      java.lang.reflect.Field f = PlayerRoster.class.getDeclaredField("retireButton"); f.setAccessible(true);
       for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) {
-        Object b = f.get(r);
+        Object b = ccue.vassal.VassalHooks.retireButton(r);
         if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); gm.getToolBar().repaint(); }
       }
     } catch (Exception e) { /* leave it as VASSAL shows it */ }
@@ -2031,7 +2171,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     s.game = "Commands & Colors: Ancients"; s.version = VERSION; s.picture = aboutPicture();
     java.awt.image.BufferedImage block = ccaue.ui.Art.get("rom_inf_hv.png"), fig = ccaue.ui.Art.get("fig_rom_inf_hv.png");
     s.look(ccue.setup.Profile.Units.BLOCKS, block).look(ccue.setup.Profile.Units.FIGURES, fig).look(ccue.setup.Profile.Units.LABELS, v4Counter(block, "HI", new Color(0x8c8c8c)));
-    s.current = ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.FIGURES) ? ccue.setup.Profile.Units.FIGURES : ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.V4_COUNTERS) ? ccue.setup.Profile.Units.LABELS : ccue.setup.Profile.Units.BLOCKS;
+    s.current = ccaue.ui.ViewOptions.raw(ccaue.ui.ViewOptions.Opt.FIGURES) ? ccue.setup.Profile.Units.FIGURES : ccaue.ui.ViewOptions.raw(ccaue.ui.ViewOptions.Opt.V4_COUNTERS) ? ccue.setup.Profile.Units.LABELS : ccue.setup.Profile.Units.BLOCKS;
     s.choose = u -> {   // the look only (as the Quick setup's Units answer, CcaQuickSetup.apply)
       ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.FIGURES, u == ccue.setup.Profile.Units.FIGURES);
       ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, u == ccue.setup.Profile.Units.LABELS);

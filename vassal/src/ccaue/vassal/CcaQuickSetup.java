@@ -22,7 +22,7 @@ final class CcaQuickSetup implements QuickSetupGame {
     this.stored = stored; this.startChoice = startChoice; this.setStartChoice = setStartChoice; this.guest = guest; this.computer = computer;
   }
 
-  static boolean on(Opt o) { return ViewOptions.on(o); }
+  static boolean on(Opt o) { return ViewOptions.raw(o); }   // the player's own choices, whatever light graphics has off
 
   @Override public Profile current() {
     Profile p = stored.get().copy();   // Experience and the sharing answers have no setting of their own beyond these

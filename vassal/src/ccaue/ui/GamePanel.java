@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.ui;
+import ccue.show.Clock;
 import ccue.ui.Magnifier;
 import ccue.ui.Pointer;
 import ccue.engine.Side;
@@ -236,18 +237,7 @@ public final class GamePanel extends JPanel {
         // Restart is on the game-over window only (Play again, Swap sides): Mark, Issus Game 011, "I don't really want them in the menu"
         if (rg != null && rg.phase() == Game.Phase.OVER) { JMenuItem sc = new JMenuItem(I18n.t("ui.flow.over.title") + "…"); sc.addActionListener(ev -> c.showGameOver()); m.add(sc); }
       }
-      JMenu opts = new JMenu(I18n.t("ui.panel.displayOptions"));
-      for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
-        if (ViewOptions.setupOnly(o)) continue;
-        Object[] ch = ViewOptions.choice(o);
-        if (ch != null) {   // a choice of two, ticked (standards, "The same option, the same words")
-          JMenu sub = new JMenu(I18n.t((String) ch[1])); ButtonGroup bg = new ButtonGroup();
-          for (int k = 0; k < 2; k++) { boolean on = k == 0; JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t((String) ch[2 + k]), ViewOptions.on(o) == on); it.addActionListener(ev -> ViewOptions.set(o, on)); bg.add(it); sub.add(it); }
-          if (I18n.has(ch[1] + "Tip")) sub.setToolTipText("<html><body style='width:340px'>" + I18n.t(ch[1] + "Tip") + "</body></html>");
-          opts.add(sub); continue;
-        }
-        JCheckBoxMenuItem it = new JCheckBoxMenuItem(o.text(), ViewOptions.on(o)); it.addActionListener(ev -> ViewOptions.set(o, it.isSelected())); opts.add(it);
-      }
+      JMenu opts = displayMenu();
       m.add(opts);
       JMenu dbl = new JMenu(I18n.t("ui.dblclick")); dbl.setToolTipText(I18n.t("ui.dblclickTip"));
       ButtonGroup dg = new ButtonGroup();
@@ -697,6 +687,63 @@ public final class GamePanel extends JPanel {
     }
   }
   /** The Dice record (core DiceRecord; standards "Dice record"): one row for every action that rolled or drew. */
+  /** More… › Display options: every display option, a sub-option under its parent with the └ mark and greyed while the
+   *  parent is off, ticks that contradicted each other as one choice of several (core standard of 14 Dec 2026, "Sub-options
+   *  marked under their parent; no contradictory ticks"), and the heavy options greyed with the reason as their hover while
+   *  light graphics is on (core v0.97.0, "Light graphics on slow computers"). */
+  JMenu displayMenu() {
+    JMenu opts = new JMenu(I18n.t("ui.panel.displayOptions"));
+    if (ccue.ui.GraphicsPower.light()) {   // the top line says why some are greyed
+      JMenuItem li = new JMenuItem(I18n.t("ui.light.menu")); li.setEnabled(false); li.setToolTipText(tipHtml(ViewOptions.lightTip())); opts.add(li); opts.addSeparator();
+    }
+    for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+      if (ViewOptions.setupOnly(o) || ViewOptions.PARENT.containsKey(o)) continue;   // sub-options come under their parent
+      ViewOptions.Several sv = ViewOptions.Several.of(o);
+      if (sv != null) {
+        if (!sv.listedAt(o) || sv.sub()) continue;
+        opts.add(severalMenu(sv, false));
+        if (sv == ViewOptions.Several.FIGHTS) opts.add(severalMenu(ViewOptions.Several.CLOSEUP_STYLE, true));   // the close-up's style under it
+        continue;
+      }
+      opts.add(optionItem(o, false));
+      for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) if (e.getValue() == o) opts.add(optionItem(e.getKey(), true));
+    }
+    return opts;
+  }
+  static final String SUB_MARK = "\u2514 ";
+  static String tipHtml(String t) { return "<html><body style='width:340px'>" + t + "</body></html>"; }
+  /** One option: a tick, or a choice of two (standards, "The same option, the same words"); a sub-option marked. */
+  JMenuItem optionItem(ViewOptions.Opt o, boolean sub) {
+    boolean heavyOff = ViewOptions.heavyOff(o), enabled = !heavyOff && (!sub || ViewOptions.parentOn(o));
+    Object[] ch = ViewOptions.choice(o);
+    JMenuItem item;
+    if (ch != null) {
+      JMenu m = new JMenu((sub ? SUB_MARK : "") + I18n.t((String) ch[1])); ButtonGroup bg = new ButtonGroup();
+      for (int k = 0; k < 2; k++) { boolean on = k == 0; JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t((String) ch[2 + k]), ViewOptions.raw(o) == on); it.addActionListener(ev -> ViewOptions.set(o, on)); bg.add(it); m.add(it); }
+      if (I18n.has(ch[1] + "Tip")) m.setToolTipText(tipHtml(I18n.t(ch[1] + "Tip")));
+      item = m;
+    } else {
+      JCheckBoxMenuItem it = new JCheckBoxMenuItem((sub ? SUB_MARK : "") + o.text(), ViewOptions.on(o)); it.addActionListener(ev -> ViewOptions.set(o, it.isSelected()));
+      item = it;
+    }
+    item.setEnabled(enabled);
+    if (heavyOff) item.setToolTipText(tipHtml(ViewOptions.lightTip()));
+    return item;
+  }
+  /** A choice of several, one radio item each; a heavy choice greyed under light graphics. */
+  JMenu severalMenu(ViewOptions.Several sv, boolean sub) {
+    JMenu m = new JMenu((sub ? SUB_MARK : "") + I18n.t(sv.label)); ButtonGroup bg = new ButtonGroup();
+    String now = sv.mode();
+    for (String mode : sv.modes) {
+      JRadioButtonMenuItem it = new JRadioButtonMenuItem(sv.text(mode), mode.equals(now));
+      if (sv.heavyOff(mode)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
+      it.addActionListener(ev -> { sv.choose(mode, true); refresh(); }); bg.add(it); m.add(it);
+    }
+    if (I18n.has(sv.label + "Tip")) m.setToolTipText(tipHtml(I18n.t(sv.label + "Tip")));
+    m.setEnabled(!sub || sv.parentOn());
+    return m;
+  }
+
   public void diceRecord() {
     Game g = c.game(); if (g == null) return;
     ccue.ui.DiceRecord.open(SwingUtilities.getWindowAncestor(this), DICE_KEY, I18n::t, () -> diceRows(c.game()), this::showLogLine, null);
