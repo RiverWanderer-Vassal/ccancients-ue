@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.ui;
+import ccue.show.Clock;
 import ccue.ui.LosThread;
 import ccue.ui.Magnifier;
 import ccue.ui.Pointer;
@@ -2734,6 +2735,11 @@ public final class BoardCanvas extends JComponent {
     sg.dispose();
   }
   @Override protected void paintComponent(Graphics g0) {
+    boolean timed = !film && panel != null && busy();   // light graphics (core v0.97.0 GraphicsPower): real frames while something moves
+    long t0 = timed ? System.nanoTime() : 0;
+    try { paintComponent0(g0); } finally { if (timed) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
+  }
+  void paintComponent0(Graphics g0) {
     refreshHoverCard();
     Graphics2D g = (Graphics2D) g0.create();
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

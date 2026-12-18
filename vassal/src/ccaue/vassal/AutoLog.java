@@ -220,7 +220,11 @@ final class AutoLog {
     } catch (Exception e) { /* try again after the next action */ }
   }
 
-  private static Field field(String n) throws NoSuchFieldException { Field f = BasicLogger.class.getDeclaredField(n); f.setAccessible(true); return f; }
+  private static Field field(String n) throws NoSuchFieldException {   // through core's one door to Vassal's internals (v0.91.0)
+    Field f = ccue.vassal.VassalHooks.field("VASSAL.build.module.BasicLogger", n);
+    if (f == null) throw new NoSuchFieldException(n);
+    return f;
+  }
   private static void set(BasicLogger bl, String n, Object v) throws Exception { field(n).set(bl, v); }
   private static Object get(BasicLogger bl, String n) throws Exception { return field(n).get(bl); }
   private static void action(BasicLogger bl, String n, boolean on) throws Exception { Object a = get(bl, n); if (a instanceof javax.swing.Action) ((javax.swing.Action) a).setEnabled(on); }

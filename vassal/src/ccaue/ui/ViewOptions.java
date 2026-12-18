@@ -99,10 +99,90 @@ public final class ViewOptions {
   private static final List<Runnable> listeners = new ArrayList<>();
   private ViewOptions() {}
 
-  public static boolean on(Opt o) { return vals.getOrDefault(o, o.def); }
+  /** Is the option in effect now: the player's choice, unless light graphics has it off ({@link #heavyOff}). */
+  public static boolean on(Opt o) { return !heavyOff(o) && raw(o); }
+  /** The player's own choice (saved, or the default), whatever light graphics says. */
+  public static boolean raw(Opt o) { return vals.getOrDefault(o, o.def); }
   public static void set(Opt o, boolean v) { setQuiet(o, v); if (saver != null) saver.accept(o, v); }
   /** Set without saving (used when the host's own preference changes). */
-  public static void setQuiet(Opt o, boolean v) { if (on(o) == v && vals.containsKey(o)) return; vals.put(o, v); for (Runnable r : listeners) r.run(); }
+  public static void setQuiet(Opt o, boolean v) { if (raw(o) == v && vals.containsKey(o)) return; vals.put(o, v); for (Runnable r : listeners) r.run(); }
+
+  // ---- light graphics on slow computers (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers")
+
+  /** The heavy options (Mark, 17 Dec 2026: "can we disable some options, like the more intensive graphics on computers
+   *  that don't have the horsepower"; "not just allow - actually turn off and grey out the option to switch it on"): off
+   *  and greyed while this computer is judged too slow, or Preferences › Graphics is Light. The lighter way takes their
+   *  place: blocks, the flat battlefield, dice in the tray, moves straight there. The player's saved choice is kept.
+   *  Never in a film, which is drawn off the screen at its own pace. As CCN's (0.1.396), with the combat balloons, CCA's
+   *  other way of showing a fight in figures. */
+  public static final Set<Opt> HEAVY = EnumSet.of(Opt.TILT, Opt.FIGURES, Opt.BATTLE_CLOSEUP, Opt.COMBAT_BALLOONS, Opt.DICE_ON_BOARD, Opt.MOVE_ANIM, Opt.ANIMATION);
+  /** Is this heavy option off for light graphics just now (greyed, with {@link #lightTip()} as its hover)? */
+  public static boolean heavyOff(Opt o) { return HEAVY.contains(o) && ccue.ui.GraphicsPower.light() && !ccue.show.Clock.filming(); }
+  /** The hover of an option greyed for light graphics. */
+  public static String lightTip() { return I18n.t(ccue.ui.GraphicsPower.mode() == ccue.ui.GraphicsPower.Mode.LIGHT ? "ui.light.tipSet" : "ui.light.tipSlow"); }
+  /** Tell the listeners (menus, the battlefield) that light graphics came or went. */
+  public static void lightChanged() { for (Runnable r : new ArrayList<>(listeners)) r.run(); }
+
+  // ---- sub-options under their parent; contradictory ticks as one choice (core standard of 14 Dec 2026, "Sub-options
+  // marked under their parent; no contradictory ticks"; Mark: "make it core"). No preference key changes.
+
+  /** Sub-options and the option they hang under: shown under it with the └ mark, greyed while it is off. Where the dice
+   *  go and their rings need the dice shown at all (the combat window). */
+  public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
+  static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); }
+  /** Ticks that contradicted each other, now one choice of several each (their options keep their own saved keys):
+   *  how the units are drawn (blocks / figures / v4 counters: figures overrode the v4 counters' tick), how each fight is shown (on the battlefield / a close-up / a balloon: the balloons were "instead of the close-up"),
+   *  the close-up's style (two pictures / duel panel / circle / map zoom: three ticks that overrode each other), and
+   *  sound (on / key moments only / off). */
+  public enum Several {
+    PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS }, "BLOCKS", "FIGURES", "LABELS"),
+    FIGHTS("ui.fights", new Opt[] { Opt.BATTLE_CLOSEUP, Opt.COMBAT_BALLOONS }, "MAP", "CLOSEUP", "BALLOONS"),
+    CLOSEUP_STYLE("ui.closeUpStyle", new Opt[] { Opt.CLOSEUP_PAIR, Opt.CLOSEUP_DUEL, Opt.CLOSEUP_VIGNETTE }, "PAIR", "DUEL", "VIGNETTE", "ZOOM"),
+    SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF");
+    public final String label; public final Opt[] members; public final String[] modes;
+    Several(String label, Opt[] members, String... modes) { this.label = label; this.members = members; this.modes = modes; }
+    /** The label of one of its choices in the UI language. */
+    public String text(String mode) { return I18n.t(label + "." + mode); }
+    /** The choice in effect now (light graphics may have a heavy one off). */
+    public String mode() { return mode(true); }
+    /** The player's own choice. */
+    public String chosen() { return mode(false); }
+    private String mode(boolean now) {
+      java.util.function.Predicate<Opt> v = now ? ViewOptions::on : ViewOptions::raw;
+      switch (this) {
+        case PIECES: return v.test(Opt.FIGURES) ? "FIGURES" : v.test(Opt.V4_COUNTERS) ? "LABELS" : "BLOCKS";
+        case FIGHTS: return v.test(Opt.COMBAT_BALLOONS) ? "BALLOONS" : v.test(Opt.BATTLE_CLOSEUP) ? "CLOSEUP" : "MAP";
+        case CLOSEUP_STYLE: return v.test(Opt.CLOSEUP_PAIR) ? "PAIR" : v.test(Opt.CLOSEUP_DUEL) ? "DUEL" : v.test(Opt.CLOSEUP_VIGNETTE) ? "VIGNETTE" : "ZOOM";
+        default: return !v.test(Opt.SOUND) ? "OFF" : v.test(Opt.SOUND_KEY_ONLY) ? "KEY" : "ON";
+      }
+    }
+    /** Choose: sets its options (saved when {@code save}). */
+    public void choose(String m, boolean save) {
+      java.util.function.BiConsumer<Opt, Boolean> put = save ? ViewOptions::set : ViewOptions::setQuiet;
+      switch (this) {
+        case PIECES: put.accept(Opt.FIGURES, "FIGURES".equals(m)); put.accept(Opt.V4_COUNTERS, "LABELS".equals(m)); break;
+        case FIGHTS: put.accept(Opt.BATTLE_CLOSEUP, "CLOSEUP".equals(m)); put.accept(Opt.COMBAT_BALLOONS, "BALLOONS".equals(m)); break;
+        case CLOSEUP_STYLE: put.accept(Opt.CLOSEUP_PAIR, "PAIR".equals(m)); put.accept(Opt.CLOSEUP_DUEL, "DUEL".equals(m)); put.accept(Opt.CLOSEUP_VIGNETTE, "VIGNETTE".equals(m)); break;
+        default: put.accept(Opt.SOUND, !"OFF".equals(m)); put.accept(Opt.SOUND_KEY_ONLY, "KEY".equals(m)); break;
+      }
+    }
+    /** Is this choice off for light graphics just now (greyed)? */
+    public boolean heavyOff(String m) {
+      if (this == PIECES) return "FIGURES".equals(m) && ViewOptions.heavyOff(Opt.FIGURES);
+      if (this == FIGHTS) return "CLOSEUP".equals(m) ? ViewOptions.heavyOff(Opt.BATTLE_CLOSEUP) : "BALLOONS".equals(m) && ViewOptions.heavyOff(Opt.COMBAT_BALLOONS);
+      return false;
+    }
+    /** Its parent's choice that it hangs under, or null (the close-up's style: only with the close-up chosen). */
+    public boolean sub() { return this == CLOSEUP_STYLE; }
+    /** May it be changed now: its parent is on (the close-up's style: the close-up is how fights are shown). */
+    public boolean parentOn() { return this != CLOSEUP_STYLE || "CLOSEUP".equals(FIGHTS.mode()); }
+    /** Is o the member it is listed at (the first of them in the options' order)? */
+    public boolean listedAt(Opt o) { Opt f = null; for (Opt m : members) if (f == null || m.ordinal() < f.ordinal()) f = m; return f == o; }
+    /** The choice of several that holds this option, or null. */
+    public static Several of(Opt o) { for (Several s : values()) for (Opt m : s.members) if (m == o) return s; return null; }
+  }
+  /** Is this sub-option's parent on (so it may be changed)? True for an option with no parent. */
+  public static boolean parentOn(Opt o) { Opt p = PARENT.get(o); return p == null || on(p); }
   public static void setSaver(BiConsumer<Opt, Boolean> s) { saver = s; }
   /** Hover delay before the enlarged piece and details appear (ms); the host may set it (VASSAL: its stack-viewer delay setting). */
   private static int hoverDelay = 450;

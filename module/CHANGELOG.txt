@@ -3107,3 +3107,28 @@ Next build - Solo Rules
   the Display menu or Preferences; if you had already chosen it, your choice is kept. Figures appear only when you pick
   them (Display › Pieces, or Units: Figures in the Quick setup). The Quick setup's Show levels (Cinematic, Standard,
   Brisk, None) now set only the dice, animation and moves, and their descriptions no longer mention close-ups.
+
+0.1.311 (18 Dec 2026) - Up to date with core v0.99.0: light graphics, marked sub-options, the module's icon everywhere
+- Light graphics on slow computers (Mark, 17 Dec 2026: "not just allow - actually turn off and grey out the option to
+  switch it on"; core v0.97.0): a few seconds after the module opens it times a battlefield-like drawing in the
+  background, and it watches the real frames while something moves. On a computer that draws too slowly the heavy
+  options are switched off and greyed, with the reason as their hover: the tilted 3D battlefield, figures, the battle
+  close-up, combat balloons, dice thrown onto the battlefield, moves animated hex by hex and combat animation. Blocks,
+  the flat battlefield, the dice tray and straight moves take their place. Your own choices are kept and come back when
+  the computer is fast enough. Preferences › Graphics: Automatic (the default), Full (never light) or Light (always).
+  Films are not affected.
+- Display options and Preferences (core standard of 14 Dec 2026, "Sub-options marked under their parent; no
+  contradictory ticks"): where the dice go and the rings round the dice that take effect sit under the combat window
+  with the └ mark, greyed while it is off. Ticks that overrode each other are now one choice each: Units shown as
+  (Blocks / Figures / v4 counters), Each fight shown (On the battlefield / Battle close-up / Combat balloons), with
+  Close-up style under it (two pictures / duel panel / circle / the map zooms in), and Sound effects (On / Key moments
+  only / Off). Nothing you had chosen changes.
+- The line of sight (line, shades, crosses, end marks and label) is drawn uppermost in the tilted view too, above the
+  standing pieces (Mark, 17 Dec 2026, core ruling; merged 17 Dec, first build with it).
+- Help › Report an issue… now sends the game log's companion files too: the computer opponent's reasons for each
+  choice, the game's times, seats and chat (core v0.98.0).
+- On Windows and Linux the module's windows, taskbar entry and Alt-Tab show the module's own icon, not Vassal's (core
+  v0.99.0).
+- Under the hood: every look into Vassal's hidden parts goes through core's one door (core v0.91.0 VassalHooks), so a
+  future Vassal that changes one of them leaves the module loading and says which in the error log; the film clock is
+  core's (v0.96.0). Core v0.99.0 (from v0.95.0).

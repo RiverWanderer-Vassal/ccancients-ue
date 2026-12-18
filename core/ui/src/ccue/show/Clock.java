@@ -1,14 +1,14 @@
-// SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
-package ccaue.ui;
+package ccue.show;
 
 import java.util.PriorityQueue;
 
 /**
- * The time the battlefield's animations are drawn at: the wall clock at the table, the film's own clock while a video is
- * made (Mark, 22 Nov 2026: "the action sequences need to be shown in full, in real time"). GameFilm sets the film clock
- * and moves it on a frame at a time, so every move, close-up, volley, dice throw and lost block plays out at its true
- * speed in the video however long each frame takes to draw; only the waits between actions are cut.
- * Possibly core (cc-ue-core docs/seeding.md, a candidate): no game types; core's CloseUpCamera takes it (v0.32.1).
+ * The time a game's battlefield is shown at: the wall clock at the table, a film's own clock while a video is made (Mark,
+ * 22 Nov 2026: "the action sequences need to be shown in full, in real time"). A film starts the clock and moves it on a
+ * frame at a time, so every move, volley, dice throw and lost block plays out at its true speed in the video however long
+ * each frame takes to draw; only the waits between actions are cut. Lifted from CCN's and CCA's own copies (seeding.md,
+ * "Film clock"; review "Cause before effect", 14 Dec 2026); no game types. {@link StepQueue}, {@link Shown} and
+ * {@link Beats} take their time from it unless told otherwise.
  */
 public final class Clock {
   private Clock() {}
