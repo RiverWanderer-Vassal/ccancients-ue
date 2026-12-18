@@ -69,8 +69,8 @@ public final class GraphicsPower {
 
   /** The hover for a greyed option: why it is off and where to change that. The game may supply its own wording. */
   public static String reason() {
-    if (mode == Mode.LIGHT) return "Off: Preferences › Graphics is set to Light.";
-    return "Off: this computer draws the battlefield too slowly for it (Preferences › Graphics: Full to switch it back on).";
+    if (mode == Mode.LIGHT) return "Off: " + ccue.setup.Settings.name() + " › Graphics is set to Light.";
+    return "Off: this computer draws the battlefield too slowly for it (" + ccue.setup.Settings.name() + " › Graphics: Full to switch it back on).";
   }
   /** What was measured, for the error log and the test report ("drawing 12 ms, frames 9 ms"). */
   public static String summary() {
