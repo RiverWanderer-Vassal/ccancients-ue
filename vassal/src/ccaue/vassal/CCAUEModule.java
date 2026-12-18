@@ -564,7 +564,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, java.util.Arrays.asList(gn).indexOf(gc.getValueString()))]));
       ap.run(); gc.addPropertyChangeListener(e -> ap.run());
       // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
-      final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccaue.GRAPHICS_SLOW", null, false);
+      final VASSAL.configure.BooleanConfigurer slow = new VASSAL.configure.BooleanConfigurer("ccaue.GRAPHICS_SLOW_2", null, false);   // _2: verdicts of 0.1.311, made at the screen's pixel count and from whole-board redraws, are dropped (Mark, 18 Dec 2026)
       gm.getPrefs().addOption(null, slow);
       ccue.ui.GraphicsPower.restore(Boolean.TRUE.equals(slow.booleanValue()));
       ccue.ui.GraphicsPower.setSaver(v -> SwingUtilities.invokeLater(() -> { slow.setValue(v); try { gm.getPrefs().save(); } catch (IOException ignored) { } }));
@@ -743,9 +743,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       }
     }
   }
-  /** Light graphics (core GraphicsPower; as CCN 0.1.396): a few seconds after the module opens, a battlefield-like drawing
-   *  the size of the module's window (in the screen's own pixels: twice each way on a Retina screen) is timed on a
-   *  background thread. Once per session; never in a film's own process. */
+  /** Light graphics (core GraphicsPower; as CCN 0.1.420): a few seconds after the module opens, a battlefield-like drawing
+   *  at the benchmark size (1440x875) is timed on a background thread. Once per session; never in a film's own process. */
   static boolean graphicsMeasured;
   void measureGraphics() {
     if (graphicsMeasured || Boolean.getBoolean("ccaue.noGraphicsMeasure") || java.awt.GraphicsEnvironment.isHeadless()) return;
@@ -753,8 +752,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     javax.swing.Timer d = new javax.swing.Timer(4000, e -> {
       JFrame pw = GameModule.getGameModule().getPlayerWindow();
       if (pw == null) return;
-      double sc = pw.getGraphicsConfiguration() == null ? 1 : pw.getGraphicsConfiguration().getDefaultTransform().getScaleX();
-      int w = (int) Math.round(Math.max(800, pw.getWidth()) * sc), h = (int) Math.round(Math.max(600, pw.getHeight()) * sc);
+      // the 13" laptop's battlefield (1440x875, the benchmark), whatever the screen: the timed drawing is done in memory by
+      // the processor, while a Retina or 5K screen is drawn by the graphics chip, so timing the screen's own pixel count
+      // judged Mark's 8-core 5K iMac slow (CCN, 18 Dec 2026)
+      int w = 1440, h = 875;
       ccue.ui.GraphicsPower.measure(w, h, ccue.ui.GraphicsPower.typicalFrame(w, h), () -> LOG.info("CCAue: " + ccue.ui.GraphicsPower.summary() + " (" + w + "x" + h + ")"));
     });
     d.setRepeats(false); d.start();

@@ -2735,9 +2735,12 @@ public final class BoardCanvas extends JComponent {
     sg.dispose();
   }
   @Override protected void paintComponent(Graphics g0) {
-    boolean timed = !film && panel != null && busy();   // light graphics (core v0.97.0 GraphicsPower): real frames while something moves
-    long t0 = timed ? System.nanoTime() : 0;
-    try { paintComponent0(g0); } finally { if (timed) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
+    // light graphics (core v0.97.0 GraphicsPower): real frames while something moves, never in the 3D view, and only frames
+    // that reused the board picture: a frame that drew the whole board again (a zoom step of the close-up, a board too big
+    // for the picture) is not a sign of a slow computer (Mark, 18 Dec 2026: his 8-core iMac had been judged slow in CCN)
+    boolean timed = !film && panel != null && busy() && !tilting();
+    long t0 = timed ? System.nanoTime() : 0; int full0 = boardLayer.fullDrawings();
+    try { paintComponent0(g0); } finally { if (timed && boardLayer.fullDrawings() == full0) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
   }
   void paintComponent0(Graphics g0) {
     refreshHoverCard();
