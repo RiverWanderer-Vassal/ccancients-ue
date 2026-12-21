@@ -61,6 +61,10 @@ public final class V4Replay {
     String n = p.name;
     if ("leader".equals(p.kind()) || n.equals("Alexander") || n.equals("Caesar") || n.endsWith(" Leader")) return "LEADER";
     if (!"unit".equals(p.kind())) return null;
+    return unitCode(n);
+  }
+  /** A v4 unit's name ("Carthaginian Heavy Infantry") as a UE unit kind code ("HI"), or null (also V4Play's). */
+  public static String unitCode(String n) {
     for (String nat : NATIONS) if (n.startsWith(nat + " ")) {
       String rest = n.substring(nat.length() + 1);
       for (String[] u : UNIT) if (rest.equals(u[0])) return u[1];
@@ -197,7 +201,7 @@ public final class V4Replay {
         else if (t != null && s != t.side && c != null) t.passivePlays.add(c);
         continue;
       }
-      if (e.text.startsWith("Leader Casualty Check")) { checkNext = true; continue; }
+      if (e.text.startsWith("Leader Casualty Check (")) { checkNext = true; continue; }   // not the tip "Leader Casualty Checks are prompted by the module…"
       if ((m = DAMAGES.matcher(e.text)).find() && t != null && !t.rolls.isEmpty()) { Roll last = t.rolls.get(t.rolls.size() - 1); if (last.damaged == null) last.damaged = m.group(1); continue; }
       if ((m = ROLLS.matcher(e.text)).matches() && t != null) {
         Side s = playerSide.get(m.group(1));
@@ -508,6 +512,13 @@ public final class V4Replay {
   int nextCombat(Turn t) { for (int i = rollIx; i < t.rolls.size(); i++) { Roll r = t.rolls.get(i); if (r.side == t.side && !r.used && !r.leaderCheck && !r.card && (r.freshAttacker || r.freshTarget)) return r.at; } return t.to; }
   int nextActive(Turn t) { for (int i = rollIx; i < t.rolls.size(); i++) if (t.rolls.get(i).side == t.side && !t.rolls.get(i).used && !t.rolls.get(i).leaderCheck) return t.rolls.get(i).at; return t.to; }
 
+  /** The log marked exactly one piece ordered, a unit: a Leadership card used to order one unit of the player's choice,
+   *  no leader (UE-made logs mark every order; CCA UE vs v4.3, 21 Dec 2026). */
+  boolean oneUnitMarked(Turn t) {
+    Piece one = null;   // the player's own pieces only: Vassal marks an enemy unit that retreated too
+    for (Piece p : g.pieces()) { String v = v4.get(p.id); if (p.side != t.side || v == null || !t.ordered.contains(v)) continue; if (one != null) return false; one = p; }
+    return one != null && !one.isLeader();
+  }
   Action choose(Turn t, Decision d, Set<String> refused) {
     switch (d.kind) {
       case ORDER: {
@@ -515,7 +526,7 @@ public final class V4Replay {
         // in the turn (an occupant that left a hex another unit moved into), as many as the card allows
         // (Vassal marks any piece moved, a retreat too, so a unit that rolled comes before one only marked)
         Card eff = g.effectiveCard();
-        if (eff != null && eff.group == Card.Group.LEADERSHIP && !anyOrdered(t.side)) {   // a Leadership card: first the leader nearest the units that fought or moved
+        if (eff != null && eff.group == Card.Group.LEADERSHIP && !anyOrdered(t.side) && !oneUnitMarked(t)) {   // a Leadership card: first the leader nearest the units that fought or moved
           Piece lead = null; int bd = Integer.MAX_VALUE;
           for (int id : d.pieces) {
             Piece p = g.piece(id); if (!p.isLeader() || p.hex == null) continue;
