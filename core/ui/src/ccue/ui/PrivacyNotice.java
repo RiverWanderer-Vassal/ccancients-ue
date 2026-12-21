@@ -36,9 +36,17 @@ public final class PrivacyNotice {
     { "ui.privacy.whyHead", "ui.privacy.why" },
     { "ui.privacy.rightsHead", "ui.privacy.rights" },
   };
+  /** Sections a module part adds while it runs (the 12 days alpha, v0.106.0), shown before "Your data": heading key,
+   *  text key; their English is in NEW_KEYS until the game translates them. */
+  static final java.util.List<String[]> EXTRA = new java.util.concurrent.CopyOnWriteArrayList<>();
+  public static void addSection(String headKey, String textKey, String enHead, String enText) {
+    for (String[] e : EXTRA) if (e[1].equals(textKey)) return;
+    NEW_KEYS.put(headKey, enHead); NEW_KEYS.put(textKey, enText);
+    EXTRA.add(new String[] { headKey, textKey });
+  }
   private static JDialog open;
   /** English for keys added after games first took the notice (v0.41.0), used while a game has no text for them. */
-  static final java.util.Map<String, String> NEW_KEYS = new java.util.HashMap<>();
+  static final java.util.Map<String, String> NEW_KEYS = new java.util.concurrent.ConcurrentHashMap<>();
   static {
     NEW_KEYS.put("ui.privacy.useHead", "How it is used");
     NEW_KEYS.put("ui.privacy.use", "What you send is never sold. It is used only to improve the modules and to help you with what you reported, and, in anonymised form with nothing that identifies you, to share what is learned with the community of players.");
@@ -52,7 +60,9 @@ public final class PrivacyNotice {
     Function<String, String> t = withNew(game);
     StringBuilder b = new StringBuilder("<html><body style='font-family:sans-serif;font-size:12pt;margin:10px'>");
     b.append("<h2 style='margin-top:0'>").append(esc(t.apply("ui.privacy.title"))).append("</h2>");
-    for (String[] s : SECTIONS) {
+    java.util.List<String[]> all = new java.util.ArrayList<>(java.util.Arrays.asList(SECTIONS));
+    all.addAll(all.size() - 1, EXTRA);   // before "Your data"
+    for (String[] s : all) {
       b.append("<p>");
       if (s[0] != null) b.append("<b>").append(esc(t.apply(s[0]))).append(".</b> ");
       b.append(esc(t.apply(s[1]))).append("</p>");

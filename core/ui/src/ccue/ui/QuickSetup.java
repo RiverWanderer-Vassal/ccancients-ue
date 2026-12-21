@@ -19,6 +19,7 @@ import java.awt.Window;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -70,9 +71,16 @@ public final class QuickSetup extends JPanel {
   public QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT, java.awt.image.BufferedImage picture) {
     super(new BorderLayout());
     this.game = game; this.strings = strings; this.privacyT = privacyT;
-    before = game.current().copy(); p = before.copy();
+    Profile now = game.current(); lookSet = now.lookStored;
+    before = now.copy(); p = before.copy();
     moreNames = !p.ccnNet.isEmpty() || !p.bgg.isEmpty() || !p.vassalForum.isEmpty();
-    pages.add("welcome"); pages.add("me"); pages.add("experience"); pages.add("style"); if (p.style != Profile.Style.TABLE) pages.add("automation"); pages.add("help"); pages.add("show"); pages.add("units");
+    // How would you like to play? (Mark, 19 Dec 2026): one page for the look; its five pages only under Customise
+    slow = GraphicsPower.light();
+    p.look = before.look = before.lookOf(slow, game::offers);
+    if (p.look == Profile.Look.V4 && !offersV4()) p.look = before.look = Profile.Look.CUSTOM;
+    if (!lookSet && offersV4() && game.prefersV4Look() && p.look == Profile.Look.UE) p.lookPreset(Profile.Look.V4, slow, game::offers);
+    pages.add("welcome"); pages.add("me"); pages.add("experience"); pages.add("look");
+    if (p.look == Profile.Look.CUSTOM) customPages(true);
     if (game.offersScreen()) pages.add("screen");
     if (game.offersOpponent()) pages.add("opponent");
     pages.add("share"); pages.add("summary");
@@ -142,13 +150,14 @@ public final class QuickSetup extends JPanel {
         break;
       case "me": me(c); break;
       case "experience": experience(c); break;
+      case "look": look(c); break;
       case "style": style(c); break;
       case "automation": choices(c, "automation", Profile.Automation.values(), p.automation, Profile.DEFAULTS.automation, v -> { p.automation = v; touched.add("automation"); }); break;
       case "help": choices(c, "help", Profile.BoardHelp.values(), p.help, Profile.DEFAULTS.help, v -> p.help = v); break;
-      case "show": choices(c, "show", Profile.Show.values(), p.show, Profile.DEFAULTS.show, v -> p.show = v); sound(c); break;
+      case "show": if (heavy(p.show)) p.show = Profile.Show.BRISK; choices(c, "show", Profile.Show.values(), p.show, slow ? Profile.Show.BRISK : Profile.DEFAULTS.show, v -> p.show = v); sound(c); break;
       case "units": {
         List<Profile.Units> us = new ArrayList<>(); for (Profile.Units u : Profile.Units.values()) if (game.offers(u)) us.add(u);
-        if (!us.contains(p.units)) p.units = Profile.Units.BLOCKS;
+        if (!us.contains(p.units) || heavy(p.units)) p.units = Profile.Units.BLOCKS;
         choices(c, "units", us.toArray(new Profile.Units[0]), p.units, Profile.DEFAULTS.units, v -> { p.units = v; touched.add("units"); }); break;
       }
       case "screen":
@@ -165,6 +174,38 @@ public final class QuickSetup extends JPanel {
     }
     return c;
   }
+
+  /** A slow computer (GraphicsPower): the heavy answers greyed, Brisk the starred show. */
+  final boolean slow;
+  /** Whether the look has been set before (a stored answer): only then is the v4 preselection skipped. */
+  boolean lookSet;
+  boolean offersV4() { return game.earlierModule(Profile.Earlier.RULES_FREE) != null; }
+  static final List<String> CUSTOM_PAGES = Arrays.asList("style", "automation", "help", "show", "units");
+  /** Customise shows the five pages after the look page (the board game's pace skips Automation); another look hides them. */
+  void customPages(boolean on) {
+    pages.removeAll(CUSTOM_PAGES);
+    if (!on) return;
+    int at = pages.indexOf("look") + 1;
+    for (String x : CUSTOM_PAGES) if (!x.equals("automation") || p.style != Profile.Style.TABLE) pages.add(at++, x);
+  }
+  /** How would you like to play? Like the v4 module (where the game has one), Ultimate Edition ★, Customise… (one order:
+   *  closest to the board game first). */
+  void look(JPanel c) {
+    c.add(questionStep()); c.add(head(t("setup.look.head")));
+    for (Profile.Look v : Profile.Look.values()) {
+      if (v == Profile.Look.V4 && !offersV4()) continue;
+      String label = v == Profile.Look.V4 ? t("setup.look.V4", game.earlierModule(Profile.Earlier.RULES_FREE)) : t("setup.look." + v.name());
+      if (v == Profile.DEFAULTS.look) label = t("setup.default", label);
+      String what = t("setup.look." + v.name() + (v == Profile.Look.UE && slow ? ".slow" : ".text"));
+      JButton b = answer(label, what, p.look == v);
+      b.setName("setup.look." + v.name());
+      b.addActionListener(e -> { if (v == Profile.Look.CUSTOM) p.look = v; else p.lookPreset(v, slow, game::offers); customPages(v == Profile.Look.CUSTOM); go(page); });   // rebuilt: the question count changes
+      c.add(b); c.add(Box.createVerticalStrut(6));
+    }
+  }
+  /** On a slow computer: an answer that light graphics turns off, greyed, its tooltip saying why and how to switch it
+   *  back on (Mark, 19 Dec 2026: "complete no-nos for a low end machine should be greyed out - tooltip can explain why"). */
+  boolean heavy(Enum<?> v) { return slow && (v == Profile.Show.STANDARD || v == Profile.Show.CINEMATIC || v == Profile.Units.FIGURES); }
 
   /** The pages the player has answered by hand: an Experience answer no longer presets them. */
   final Set<String> touched = new HashSet<>();
@@ -196,7 +237,7 @@ public final class QuickSetup extends JPanel {
     if (!touched.contains("automation")) p.automation = table ? Profile.Automation.HANDS_ON : before.automation;
     int i = pages.indexOf("automation");
     if (table && i >= 0) pages.remove(i);
-    else if (!table && i < 0) pages.add(pages.indexOf("style") + 1, "automation");
+    else if (!table && i < 0 && pages.contains("style")) pages.add(pages.indexOf("style") + 1, "automation");
   }
 
   // ---- pieces of a page
@@ -240,6 +281,7 @@ public final class QuickSetup extends JPanel {
       String label = t("setup." + key + "." + v.name()); if (v == def) label = t("setup.default", label);
       JButton b = answer(label, t("setup." + key + "." + v.name() + ".text"), v == chosen);
       b.setName("setup." + key + "." + v.name());
+      if (heavy(v)) { FrontDoor.available(b, false, GraphicsPower.reason()); all.add(b); c.add(b); c.add(Box.createVerticalStrut(6)); continue; }
       b.addActionListener(e -> { set.accept(v); for (JButton o : all) mark(o, o == b); });
       all.add(b); c.add(b); c.add(Box.createVerticalStrut(6));
     }
@@ -368,6 +410,7 @@ public final class QuickSetup extends JPanel {
     String v = p.get(f);
     switch (f) {
       case "experience": if (p.experience == Profile.Experience.VASSAL && p.earlier != Profile.Earlier.ANY && game.earlierModule(p.earlier) != null) return t("setup.experience." + p.earlier, game.earlierModule(p.earlier));
+      case "look": if (p.look == Profile.Look.V4) return t("setup.look.V4", game.earlierModule(Profile.Earlier.RULES_FREE));
       case "style": case "automation": case "help": case "show": case "sound": case "units": case "screen": case "opponent": return t("setup." + f + "." + v);
       case "soloMode": return t("setup.solo." + v);
       case "testReports": case "results": case "resultsName": return t(Boolean.parseBoolean(v) ? "setup.yes" : "setup.no");

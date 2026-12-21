@@ -135,6 +135,7 @@ public final class QuickSetupLink {
     public boolean offersKeyMoments() { return game.offersKeyMoments(); }
     public boolean offersScreen() { return game.offersScreen(); }
     public String earlierModule(Profile.Earlier e) { return game.earlierModule(e); }
+    public boolean prefersV4Look() { return game.prefersV4Look(); }
     public boolean offersOpponent() { return game.offersOpponent(); }
     public boolean offersComputer() { return game.offersComputer(); }
     public boolean offersResults() { return game.offersResults(); }
