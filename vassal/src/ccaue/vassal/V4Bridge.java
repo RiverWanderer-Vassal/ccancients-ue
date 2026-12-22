@@ -105,7 +105,15 @@ final class V4Bridge implements V4RoomLoop.Bridge {
       V4Rooms.say("bridge started " + h.size());
       return;
     }
-    if (resync && prefix(ueHist, h)) {   // UE's own draw went another way in v4.3: the whole game again
+    if (started && "refused".equals(r.waiting) && r.queueUsed < queue.size()) {
+      // the room's game does not take a step of the UE player's (the board read otherwise, a correction before it): the
+      // step is dropped, and UE is given the game as the room has it, to go on from there
+      String gone = queue.remove(r.queueUsed);
+      V4Rooms.say("note bridge: the v4.3 room's game did not take " + gone + "; the UE game is set to the room's");
+      resync = true; saidWaiting = null;
+      return;   // read again at the next tick, without it
+    }
+    if (resync && !prefix(h, ueHist) || resync && prefix(ueHist, h)) {   // UE's own draw went another way in v4.3: the whole game again
       Game g = game(h); if (g == null) return;
       resync = false; ueHist = new ArrayList<>(h); p.adopt(g); p.followUp(); state(h, "state");
     } else if (prefix(ueHist, h)) {   // the v4.3 player's steps carry on UE's game
@@ -148,6 +156,7 @@ final class V4Bridge implements V4RoomLoop.Bridge {
   }
 
   @Override public void idle() throws Exception {
+    if (resync && started) { tick(); return; }   // a step the room did not take was dropped: read again now
     autoStep();
     if (!started) return;
     Game g = p.g; Decision d = g.decision();
