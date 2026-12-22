@@ -157,8 +157,8 @@ public final class V4Replay {
       }
       if (e.kind == V4Log.Kind.STATE && p != null) {
         int mb = V4Log.num(ccue.vlog.Traits.get(p.type, e.before, "PROP;MarkerLevel")), ma = V4Log.num(ccue.vlog.Traits.get(p.type, e.after, "PROP;MarkerLevel"));
-        if (ma == 2 && mb != 2) { attacker = p.id; attFresh = true; if (t != null) t.attackers.add(p.id); }
-        if (ma == 1 && mb != 1) { target = p.id; tgtFresh = true; }
+        if (ma == 2 && mb != 2) { attacker = p.id; attFresh = true; checkNext = false; if (t != null) t.attackers.add(p.id); }
+        if (ma == 1 && mb != 1) { target = p.id; tgtFresh = true; checkNext = false; }   // a fresh attack's markers after a Leader Check prompt: the prompt was left open
         if (ma != 2 && mb == 2 && p.id.equals(attacker)) attacker = null;
         // the target answers by standing (4) or evading (5): still the target of the roll to come (Ilerda 09-2026, T9/T10:
         // "Jim evades Roman Light Bows" came before the roll, and the roll lost its target)
@@ -199,6 +199,7 @@ public final class V4Replay {
         }
         if (t != null && s == t.side && t.card == null) { t.card = c; t.cardText = m.group(2); t.cardAt = i; }
         else if (t != null && s != t.side && c != null) t.passivePlays.add(c);
+        checkNext = false;   // a card played: any Leader Check prompt before it was left open
         continue;
       }
       if (e.text.startsWith("Leader Casualty Check (")) { checkNext = true; continue; }   // not the tip "Leader Casualty Checks are prompted by the module…"
@@ -373,7 +374,7 @@ public final class V4Replay {
     startCorrections();
     for (Turn t : turns) {
       if (g.phase() == Game.Phase.OVER) break;
-      cur = t; res.turns++; untookBack.clear();
+      cur = t; res.turns++; untookBack.clear(); movesDone = false;
       playTurn(t);
     }
     res.winner = g.winner(); res.topBanners = g.banners(Side.TOP); res.bottomBanners = g.banners(Side.BOTTOM);
@@ -528,7 +529,34 @@ public final class V4Replay {
 
   /** The log marked exactly one piece ordered, a unit: a Leadership card used to order one unit of the player's choice,
    *  no leader (UE-made logs mark every order; CCA UE vs v4.3, 21 Dec 2026). */
+  /** An order the log left idle while it moved another piece (orders the rules gave at once, a card for exactly the units
+   *  there are; or one given before the moves): taken back so the orders are given again (CCA UE vs v4.3, 22 Dec 2026).
+   *  Early (before any move): only when the moved piece can then be ordered at once. */
+  Action takeBackIdle(Turn t, boolean early, Set<String> refused) {
+    if (t.side != g.active()) return null;
+    Integer idle = null; List<Integer> others = new ArrayList<>();
+    for (Piece p : g.pieces()) {
+      if (p.side != t.side || p.gone || p.hex == null) continue; String v = v4.get(p.id); if (v == null) continue;
+      Hex from = logHex(p, t.from), end = logHex(p, t.to);
+      boolean moved = from != null && end != null && !from.equals(end) && !retreated(t, v);
+      if (p.ordered && !moved && !rolledIn(t, v) && !t.attackers.contains(v) && !untookBack.contains(p.id)) { if (idle == null) idle = p.id; }
+      else if (!p.ordered && moved && !(p.isLeader() && movesWithUnit(t, p, from, end))) others.add(p.id);
+    }
+    if (idle == null || others.isEmpty()) return null;
+    Action x = new Action(Action.Type.UNORDER, String.valueOf(idle));
+    if (refused.contains(x.encode())) return null;
+    if (early) {
+      Game c = g.copy(); if (c == null) return null;
+      try { c.apply(x); } catch (RuntimeException e) { return null; }
+      Decision cd = c.decision(); boolean frees = false;
+      if (cd != null && cd.kind == Decision.Kind.ORDER) for (int o : others) if (cd.pieces.contains(o)) frees = true;
+      if (!frees) return null;
+    }
+    untookBack.add(idle);
+    return x;
+  }
   final Set<Integer> untookBack = new HashSet<>();
+  boolean movesDone;
   boolean oneUnitMarked(Turn t) {
     Piece one = null;   // the player's own pieces only: Vassal marks an enemy unit that retreated too
     for (Piece p : g.pieces()) { String v = v4.get(p.id); if (p.side != t.side || v == null || !t.ordered.contains(v)) continue; if (one != null) return false; one = p; }
@@ -557,6 +585,7 @@ public final class V4Replay {
           if (lead != null) { Action x = new Action(Action.Type.ORDER, String.valueOf(lead.id)); if (!refused.contains(x.encode())) return x; }
         }
         // (a unit marked but neither moved nor rolled comes last: the marker can be left from an earlier turn)
+        List<Action> picks = new ArrayList<>(); Set<Integer> wantedIds = new LinkedHashSet<>(), pickIds = new HashSet<>();
         for (int pass = 0; pass < 5; pass++) for (int id : d.pieces) {
           Piece p = g.piece(id); if (p.ordered || untookBack.contains(id)) continue;
           String v = v4.get(id); if (v == null) continue;
@@ -571,11 +600,29 @@ public final class V4Replay {
           if (p.isLeader() && movesWithUnit(t, p, from, end)) continue;   // a leader that went with his unit needs no order of his own (I Am Spartacus, turn 11)
           if (TRACE != null && TRACE.equals(t.side + "" + t.number)) System.out.println("      pass " + pass + " #" + id + " " + p + " from " + from + " to " + end);
           Action x = new Action(Action.Type.ORDER, String.valueOf(id));
-          if (!refused.contains(x.encode())) return x;
+          if (!refused.contains(x.encode()) && pickIds.add(id)) picks.add(x);
+          if (pass < 4) wantedIds.add(id);
         }
-        return new Action(Action.Type.ORDERS_DONE);
+        if (picks.isEmpty()) return new Action(Action.Type.ORDERS_DONE);
+        // a card whose first order narrows the rest (Double Time: one section; a unit on a section line counts for both):
+        // the order that leaves the most of the units the log used still to be ordered goes first
+        Action best = picks.get(0);
+        if (wantedIds.size() > 1) {
+          int bestLeft = -1;
+          for (Action x : picks) {
+            if (!wantedIds.contains(x.intArg(0))) continue;
+            Game c = g.copy(); if (c == null) break;
+            try { c.apply(x); } catch (RuntimeException e) { continue; }
+            int left = 0; Decision cd = c.decision();
+            if (cd != null && cd.kind == d.kind) for (int id : wantedIds) if (id != x.intArg(0) && cd.pieces.contains(id)) left++;
+            if (left > bestLeft) { bestLeft = left; best = x; }
+            if (left == wantedIds.size() - 1) break;
+          }
+        }
+        return best;
       }
       case MOVE: {
+        if (movesDone) { movedNow.clear(); movesDone = false; }   // a second move phase with no fight between (Move-Fire-Move, nothing in range)
         int until = nextActive(t);
         // a move the rules refused: the unit is put where the log has it at once, before anything else moves or fires, so
         // the slip is shown where it happens and its unit's later rolls are made from the log's hex (Mark, 30 Nov 2026:
@@ -587,19 +634,7 @@ public final class V4Replay {
             if (tryApply(pp)) { res.corrections++; why.remove(p0.id); note("  corrected at once: " + what); }
           }
         }
-        // orders the rules gave at once (a card for exactly the units there are) when the log moved another piece and left
-        // one of them idle: that order is taken back, and the orders are given again (CCA UE vs v4.3, 22 Dec 2026)
-        if (movedNow.isEmpty() && t.side == g.active()) {
-          Integer idle = null; boolean other = false;
-          for (Piece p : g.pieces()) {
-            if (p.side != t.side || p.gone || p.hex == null) continue; String v = v4.get(p.id); if (v == null) continue;
-            Hex from = logHex(p, t.from), end = logHex(p, t.to);
-            boolean moved = from != null && end != null && !from.equals(end) && !retreated(t, v);
-            if (p.ordered && !moved && !rolledIn(t, v) && !t.attackers.contains(v) && !untookBack.contains(p.id)) { if (idle == null) idle = p.id; }
-            else if (!p.ordered && moved && !(p.isLeader() && movesWithUnit(t, p, from, end))) other = true;
-          }
-          if (idle != null && other) { untookBack.add(idle); Action x = new Action(Action.Type.UNORDER, String.valueOf(idle)); if (!refused.contains(x.encode())) return x; }
-        }
+        if (movedNow.isEmpty()) { Action x = takeBackIdle(t, true, refused); if (x != null) return x; }   // before any move, when that frees the moved piece's order
         // first the moves the rules allow as logged, in the order the log made them (a unit whose hex or path another must
         // leave first waits for it)
         List<Integer> inOrder = new ArrayList<>(d.pieces);
@@ -622,6 +657,7 @@ public final class V4Replay {
           movedNow.add(id);
           if (!refused.contains(x.encode())) return x;
         }
+        { Action x = takeBackIdle(t, false, refused); if (x != null) return x; }   // once the logged moves are made
         // then the others as near the logged hex as the rules allow
         for (int id : d.pieces) {
           if (movedNow.contains(id)) continue;
@@ -640,7 +676,7 @@ public final class V4Replay {
           Action x = new Action(Action.Type.MOVE, String.valueOf(id), best.toString());
           if (!refused.contains(x.encode())) { pendingPlace = place; return x; }
         }
-        return new Action(Action.Type.MOVES_DONE);
+        movesDone = true; return new Action(Action.Type.MOVES_DONE);
       }
       case COMBAT: {
         movedNow.clear();   // a later move phase (Move-Fire-Move) moves again
@@ -733,6 +769,19 @@ public final class V4Replay {
           if (foe != null && !foe.isLeader() && foe.kind.elephant()) per++;
         }
         int ign = Math.max(0, Math.min(d.max, flags - (moved + per - 1) / per));
+        if (moved == 0 && ign > 0 && u != null && !u.isLeader() && v4.get(u.id) != null) {   // it stayed, and lost more blocks than the hits: flags it could not retreat for (CCA UE vs v4.3, 22 Dec 2026)
+          int[] at = at(v4.get(u.id), nextCombat(t)); int logBlocks = at == null || at[0] <= 0 ? 0 : at[2];
+          if (logBlocks < u.blocks) {   // taking every flag: its retreat blocked, the blocks it loses are the log's
+            Game c = g.copy();
+            if (c != null) try {
+              c.apply(new Action(Action.Type.IGNORE_FLAGS, "0"));
+              Piece cu = c.piece(u.id); Decision cd = c.decision();
+              boolean stays = cu.gone || cu.hex == null || u.hex.equals(cu.hex);
+              boolean retreatAsked = cd != null && (cd.kind == Decision.Kind.RETREAT) && cd.subject == u.id;
+              if (stays && !retreatAsked && (cu.gone || cu.hex == null ? 0 : cu.blocks) == logBlocks) ign = 0;
+            } catch (RuntimeException ignored) { }
+          }
+        }
         return new Action(Action.Type.IGNORE_FLAGS, String.valueOf(ign));
       }
       case RETREAT: case EVADE: {
