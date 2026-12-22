@@ -130,11 +130,26 @@ public class V4Play extends ccue.legacy.V4Driver {
   }
 
   /** Both seats, under the UE players' names (the first was taken through the wizard). */
+  /** A shuffle of a deck that does not yet hold the wanted cards (v4.3 shuffles the Draw Deck as it stands before its
+   *  I Am Spartacus reshuffle brings the discards back): left unsteered. The draw after the reshuffle is planned in full,
+   *  and checkStreams and the hand checks still report any card v4.3 really failed to deal. */
+  @Override protected void plan(Deck d, List<String> wanted) {
+    List<String> in = new ArrayList<>(); for (int i = 0; i < d.getPieceCount(); i++) in.add(matchName(name(d.getPieceAt(i))));
+    for (String w : wanted) if (!in.remove(matchName(w))) { if (DEBUG) debug("not yet in " + d.getDeckName() + ": " + w + " (" + d.getPieceCount() + " cards)"); return; }
+    super.plan(d, wanted);
+  }
+
   void seats() throws Exception {
     onEdt(() -> {
       PlayerRoster r = gm.getComponentsOf(PlayerRoster.class).get(0);
       for (Side s : Side.values()) {
-        boolean has = false; for (PlayerRoster.PlayerInfo pi : r.getPlayers()) if (seat(s).equals(pi.getSide())) has = true;
+        boolean has = false;
+        for (PlayerRoster.PlayerInfo pi : r.getPlayers()) if (seat(s).equals(pi.getSide())) {
+          has = true;
+          // the seat the side wizard gave: Vassal may have taken the user id from the password typed there, so this
+          // side acts under the id the roster holds (else v4.3 sees an observer: its solo-mode checks at End Turn)
+          if (pi.playerId != null && !pi.playerId.equals(playerId.get(s))) { playerId.put(s, pi.playerId); if (me == s) { me = null; as(s); } }
+        }
         if (has) continue;
         as(s); r.add(playerId.get(s), playerName.get(s), seat(s));
         java.lang.reflect.Method f = PlayerRoster.class.getDeclaredMethod("fireSideChange", String.class, String.class); f.setAccessible(true); f.invoke(r, PlayerRoster.OBSERVER, seat(s));
