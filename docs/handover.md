@@ -896,3 +896,10 @@ Mark (29 Nov 2026): add CDG solo to CCA Epic. Source: CDG Solo System Pack 2 pla
 - UI: no staging of several cards in solo (`GamePanel.staging`); the prompt shows the Fate result; button "Roll the Fate Die for another card".
 - Tests: ScriptedRules `epicCdg` (32 checks); Soak of all 49 Epic scenarios with SOLO:CDG (4 games each).
 
+
+## Live play against a v4.3 player (Dec 2026)
+Mark, 21 Dec 2026: "kick it off for CCAUE / CCA v4.3 integration" (the CCA side of CCN's v4 bridge; core `ccue.legacy` from v0.110.0).
+- Join › **Legacy (v4.3)…** (`LegacyRooms`): the v4.3 rooms on the server (`V4RoomList`, module name "Commands & Colors Ancients"), Play in this room (the seat: Player 1 = top army, Player 2 = bottom), Host a v4.3 game (battles with a `<code>.vsav` set-up in v4.3's New Game menu, Epic left out). The v4.3 module comes from Vassal's module library, else asked for once (`ccaue/v4room` pref).
+- The hidden v4.3 player (`V4Room`, launched by core `V4Child` with the silent sound stand-ins `ccaue/vassal/hush/*.bin`, built from `vassal/hush`, a copy of core's) sits at the UE player's seat; `V4Bridge` does the UE player's steps in v4.3 (`V4Play` bridge mode) and reads the room's log as it grows (`V4Replay.live`), sending UE "preview", "state" and "act" lines.
+- Boardgame pace: each player moves their own pieces, rolls their own dice, takes their own hits, ends their own turn; nothing assumed for the v4.3 player; no Undo in v4.3 games. A UE stand against the v4.3 player's attack is not made in UE: it comes back from the room with the v4.3 dice. The v4.3 player's reaction to a UE attack: 8 s, then the attack goes on (the UE dice rolled in v4.3); no battle back after 15 s quiet (said in v4.3's chat). A unit holding under flags is said in the chat ("… holds, ignoring 1 flag"), which is how the reader knows.
+- Tests: `harness/ccaue/vassal/LiveReadCheck` (cut logs), `tools/v43-bridge-test.sh <v4.3 vmod> [UE vmod]` (private server; the real module through `BridgeUe`, or two hidden players).

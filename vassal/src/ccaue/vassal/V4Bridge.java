@@ -61,8 +61,9 @@ final class V4Bridge implements V4RoomLoop.Bridge {
       standAt = p.g.historySize(); queue.add(a.encode()); V4Rooms.say("done " + ueHist.size()); return;
     }
     try {
-      if (forThem) p.g.applyRecorded(a);   // an answer for the v4.3 player that lets something go by: nothing to do in v4.3
-      else { p.step = p.g.historySize(); p.mirror(a); p.waitQuiet(300); }
+      // (an answer for the v4.3 player that lets the UE player's attack go by: nothing of theirs is done in v4.3, but the
+      // attack's dice are this player's, rolled in v4.3 now, as a v4.3 attacker rolls once the target is not reacting)
+      p.step = p.g.historySize(); p.mirror(a); p.waitQuiet(300);
     } catch (RuntimeException e) { V4Rooms.say("bridge refused " + enc + ": " + e.getMessage()); e.printStackTrace(System.out); return; }
     StringBuilder drew = new StringBuilder();   // the cards it drew in UE's game: the reader steers the room's game to them
     for (Side s : new Side[] { ue.other(), ue }) {

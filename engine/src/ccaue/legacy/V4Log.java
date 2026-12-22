@@ -120,7 +120,13 @@ public final class V4Log {
 
   void event(int step, String c) {
     if (c.startsWith("LOG\t")) { List<String> sub = new ArrayList<>(); SavedGame.flatten(c.substring(4), sub); for (String x : sub) event(step, x); return; }   // a compound step's own steps are logged again inside it
-    if (c.startsWith("CHAT")) { String t = clean(c.substring(4)); if (!t.isEmpty()) events.add(new Ev(Kind.CHAT, step, null, t)); return; }
+    if (c.startsWith("CHAT")) {
+      String raw = c.substring(4);
+      // a player's own line ("<Mark> - hello"): its writer kept as "‹Mark› - hello" (the tags are stripped below)
+      java.util.regex.Matcher said = java.util.regex.Pattern.compile("^<([^<>]+)> - ").matcher(raw);
+      String t = said.find() ? "\u2039" + said.group(1) + "\u203a - " + clean(raw.substring(said.end())) : clean(raw);
+      if (!t.isEmpty()) events.add(new Ev(Kind.CHAT, step, null, t)); return;
+    }
     if (c.startsWith("M/")) {
       List<String> f = Seq.split(c, '/'); if (f.size() < 9) return;
       Ev v = new Ev(Kind.MOVE, step, f.get(1), null);

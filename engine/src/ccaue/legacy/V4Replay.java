@@ -104,7 +104,9 @@ public final class V4Replay {
   static final Pattern PLAYS = Pattern.compile("^(.+?) plays (.+?) from (Player \\d)'s Hand$");
   static final Pattern ROLLS = Pattern.compile("^\\[ (.+?) rolls \\d+ dic?e?: (.+?) \\]$");
   static final Pattern DAMAGES = Pattern.compile(" damages (.+?) \\S \\((?:\\d|Destroyed)");
-  static final Pattern SAYS = Pattern.compile("^<([^>]+)> - (.*)$");
+  /** "Mark (Player 1) joins CARTHAGINIAN side", "~Mark joined the game as Player 1.": who sits where, before any card. */
+  static final Pattern JOINS = Pattern.compile("^~?(.+?) (?:\\((Player [12])\\) joins .*|joined the game as (Player [12])\\.)$");
+  static final Pattern SAYS = Pattern.compile("^\u2039([^\u203a]+)\u203a - (.*)$");
   static final Pattern EVADES = Pattern.compile("^(.+?) evades (.+)$");
 
   /** A roll of the log: who rolled, the faces, and the units marked attacker and target when it was made. */
@@ -195,6 +197,7 @@ public final class V4Replay {
       if (e.kind != V4Log.Kind.CHAT) continue;
       Matcher m;
       if ((m = SAYS.matcher(e.text)).matches() && t != null) { t.chatAt.add(i); t.chatBy.add(m.group(1)); continue; }
+      if ((m = JOINS.matcher(e.text)).matches()) { Side js = sideOfPlayer(m.group(2) != null ? m.group(2) : m.group(3)); if (js != null) playerSide.putIfAbsent(m.group(1).trim(), js); }
       if ((m = TURN.matcher(e.text)).matches()) {
         if (t != null) { t.to = i; t.ended = true; if (t.number == 0) t.number = Math.max(1, Integer.parseInt(m.group(1)) - 1); }
         t = new Turn(); t.from = i; t.number = Integer.parseInt(m.group(1)); t.army = m.group(2); t.side = sideOfPlayer(m.group(3)); turns.add(t);

@@ -74,7 +74,7 @@ public class V4Play extends ccue.legacy.V4Driver {
   void followUp() throws Exception {
     @SuppressWarnings("unchecked") List<GamePiece> table = (List<GamePiece>) onEdt(() -> {
       List<GamePiece> l = new ArrayList<>();
-      for (GamePiece x : pieces(map(MAIN))) if (!(x instanceof Deck) && ccaue.legacy.V4Replay.card(name(x)) != null && !ownPlayed.contains(x.getId()) && keyNamed(x, "Discard") != null) l.add(x);
+      for (GamePiece x : pieces(map(MAIN))) if (!(x instanceof Deck) && !(x.getParent() instanceof Deck) && ccaue.legacy.V4Replay.card(name(x)) != null && !ownPlayed.contains(x.getId()) && keyNamed(x, "Discard") != null) l.add(x);
       return l;
     });
     if (!table.isEmpty()) { as(bridge); for (GamePiece x : table) key(x, "Discard"); waitQuiet(300); }
@@ -328,7 +328,7 @@ public class V4Play extends ccue.legacy.V4Driver {
     // 3. an attack: the attacker marked with its own "Attack", the target with "Target"
     if (act.type == Action.Type.ATTACK || act.type == Action.Type.BONUS_ATTACK) markers(actor, act);
     // 3b. the target's answer, before any die: its owner presses Evade on it, or plays First Strike from the hand
-    if (act.type == Action.Type.RESPOND) respond(act);
+    if (act.type == Action.Type.RESPOND) respond(act, asked);
     // 3c. flags ignored: a unit that holds does not move, so its player says so (the other player, and the reader, know)
     if (act.type == Action.Type.IGNORE_FLAGS && bridge != null && mine(actor) && act.intArg(0) > 0) {
       Piece u = asked != null && !asked.pieces.isEmpty() ? g.piece(asked.pieces.get(0)) : null; final String what = (u == null ? "the unit" : unitTitle(u)) + " holds, ignoring " + act.arg(0) + (act.intArg(0) == 1 ? " flag" : " flags");
@@ -388,9 +388,11 @@ public class V4Play extends ccue.legacy.V4Driver {
   }
 
   int lastAttacker = -1, lastTarget = -1;
-  void respond(Action act) throws Exception {
+  void respond(Action act) throws Exception { respond(act, null); }
+  void respond(Action act, Decision asked) throws Exception {
     String how = act.arg(0);
-    Piece t = lastTarget < 0 ? null : g.piece(lastTarget);
+    // the unit attacked: the one the decision asks about (the bridge: the attack was the other player's, marked by them)
+    Piece t = asked != null && asked.kind == Decision.Kind.RESPOND && asked.subject >= 0 ? g.piece(asked.subject) : lastTarget < 0 ? null : g.piece(lastTarget);
     if ("EVADE".equals(how)) {
       if (t == null || v4.get(t.id) == null) { problem("an evade with no v4.3 target"); return; }
       as(t.side); key(byId(v4.get(t.id)), "Evade");

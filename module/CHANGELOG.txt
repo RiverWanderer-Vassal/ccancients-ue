@@ -3147,3 +3147,15 @@ Next build - Solo Rules
   combat animation, and each unit is placed straight on its new hex; the results window stays (core v0.101.0).
 - Help › Report an issue… can report a wrong translation with the words shown and the suggested ones (core v0.109.0).
 - Under the hood: core v0.109.2 (from v0.99.1), the first step towards playing classic CCA v4.3 opponents live.
+
+0.1.314 (22 Dec 2026) - Play against a v4.3 player
+- Join › Legacy (v4.3)… plays against someone using the classic Commands & Colors Ancients v4.3 module, in a v4.3 room
+  on the Vassal server: Play in this room (a room a v4.3 player opened; choose your seat) or Host a v4.3 game (the battle
+  set up from v4.3's own New Game menu). The game is played on this board; UE's own v4.3 player, out of sight, sits at
+  your seat in the room and does your steps there, and the v4.3 player's steps come back to this board as they make them.
+- Boardgame pace: each player moves their own pieces, rolls their own dice, takes their own hits and ends their own turn;
+  nothing is assumed for the v4.3 player. When you attack, they have a moment to react (First Strike, evade) before your
+  dice are rolled; a battle back they do not roll goes by after a while, said in the room's chat. A unit that holds
+  under its flags is said in the chat too. No Undo in a v4.3 game: agree a change with your opponent in the chat.
+- The v4.3 module is found in Vassal's module library, or asked for once. The room's game is kept as a v4.3 log in the
+  logs folder ("v4.3 rooms") when you leave the room.
