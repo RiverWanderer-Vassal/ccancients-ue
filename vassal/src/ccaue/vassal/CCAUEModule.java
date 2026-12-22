@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.313";
+  public static final String VERSION = "0.1.314";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -73,6 +73,27 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String ROSTER_TOP = "Top", ROSTER_BOTTOM = "Bottom";
 
   private static CCAUEModule instance;
+
+  /** The live bridge (a game against a v4.3 player in a v4.3 room, through UE's hidden v4.3 player; LegacyRooms): where this
+   *  player's steps go instead of the server; null otherwise. */
+  static volatile java.util.function.Consumer<String> bridgeOut;
+  /** The live bridge: the battle is on the board but the hands are not dealt yet (nobody's move). */
+  static volatile boolean bridgeWaiting;
+  /** The live bridge: the game as read from the v4.3 room (the scenario's code, the whole history), and this player's side. */
+  static void bridgeState(String code, List<String> history, Side mine) {
+    CCAUEModule m = instance; if (m == null) return;
+    m.loadState(code, history);
+    if (m.game != null && mine != null && m.mySide() != mine) m.claimSide(toChoice(rosterName(mine)), false);
+  }
+  /** The live bridge: one step of the v4.3 player's (or one of this player's, with the v4.3 player's dice), as read from the room. */
+  static void bridgeAct(String enc) {
+    CCAUEModule m = instance; if (m == null || m.game == null) return;
+    ActionCmd c = new ActionCmd("", enc);
+    try { GameModule.getGameModule().getLogger().log(c); } catch (RuntimeException ignored) { }
+    m.receive(c);
+  }
+  /** The live bridge: the history size at which this player last let the v4.3 player's attack go by (sent once). */
+  int bridgeStandAt = -1;
   /** The scenario's code (the key saves and logs carry). */
   String scenarioName;
   /** The text of the scenario in play (#20): it travels with the game (CCAUET), so a game replays as it was set out and the
@@ -3066,6 +3087,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
 
   @Override public boolean canAct(Side s) {
     if (game == null || s == null || observer() || seatClash != null) return false;
+    if (bridgeOut != null && bridgeWaiting) return false;   // a v4.3 room, the hands not dealt yet: nobody's move
     ccue.table.TableHost th = liveTable();
     if (th != null && (!th.record().started || th.controls(th.myTag(), s.name()).isEmpty())) return false;   // the Table: nothing before Start, nothing of an army not played
     Side m = mySide();
@@ -3112,6 +3134,20 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (d != null && d.kind == Decision.Kind.EPIC_INITIATIVE && ccaue.engine.Epic.sim(game) && ccaue.engine.Seats.players(game) > 2 && a.arg(0) != null
         && (a.type == Action.Type.ROLL || a.type == Action.Type.DECLINE) && !seats(d.side).contains(a.arg(0)))
       throw new IllegalArgumentException(I18n.t("ui.module.notYourDecision"));   // EPIC_SIM: each Field General rolls his own die
+    // against a v4.3 player (the live bridge): made here, as v4.3 rolls at the player's own table, and passed on to the hidden
+    // v4.3 player, who does it in v4.3. Answering the v4.3 player's attack (standing, evading) is not made here: the attack's dice
+    // are theirs, rolled in v4.3, and the step comes back from the room with them (boardgame pace, Mark, 21 Dec 2026)
+    if (bridgeOut != null) {
+      if (bridgeWaiting) { panelFlash(I18n.t("ui.v4room.notYet")); return; }
+      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && a.arg(0) != null && a.arg(0).startsWith("FIRST_STRIKE")) {
+        panelFlash(I18n.t("ui.v4room.noFirstStrike")); return;   // the v4.3 attacker rolls at once: not yet (as CCN's v4 bridge)
+      }
+      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)) || "EVADE".equals(a.arg(0)))) {
+        if (bridgeStandAt != game.historySize()) { bridgeStandAt = game.historySize(); bridgeOut.accept(a.encode()); panelFlash(I18n.t("ui.v4room.theirDice")); }
+        return;
+      }
+      actLocal(a); return;
+    }
     // an action made while the one before is still being checked (two in a row, as a click that ends Orders and picks
     // the unit) waits its turn and is then checked in its turn: nothing is dropped (review of 0.1.128, 22 Nov 2026)
     if (checking || (!queued.isEmpty() && !queueDraining)) { queued.add(a); return; }
@@ -3211,8 +3247,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     madeHere.add(a.encode());
     timelineAction(true);
     if (a.type == Action.Type.NOTE && "SEAT".equals(a.arg(0))) recordSeats();   // a hot seat taken or left
-    GameModule.getGameModule().sendAndLog(new ActionCmd(d == null || d.side == null ? "" : d.side.name(), a.encode()));
-    recordPrint(); sendCheck();
+    if (bridgeOut != null) {   // the live bridge: to the hidden v4.3 player, who does it in v4.3; logged here only
+      try { GameModule.getGameModule().getLogger().log(new ActionCmd(d == null || d.side == null ? "" : d.side.name(), a.encode())); } catch (RuntimeException ignored) { }
+      bridgeOut.accept(a.encode());
+    } else {
+      GameModule.getGameModule().sendAndLog(new ActionCmd(d == null || d.side == null ? "" : d.side.name(), a.encode()));
+      recordPrint(); sendCheck();
+    }
     AutoLog.flushSoon();
     TestReports.acted(this);   // played here: its report is offered at its close or after a crash (Mark, 6 Dec 2026)
     if (panel != null) { if (SwingUtilities.isEventDispatchThread()) panel.refresh(); else SwingUtilities.invokeLater(panel::refresh); }
@@ -3252,6 +3293,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   String undoRefusal() {
     if (game == null) return "";
     if (replayingLog()) return game.historySize() > 1 ? null : "";   // a log being read: back through it freely, only on this screen
+    if (bridgeOut != null) return I18n.t("ui.v4room.noUndo");   // a v4.3 game: a step taken is done in v4.3 at once (take it back there, by agreement)
     String k = ccue.engine.Undo.refusal(false, replayingLog(), observer(), false, game.historySize(), game::stepRevealed, game::stepActor, undoSide(), game::stepCorrection);
     if (k != null) return k.isEmpty() ? k : I18n.t(k);
     String theirs = undoHint();

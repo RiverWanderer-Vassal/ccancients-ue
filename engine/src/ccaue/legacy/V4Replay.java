@@ -39,6 +39,13 @@ public final class V4Replay {
     /** Rolls the players made and then ignored within the same combat (no new attacker or target marked): their own
      *  correction, left out of the film without a slip (Mark, 30 Nov 2026). */
     public int rollsSetAside;
+    /** Live reading (the bridge): what the reading stopped at, the log's evidence or the UE player's answers having run out
+     *  ("ue ORDER", "v4 MOVE", "refused"; null when the log was read to its end), and how many of UE's queued steps it used. */
+    public String waiting; public int queueUsed;
+    /** Live reading: the turn the log ends in is still being played (its End Turn not yet in the log). */
+    public boolean open;
+    /** The log has dealt both opening hands in full (live: the deal may still be going on). */
+    public boolean dealt;
     public String summary() {
       return turns + " turns: " + ruleTurns + " played by the rules as logged, " + correctedTurns + " with " + corrections
           + " corrections; " + rollsUsed + " of " + rollsTotal + " dice rolls used" + (rollsSetAside > 0 ? " (" + rollsSetAside + " more set aside as the players' own corrections)" : "");
@@ -97,6 +104,9 @@ public final class V4Replay {
   static final Pattern PLAYS = Pattern.compile("^(.+?) plays (.+?) from (Player \\d)'s Hand$");
   static final Pattern ROLLS = Pattern.compile("^\\[ (.+?) rolls \\d+ dic?e?: (.+?) \\]$");
   static final Pattern DAMAGES = Pattern.compile(" damages (.+?) \\S \\((?:\\d|Destroyed)");
+  /** "Mark (Player 1) joins CARTHAGINIAN side", "~Mark joined the game as Player 1.": who sits where, before any card. */
+  static final Pattern JOINS = Pattern.compile("^~?(.+?) (?:\\((Player [12])\\) joins .*|joined the game as (Player [12])\\.)$");
+  static final Pattern SAYS = Pattern.compile("^\u2039([^\u203a]+)\u203a - (.*)$");
   static final Pattern EVADES = Pattern.compile("^(.+?) evades (.+)$");
 
   /** A roll of the log: who rolled, the faces, and the units marked attacker and target when it was made. */
@@ -120,6 +130,10 @@ public final class V4Replay {
     final List<Integer> evades = new ArrayList<>();
     final Set<String> ordered = new LinkedHashSet<>(), attackers = new LinkedHashSet<>();
     final List<Card> passivePlays = new ArrayList<>();
+    /** Its player's End Turn is in the log ("ends turn"), or another turn follows it. */
+    boolean ended;
+    /** The players' own chat lines in it: the event index and who wrote it (a unit that holds under flags is said so). */
+    final List<Integer> chatAt = new ArrayList<>(); final List<String> chatBy = new ArrayList<>();
   }
 
   final V4Log log;
@@ -182,8 +196,10 @@ public final class V4Replay {
       }
       if (e.kind != V4Log.Kind.CHAT) continue;
       Matcher m;
+      if ((m = SAYS.matcher(e.text)).matches() && t != null) { t.chatAt.add(i); t.chatBy.add(m.group(1)); continue; }
+      if ((m = JOINS.matcher(e.text)).matches()) { Side js = sideOfPlayer(m.group(2) != null ? m.group(2) : m.group(3)); if (js != null) playerSide.putIfAbsent(m.group(1).trim(), js); }
       if ((m = TURN.matcher(e.text)).matches()) {
-        if (t != null) { t.to = i; if (t.number == 0) t.number = Math.max(1, Integer.parseInt(m.group(1)) - 1); }
+        if (t != null) { t.to = i; t.ended = true; if (t.number == 0) t.number = Math.max(1, Integer.parseInt(m.group(1)) - 1); }
         t = new Turn(); t.from = i; t.number = Integer.parseInt(m.group(1)); t.army = m.group(2); t.side = sideOfPlayer(m.group(3)); turns.add(t);
         attacker = target = null; attFresh = tgtFresh = false; marked = null; continue;
       }
@@ -213,6 +229,7 @@ public final class V4Replay {
         t.rolls.add(r); continue;
       }
       if ((m = EVADES.matcher(e.text)).matches() && t != null) t.evades.add(i);
+      if (e.text.endsWith(" ends turn") && t != null) t.ended = true;
     }
     if (t != null) t.to = log.events.size();
     if (!log.epic) for (int k = 0; k < turns.size(); k++) {   // Ilerda 09-2026: Jim drew twice in turn 4 and not at all in turn 5
@@ -346,6 +363,22 @@ public final class V4Replay {
     return r.res;
   }
 
+  /** Live reading (the bridge, CCA UE vs v4.3): the room's log as it stands, the UE player holding ueSide. The UE player's
+   *  own steps (and "*"-marked answers they gave for the v4 player) are taken from the queue, in order, with their own
+   *  dice and draws; the v4 player's from the log, and only as far as the log shows them: the reading stops where its
+   *  evidence or the queue runs out (Result.waiting). */
+  public static Result live(V4Log log, String code, String scenarioText, Side ueSide, List<String> queue) {
+    V4Replay r = new V4Replay(log); r.live = true; r.ueSide = ueSide; if (queue != null) r.ueQueue.addAll(queue);
+    r.read();
+    r.res.scenario = Scenario.parse(scenarioText); r.res.scenarioCode = code;
+    r.play();
+    return r.res;
+  }
+  boolean live; Side ueSide; final Deque<String> ueQueue = new ArrayDeque<>();
+  /** Live: the reading stopped (see Result.waiting). */
+  boolean stopped;
+  void stop(String why) { if (!stopped) { stopped = true; res.waiting = why; } }
+
   void apply(Action a) { g.applyRecorded(a); res.history.add(a.encode()); }
   boolean tryApply(Action a) {
     try { apply(a); return true; }
@@ -370,12 +403,17 @@ public final class V4Replay {
     for (Side s : Side.values()) wantCards.addAll(s == Side.TOP ? dealTop : dealBottom);
     String by = Starter.byOption(res.scenario.first, 'O', res.seats.getOrDefault(res.scenario.first == Side.TOP ? "Top" : "Bottom", ""));
     apply(Game.startAction(Collections.singleton(by)));
+    res.dealt = dealTop.size() >= g.hand(Side.TOP).size() && dealBottom.size() >= g.hand(Side.BOTTOM).size() && !g.hand(Side.TOP).isEmpty();
     wantCards.clear();
     startCorrections();
     for (Turn t : turns) {
-      if (g.phase() == Game.Phase.OVER) break;
+      if (g.phase() == Game.Phase.OVER || stopped) break;
       cur = t; res.turns++; untookBack.clear(); movesDone = false;
+      res.open = live && t == turns.get(turns.size() - 1) && !t.ended;
       playTurn(t);
+    }
+    if (live && !stopped && g.phase() != Game.Phase.OVER) {   // the log read to its end: the UE player's steps still queued go on from there
+      while (!stopped && !ueQueue.isEmpty()) { Decision d = g.decision(); if (d == null || !fromQueue(d)) break; }
     }
     res.winner = g.winner(); res.topBanners = g.banners(Side.TOP); res.bottomBanners = g.banners(Side.BOTTOM);
     for (Turn t : turns) { res.rollsTotal += t.rolls.size(); for (Roll r : t.rolls) if (r.used) res.rollsUsed++; }
@@ -398,7 +436,11 @@ public final class V4Replay {
     wantCards.clear(); wantCards.addAll(t.allDraws);
     if (Boolean.getBoolean("v4.why")) note("hand " + g.hand(t.side) + " draws " + t.draws);
     boolean byRules = true;
-    if (t.card == null) { note("no card played in the log"); byRules = false; }
+    if (live && ueSide != null && t.side == ueSide) {   // the UE player's own turn: as UE played it, the card first
+      if (!fromQueue(d)) return;
+    }
+    else if (t.card == null && res.open) { stop("v4 PLAY_CARD"); return; }
+    else if (t.card == null) { note("no card played in the log"); byRules = false; }
     else {
       if (!g.hand(t.side).contains(t.card)) swapIn(t.side, t.card);
       // the other side's First Strike, from a hand the log never showed (a log begun later in the battle: Raphia DS log,
@@ -412,9 +454,12 @@ public final class V4Replay {
       if (!played) byRules = false;
     }
     if (byRules) byRules = drive(t);
+    if (stopped) return;   // live: the turn still being played (or waiting on the UE player): no turn end, no corrections
     if (!byRules || g.active() == t.side && g.phase() != Game.Phase.OVER) finishTurn(t);
     wantCards.clear(); dice.clear();
-    sync(t.to);
+    // live: the UE player's own turn is as UE played it (the v4 player takes their own hits in v4 as it goes on: the log
+    // can be behind), so only the v4 player's turns are put right by the log
+    if (!(live && ueSide != null && t.side == ueSide)) sync(t.to);
     if (res.corrections == corrBefore && byRules) res.ruleTurns++; else res.correctedTurns++;
     int[] lost = new int[2];
     for (Map.Entry<String, int[]> e : startPos.entrySet()) { Integer id = ue.get(e.getKey()); if (id == null || e.getValue()[1] == 0) continue; int[] a = at(e.getKey(), t.to); if (a[0] == 0 || a[2] == 0 && !g.piece(id).isLeader()) lost[g.piece(id).side == Side.TOP ? 0 : 1]++; }
@@ -467,8 +512,14 @@ public final class V4Replay {
     Set<String> refused = new HashSet<>();
     while (g.phase() != Game.Phase.OVER && g.active() == t.side && guard++ < 400) {
       Decision d = g.decision(); if (d == null) break;
+      if (live && ueSide != null) {
+        String head = ueQueue.peekFirst();
+        if (d.side == ueSide) { if (!fromQueue(d)) return ok; continue; }
+        if (head != null && head.startsWith("*") && fitsThem(head)) { fromQueue(d); continue; }   // the UE player answered for the v4 player
+      }
       Action a = choose(t, d, refused);
       if (a == null) a = passive(d);
+      if (res.open && !evidence(t, d, a)) { stop("v4 " + d.kind); dice.clear(); streamRolls = null; return ok; }
       if (streamRolls == null) dice.clear();
       if (a == null) { a = new ccaue.engine.RandomPlayer(new Random(guard)).choose(g); ok = false; }
       if (a == null) return false;
@@ -488,6 +539,101 @@ public final class V4Replay {
     // review, 30 Nov 2026: dropped rolls of either side were only counted in "x of y dice rolls used")
     for (Roll r : t.rolls) if (!r.used && !r.stray) { ok = false; note("roll not used: " + (r.who == null ? "" : r.who + " ") + r.faces + (r.leaderCheck ? " (leader check)" : "")); }
     return ok;
+  }
+
+  /** Live: the UE player's next queued step, for this decision ("*": an answer for the v4 player). False (and the reading
+   *  stopped) when none is queued or the game refuses it. Its dice are its own: the log's rolls of that side it made are
+   *  counted as used. */
+  boolean fromQueue(Decision d) {
+    String head = ueQueue.peekFirst();
+    if (head == null) { stop("ue " + d.kind); return false; }
+    if (head.startsWith("*") && d.side == ueSide) { stop("ue " + d.kind); return false; }
+    if (!head.startsWith("*") && d.side != ueSide) { stop("v4 " + d.kind); return false; }
+    Action q;
+    String enc = head.startsWith("*") ? head.substring(1) : head;
+    // "...#CARD,CARD": the cards the step drew in the UE player's game (the room's deck is not theirs: steered to them)
+    Deque<Card> drew = new ArrayDeque<>();
+    if (enc.indexOf('#') >= 0) { for (String c : enc.substring(enc.indexOf('#') + 1).split(",")) if (!c.isEmpty()) try { drew.add(Card.valueOf(c)); } catch (IllegalArgumentException e) { } enc = enc.substring(0, enc.indexOf('#')); }
+    try { q = Action.decode(enc); }
+    catch (RuntimeException e) { note("bridge: unreadable UE step " + head); stop("refused"); return false; }
+    int rollsBefore = g.rolls.size();
+    // the UE player lets the v4 player's attack go by (stands): the attack is the v4 player's, rolled in v4, so its dice are
+    // the log's attack roll, once the log has it (CCN's rule 4, 21 Dec 2026)
+    boolean theirRoll = d.kind == Decision.Kind.RESPOND && g.active() != ueSide && !head.startsWith("*")
+        && q.type == Action.Type.RESPOND && ("STAND".equals(q.arg(0)) || "NONE".equals(q.arg(0)) || "EVADE".equals(q.arg(0)));
+    if (theirRoll) {
+      if (lastAttack == null || lastAttack.used) { stop("v4 ROLL"); return false; }
+      attackDice(cur);
+      try { apply(q); } catch (RuntimeException e) { note("bridge: UE step " + q.encode() + " refused: " + e.getMessage()); settle(cur, false); stop("refused"); return false; }
+      settle(cur, true);
+      ueQueue.pollFirst(); res.queueUsed++;
+      return true;
+    }
+    // its own dice (its seed) and the cards it drew, not the log's
+    java.util.function.Supplier<Face> sd = g.steerDie; java.util.function.Supplier<Card> sc = g.steerCard; java.util.function.BooleanSupplier sn = g.steerNone;
+    g.steerDie = () -> null; g.steerCard = drew::pollFirst; g.steerNone = () -> false;
+    try { apply(q); }
+    catch (RuntimeException e) { note("bridge: UE step " + q.encode() + " refused: " + e.getMessage()); stop("refused"); return false; }
+    finally { g.steerDie = sd; g.steerCard = sc; g.steerNone = sn; }
+    ueQueue.pollFirst(); res.queueUsed++;
+    Side by = head.startsWith("*") ? (ueSide == Side.TOP ? Side.BOTTOM : Side.TOP) : ueSide;
+    int made = g.rolls.size() - rollsBefore;
+    if (cur != null) for (Roll r : cur.rolls) { if (made <= 0) break; if (!r.used && r.side == by) { r.used = true; made--; } }
+    return true;
+  }
+  /** Whether a queued "*" answer is one the game can take now. */
+  boolean fitsThem(String head) {
+    Game c = g.copy(); if (c == null) return false;
+    try { c.applyRecorded(Action.decode(head.substring(1))); return true; } catch (RuntimeException e) { return false; }
+  }
+  /** Live, the turn the log ends in: whether the log shows this step of the v4 player's already (a step that only lets
+   *  something go by is taken once the log has gone past it). */
+  boolean evidence(Turn t, Decision d, Action a) {
+    if (t.ended) return true;
+    boolean ownRoll = false, laterRoll = false;
+    for (Roll r : t.rolls) { if (r.side == d.side && !r.leaderCheck) ownRoll = true; if (!r.used && r.side == d.side && !r.leaderCheck) laterRoll = true; }
+    switch (a.type) {
+      // (the orders are read once the moves begin: which units a card ordered is only clear from what moved)
+      case ORDER: case UNORDER: case ORDERS_DONE: return ownRoll || !t.attackers.isEmpty() || ownMoved(t, d.side);
+      case MOVES_DONE: return ownRoll || !t.attackers.isEmpty();
+      case COMBAT_DONE: return false;
+      case DECLINE: return laterRoll;
+      case RESPOND: return a.arg(0) != null && !"STAND".equals(a.arg(0)) && !"NONE".equals(a.arg(0)) && !a.arg(0).startsWith("NO_");
+      // (a unit that holds under its flags does not move: its player says so in the chat)
+      case IGNORE_FLAGS: case RETREAT: return movedSince(t, d.side) || saidSince(t, d.side);
+      case ROLL: { for (Roll r : t.rolls) if (!r.used && r.leaderCheck) return true; return false; }
+      default: return true;
+    }
+  }
+  /** Anything in the log after the last roll used: a later roll, or a piece of that side moved (a retreat, flags taken). */
+  boolean movedSince(Turn t, Side s) {
+    int last = t.from;
+    for (Roll r : t.rolls) if (r.used) last = Math.max(last, r.at);
+    for (Roll r : t.rolls) if (r.at > last) return true;
+    for (Piece p : g.pieces()) {
+      if (p.side != s || p.hex == null) continue; String v = v4.get(p.id); if (v == null) continue;
+      Hex a = logHex(p, last + 1), b = logHex(p, t.to);
+      if (a != null && b != null && !a.equals(b) || a != null && b == null) return true;
+      // (a retreat that cannot be made costs blocks instead: the unit's strength changed since, or it is gone)
+      List<int[]> mv = moves.get(v); if (mv != null) for (int[] x : mv) if (x[0] > last && x[0] <= t.to) return true;
+    }
+    return false;
+  }
+  /** That side's player wrote in the chat since the last roll used. */
+  boolean saidSince(Turn t, Side s) {
+    int last = t.from;
+    for (Roll r : t.rolls) if (r.used) last = Math.max(last, r.at);
+    for (int k = 0; k < t.chatAt.size(); k++) if (t.chatAt.get(k) > last && playerSide.get(t.chatBy.get(k)) == s) return true;
+    return false;
+  }
+  /** A piece of that side moved in the turn so far (by the log). */
+  boolean ownMoved(Turn t, Side s) {
+    for (Piece p : g.pieces()) {
+      if (p.side != s || p.hex == null) continue; String v = v4.get(p.id); if (v == null) continue;
+      Hex from = logHex(p, t.from), now = logHex(p, t.to);
+      if (from != null && now != null && !from.equals(now)) return true;
+    }
+    return false;
   }
 
   /** Whether event i belongs to a step that is an Undo (Vassal logs "UNDO: ..." in it). */
