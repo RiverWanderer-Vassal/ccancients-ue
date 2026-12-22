@@ -28,12 +28,12 @@ final class CcaQuickSetup implements QuickSetupGame {
     Profile p = stored.get().copy();   // Experience and the sharing answers have no setting of their own beyond these
     String dc = ViewOptions.doubleClick();
     p.automation = "NONE".equals(dc) ? Profile.Automation.HANDS_ON
-        : "ALWAYS".equals(dc) ? (on(Opt.AUTO_END_PHASE) ? Profile.Automation.FULL : Profile.Automation.ASSISTED)
+        : "ALWAYS".equals(dc) ? Profile.Automation.FULL   // core v0.101.0: Assisted is gone, double-click always reads as Full auto
         : Profile.Automation.STANDARD;
     p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
     // the battle close-up plays no part: switched on by hand only (Mark, 16 Dec 2026)
     p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
-        : on(Opt.ANIMATION) ? Profile.Show.BRISK : Profile.Show.NONE;
+        : Profile.Show.BRISK;   // core v0.101.0: None is gone, Brisk is the light one
     p.sound = !on(Opt.SOUND) ? Profile.Sound.OFF : on(Opt.SOUND_KEY_ONLY) ? Profile.Sound.KEY_MOMENTS : Profile.Sound.ON;
     p.units = on(Opt.FIGURES) ? Profile.Units.FIGURES : on(Opt.V4_COUNTERS) ? Profile.Units.LABELS : Profile.Units.BLOCKS;
     String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);
@@ -57,7 +57,7 @@ final class CcaQuickSetup implements QuickSetupGame {
     if (table) p.automation = Profile.Automation.HANDS_ON;
     if (table) ccue.ui.ChatPlace.suggest(ccue.ui.ChatPlace.Place.RIGHT);   // played through the chat: a column beside the battlefield, unless the player chose a place (core v0.46.0)
     // Automation (CCA has no auto discard or Tactician cards)
-    boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.ASSISTED || p.automation == Profile.Automation.FULL;
+    boolean hands = p.automation == Profile.Automation.HANDS_ON, assisted = p.automation == Profile.Automation.FULL;
     // (flags whose retreat would cost blocks are ignored by the rules at every level: Mark, 24 Nov 2026)
     // every level asks before a step wastes orders (core standards "Play levels are core": Assisted is "as Standard")
     ViewOptions.set(Opt.ASK_BEFORE_WASTE, true);
@@ -77,11 +77,12 @@ final class CcaQuickSetup implements QuickSetupGame {
     // Show (the close-up's own parts, vignette, duel and pair, stay as they are: they pick the kind, not how much)
     Profile.Show s = p.show;
     // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")
-    boolean shown = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD, none = s == Profile.Show.NONE;
+    // Brisk is light (core v0.101.0): dice in the tray, no combat animation, no march along the route; the results window stays
+    boolean shown = s == Profile.Show.CINEMATIC || s == Profile.Show.STANDARD;
     ViewOptions.set(Opt.DICE_ON_BOARD, shown);
     ViewOptions.set(Opt.RING_DICE, s == Profile.Show.CINEMATIC);
-    ViewOptions.set(Opt.ANIMATION, !none);
-    ViewOptions.set(Opt.COMBAT_WINDOW, !none);
+    ViewOptions.set(Opt.ANIMATION, shown);
+    ViewOptions.set(Opt.COMBAT_WINDOW, true);
     ViewOptions.set(Opt.MOVE_ANIM, shown);
     // Sound: On, Key moments (the dice, the hits, the losses) or Off
     ViewOptions.set(Opt.SOUND, p.sound != Profile.Sound.OFF);
