@@ -2004,7 +2004,8 @@ public final class Game {
     if (steering && current != null && current.rollCursor >= current.rolls.size()) {
       if (none && steerNone != null && steerNone.getAsBoolean()) { current.rolls.add(n); current.rollCursor++; return n; }
       int w = wish == null ? -1 : wish.getAsInt();
-      int v = w >= 0 && w < n ? w : rng.nextInt(n);
+      // (no wish: the action's own seed if it carries one, a UE player's step in a live v4.3 reading, ccaue.legacy.V4Replay.live)
+      int v = w >= 0 && w < n ? w : current.seed != null ? current.next(n) : rng.nextInt(n);
       current.rolls.add(v); current.rollCursor++;
       return v;
     }
