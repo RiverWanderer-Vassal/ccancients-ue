@@ -614,6 +614,8 @@ public final class V4Replay {
       if (p.side != s || p.hex == null) continue; String v = v4.get(p.id); if (v == null) continue;
       Hex a = logHex(p, last + 1), b = logHex(p, t.to);
       if (a != null && b != null && !a.equals(b) || a != null && b == null) return true;
+      // (a retreat that cannot be made costs blocks instead: the unit's strength changed since, or it is gone)
+      List<int[]> mv = moves.get(v); if (mv != null) for (int[] x : mv) if (x[0] > last && x[0] <= t.to) return true;
     }
     return false;
   }
