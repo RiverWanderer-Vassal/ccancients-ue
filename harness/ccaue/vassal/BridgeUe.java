@@ -58,8 +58,11 @@ public final class BridgeUe {
         Game c = g.copy(); if (c == null) return;
         ccaue.engine.Action x = new RandomPlayer(rnd).choose(c);
         if (x == null) return;
-        if (x.type == ccaue.engine.Action.Type.RESPOND && String.valueOf(x.arg(0)).startsWith("FIRST_STRIKE") && g.active() != d.side) x = new ccaue.engine.Action(ccaue.engine.Action.Type.RESPOND, d.options.contains("STAND") ? "STAND" : d.options.get(0));   // (not offered against a v4.3 attacker yet)
+        if (Boolean.getBoolean("bridge.fs") && d.kind == Decision.Kind.RESPOND && g.active() != d.side && d.options.contains("FIRST_STRIKE")) x = new ccaue.engine.Action(ccaue.engine.Action.Type.RESPOND, "FIRST_STRIKE");   // (-Dbridge.fs=true: whenever it can)
+        if (x.type == ccaue.engine.Action.Type.RESPOND && String.valueOf(x.arg(0)).startsWith("FIRST_STRIKE") && g.active() != d.side) { fsPlayed++; log.println("plays First Strike against the v4.3 attack"); }
         try { m.act(x); r[0] = 1; } catch (RuntimeException e) { r[0] = -1; log.println("refused " + x.encode() + ": " + e.getMessage()); }
+        // now and then the step taken back at once (-Dbridge.undo=chance), as the Back button does, when it may be
+        if (r[0] == 1 && rnd.nextDouble() < UNDO && m.canUndo()) { int n = m.game.historySize(); m.requestUndo(); undos++; log.println("pressed Back at " + n); }
       });
       if (r[0] == 1) made++; else if (r[0] < 0) refused++;
       String now = m.game == null ? "" : m.game.historySize() + " " + m.game.decision();
@@ -69,6 +72,7 @@ public final class BridgeUe {
       }
       String rf = m.receiveFailed; if (rf != null && !rf.equals(lastFail)) { lastFail = rf; log.println("RECEIVE FAILED: " + rf); }
     }
+    log.println("BRIDGEUE First Strikes " + fsPlayed + ", Backs " + undos);
     log.println("BRIDGEUE made " + made + " steps, " + came + " v4.3 steps came back, " + refused + " refused, history " + (m.game == null ? 0 : m.game.historySize()));
     try (PrintWriter w = new PrintWriter(a[4].replaceAll("\\W", "_") + "-ue-history.txt", "UTF-8")) { if (m.game != null) for (String h : m.game.encodedHistory()) w.println(h); }
     SwingUtilities.invokeAndWait(() -> run[0].stop());
@@ -76,6 +80,9 @@ public final class BridgeUe {
     System.out.flush();
     Runtime.getRuntime().halt(0);
   }
+
+  static final double UNDO = Double.parseDouble(System.getProperty("bridge.undo", "0.1"));
+  static int fsPlayed, undos;
 
   /** Closes Vassal's and the module's dialogs as they come (not the room window). */
   static void killDialogs() {

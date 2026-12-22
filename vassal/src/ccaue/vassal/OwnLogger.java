@@ -19,12 +19,39 @@ import ccue.legacy.V4Live;
 final class OwnLogger extends BasicLogger {
   final V4Live live;
   OwnLogger(V4Live live) { this.live = live; }
+  /** The one installed (the hidden player's). */
+  static volatile OwnLogger current;
+  /** This player's own commands, in order: a step of the UE player's is taken back by undoing its own (the Back button). */
+  final java.util.List<Command> mine = new java.util.ArrayList<>();
+  boolean undoing;
 
   @Override public void log(Command c) {
     boolean forwarded = false;
     for (StackTraceElement e : new Throwable().getStackTrace()) if (e.getClassName().startsWith("VASSAL.chat.CommandDecoder")) { forwarded = true; break; }
-    if (!forwarded) live.own(c);
+    if (!forwarded) { live.own(c); if (!undoing) synchronized (mine) { mine.add(c); } }
     super.log(c);
+  }
+  int mark() { synchronized (mine) { return mine.size(); } }
+  /** Takes back this player's own commands from mark on, last first, as Vassal's Undo does (on the EDT): each undo is
+   *  done here, sent to the room and kept in the room's log. Never another player's: Vassal's own Undo takes back the
+   *  last command logged, which may be the other player's. Returns how many were taken back. */
+  int undoTo(int mark) {
+    java.util.List<Command> back;
+    synchronized (mine) { back = new java.util.ArrayList<>(mine.subList(Math.min(mark, mine.size()), mine.size())); mine.subList(Math.min(mark, mine.size()), mine.size()).clear(); }
+    int n = 0;
+    undoing = true;
+    try {
+      for (int i = back.size() - 1; i >= 0; i--) {
+        Command u = back.get(i).getUndoCommand();
+        if (u == null || u.isNull()) continue;
+        Command c = new UndoCommand(true).append(u).append(new UndoCommand(false));
+        c.execute();
+        GameModule.getGameModule().getServer().sendToOthers(c);
+        log(c);
+        n++;
+      }
+    } finally { undoing = false; }
+    return n;
   }
 
   static void install(GameModule gm, V4Live live) throws Exception {
@@ -36,5 +63,6 @@ final class OwnLogger extends BasicLogger {
         f.setAccessible(true); f.set(mine, f.get(was));
       }
     Field lf = GameModule.class.getDeclaredField("logger"); lf.setAccessible(true); lf.set(gm, mine);
+    current = mine;
   }
 }

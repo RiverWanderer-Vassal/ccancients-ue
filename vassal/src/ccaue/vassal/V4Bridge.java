@@ -53,15 +53,18 @@ final class V4Bridge implements V4RoomLoop.Bridge {
     if (!line.startsWith("ACT ")) return;
     String enc = line.substring(4).trim();
     if (!started) { V4Rooms.say("bridge refused (not started) " + enc); return; }
+    if (enc.startsWith("UNDO ")) { undo(Integer.parseInt(enc.substring(5).trim())); return; }
     boolean forThem = enc.startsWith("*");
     Action a = Action.decode(forThem ? enc.substring(1) : enc);
     Map<Side, List<Card>> before = new EnumMap<>(Side.class); for (Side s : Side.values()) before.put(s, new ArrayList<>(p.g.hand(s)));
+    if (!forThem && firstStrikeAgainst(p.g, a)) { firstStrike(a); return; }
     if (!forThem && standsAgainst(p.g, a)) {   // the v4.3 player's attack let go by: its dice are theirs, read from the room
       if (standAt == p.g.historySize()) return;
       standAt = p.g.historySize();
       if ("EVADE".equals(a.arg(0))) p.respond(a, p.g.decision());   // the UE player's unit evades: pressed on it in v4.3
       queue.add(a.encode()); V4Rooms.say("done " + ueHist.size()); return;
     }
+    OwnLogger ol = OwnLogger.current; int mark = ol == null ? -1 : ol.mark();
     try {
       // (an answer for the v4.3 player that lets the UE player's attack go by: nothing of theirs is done in v4.3, but the
       // attack's dice are this player's, rolled in v4.3 now, as a v4.3 attacker rolls once the target is not reacting)
@@ -81,6 +84,63 @@ final class V4Bridge implements V4RoomLoop.Bridge {
     }
     queue.add((forThem ? "*" : "") + a.encode() + drew);
     ueHist.add(a.encode());
+    if (!forThem && mark >= 0) marks.put(ueHist.size(), mark);
+    V4Rooms.say("done " + ueHist.size());
+  }
+
+  /** Where the hidden player's own v4.3 commands stood before each of the UE player's steps (by the step's number). */
+  final Map<Integer, Integer> marks = new HashMap<>();
+  /** The UE player's Back (their own last step, one that rolled no dice and drew no card: UE's own rule decides): what
+   *  the step did in v4.3 is taken back with v4.3's own undo, the step leaves the reader's queue, and the v4.3 player is
+   *  told in the chat. Too late once the v4.3 player has moved since: UE is given the room's game again. n: the game's
+   *  number of steps after the Back. */
+  void undo(int n) throws Exception {
+    String last = ueHist.size() == n + 1 ? ueHist.get(n) : null;
+    Integer mark = marks.get(n + 1);
+    String queued = queue.isEmpty() ? null : queue.get(queue.size() - 1);
+    if (queued != null && queued.indexOf('#') >= 0) queued = queued.substring(0, queued.indexOf('#'));
+    OwnLogger ol = OwnLogger.current;
+    if (last == null || mark == null || ol == null || queued == null || queued.startsWith("*") || !core(queued).equals(core(last))) {
+      V4Rooms.say("note bridge: too late to take that step back: the v4.3 game has gone on since");
+      state(ueHist, "state");
+      return;
+    }
+    queue.remove(queue.size() - 1); ueHist.remove(n); marks.remove(n + 1);
+    p.as(ue);
+    int undone = (Integer) p.onEdt(() -> ol.undoTo(mark));
+    p.onEdt(() -> { p.chat("* takes back their last step"); return null; });
+    p.waitQuiet(300);
+    Game g = game(ueHist); if (g != null) p.adopt(g);
+    saidWaiting = null;
+    V4Rooms.say("note bridge: the UE player's last step taken back in v4.3 (" + undone + " v4.3 commands undone)");
+  }
+
+  /** The UE player plays First Strike against the v4.3 player's attack. Their unit strikes first: the card is played
+   *  from their hand in v4.3 and its dice rolled there now. A v4.3 attacker often rolls at once, before the defender can
+   *  say First Strike: the attack's dice are then kept, and count only if the attacker is still there afterwards, in
+   *  the same hex (the rules' order of play; the dice stand, as ever: Mark, 6 Dec 2026). The reader takes the First Strike's
+   *  roll first and the attack's after it, whichever the log has first. */
+  boolean firstStrikeAgainst(Game g, Action a) {
+    Decision d = g.decision();
+    return d != null && d.kind == Decision.Kind.RESPOND && d.side == ue && g.active() != ue
+        && a.type == Action.Type.RESPOND && "FIRST_STRIKE".equals(a.arg(0));
+  }
+  void firstStrike(Action a) throws Exception {
+    if (standAt == p.g.historySize()) return;
+    standAt = p.g.historySize();
+    Decision d = p.g.decision();
+    Game c = p.g.copy(); if (c == null) { V4Rooms.say("bridge refused " + a.encode() + ": no copy"); return; }
+    int before = c.rolls.size();
+    try { c.apply(a); } catch (RuntimeException e) { V4Rooms.say("bridge refused " + a.encode() + ": " + e.getMessage()); standAt = -1; return; }
+    Game.Roll fr = null; for (int i = before; i < c.rolls.size(); i++) if (c.rolls.get(i).side == ue) { fr = c.rolls.get(i); break; }
+    p.respond(a, d);   // the card, played from the UE player's hand in v4.3
+    Piece t = d.subject >= 0 ? p.g.piece(d.subject) : null;
+    final String what = "First Strike: " + (t == null ? "the unit attacked" : p.unitTitle(t)) + " strikes first. An attack already rolled counts only if the attacker is still there afterwards.";
+    p.as(ue); p.onEdt(() -> { p.chat(what); return null; });
+    if (fr != null) p.roll(fr);
+    p.waitQuiet(300);
+    fsDrawAt = System.currentTimeMillis();   // the replacement card: drawn once the v4.3 player has discarded the First Strike
+    queue.add(a.encode());
     V4Rooms.say("done " + ueHist.size());
   }
 
@@ -151,16 +211,28 @@ final class V4Bridge implements V4RoomLoop.Bridge {
     Game c = p.g.copy(); if (c == null) return;
     Action x = new RandomPlayer(auto).choose(c);
     if (x == null) return;
-    if (x.type == Action.Type.RESPOND && x.arg(0) != null && x.arg(0).startsWith("FIRST_STRIKE") && c.active() != ue)   // (not yet against a v4.3 attacker)
-      x = new Action(Action.Type.RESPOND, d.options.contains("STAND") ? "STAND" : d.options.contains("NONE") ? "NONE" : d.options.get(0));
+    // tests (-Dv4room.autoFs=true): First Strike whenever the hand has it against the v4.3 player's attack
+    if (Boolean.getBoolean("v4room.autoFs") && d.kind == Decision.Kind.RESPOND && c.active() != ue && d.options.contains("FIRST_STRIKE")) x = new Action(Action.Type.RESPOND, "FIRST_STRIKE");
     try { c.apply(x); } catch (RuntimeException e) { return; }
     List<String> h = c.encodedHistory();
     autoSteps++;
     input("ACT " + h.get(h.size() - 1));
+    // tests (-Dv4room.autoUndo=chance): the step taken back again at once now and then, when UE's rule allows it
+    int n = c.historySize();
+    if (auto.nextDouble() < UNDO_CHANCE && ueHist.size() == n && !c.stepRevealed(n - 1) && c.stepActor(n - 1) == ue && marks.containsKey(n)) {
+      undo(n - 1); autoUndos++;
+    }
   }
+  static final double UNDO_CHANCE = Double.parseDouble(System.getProperty("v4room.autoUndo", "0"));
+  int autoUndos;
 
+  /** When the UE player's First Strike was played; its replacement not drawn yet (0: none due). */
+  long fsDrawAt;
   @Override public void idle() throws Exception {
     if (resync && started) { tick(); return; }   // a step the room did not take was dropped: read again now
+    // the First Strike's replacement, drawn from the UE player's own hand once the v4.3 player has discarded the card (as
+    // v4.3 players do; v4.3 keeps the v4.3 player's End Turn locked until it is drawn), or after half a minute anyway
+    if (fsDrawAt > 0 && (!(Boolean) p.onEdt(() -> p.firstStrikeOnTable()) || System.currentTimeMillis() - fsDrawAt > 30_000)) { fsDrawAt = 0; p.drawReplacement(ue); }
     autoStep();
     if (!started) return;
     Game g = p.g; Decision d = g.decision();
