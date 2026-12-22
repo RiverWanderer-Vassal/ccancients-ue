@@ -57,6 +57,52 @@ public class V4Play extends ccue.legacy.V4Driver {
   final Map<Integer, Hex> shownHex = new HashMap<>();
   final Map<Integer, Integer> shownBlocks = new HashMap<>();
   final Set<Integer> shownGone = new HashSet<>(), shownOrdered = new HashSet<>();
+  /** The live bridge (a UE player against a v4.3 player in a room): the UE player's side. Only that side's pieces, cards,
+   *  dice and End Turn are handled here, at boardgame pace (Mark, 21 Dec 2026): the v4.3 player moves their own pieces,
+   *  takes their own hits, rolls their own dice and discards the card the UE player played. Null: both sides (tests). */
+  Side bridge;
+  boolean mine(Side s) { return bridge == null || s == bridge; }
+  // the room player's (V4Room, V4Bridge) way in to the driver's own helpers
+  VASSAL.build.GameModule module() { return gm; }
+  void secret(String pw) { secret = pw; }
+  void seatWanted(Side s) { wizardSide = seat(s); }
+  /** The bridge: what a v4.3 player does for the other's play, done for the v4.3 player's: their played card discarded
+   *  (First Strike too), and this side's own hits from their dice taken. */
+  final Set<String> ownPlayed = new HashSet<>();
+  void followUp() throws Exception {
+    @SuppressWarnings("unchecked") List<GamePiece> table = (List<GamePiece>) onEdt(() -> {
+      List<GamePiece> l = new ArrayList<>();
+      for (GamePiece x : pieces(map(MAIN))) if (!(x instanceof Deck) && ccaue.legacy.V4Replay.card(name(x)) != null && !ownPlayed.contains(x.getId()) && keyNamed(x, "Discard") != null) l.add(x);
+      return l;
+    });
+    if (!table.isEmpty()) { as(bridge); for (GamePiece x : table) key(x, "Discard"); waitQuiet(300); }
+    syncBoard(bridge);
+  }
+  String secret() { return secret; }
+  void start() throws Exception { startVassal(); }
+  int boardCount() { return pieces(map(MAIN)).size(); }
+  /** The first player's "Deal hands & start game" (unsteered: the room's game deals). */
+  void dealHands(Side s) throws Exception { as(s); showHand(s); pressTip(map(handMapName(s)), "Deal hands"); waitQuiet(1500); }
+  /** A line in the room's chat, as this player (on the EDT). */
+  void chat(String text) {
+    VASSAL.build.module.Chatter ch = gm.getChatter();
+    send(new VASSAL.build.module.Chatter.DisplayText(ch, "<" + playerName.getOrDefault(bridge, "UE") + "> - " + text));
+  }
+  /** The bridge: the game as read from the room's log, taken on as this player's (the board as v4.3 now shows it). */
+  void adopt(Game ng) throws Exception {
+    g = ng; rollSeen = g.rolls.size();
+    onEdt(() -> {
+      for (Piece q : g.pieces()) {
+        String id = v4.get(q.id); if (id == null) continue;
+        GamePiece v = byId(id); Hex h = v == null ? null : hexAt(v.getPosition());
+        if (h == null) { shownHex.remove(q.id); if (!q.isLeader()) shownGone.add(q.id); continue; }
+        shownHex.put(q.id, h); shownGone.remove(q.id);
+        Object f = v.getProperty("Figures"); if (!q.isLeader() && f != null) try { shownBlocks.put(q.id, Integer.parseInt(String.valueOf(f))); } catch (NumberFormatException e) { }
+        if (q.ordered) shownOrdered.add(q.id); else shownOrdered.remove(q.id);
+      }
+      return null;
+    });
+  }
 
   V4Play(Path v4mod, Path out, PrintStream say) { super(v4mod, say); this.out = out; }
   @Override protected String playerName() { return playerName.getOrDefault(g == null ? Side.TOP : g.active(), "Player"); }
@@ -116,7 +162,7 @@ public class V4Play extends ccue.legacy.V4Driver {
     PredefinedSetup ps = null;
     for (PredefinedSetup x : gm.getAllDescendantComponentsOf(PredefinedSetup.class)) if (!x.isMenu() && (code + ".vsav").equalsIgnoreCase(x.getFileName())) ps = x;
     if (ps == null) throw new IOException("v4.3's New Game menu has no set-up " + code + ".vsav");
-    Side first = g.active();
+    Side first = bridge != null ? bridge : g.active();   // (the bridge: the UE player's own seat)
     as(first);
     wizardSide = seat(first);
     final PredefinedSetup setup = ps;
@@ -150,7 +196,7 @@ public class V4Play extends ccue.legacy.V4Driver {
           // side acts under the id the roster holds (else v4.3 sees an observer: its solo-mode checks at End Turn)
           if (pi.playerId != null && !pi.playerId.equals(playerId.get(s))) { playerId.put(s, pi.playerId); if (me == s) { me = null; as(s); } }
         }
-        if (has) continue;
+        if (has || bridge != null) continue;   // (the bridge: the other seat is the v4.3 player's)
         as(s); r.add(playerId.get(s), playerName.get(s), seat(s));
         java.lang.reflect.Method f = PlayerRoster.class.getDeclaredMethod("fireSideChange", String.class, String.class); f.setAccessible(true); f.invoke(r, PlayerRoster.OBSERVER, seat(s));
       }
@@ -285,7 +331,7 @@ public class V4Play extends ccue.legacy.V4Driver {
     for (; rollSeen < g.rolls.size(); rollSeen++) roll(g.rolls.get(rollSeen));
     // 5. whatever else changed on the battlefield: hits, losses, moves, retreats
     syncBoard(actor);
-    if (turnEnded) endTurn(activeBefore, handsBefore);
+    if (turnEnded && mine(activeBefore)) endTurn(activeBefore, handsBefore);
     chatDebug();
   }
 
@@ -298,6 +344,8 @@ public class V4Play extends ccue.legacy.V4Driver {
     if (card == null) { problem("no " + turnCard.title + " in v4.3's " + handMapName(s)); return; }
     key(card, "Play Card");
     waitQuiet(300);
+    ownPlayed.add(card.getId());
+    if (bridge != null) return;   // the v4.3 player discards it
     as(s.other());
     GamePiece played = byId(card.getId());
     if (keyNamed(played, "Discard") != null) key(played, "Discard"); else problem("the played " + turnCard.title + " has no Discard");
@@ -323,7 +371,7 @@ public class V4Play extends ccue.legacy.V4Driver {
 
   void syncOrders() throws Exception {
     for (Piece p : g.pieces()) {
-      String id = v4.get(p.id); if (id == null || p.gone) continue;
+      String id = v4.get(p.id); if (id == null || p.gone || !mine(p.side)) continue;
       boolean want = p.ordered, shown = shownOrdered.contains(p.id);
       if (want == shown) continue;
       as(p.side);
@@ -346,6 +394,8 @@ public class V4Play extends ccue.legacy.V4Driver {
       if (c == null) { problem("no First Strike in v4.3's " + handMapName(t.side)); return; }
       key(c, "Play");
       waitQuiet(300);
+      ownPlayed.add(c.getId());
+      if (bridge != null) return;   // the v4.3 player discards it
       // v4.3 keeps its End Turn locked (FSpending) until the First Strike on the table is discarded: the other player
       // discards it, as with any card played (the replacement is drawn at the turn's end)
       GamePiece played = byId(c.getId());
@@ -374,6 +424,7 @@ public class V4Play extends ccue.legacy.V4Driver {
   }
 
   void roll(Game.Roll r) throws Exception {
+    if (!mine(r.side)) return;   // the v4.3 player rolls their own
     boolean lcc = r.title != null && "roll.leaderCheck".equals(r.title.key);
     if (!lcc) clearLeaderCheck();
     as(r.side);
@@ -422,7 +473,7 @@ public class V4Play extends ccue.legacy.V4Driver {
   /** The battlefield as the UE game now has it: each piece's hits taken by its owner, then moves and retreats dragged. */
   void syncBoard(Side actor) throws Exception {
     for (Piece q : g.pieces()) {
-      String id = v4.get(q.id); if (id == null || shownGone.contains(q.id)) continue;
+      String id = v4.get(q.id); if (id == null || shownGone.contains(q.id) || !mine(q.side)) continue;
       int want = q.gone || q.hex == null ? 0 : q.blocks, shown = shownBlocks.getOrDefault(q.id, 0);
       if (!q.isLeader() && want < shown) {
         as(q.side);
@@ -469,7 +520,7 @@ public class V4Play extends ccue.legacy.V4Driver {
     // active player's End Turn until then)
     Side o = s.other();
     List<Card> oDrawn = new ArrayList<>(g.hand(o)); for (Card c : handsBefore.get(o)) oDrawn.remove(c);
-    if (!oDrawn.isEmpty() && !endTurnEnabled()) {
+    if (bridge == null && !oDrawn.isEmpty() && !endTurnEnabled()) {   // (the bridge: the v4.3 player draws their own)
       as(o); showHand(o);
       List<String> ow = new ArrayList<>(); for (Card c : oDrawn) ow.add(v4Name(c));
       steerStream(CMD_DECK, ow);
@@ -486,6 +537,7 @@ public class V4Play extends ccue.legacy.V4Driver {
       for (String k : new String[] { "gLockEnd", "draw1EndLock", "FSpending", "activeSide", "gLastPlayed", "PlayerSide" }) b.append(k).append('=').append(gm.getProperty(k)).append(' ');
       AbstractButton x = null; for (Window w : Window.getWindows()) if (x == null && w.isShowing()) x = find(w, "Draw 1 & end turn", true);
       return b.append("button ").append(x == null ? "none" : x.isEnabled() ? "enabled" : "disabled").toString(); }));
+    for (int i = 0; bridge != null && i < 600 && !endTurnEnabled(); i++) Thread.sleep(200);   // the bridge: a First Strike of the v4.3 player's still to be replaced by them
     if (!endTurnEnabled()) {
       if (DEBUG) debug("End Turn locked; buttons: " + onEdt(() -> { StringBuilder b = new StringBuilder(); for (Window w : Window.getWindows()) if (w.isShowing()) listButtons(w, b); return b.toString(); }));
       problem("v4.3's End Turn is locked (FSpending=" + gm.getProperty("FSpending") + ")");
@@ -494,6 +546,7 @@ public class V4Play extends ccue.legacy.V4Driver {
     waitQuiet(1200);
     checkStreams("the turn's draw");
     shownOrdered.clear(); turnCard = null;
+    if (bridge != null) return;   // (the bridge: the v4.3 player's pieces and hand are theirs, read from the room's log)
     checkHands("turn " + g.turn());
     checkBoard("turn " + g.turn());
   }

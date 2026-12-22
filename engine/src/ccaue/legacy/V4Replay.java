@@ -44,6 +44,8 @@ public final class V4Replay {
     public String waiting; public int queueUsed;
     /** Live reading: the turn the log ends in is still being played (its End Turn not yet in the log). */
     public boolean open;
+    /** The log has dealt both opening hands in full (live: the deal may still be going on). */
+    public boolean dealt;
     public String summary() {
       return turns + " turns: " + ruleTurns + " played by the rules as logged, " + correctedTurns + " with " + corrections
           + " corrections; " + rollsUsed + " of " + rollsTotal + " dice rolls used" + (rollsSetAside > 0 ? " (" + rollsSetAside + " more set aside as the players' own corrections)" : "");
@@ -394,6 +396,7 @@ public final class V4Replay {
     for (Side s : Side.values()) wantCards.addAll(s == Side.TOP ? dealTop : dealBottom);
     String by = Starter.byOption(res.scenario.first, 'O', res.seats.getOrDefault(res.scenario.first == Side.TOP ? "Top" : "Bottom", ""));
     apply(Game.startAction(Collections.singleton(by)));
+    res.dealt = dealTop.size() >= g.hand(Side.TOP).size() && dealBottom.size() >= g.hand(Side.BOTTOM).size() && !g.hand(Side.TOP).isEmpty();
     wantCards.clear();
     startCorrections();
     for (Turn t : turns) {
