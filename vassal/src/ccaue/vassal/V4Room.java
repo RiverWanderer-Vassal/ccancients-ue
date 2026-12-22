@@ -56,7 +56,10 @@ public final class V4Room {
     ChatServerConnection server = V4Rooms.connect(p, name, System.getProperty("v4room.server"));
     V4Live live = new V4Live(p.module(), out);
     if (host != null) {
-      V4Rooms.open(p, server, roomName);
+      // (a connection just made may still be on its way into the Main Room, which then takes it out of the new room
+      // again: tried once more; seen on a private test server, 22 Dec 2026; possibly core)
+      try { V4Rooms.open(p, server, roomName); }
+      catch (java.io.IOException e) { if (!String.valueOf(e.getMessage()).startsWith("could not open")) throw e; Thread.sleep(3000); V4Rooms.open(p, server, roomName); }
       p.loadSetup();
       p.seats();
       p.matchPieces();

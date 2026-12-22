@@ -58,6 +58,7 @@ public final class BridgeUe {
         Game c = g.copy(); if (c == null) return;
         ccaue.engine.Action x = new RandomPlayer(rnd).choose(c);
         if (x == null) return;
+        if (x.type == ccaue.engine.Action.Type.RESPOND && String.valueOf(x.arg(0)).startsWith("FIRST_STRIKE") && g.active() != d.side) x = new ccaue.engine.Action(ccaue.engine.Action.Type.RESPOND, d.options.contains("STAND") ? "STAND" : d.options.get(0));   // (not offered against a v4.3 attacker yet)
         try { m.act(x); r[0] = 1; } catch (RuntimeException e) { r[0] = -1; log.println("refused " + x.encode() + ": " + e.getMessage()); }
       });
       if (r[0] == 1) made++; else if (r[0] < 0) refused++;

@@ -3135,11 +3135,14 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         && (a.type == Action.Type.ROLL || a.type == Action.Type.DECLINE) && !seats(d.side).contains(a.arg(0)))
       throw new IllegalArgumentException(I18n.t("ui.module.notYourDecision"));   // EPIC_SIM: each Field General rolls his own die
     // against a v4.3 player (the live bridge): made here, as v4.3 rolls at the player's own table, and passed on to the hidden
-    // v4.3 player, who does it in v4.3. Letting the v4.3 player's attack go by (standing) is not made here: the attack's dice
+    // v4.3 player, who does it in v4.3. Answering the v4.3 player's attack (standing, evading) is not made here: the attack's dice
     // are theirs, rolled in v4.3, and the step comes back from the room with them (boardgame pace, Mark, 21 Dec 2026)
     if (bridgeOut != null) {
       if (bridgeWaiting) { panelFlash(I18n.t("ui.v4room.notYet")); return; }
-      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)))) {
+      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && a.arg(0) != null && a.arg(0).startsWith("FIRST_STRIKE")) {
+        panelFlash(I18n.t("ui.v4room.noFirstStrike")); return;   // the v4.3 attacker rolls at once: not yet (as CCN's v4 bridge)
+      }
+      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)) || "EVADE".equals(a.arg(0)))) {
         if (bridgeStandAt != game.historySize()) { bridgeStandAt = game.historySize(); bridgeOut.accept(a.encode()); panelFlash(I18n.t("ui.v4room.theirDice")); }
         return;
       }

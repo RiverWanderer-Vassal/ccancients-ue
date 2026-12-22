@@ -58,7 +58,9 @@ final class V4Bridge implements V4RoomLoop.Bridge {
     Map<Side, List<Card>> before = new EnumMap<>(Side.class); for (Side s : Side.values()) before.put(s, new ArrayList<>(p.g.hand(s)));
     if (!forThem && standsAgainst(p.g, a)) {   // the v4.3 player's attack let go by: its dice are theirs, read from the room
       if (standAt == p.g.historySize()) return;
-      standAt = p.g.historySize(); queue.add(a.encode()); V4Rooms.say("done " + ueHist.size()); return;
+      standAt = p.g.historySize();
+      if ("EVADE".equals(a.arg(0))) p.respond(a, p.g.decision());   // the UE player's unit evades: pressed on it in v4.3
+      queue.add(a.encode()); V4Rooms.say("done " + ueHist.size()); return;
     }
     try {
       // (an answer for the v4.3 player that lets the UE player's attack go by: nothing of theirs is done in v4.3, but the
@@ -87,7 +89,7 @@ final class V4Bridge implements V4RoomLoop.Bridge {
   boolean standsAgainst(Game g, Action a) {
     Decision d = g.decision();
     return d != null && d.kind == Decision.Kind.RESPOND && d.side == ue && g.active() != ue
-        && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)));
+        && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)) || "EVADE".equals(a.arg(0)));
   }
   int standAt = -1;
   /** UE's game drew otherwise than the room's: send the whole game at the next reading. */
@@ -145,10 +147,12 @@ final class V4Bridge implements V4RoomLoop.Bridge {
       return;
     }
     Decision d = p.g.decision();
-    if (d == null || d.side != ue || standAt == p.g.historySize() || p.g.phase() == Game.Phase.OVER || autoSteps >= Integer.getInteger("v4room.autoMax", 300)) return;
+    if (d == null || d.side != ue || standAt == p.g.historySize() && d.kind == Decision.Kind.RESPOND || p.g.phase() == Game.Phase.OVER || autoSteps >= Integer.getInteger("v4room.autoMax", 300)) return;
     Game c = p.g.copy(); if (c == null) return;
     Action x = new RandomPlayer(auto).choose(c);
     if (x == null) return;
+    if (x.type == Action.Type.RESPOND && x.arg(0) != null && x.arg(0).startsWith("FIRST_STRIKE") && c.active() != ue)   // (not yet against a v4.3 attacker)
+      x = new Action(Action.Type.RESPOND, d.options.contains("STAND") ? "STAND" : d.options.contains("NONE") ? "NONE" : d.options.get(0));
     try { c.apply(x); } catch (RuntimeException e) { return; }
     List<String> h = c.encodedHistory();
     autoSteps++;

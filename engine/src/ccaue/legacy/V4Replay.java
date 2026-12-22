@@ -560,7 +560,7 @@ public final class V4Replay {
     // the UE player lets the v4 player's attack go by (stands): the attack is the v4 player's, rolled in v4, so its dice are
     // the log's attack roll, once the log has it (CCN's rule 4, 21 Dec 2026)
     boolean theirRoll = d.kind == Decision.Kind.RESPOND && g.active() != ueSide && !head.startsWith("*")
-        && q.type == Action.Type.RESPOND && ("STAND".equals(q.arg(0)) || "NONE".equals(q.arg(0)));
+        && q.type == Action.Type.RESPOND && ("STAND".equals(q.arg(0)) || "NONE".equals(q.arg(0)) || "EVADE".equals(q.arg(0)));
     if (theirRoll) {
       if (lastAttack == null || lastAttack.used) { stop("v4 ROLL"); return false; }
       attackDice(cur);
