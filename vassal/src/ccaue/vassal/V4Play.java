@@ -17,6 +17,8 @@ import VASSAL.build.module.BasicLogger;
 import VASSAL.build.module.PlayerRoster;
 import VASSAL.build.module.PredefinedSetup;
 import VASSAL.counters.*;
+import VASSAL.command.Command;
+import VASSAL.command.RemovePiece;
 
 /**
  * A CCA UE game played again in the classic CCA v4.3 module (certified: 4.3.34), through that module's own controls, so
@@ -328,6 +330,15 @@ public class V4Play extends ccue.legacy.V4Driver {
       GamePiece c = cardIn(map(handMapName(t.side)), Card.FIRST_STRIKE);
       if (c == null) { problem("no First Strike in v4.3's " + handMapName(t.side)); return; }
       key(c, "Play");
+      waitQuiet(300);
+      // v4.3 keeps its End Turn locked (FSpending) until the First Strike on the table is discarded: the other player
+      // discards it, as with any card played (the replacement is drawn at the turn's end)
+      GamePiece played = byId(c.getId());
+      as(t.side.other());
+      if (DEBUG) debug("First Strike played: keys " + describeKeys(played) + " FSpending=" + gm.getProperty("FSpending"));
+      if (keyNamed(played, "Discard") != null) key(played, "Discard"); else problem("the played First Strike has no Discard");
+      waitQuiet(300);
+      if (DEBUG) debug("First Strike discarded: FSpending=" + gm.getProperty("FSpending") + " gLockEnd=" + gm.getProperty("gLockEnd"));
     }
   }
   void markers(Side actor, Action act) throws Exception {
@@ -348,15 +359,51 @@ public class V4Play extends ccue.legacy.V4Driver {
   }
 
   void roll(Game.Roll r) throws Exception {
+    boolean lcc = r.title != null && "roll.leaderCheck".equals(r.title.key);
+    if (!lcc) clearLeaderCheck();
     as(r.side);
+    if (lcc) {   // v4.3's own prompt for it (an "LC1"/"LC2" marker, the other dice locked): rolled from the marker
+      GamePiece m = null; for (GamePiece p : pieces(map(MAIN))) if (name(p).equals("LC" + r.faces.size())) m = p;
+      if (m == null) for (GamePiece p : pieces(map(MAIN))) if (name(p).matches("LC[12]")) { clearLeaderCheck(); break; }   // a prompt for another count: not the rules' check
+      if (m != null && keyNamed(m, "Leader Check") != null) {
+        for (Face f : r.faces) rng.queue.add(face(f));
+        key(m, "Leader Check");
+        waitQuiet(400);
+        if (!rng.queue.isEmpty()) { problem("v4.3's Leader Check did not roll the " + r.faces.size() + " dice as steered (" + rng.queue.size() + " left)"); rng.queue.clear(); }
+        return;
+      }
+    }
     int n = r.faces.size();
     for (Face f : r.faces) rng.queue.add(face(f));
     if (n <= 6) pressTool(n + (n == 1 ? " die" : " dice"));
-    else { problem("a roll of " + n + " dice: v4.3's 7+ menu is not driven yet"); rng.queue.clear(); return; }
+    else if (n <= 10) {   // v4.3's "7+" menu: 7, 8, 9 dice on Alt+7..9, 10 on Alt+Shift+0
+      KeyStroke k = n == 10 ? KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_0, java.awt.event.InputEvent.ALT_DOWN_MASK | java.awt.event.InputEvent.SHIFT_DOWN_MASK)
+          : KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_0 + n, java.awt.event.InputEvent.ALT_DOWN_MASK);
+      onEdt(() -> { gm.fireKeyStroke(new VASSAL.tools.NamedKeyStroke(k)); return null; });
+    }
+    else { problem("a roll of " + n + " dice: v4.3 rolls at most 10"); rng.queue.clear(); return; }
     waitQuiet(400);
     if (!rng.queue.isEmpty()) { problem("v4.3 did not roll the " + n + " dice as steered (" + rng.queue.size() + " left)"); rng.queue.clear(); }
   }
 
+  /** v4.3 asks for a Leader Casualty Check after every hit on a leader's unit (an "LC1"/"LC2" marker that locks the
+   *  other dice); UE rolls the one the rules call for. A prompt still open when other dice are due is removed, as players do. */
+  void clearLeaderCheck() throws Exception {
+    if (!"true".equals(String.valueOf(gm.getProperty("gLClock"))) && !"true".equals(String.valueOf(gm.getProperty("gLC1lock")))) return;
+    List<GamePiece> lc = new ArrayList<>();
+    for (GamePiece p : pieces(map(MAIN))) if (name(p).matches("LC[12]")) lc.add(p);
+    if (DEBUG) debug("leader check prompt open: " + lc.size() + " markers" + (lc.isEmpty() ? "" : ", keys " + describeKeys(lc.get(0))));
+    for (GamePiece p : lc) {
+      if (keyNamed(p, "Cancel") != null) key(p, "Cancel");
+      else if (keyNamed(p, "Delete") != null) key(p, "Delete");
+      else onEdt(() -> { Command c = new RemovePiece(p); c.execute(); send(c); return null; });
+    }
+    for (String k : new String[] { "gLClock", "gLC1lock" }) if ("true".equals(String.valueOf(gm.getProperty(k)))) {
+      VASSAL.build.module.properties.MutableProperty mp = VASSAL.build.module.properties.MutableProperty.Util.findMutableProperty(k, Collections.singletonList(gm));
+      if (mp != null) onEdt(() -> { send(mp.setPropertyValue("false")); return null; });
+    }
+    if (DEBUG) debug("leader check prompt cleared: gLClock=" + gm.getProperty("gLClock") + " gLC1lock=" + gm.getProperty("gLC1lock"));
+  }
   /** The battlefield as the UE game now has it: each piece's hits taken by its owner, then moves and retreats dragged. */
   void syncBoard(Side actor) throws Exception {
     for (Piece q : g.pieces()) {
@@ -365,6 +412,11 @@ public class V4Play extends ccue.legacy.V4Driver {
       if (!q.isLeader() && want < shown) {
         as(q.side);
         for (int i = shown; i > want; i--) key(byId(id), "Take Hit");
+        shownBlocks.put(q.id, want);
+      }
+      if (!q.isLeader() && want > shown && shown > 0) {   // blocks back (Rally, a Recover): the owner's "Recover", one per block
+        as(q.side);
+        for (int i = shown; i < want; i++) key(byId(id), "Recover");
         shownBlocks.put(q.id, want);
       }
       if (q.isLeader() && (q.gone || q.hex == null)) { leaderGone(q); continue; }
@@ -388,11 +440,41 @@ public class V4Play extends ccue.legacy.V4Driver {
   }
 
   /** The turn's end: v4.3's "Draw 1 & end turn", steered to the UE game's draw. */
+  boolean endTurnEnabled() throws Exception {
+    return (Boolean) onEdt(() -> { AbstractButton x = null; for (Window w : Window.getWindows()) if (x == null && w.isShowing()) x = find(w, "Draw 1 & end turn", true); return x != null && x.isEnabled(); });
+  }
+  static void listButtons(Container c, StringBuilder b) {
+    for (Component x : c.getComponents()) {
+      if (x instanceof AbstractButton && x.isShowing()) { AbstractButton a = (AbstractButton) x; String t = a.getToolTipText(); b.append("\n    [").append(a.getText()).append("] ").append(t == null ? "" : t.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ")).append(a.isEnabled() ? "" : " (off)"); }
+      if (x instanceof Container) listButtons((Container) x, b);
+    }
+  }
   void endTurn(Side s, Map<Side, List<Card>> handsBefore) throws Exception {
+    // a First Strike played this turn: its player draws the replacement from their own hand's Draw (v4.3 locks the
+    // active player's End Turn until then)
+    Side o = s.other();
+    List<Card> oDrawn = new ArrayList<>(g.hand(o)); for (Card c : handsBefore.get(o)) oDrawn.remove(c);
+    if (!oDrawn.isEmpty() && !endTurnEnabled()) {
+      as(o); showHand(o);
+      List<String> ow = new ArrayList<>(); for (Card c : oDrawn) ow.add(v4Name(c));
+      steerStream(CMD_DECK, ow);
+      pressTip(map(handMapName(o)), "Draw a Command card");
+      waitQuiet(1200);
+      checkStreams("the First Strike replacement");
+      if (DEBUG) debug("after the First Strike replacement: FSpending=" + gm.getProperty("FSpending") + " gLockEnd=" + gm.getProperty("gLockEnd") + " end turn " + endTurnEnabled());
+    }
     List<Card> drawn = new ArrayList<>(g.hand(s)); for (Card c : handsBefore.get(s)) drawn.remove(c);
     as(s); showHand(s);
     List<String> want = new ArrayList<>(); for (Card c : drawn) want.add(v4Name(c));
     if (!want.isEmpty()) steerStream(CMD_DECK, want);
+    if (DEBUG) debug("before End Turn: " + onEdt(() -> { StringBuilder b = new StringBuilder();
+      for (String k : new String[] { "gLockEnd", "draw1EndLock", "FSpending", "activeSide", "gLastPlayed", "PlayerSide" }) b.append(k).append('=').append(gm.getProperty(k)).append(' ');
+      AbstractButton x = null; for (Window w : Window.getWindows()) if (x == null && w.isShowing()) x = find(w, "Draw 1 & end turn", true);
+      return b.append("button ").append(x == null ? "none" : x.isEnabled() ? "enabled" : "disabled").toString(); }));
+    if (!endTurnEnabled()) {
+      if (DEBUG) debug("End Turn locked; buttons: " + onEdt(() -> { StringBuilder b = new StringBuilder(); for (Window w : Window.getWindows()) if (w.isShowing()) listButtons(w, b); return b.toString(); }));
+      problem("v4.3's End Turn is locked (FSpending=" + gm.getProperty("FSpending") + ")");
+    }
     pressTool("Draw 1 & end turn");
     waitQuiet(1200);
     checkStreams("the turn's draw");
