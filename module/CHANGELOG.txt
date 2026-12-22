@@ -3159,3 +3159,12 @@ Next build - Solo Rules
   under its flags is said in the chat too. No Undo in a v4.3 game: agree a change with your opponent in the chat.
 - The v4.3 module is found in Vassal's module library, or asked for once. The room's game is kept as a v4.3 log in the
   logs folder ("v4.3 rooms") when you leave the room.
+
+0.1.315 (22 Dec 2026) - v4.3 games: First Strike and Back
+- First Strike against a v4.3 player's attack: answer their attack with First Strike as in any game. The card is
+  played and its dice rolled in v4.3 at once, and the v4.3 player takes their own hits and retreats. A v4.3 player who
+  rolled their attack straight away keeps that roll: it counts only if their unit is still there afterwards (the dice
+  stand; nothing is rolled again). A v4.3 player who marks their attack and waits now gets your answer before they roll.
+- Back works in a v4.3 game as in any other: your own last step, never past dice, a card drawn or the other player's
+  step. It is taken back in v4.3 too, and the room's chat says so. Too late once the v4.3 player has moved since.
+

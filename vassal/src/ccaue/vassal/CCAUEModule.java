@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.314";
+  public static final String VERSION = "0.1.315";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -3139,11 +3139,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // are theirs, rolled in v4.3, and the step comes back from the room with them (boardgame pace, Mark, 21 Dec 2026)
     if (bridgeOut != null) {
       if (bridgeWaiting) { panelFlash(I18n.t("ui.v4room.notYet")); return; }
-      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && a.arg(0) != null && a.arg(0).startsWith("FIRST_STRIKE")) {
-        panelFlash(I18n.t("ui.v4room.noFirstStrike")); return;   // the v4.3 attacker rolls at once: not yet (as CCN's v4 bridge)
-      }
-      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)) || "EVADE".equals(a.arg(0)))) {
-        if (bridgeStandAt != game.historySize()) { bridgeStandAt = game.historySize(); bridgeOut.accept(a.encode()); panelFlash(I18n.t("ui.v4room.theirDice")); }
+      // First Strike too: its card and dice are played in v4.3 at once, and the fight comes back from the room with the
+      // attack's dice (rolled before it or after: they count only if the attacker stays; 22 Dec 2026)
+      boolean fs = a.arg(0) != null && "FIRST_STRIKE".equals(a.arg(0));
+      if (d != null && d.kind == Decision.Kind.RESPOND && game.active() != d.side && a.type == Action.Type.RESPOND && (fs || "STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)) || "EVADE".equals(a.arg(0)))) {
+        if (bridgeStandAt != game.historySize()) { bridgeStandAt = game.historySize(); bridgeOut.accept(a.encode()); panelFlash(I18n.t(fs ? "ui.v4room.firstStrike" : "ui.v4room.theirDice")); }
         return;
       }
       actLocal(a); return;
@@ -3293,7 +3293,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   String undoRefusal() {
     if (game == null) return "";
     if (replayingLog()) return game.historySize() > 1 ? null : "";   // a log being read: back through it freely, only on this screen
-    if (bridgeOut != null) return I18n.t("ui.v4room.noUndo");   // a v4.3 game: a step taken is done in v4.3 at once (take it back there, by agreement)
+    if (bridgeOut != null && bridgeWaiting) return "";   // a v4.3 game not begun
+    // a v4.3 game: Back takes back this player's own last step as anywhere (never past dice, a draw or the other player's
+    // step), and the hidden v4.3 player takes it back in v4.3 (22 Dec 2026, Mark: "fix the ... undo")
     String k = ccue.engine.Undo.refusal(false, replayingLog(), observer(), false, game.historySize(), game::stepRevealed, game::stepActor, undoSide(), game::stepCorrection);
     if (k != null) return k.isEmpty() ? k : I18n.t(k);
     String theirs = undoHint();
@@ -3308,6 +3310,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
     List<String> h = game.encodedHistory();
     List<String> back = new ArrayList<>(h.subList(0, h.size() - 1));
+    if (bridgeOut != null) {   // a v4.3 game: taken back here and in v4.3 (no Redo: make the step again)
+      loadState(scenarioName, back);
+      bridgeOut.accept("UNDO " + back.size());
+      GameModule.getGameModule().warn(I18n.t("ui.module.undone"));
+      return;
+    }
     redo.undone(h.get(h.size() - 1), h.size()); redoGame = h.get(0);
     loadState(scenarioName, back);
     GameModule.getGameModule().sendAndLog(state(back));

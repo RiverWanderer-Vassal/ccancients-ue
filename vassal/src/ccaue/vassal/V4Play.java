@@ -514,6 +514,18 @@ public class V4Play extends ccue.legacy.V4Driver {
     else move(Collections.singletonList(v), map(MAIN), new Point(2295, 1250));
   }
 
+  /** The bridge: a First Strike card still on the battlefield (played, not yet discarded by the other player). */
+  boolean firstStrikeOnTable() {
+    for (GamePiece x : pieces(map(MAIN))) if (!(x instanceof Deck) && !(x.getParent() instanceof Deck) && ccaue.legacy.V4Replay.card(name(x)) == Card.FIRST_STRIKE) return true;
+    return false;
+  }
+  /** The bridge: the First Strike's replacement, drawn from this side's own hand (v4.3 keeps the other player's End Turn
+   *  locked until it is). Unsteered: the room's draw is the game's. */
+  void drawReplacement(Side s) throws Exception { as(s); showHand(s); pressTip(map(handMapName(s)), "Draw a Command card"); waitQuiet(1200); }
+
+  /** v4.3's First Strike lock: a First Strike played whose replacement is not drawn yet. */
+  boolean fsPending() { Object v = gm.getProperty("FSpending"); return v != null && !"0".equals(String.valueOf(v)) && !"false".equals(String.valueOf(v)) && !String.valueOf(v).isEmpty(); }
+
   /** The turn's end: v4.3's "Draw 1 & end turn", steered to the UE game's draw. */
   boolean endTurnEnabled() throws Exception {
     return (Boolean) onEdt(() -> { AbstractButton x = null; for (Window w : Window.getWindows()) if (x == null && w.isShowing()) x = find(w, "Draw 1 & end turn", true); return x != null && x.isEnabled(); });
@@ -546,8 +558,10 @@ public class V4Play extends ccue.legacy.V4Driver {
       for (String k : new String[] { "gLockEnd", "draw1EndLock", "FSpending", "activeSide", "gLastPlayed", "PlayerSide" }) b.append(k).append('=').append(gm.getProperty(k)).append(' ');
       AbstractButton x = null; for (Window w : Window.getWindows()) if (x == null && w.isShowing()) x = find(w, "Draw 1 & end turn", true);
       return b.append("button ").append(x == null ? "none" : x.isEnabled() ? "enabled" : "disabled").toString(); }));
-    for (int i = 0; bridge != null && i < 600 && !endTurnEnabled(); i++) Thread.sleep(200);   // the bridge: a First Strike of the v4.3 player's still to be replaced by them
-    if (!endTurnEnabled()) {
+    for (int i = 0; bridge != null && i < 600 && !endTurnEnabled() && fsPending(); i++) Thread.sleep(200);   // the bridge: a First Strike of the v4.3 player's still to be replaced by them
+    // (v4.3 also keeps the button off after I Am Spartacus, FSpending 0: its own action still ends the turn and reshuffles,
+    // so it is pressed at once: a 2-minute wait there let the other player's turn begin first, bridge test 22 Dec 2026)
+    if (!endTurnEnabled() && fsPending()) {
       if (DEBUG) debug("End Turn locked; buttons: " + onEdt(() -> { StringBuilder b = new StringBuilder(); for (Window w : Window.getWindows()) if (w.isShowing()) listButtons(w, b); return b.toString(); }));
       problem("v4.3's End Turn is locked (FSpending=" + gm.getProperty("FSpending") + ")");
     }
