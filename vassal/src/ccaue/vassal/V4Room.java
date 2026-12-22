@@ -79,11 +79,12 @@ public final class V4Room {
       V4Rooms.say("seated " + ue + " " + code);
     }
     if (host != null) live.begin();
-    V4Rooms.ownCommands(p.module(), live);   // what this player does goes into the room's log too
+    OwnLogger.install(p.module(), live);   // what this player does goes into the room's log too
     if (host != null) V4Rooms.lock(p, server, false);   // ready: the v4.3 player may come in
     if (!Boolean.getBoolean("v4room.noRestore")) new V4Restore(p.module(), live, REVEALS, s -> V4Rooms.say(s)).begin();   // an undone draw or roll is put back
     live.snapshot(); V4Rooms.say("log 0");
     V4Bridge bridge = new V4Bridge(p, live, out, ue, code);
+    bridge.state(p.g.encodedHistory(), "preview");   // the battle on UE's board at once, before the hands are dealt (as CCN)
     Thread t = new Thread(() -> { while (true) { try { bridge.others = V4Rooms.others(server); Thread.sleep(1000); } catch (Exception e) { return; } } }, "v4room-others");
     t.setDaemon(true); t.start();
     V4RoomLoop.run(p, server, live, stop, bridge);

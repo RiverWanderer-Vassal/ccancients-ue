@@ -62,6 +62,8 @@ public class V4Play extends ccue.legacy.V4Driver {
    *  takes their own hits, rolls their own dice and discards the card the UE player played. Null: both sides (tests). */
   Side bridge;
   boolean mine(Side s) { return bridge == null || s == bridge; }
+  /** A unit as v4.3 names it ("Carthaginian Heavy Infantry"). */
+  String unitTitle(Piece q) { String id = v4.get(q.id); GamePiece v = id == null ? null : byId(id); return v == null ? q.kind.name() : name(v); }
   // the room player's (V4Room, V4Bridge) way in to the driver's own helpers
   VASSAL.build.GameModule module() { return gm; }
   void secret(String pw) { secret = pw; }
@@ -314,7 +316,7 @@ public class V4Play extends ccue.legacy.V4Driver {
   Card turnCard;
   /** One UE action, with its recorded dice and draws, applied to the UE game and done in v4.3 as a v4.3 player does it. */
   void mirror(Action act) throws Exception {
-    Side activeBefore = g.active(); int turnBefore = g.turn();
+    Side activeBefore = g.active(); int turnBefore = g.turn(); Decision asked = g.decision();
     Map<Side, List<Card>> handsBefore = new EnumMap<>(Side.class); for (Side s : Side.values()) handsBefore.put(s, new ArrayList<>(g.hand(s)));
     g.applyRecorded(act);
     Side actor = g.stepActor(g.historySize() - 1); if (actor == null) actor = activeBefore;
@@ -327,6 +329,11 @@ public class V4Play extends ccue.legacy.V4Driver {
     if (act.type == Action.Type.ATTACK || act.type == Action.Type.BONUS_ATTACK) markers(actor, act);
     // 3b. the target's answer, before any die: its owner presses Evade on it, or plays First Strike from the hand
     if (act.type == Action.Type.RESPOND) respond(act);
+    // 3c. flags ignored: a unit that holds does not move, so its player says so (the other player, and the reader, know)
+    if (act.type == Action.Type.IGNORE_FLAGS && bridge != null && mine(actor) && act.intArg(0) > 0) {
+      Piece u = asked != null && !asked.pieces.isEmpty() ? g.piece(asked.pieces.get(0)) : null; final String what = (u == null ? "the unit" : unitTitle(u)) + " holds, ignoring " + act.arg(0) + (act.intArg(0) == 1 ? " flag" : " flags");
+      as(actor); onEdt(() -> { chat(what); return null; });
+    }
     // 4. the dice
     for (; rollSeen < g.rolls.size(); rollSeen++) roll(g.rolls.get(rollSeen));
     // 5. whatever else changed on the battlefield: hits, losses, moves, retreats
@@ -544,18 +551,26 @@ public class V4Play extends ccue.legacy.V4Driver {
     }
     pressTool("Draw 1 & end turn");
     waitQuiet(1200);
-    checkStreams("the turn's draw");
+    // (the bridge: the deck's count also moves with the other player's own play, so the hand says whether the draw came right)
+    if (bridge != null) rng.streams.clear(); else checkStreams("the turn's draw");
     shownOrdered.clear(); turnCard = null;
-    if (bridge != null) return;   // (the bridge: the v4.3 player's pieces and hand are theirs, read from the room's log)
-    checkHands("turn " + g.turn());
+    checkHands("turn " + g.turn());   // (the bridge: this side's only; the v4.3 player's are read from the room's log)
+    if (bridge != null) return;
     checkBoard("turn " + g.turn());
   }
 
   // ====================================================================================================================
   // checks
 
+  /** The cards in that side's v4.3 hand window. */
+  List<Card> v4Hand(Side s) throws Exception {
+    List<Card> out = new ArrayList<>();
+    onEdt(() -> { for (GamePiece p : pieces(map(handMapName(s)))) { Card k = ccaue.legacy.V4Replay.card(name(p)); if (k != null) out.add(k); } return null; });
+    return out;
+  }
   void checkHands(String when) throws Exception {
     for (Side s : Side.values()) {
+      if (!mine(s)) continue;
       List<String> want = new ArrayList<>(); for (Card c : g.hand(s)) want.add(c.name());
       List<String> have = new ArrayList<>(); for (GamePiece p : pieces(map(handMapName(s)))) { Card k = ccaue.legacy.V4Replay.card(name(p)); have.add(k == null ? name(p) : k.name()); }
       Collections.sort(want); Collections.sort(have);

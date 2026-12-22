@@ -104,6 +104,7 @@ public final class V4Replay {
   static final Pattern PLAYS = Pattern.compile("^(.+?) plays (.+?) from (Player \\d)'s Hand$");
   static final Pattern ROLLS = Pattern.compile("^\\[ (.+?) rolls \\d+ dic?e?: (.+?) \\]$");
   static final Pattern DAMAGES = Pattern.compile(" damages (.+?) \\S \\((?:\\d|Destroyed)");
+  static final Pattern SAYS = Pattern.compile("^<([^>]+)> - (.*)$");
   static final Pattern EVADES = Pattern.compile("^(.+?) evades (.+)$");
 
   /** A roll of the log: who rolled, the faces, and the units marked attacker and target when it was made. */
@@ -129,6 +130,8 @@ public final class V4Replay {
     final List<Card> passivePlays = new ArrayList<>();
     /** Its player's End Turn is in the log ("ends turn"), or another turn follows it. */
     boolean ended;
+    /** The players' own chat lines in it: the event index and who wrote it (a unit that holds under flags is said so). */
+    final List<Integer> chatAt = new ArrayList<>(); final List<String> chatBy = new ArrayList<>();
   }
 
   final V4Log log;
@@ -191,6 +194,7 @@ public final class V4Replay {
       }
       if (e.kind != V4Log.Kind.CHAT) continue;
       Matcher m;
+      if ((m = SAYS.matcher(e.text)).matches() && t != null) { t.chatAt.add(i); t.chatBy.add(m.group(1)); continue; }
       if ((m = TURN.matcher(e.text)).matches()) {
         if (t != null) { t.to = i; t.ended = true; if (t.number == 0) t.number = Math.max(1, Integer.parseInt(m.group(1)) - 1); }
         t = new Turn(); t.from = i; t.number = Integer.parseInt(m.group(1)); t.army = m.group(2); t.side = sideOfPlayer(m.group(3)); turns.add(t);
@@ -550,6 +554,18 @@ public final class V4Replay {
     try { q = Action.decode(enc); }
     catch (RuntimeException e) { note("bridge: unreadable UE step " + head); stop("refused"); return false; }
     int rollsBefore = g.rolls.size();
+    // the UE player lets the v4 player's attack go by (stands): the attack is the v4 player's, rolled in v4, so its dice are
+    // the log's attack roll, once the log has it (CCN's rule 4, 21 Dec 2026)
+    boolean theirRoll = d.kind == Decision.Kind.RESPOND && g.active() != ueSide && !head.startsWith("*")
+        && q.type == Action.Type.RESPOND && ("STAND".equals(q.arg(0)) || "NONE".equals(q.arg(0)));
+    if (theirRoll) {
+      if (lastAttack == null || lastAttack.used) { stop("v4 ROLL"); return false; }
+      attackDice(cur);
+      try { apply(q); } catch (RuntimeException e) { note("bridge: UE step " + q.encode() + " refused: " + e.getMessage()); settle(cur, false); stop("refused"); return false; }
+      settle(cur, true);
+      ueQueue.pollFirst(); res.queueUsed++;
+      return true;
+    }
     // its own dice (its seed) and the cards it drew, not the log's
     java.util.function.Supplier<Face> sd = g.steerDie; java.util.function.Supplier<Card> sc = g.steerCard; java.util.function.BooleanSupplier sn = g.steerNone;
     g.steerDie = () -> null; g.steerCard = drew::pollFirst; g.steerNone = () -> false;
@@ -580,7 +596,8 @@ public final class V4Replay {
       case COMBAT_DONE: return false;
       case DECLINE: return laterRoll;
       case RESPOND: return a.arg(0) != null && !"STAND".equals(a.arg(0)) && !"NONE".equals(a.arg(0)) && !a.arg(0).startsWith("NO_");
-      case IGNORE_FLAGS: case RETREAT: return movedSince(t, d.side);
+      // (a unit that holds under its flags does not move: its player says so in the chat)
+      case IGNORE_FLAGS: case RETREAT: return movedSince(t, d.side) || saidSince(t, d.side);
       case ROLL: { for (Roll r : t.rolls) if (!r.used && r.leaderCheck) return true; return false; }
       default: return true;
     }
@@ -595,6 +612,13 @@ public final class V4Replay {
       Hex a = logHex(p, last + 1), b = logHex(p, t.to);
       if (a != null && b != null && !a.equals(b) || a != null && b == null) return true;
     }
+    return false;
+  }
+  /** That side's player wrote in the chat since the last roll used. */
+  boolean saidSince(Turn t, Side s) {
+    int last = t.from;
+    for (Roll r : t.rolls) if (r.used) last = Math.max(last, r.at);
+    for (int k = 0; k < t.chatAt.size(); k++) if (t.chatAt.get(k) > last && playerSide.get(t.chatBy.get(k)) == s) return true;
     return false;
   }
   /** A piece of that side moved in the turn so far (by the log). */

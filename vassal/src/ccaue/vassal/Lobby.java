@@ -8,6 +8,7 @@ import VASSAL.chat.HybridClient;
 import VASSAL.chat.Player;
 import VASSAL.chat.Room;
 import VASSAL.chat.SimpleRoom;
+import ccaue.ui.Edition;
 import ccaue.ui.I18n;
 import java.awt.*;
 import java.io.File;
@@ -252,7 +253,13 @@ final class Lobby {
       p.add(new JLabel(I18n.t("ui.lobby.joinHead")), BorderLayout.NORTH);
       JPanel mid = new JPanel(new BorderLayout()); mid.add(new JScrollPane(list), BorderLayout.CENTER); mid.add(none, BorderLayout.SOUTH);
       p.add(mid, BorderLayout.CENTER);
-      JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT)); b.add(refresh); b.add(watch); b.add(join); b.add(close);
+      JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+      if (!Edition.GUEST) {   // a game against a player of the classic v4.3 module, in a v4.3 room (LegacyRooms)
+        JButton legacy = new ccue.ui.ReadableButton(I18n.t("ui.v4room.button")); legacy.setToolTipText(I18n.t("ui.v4room.buttonTip"));
+        legacy.addActionListener(e -> { d.dispose(); LegacyRooms.show(near); });
+        b.add(legacy);
+      }
+      b.add(refresh); b.add(watch); b.add(join); b.add(close);
       p.add(b, BorderLayout.SOUTH);
       d.setContentPane(p); d.setSize(560, 420); d.setLocationRelativeTo(near);
       fill.run();

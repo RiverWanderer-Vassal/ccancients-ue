@@ -56,16 +56,41 @@ final class V4Bridge implements V4RoomLoop.Bridge {
     boolean forThem = enc.startsWith("*");
     Action a = Action.decode(forThem ? enc.substring(1) : enc);
     Map<Side, List<Card>> before = new EnumMap<>(Side.class); for (Side s : Side.values()) before.put(s, new ArrayList<>(p.g.hand(s)));
+    if (!forThem && standsAgainst(p.g, a)) {   // the v4.3 player's attack let go by: its dice are theirs, read from the room
+      if (standAt == p.g.historySize()) return;
+      standAt = p.g.historySize(); queue.add(a.encode()); V4Rooms.say("done " + ueHist.size()); return;
+    }
     try {
       if (forThem) p.g.applyRecorded(a);   // an answer for the v4.3 player that lets something go by: nothing to do in v4.3
       else { p.step = p.g.historySize(); p.mirror(a); p.waitQuiet(300); }
-    } catch (RuntimeException e) { V4Rooms.say("bridge refused " + enc + ": " + e.getMessage()); return; }
+    } catch (RuntimeException e) { V4Rooms.say("bridge refused " + enc + ": " + e.getMessage()); e.printStackTrace(System.out); return; }
     StringBuilder drew = new StringBuilder();   // the cards it drew in UE's game: the reader steers the room's game to them
-    for (Side s : new Side[] { ue.other(), ue }) { List<Card> got = new ArrayList<>(p.g.hand(s)); for (Card c : before.get(s)) got.remove(c); for (Card c : got) drew.append(drew.length() == 0 ? "#" : ",").append(c.name()); }
+    for (Side s : new Side[] { ue.other(), ue }) {
+      List<Card> got = new ArrayList<>(p.g.hand(s)); for (Card c : before.get(s)) got.remove(c);
+      if (s == ue && !forThem && !got.isEmpty()) {
+        // v4.3 could not be steered to the card (its deck held it elsewhere, as after a reshuffle): the room's draw stands,
+        // and UE is given the whole game again
+        List<Card> v = p.v4Hand(ue), want = new ArrayList<>(p.g.hand(ue));
+        List<Card> a1 = new ArrayList<>(v), a2 = new ArrayList<>(want); a1.sort(null); a2.sort(null);
+        if (!a1.equals(a2) && v.size() == want.size()) { got = new ArrayList<>(v); for (Card c : before.get(s)) got.remove(c); resync = true; V4Rooms.say("note bridge: v4.3 drew " + got + " for the UE player, not " + want); }
+      }
+      for (Card c : got) drew.append(drew.length() == 0 ? "#" : ",").append(c.name());
+    }
     queue.add((forThem ? "*" : "") + a.encode() + drew);
     ueHist.add(a.encode());
     V4Rooms.say("done " + ueHist.size());
   }
+
+  /** The UE player stands against the v4.3 player's attack (in the v4.3 player's turn): nothing is done in v4.3, and the
+   *  attack's dice are the v4.3 player's, so the step comes back from the reading with them. */
+  boolean standsAgainst(Game g, Action a) {
+    Decision d = g.decision();
+    return d != null && d.kind == Decision.Kind.RESPOND && d.side == ue && g.active() != ue
+        && a.type == Action.Type.RESPOND && ("STAND".equals(a.arg(0)) || "NONE".equals(a.arg(0)));
+  }
+  int standAt = -1;
+  /** UE's game drew otherwise than the room's: send the whole game at the next reading. */
+  boolean resync;
 
   @Override public void tick() throws Exception {
     logMoved = System.currentTimeMillis();
@@ -79,7 +104,10 @@ final class V4Bridge implements V4RoomLoop.Bridge {
       V4Rooms.say("bridge started " + h.size());
       return;
     }
-    if (prefix(ueHist, h)) {   // the v4.3 player's steps carry on UE's game
+    if (resync && prefix(ueHist, h)) {   // UE's own draw went another way in v4.3: the whole game again
+      Game g = game(h); if (g == null) return;
+      resync = false; ueHist = new ArrayList<>(h); p.adopt(g); p.followUp(); state(h, "state");
+    } else if (prefix(ueHist, h)) {   // the v4.3 player's steps carry on UE's game
       Game g = game(h); if (g == null) return;
       for (String x : h.subList(ueHist.size(), h.size())) V4Rooms.say("act " + x);
       ueHist = new ArrayList<>(h); p.adopt(g); p.followUp();
@@ -99,12 +127,16 @@ final class V4Bridge implements V4RoomLoop.Bridge {
   long logMoved, waitSince; int waitAt = -1;
   /** Tests (-Dv4room.auto=seed): this side's steps chosen by RandomPlayer, as a player would make them. */
   final Random auto = System.getProperty("v4room.auto") == null ? null : new Random(Long.getLong("v4room.auto"));
-  int autoSteps; boolean autoDrew;
+  int autoSteps; boolean autoDrew; long othersSince;
   void autoStep() throws Exception {
     if (auto == null) return;
-    if (!started) { if (!autoDrew && p.g != null && !others.isEmpty()) { autoDrew = true; draw(); } return; }
+    if (!started) {   // (the other player's game is given a while to arrive before the deal)
+      if (others.isEmpty()) othersSince = 0; else if (othersSince == 0) othersSince = System.currentTimeMillis();
+      if (!autoDrew && p.g != null && othersSince > 0 && System.currentTimeMillis() - othersSince > 40_000) { autoDrew = true; draw(); }
+      return;
+    }
     Decision d = p.g.decision();
-    if (d == null || d.side != ue || p.g.phase() == Game.Phase.OVER || autoSteps >= Integer.getInteger("v4room.autoMax", 300)) return;
+    if (d == null || d.side != ue || standAt == p.g.historySize() || p.g.phase() == Game.Phase.OVER || autoSteps >= Integer.getInteger("v4room.autoMax", 300)) return;
     Game c = p.g.copy(); if (c == null) return;
     Action x = new RandomPlayer(auto).choose(c);
     if (x == null) return;
