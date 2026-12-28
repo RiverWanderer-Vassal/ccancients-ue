@@ -31,7 +31,19 @@ public final class GamePanel extends JPanel {
   final BoardCanvas board;
   final StatusBar leftBar = new StatusBar(), rightBar = new StatusBar();
   { rightBar.mirror = true; }   // the right-hand bar mirrors the left: emblem at the outer edge
-  final JPanel prompt = new JPanel(new BorderLayout(8, 0));
+  final JPanel prompt = new JPanel(new BorderLayout(8, 0)) {
+    // the gold edge while the game waits for this screen's answer (core v0.112.0 PromptAttention; Mark, 22 Dec 2026)
+    @Override public void paint(Graphics g) { super.paint(g); if (attention != null) attention.paint(g); }
+  };
+  /** The prompt strip's gold edge while the game waits for this screen's answer (core standard "The game's question is hard
+   *  to miss"; Mark, 22 Dec 2026, vassal-module-issues #158). Painted only: the strip never changes size. */
+  final ccue.ui.PromptAttention attention = new ccue.ui.PromptAttention(prompt, "CCA");
+  /** The questions the gold edge is for: the game stops for an answer the player was not already on with (an attack on his
+   *  unit, battle back, flags and retreats, evading, a Leader check, Momentum Advance, a bonus attack, a rampage's next
+   *  target, fire or close; and a card to play when the turn has come over from the other player). */
+  static final java.util.EnumSet<Kind> ASK_KINDS = java.util.EnumSet.of(Kind.RESPOND, Kind.BATTLE_BACK, Kind.IGNORE_FLAGS,
+      Kind.RETREAT, Kind.EVADE, Kind.LEADER_RETREAT, Kind.LEADER_CHECK, Kind.ADVANCE, Kind.BONUS_ATTACK, Kind.RAMPAGE_ORDER,
+      Kind.FIRE_OR_CLOSE, Kind.CARD_AS);
   /** Stepping through the computer's turn (core BotStepBar), or null. */
   ccue.ui.BotStepBar botBar;
   final JLabel promptText = new JLabel();
@@ -1857,14 +1869,21 @@ public final class GamePanel extends JPanel {
     for (Component x : promptButtons.getComponents()) if (x instanceof JButton && ccue.ui.PromptKit.role((JButton) x) != null) bs.add((JButton) x); else rest.add(x);
     if (!bs.isEmpty()) { promptButtons.removeAll(); for (JButton b : ccue.ui.PromptKit.ordered(bs)) promptButtons.add(b); for (Component x : rest) promptButtons.add(x); }
     Game g = c.game(); Decision d = g == null ? null : g.decision();
-    if (g == null || d == null || g.historySize() == 0 || tourStep >= 0 || d.kind == Kind.GAME_OVER || flashText != null || c.isObserver()) { promptTag.set(null, null, null); return; }
-    if (!c.canActOn(d)) { promptTag.set(ccue.ui.PromptKit.Step.WAITING, I18n.t("ui.tag.waiting"), null); return; }
+    if (g == null || d == null || g.historySize() == 0 || tourStep >= 0 || d.kind == Kind.GAME_OVER || flashText != null || c.isObserver()) { promptTag.set(null, null, null); attention.waiting(null); return; }
+    ccue.ui.PromptAttention.gameStarted("CCA", Integer.toHexString(g.firstAction().hashCode()));
+    if (!c.canActOn(d)) { promptTag.set(ccue.ui.PromptKit.Step.WAITING, I18n.t("ui.tag.waiting"), null); attention.waiting(null); return; }
     boolean choice = d.side != g.active();
     for (JButton b : bs) choice |= ccue.ui.PromptKit.role(b) == ccue.ui.PromptKit.Role.DECLINE;
     ccue.ui.PromptKit.Step st = choice ? ccue.ui.PromptKit.Step.CHOICE : ccue.ui.PromptKit.Step.MOVE;
     boolean both = c.canAct(Side.TOP) && c.canAct(Side.BOTTOM);
     if (both) promptTag.set(st, I18n.t(choice ? "ui.tag.sideChoice" : "ui.tag.sideMove", I18n.side(g, d.side)), board.sideColor(d.side));
     else promptTag.set(st, I18n.t(choice ? "ui.tag.yourChoice" : "ui.tag.yourMove"), null);
+    // the gold edge: a question for this screen, once the dice and moves before it have been shown (the prompt is held till
+    // then: promptHold); a new turn passed over from the other player counts too, but not one's own next step
+    Object ask = null;
+    if (!board.holdPrompt(d) && (ASK_KINDS.contains(d.kind) || ((d.kind == Kind.PLAY_CARD || d.kind == Kind.EPIC_PLAY) && !both)))
+      ask = g.historySize() + ":" + d.kind + ":" + d.side;
+    attention.waiting(ask);
     // the tag names the step's owner, so the sentence no longer starts with the side's name
     String t = promptText.getText(), side = I18n.side(g, d.side);
     if (t != null && t.startsWith(side + ": ")) promptText.setText(t.substring(side.length() + 2));

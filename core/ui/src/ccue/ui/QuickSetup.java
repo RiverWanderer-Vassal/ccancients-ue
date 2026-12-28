@@ -68,8 +68,11 @@ public final class QuickSetup extends JPanel {
   public QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT) { this(game, strings, privacyT, null); }
   /** {@code picture}: the About page's picture (images/about.png), shown as a band across the top so the setup reads as
    *  the About page's first part; null for none. */
-  public QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT, java.awt.image.BufferedImage picture) {
+  public QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT, java.awt.image.BufferedImage picture) { this(game, strings, privacyT, picture, false); }
+  /** {@code onlyBoxes}: the boxes question alone (a player who answered the Quick setup before it was asked). */
+  QuickSetup(QuickSetupGame game, Strings strings, Function<String, String> privacyT, java.awt.image.BufferedImage picture, boolean onlyBoxes) {
     super(new BorderLayout());
+    this.onlyBoxes = onlyBoxes;
     this.game = game; this.strings = strings; this.privacyT = privacyT;
     Profile now = game.current(); lookSet = now.lookStored;
     before = now.copy(); p = before.copy();
@@ -79,11 +82,16 @@ public final class QuickSetup extends JPanel {
     p.look = before.look = before.lookOf(slow, game::offers);
     if (p.look == Profile.Look.V4 && !offersV4()) p.look = before.look = Profile.Look.CUSTOM;
     if (!lookSet && offersV4() && game.prefersV4Look() && p.look == Profile.Look.UE) p.lookPreset(Profile.Look.V4, slow, game::offers);
-    pages.add("welcome"); pages.add("me"); pages.add("experience"); pages.add("look");
-    if (p.look == Profile.Look.CUSTOM) customPages(true);
-    if (game.offersScreen()) pages.add("screen");
-    if (game.offersOpponent()) pages.add("opponent");
-    pages.add("share"); pages.add("summary");
+    if (onlyBoxes) pages.add("boxes");
+    else {
+      pages.add("welcome"); pages.add("me"); pages.add("experience");
+      if (!game.boxes().isEmpty()) pages.add("boxes");   // after Experience (Mark, 24 Dec 2026)
+      pages.add("look");
+      if (p.look == Profile.Look.CUSTOM) customPages(true);
+      if (game.offersScreen()) pages.add("screen");
+      if (game.offersOpponent()) pages.add("opponent");
+      pages.add("share"); pages.add("summary");
+    }
     setBackground(FrontDoor.NAVY);
     body.setOpaque(false); body.setBorder(BorderFactory.createEmptyBorder(18, 36, 14, 36));
     add(body, BorderLayout.CENTER);
@@ -115,8 +123,10 @@ public final class QuickSetup extends JPanel {
   }
 
   String t(String key, Object... a) { return SetupStrings.t((k, x) -> strings == null ? null : strings.t(k, x), key, a); }
+  /** The boxes question alone. */
+  final boolean onlyBoxes;
   /** The number of question pages (not the welcome or the summary). */
-  int questions() { return pages.size() - 2; }
+  int questions() { return onlyBoxes ? 1 : pages.size() - 2; }
   public String pageName() { return pages.get(page); }
   public Profile answers() { return p; }
 
@@ -126,7 +136,8 @@ public final class QuickSetup extends JPanel {
     body.add(build(pages.get(page)), BorderLayout.NORTH);
     FrontDoor.available(back, page > 0, null);   // readable when greyed ("Unavailable buttons readable")
     skip.setVisible(page < pages.size() - 1);
-    next.setText(t(page == 0 ? "setup.start" : page == pages.size() - 1 ? "setup.apply" : "setup.next"));
+    back.setVisible(!onlyBoxes);
+    next.setText(t(onlyBoxes ? "setup.boxes.save" : page == 0 ? "setup.start" : page == pages.size() - 1 ? "setup.apply" : "setup.next"));
     body.revalidate(); body.repaint();
     Window w = SwingUtilities.getWindowAncestor(this);
     javax.swing.JRootPane rp = SwingUtilities.getRootPane(this);
@@ -134,7 +145,7 @@ public final class QuickSetup extends JPanel {
   }
 
   void finish(Profile chosen) {
-    if (chosen != null) game.apply(chosen);
+    if (chosen != null && !onlyBoxes) game.apply(chosen);   // the boxes alone change no setting of the game
     Window w = SwingUtilities.getWindowAncestor(this);
     Consumer<Profile> d = done; done = null;   // once only (a window close after Apply does not report a skip)
     if (w != null) w.dispose();
@@ -150,6 +161,7 @@ public final class QuickSetup extends JPanel {
         break;
       case "me": me(c); break;
       case "experience": experience(c); break;
+      case "boxes": boxes(c); break;
       case "look": look(c); break;
       case "style": style(c); break;
       case "automation": choices(c, "automation", Profile.Automation.values(), p.automation, Profile.DEFAULTS.automation, v -> { p.automation = v; touched.add("automation"); }); break;
@@ -213,6 +225,23 @@ public final class QuickSetup extends JPanel {
   void experience(JPanel c) {
     choices(c, "experience", Profile.Experience.values(), p.experience, Profile.DEFAULTS.experience, v -> { p.experience = v; p.earlier = Profile.Earlier.ANY; });
   }
+  /** Which of the game's GMT boxes the player owns (Mark, 24 Dec 2026: "How about a setup question in which expansions
+   *  they own?"): a tick for each, the base game first; none ticked until the player ticks them. Seeing the page counts
+   *  as the answer (ownedAsked). */
+  void boxes(JPanel c) {
+    p.ownedAsked = true;
+    c.add(questionStep()); c.add(head(t("setup.boxes.head")));
+    c.add(text(t("setup.boxes.text"), FrontDoor.CREAM));
+    java.util.List<String> names = game.boxes();
+    for (int i = 0; i < names.size(); i++) {
+      final int box = i;
+      JCheckBox b = new JCheckBox(names.get(i), p.owned.contains(box)); b.setName("setup.boxes." + i);
+      b.setOpaque(false); b.setForeground(FrontDoor.CREAM); b.setAlignmentX(LEFT_ALIGNMENT); b.setBorder(BorderFactory.createEmptyBorder(1, 0, 1, 0));
+      b.addActionListener(e -> { if (b.isSelected()) p.owned.add(box); else p.owned.remove(box); });
+      c.add(b);
+    }
+    c.add(Box.createVerticalStrut(6)); c.add(text(t("setup.boxes.note"), MUTED));
+  }
   /** How do you like to play? (Mark, 24 Nov 2026): the module does the admin ★, or the board game's pace (you drag the
    *  pieces and give each command; the rules are still checked). Each says which earlier module it is closest to, where
    *  the game names them. */
@@ -259,6 +288,7 @@ public final class QuickSetup extends JPanel {
   }
   JComponent questionStep() {
     JPanel c = column(); c.setAlignmentX(LEFT_ALIGNMENT);
+    if (onlyBoxes) { c.add(step(t("setup.boxes.step"))); return c; }
     c.add(progress()); c.add(step(t("setup.step", page, questions()))); return c;
   }
   static JComponent head(String s) {
@@ -266,7 +296,8 @@ public final class QuickSetup extends JPanel {
     l.setFont(l.getFont().deriveFont(Font.BOLD, 19f)); l.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0)); l.setAlignmentX(LEFT_ALIGNMENT); return l;
   }
   static JComponent text(String s, Color colour) {
-    JLabel l = new JLabel("<html><body style='width:" + css(TEXT_W) + "px'>" + esc(s) + "</body></html>"); l.setForeground(colour);
+    // a line break in the text starts a new line (a game's list of points; v0.115.0)
+    JLabel l = new JLabel("<html><body style='width:" + css(TEXT_W) + "px'>" + esc(s).replace("\n", "<br>") + "</body></html>"); l.setForeground(colour);
     l.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0)); l.setAlignmentX(LEFT_ALIGNMENT); return l;
   }
   /** Swing's HTML reads a CSS width in points (4/3 of a pixel): the width to write for {@code px} screen pixels. */
@@ -390,6 +421,7 @@ public final class QuickSetup extends JPanel {
   void summary(JPanel c) {
     c.add(progress()); c.add(step(t("setup.summary.step"))); c.add(head(t("setup.summary.head")));
     List<String> changed = p.changedFrom(before);
+    changed.remove("ownedAsked");   // seeing the page is no change to show
     if (changed.remove("earlier") && !changed.contains("experience")) changed.add(0, "experience");   // one row: "I've played the v5 module"
     if (changed.isEmpty()) c.add(text(t("setup.summary.none"), FrontDoor.CREAM));
     else {
@@ -413,6 +445,12 @@ public final class QuickSetup extends JPanel {
       case "look": if (p.look == Profile.Look.V4) return t("setup.look.V4", game.earlierModule(Profile.Earlier.RULES_FREE));
       case "style": case "automation": case "help": case "show": case "sound": case "units": case "screen": case "opponent": return t("setup." + f + "." + v);
       case "soloMode": return t("setup.solo." + v);
+      case "owned": {
+        if (p.owned.isEmpty()) return t("setup.blank");
+        StringBuilder b = new StringBuilder("<html>"); java.util.List<String> names = game.boxes();
+        for (Integer i : p.owned) { if (b.length() > 6) b.append("<br>"); b.append(esc(i < names.size() ? names.get(i) : String.valueOf(i))); }
+        return b.append("</html>").toString();
+      }
       case "testReports": case "results": case "resultsName": return t(Boolean.parseBoolean(v) ? "setup.yes" : "setup.no");
       case "displayName": return v.isEmpty() ? t("setup.vassalName") : v;
       default: return v.isEmpty() ? t("setup.blank") : v;
@@ -438,6 +476,19 @@ public final class QuickSetup extends JPanel {
     d.getRootPane().setDefaultButton(q.next);
     d.setVisible(true);
     SwingUtilities.invokeLater(q.next::requestFocusInWindow);
+    return d;
+  }
+  /** The boxes question alone, in a dialog of its own over {@code owner} (a player who answered the Quick setup before
+   *  v0.114.0 asked it). {@code done} gets the answers (only {@link Profile#owned} and ownedAsked are new), or null when
+   *  the player closes it. Nothing is applied to the game. */
+  public static JDialog boxesDialog(Window owner, QuickSetupGame game, Strings strings, Consumer<Profile> done) {
+    QuickSetup q = new QuickSetup(game, strings, null, null, true);
+    q.done = done;
+    JDialog d = new JDialog(owner, q.t("setup.boxes.title"), java.awt.Dialog.ModalityType.MODELESS);
+    d.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+    d.addWindowListener(new WindowAdapter() { @Override public void windowClosed(WindowEvent e) { Consumer<Profile> x = q.done; q.done = null; if (x != null) x.accept(null); } });
+    d.setContentPane(q); d.setResizable(false); d.pack(); d.setLocationRelativeTo(owner);
+    d.getRootPane().setDefaultButton(q.next); d.setVisible(true);
     return d;
   }
   /** The tallest page sets the window's height, so it never jumps between pages; kept inside the screen. */

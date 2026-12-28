@@ -135,7 +135,7 @@ public final class IssueReporter {
       { "ui.bug.autoReported", "The module hit an error and reported it itself: issue {0}, {1}. Play on, or undo the last step if something looks wrong." },
     };
     for (String[] e : s) EN.put(e[0], e[1]);
-    EN.put("ui.report.kindTranslation", "A translation is wrong (words shown in your language)");
+    EN.put("ui.report.kindTranslation", "Translation");
     for (String[] e : TranslationReport.EN) EN.put(e[0], e[1]);
   }
   /** The module's word for key, else English. */
@@ -174,7 +174,8 @@ public final class IssueReporter {
     JRadioButton translation = new JRadioButton(t(host, "ui.report.kindTranslation"), false);   // TranslationReport (Mark, 20 Dec 2026)
     ButtonGroup kind = new ButtonGroup(); kind.add(problem); kind.add(request); kind.add(translation);
     if (thrown != null) { request.setEnabled(false); translation.setEnabled(false); }
-    p.add(left(problem)); p.add(left(request)); p.add(left(translation));
+    p.add(left(problem)); p.add(left(request));
+    if (!"en".equals(TranslationReport.language())) p.add(left(translation));   // English is the definitive text (Mark, 22 Dec 2026)
     p.add(Box.createVerticalStrut(8));
     p.add(left(new JLabel("<html><div style='width:430px'>" + t(host, "ui.report.introSend") + "</div></html>")));
     p.add(Box.createVerticalStrut(4));

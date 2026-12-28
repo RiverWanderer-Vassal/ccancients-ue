@@ -68,6 +68,14 @@ public final class Profile {
   /** Sharing (docs/privacy.md): test reports; game results when that service starts; the C&C.net name on results. */
   public boolean testReports = true, results = false, resultsName = false;
 
+  /** The game's GMT boxes the player owns, by the game's numbers (0 the base game, then its expansions; Mark, 24 Dec
+   *  2026: "Gmt requir[e] a player to have the game", "How about a setup question in which expansions they own?"). The
+   *  game uses it to keep battles against the computer and solo battles to the boxes the player owns; online, one owner
+   *  at the table is enough. Kept on this computer only. */
+  public SortedSet<Integer> owned = new TreeSet<>();
+  /** Whether the player has answered the boxes question (a player from before v0.114.0 is asked it once on its own). */
+  public boolean ownedAsked;
+
   public static final Profile DEFAULTS = new Profile();
 
   public Profile copy() { return decode(encode()); }
@@ -97,7 +105,7 @@ public final class Profile {
   /** The fields in a fixed order, for storing, comparing and the summary page. */
   public static final List<String> FIELDS = Collections.unmodifiableList(Arrays.asList(
       "experience", "earlier", "look", "style", "automation", "help", "show", "sound", "units", "screen", "opponent", "soloMode",
-      "displayName", "ccnNet", "bgg", "vassalForum", "discord", "testReports", "results", "resultsName"));
+      "displayName", "ccnNet", "bgg", "vassalForum", "discord", "testReports", "results", "resultsName", "owned", "ownedAsked"));
 
   public String get(String f) {
     switch (f) {
@@ -105,6 +113,8 @@ public final class Profile {
       case "show": return show.name(); case "sound": return sound.name(); case "units": return units.name(); case "screen": return screen.name(); case "opponent": return opponent.name(); case "soloMode": return soloMode.name();
       case "displayName": return displayName; case "ccnNet": return ccnNet; case "bgg": return bgg; case "vassalForum": return vassalForum; case "discord": return discord;
       case "testReports": return String.valueOf(testReports); case "results": return String.valueOf(results); case "resultsName": return String.valueOf(resultsName);
+      case "owned": { StringBuilder b = new StringBuilder(); for (Integer i : owned) { if (b.length() > 0) b.append(','); b.append(i); } return b.toString(); }
+      case "ownedAsked": return String.valueOf(ownedAsked);
       default: throw new IllegalArgumentException(f);
     }
   }
@@ -121,6 +131,8 @@ public final class Profile {
         case "vassalForum": vassalForum = v.trim(); break; case "discord": discord = v.trim(); break;
         case "testReports": testReports = Boolean.parseBoolean(v); break; case "results": results = Boolean.parseBoolean(v); break;
         case "resultsName": resultsName = Boolean.parseBoolean(v); break;
+        case "owned": { SortedSet<Integer> o = new TreeSet<>(); for (String x : v.split(",")) { x = x.trim(); if (x.matches("\\d{1,3}")) o.add(Integer.parseInt(x)); } owned = o; break; }
+        case "ownedAsked": ownedAsked = Boolean.parseBoolean(v); break;
         default: break;
       }
     } catch (IllegalArgumentException e) { /* a value this version does not know: keep the default */ }

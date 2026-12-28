@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.315";
+  public static final String VERSION = "0.1.316";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -574,6 +574,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       VASSAL.configure.StringEnumConfigurer fc = severalCfgs.get(ViewOptions.Several.FIGHTS);
       String closeUp = ViewOptions.Several.FIGHTS.text("CLOSEUP");
       subOf(severalCfgs.get(ViewOptions.Several.CLOSEUP_STYLE), () -> closeUp.equals(fc.getValueString()), fc);
+    }
+    // ---- The game's question is hard to miss (core v0.112.0 PromptAttention; Mark, 22 Dec 2026): the prompt strip's gold
+    // edge while the game waits for this screen's answer, strongly in the first games / always / never
+    { final String[] ak = { "FIRST_GAMES", "ALWAYS", "NEVER" }; final String[] an = new String[3];
+      for (int i = 0; i < 3; i++) an[i] = I18n.t("ui.attention." + ak[i]);
+      VASSAL.configure.StringEnumConfigurer ac = new VASSAL.configure.StringEnumConfigurer("ccaue.PROMPT_ATTENTION", I18n.t("ui.attention.pref"), an);
+      ac.setValue(an[0]); gm.getPrefs().addOption(PREFS_TAB, ac);
+      Runnable ap = () -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, java.util.Arrays.asList(an).indexOf(ac.getValueString()))]));
+      ap.run(); ac.addPropertyChangeListener(e -> ap.run());
     }
     // ---- Graphics (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers"; Mark, 17 Dec 2026: "not just
     // allow - actually turn off and grey out the option to switch it on"): Automatic (light on a computer measured as
