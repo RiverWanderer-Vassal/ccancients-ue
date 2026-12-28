@@ -35,7 +35,7 @@ public final class AlphaAccess {
       { "ui.alpha.menuTip", "The alpha's scenarios open for testers signed in with Discord: see what you can play, sign in, or enter an invite code." },
       { "ui.alpha.title", "Alpha access" },
       { "ui.alpha.intro", "<html><body style='width:440px'>This is an alpha test build. Its scenarios are locked, and open for testers they have been released to. Sign in with Discord, and enter an invite code if you were given one.</body></html>" },
-      { "ui.alpha.checking", "Asking the server…" },
+      { "ui.alpha.checking", "Initialising…" },
       { "ui.alpha.open", "Open for you: {0} of the alpha''s waves ({1}). Signed in as {2}." },
       { "ui.alpha.openOffline", "Open on this computer: {0} wave(s) ({1}). The server could not be asked ({2})." },
       { "ui.alpha.none", "Nothing is open on this computer yet." },
@@ -62,7 +62,7 @@ public final class AlphaAccess {
       { "ui.alpha.introDays", "<html><body style='width:440px'>This is an open alpha test build. Sign in with Discord to take part: its scenarios open day by day for every tester signed in.</body></html>" },
       { "ui.alpha.haveCode", "Have a code?" },
       { "ui.alpha.haveCodeTip", "Developer access" },
-      { "ui.alpha.daysRule", "A game counts once it is played to the end: then it counts for both players, against a friend or Bernabot." },
+      { "ui.alpha.daysRule", "A game counts once it is played to the end: then it counts for both players, against a friend or the computer." },
       { "ui.alpha.d.tagline", "Christmas Eve to Twelfth Night: a new day of battles every day" },
       { "ui.alpha.d.close", "Close" },
       { "ui.alpha.d.offline", "Offline: this is the calendar as last seen. It updates when the server can be reached." },
@@ -87,18 +87,26 @@ public final class AlphaAccess {
       { "ui.alpha.d.stateGames", "Open: finish {0} more game to open the next day" },
       { "ui.alpha.d.stateOpens", "Opens {0}" },
       { "ui.alpha.d.stateAfter", "Opens when the day before is done" },
-      { "ui.alpha.d.course", "The \"Using the module\" course ({0} lessons) and Roliça" },
+      { "ui.alpha.d.course", "The \"Using the module\" course ({0} lessons)" },
+      { "ui.alpha.d.join", "Join a game" },
+      { "ui.alpha.d.lessons", "Lessons:" },
       { "ui.alpha.d.soon", "any moment now" },
       { "ui.alpha.d.inDays", "in {0} d {1} h" },
       { "ui.alpha.d.inHours", "in {0} h {1} min" },
       { "ui.alpha.d.inMinutes", "in {0} min" },
+      // a code entered, and who is signed in (Marc, tester, 22 Dec 2026: no sign the code worked; v0.112.0)
+      { "ui.alpha.d.codeOk", "✓ Code accepted." },
+      { "ui.alpha.d.codeOkEarly", "✓ Code accepted. Until {0} you can play {1} early, each day once the day before is done. Those days say \"early\" below." },
+      { "ui.alpha.d.codeOkSame", "✓ Code accepted. Your days are shown below." },
+      { "ui.alpha.d.stateEarlyOpen", "Open early for you. {0}" },
+      { "ui.alpha.d.stateEarly", "Opens early for you once the day before is done (until {0})" },
     };
     for (String[] e : s) EN.put(e[0], e[1]);
   }
   /** Help › Privacy's section for the 12 days alpha (Mark, 20 Dec 2026: "somewhere, I assume we mention privacy and
    *  discord needs?"); added while a days alpha runs ({@link AlphaDays}). */
   static final String PRIVACY_HEAD = "The 12 days alpha";
-  static final String PRIVACY = "To take part in the alpha you sign in with Discord, so that your progress follows you from computer to computer and each day's battles open once you have finished the step before. Our server keeps your Discord account number and name with the lessons you finished and the alpha games you played (which battle, and who won). It is used only to open your days and to see how the test is going, never shared, and deleted by 6 April 2027.";
+  static final String PRIVACY = "To take part in the alpha you sign in with Discord, so that your progress follows you from computer to computer and each day's battles open once you have finished the step before. Our server keeps your Discord account number and name with the lessons you finished and the alpha games you played (which battle, and who won), and the GMT boxes you say you own. It is used only to open your days and to see how the test is going, never shared, and deleted, with your account, after a year in which you have not used it.";
   /** The developer's file (Mark, 20 Dec 2026: "a hidden file that a developer establishes in the module's parent
    *  folder, and is not part of the distributed build"): with {@code ccue-developer.txt} beside the .vmod, a days alpha
    *  offers Have a code? (signed in). It only shows the button: the service still checks every code. */
@@ -135,6 +143,19 @@ public final class AlphaAccess {
     void openCourse();
     /** Opens the scenario browser on this battle. */
     void play(String code);
+    /** Joins another player's game (the game's own Join), or null for no Join button (v0.111.0). */
+    default Runnable join() { return null; }
+    /** The Join button's words in the game's language, or null for ui.alpha.d.join. */
+    default String joinLabel() { return null; }
+    /** The lessons a day brings besides its battles, in order: { id, title, "done" or "" } each, or null (v0.112.0; Mark,
+     *  22 Dec 2026: "I do not see lessons available in the 12 days panel beyond christmas eve"). day: 1 for the first day. */
+    default java.util.List<String[]> dayLessons(int day) { return null; }
+    /** Whether this player may open a lesson of a day not open yet (a tester with a code), so its link works. */
+    default boolean lessonsAhead() { return false; }
+    /** Opens one lesson. */
+    default void openLesson(String id) { }
+    /** The heading over a day's lessons in the game's language, or null for ui.alpha.d.lessons. */
+    default String lessonsHeading() { return null; }
   }
   /** The game's side of the days window (set with {@link #days}), or null. */
   public static volatile DaysHost daysHost;
@@ -166,7 +187,10 @@ public final class AlphaAccess {
     }, "ccue-alpha-start").start();
   }
 
-  /** Tools › Alpha access…: modal. */
+  /** Closes the days alpha's window if it shows; a game calls it as a battle comes on screen (core v0.114.1). */
+  public static void closeDays() { AlphaDaysWindow.closeOpen(); }
+
+  /** Tools › Alpha access…: the days alpha's window does not hold the module up (v0.114.1); the older waves window is modal. */
   public static void window(String module, Component near, Strings s, Runnable changed) {
     if (days != null) { new AlphaDaysWindow(module, near, s, days, daysHost, changed).show(); return; }
     final String url = DiceService.url;

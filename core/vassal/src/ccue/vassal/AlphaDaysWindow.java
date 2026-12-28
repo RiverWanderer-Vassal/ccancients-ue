@@ -41,9 +41,20 @@ final class AlphaDaysWindow {
   private JDialog dialog; private JPanel body; private JLabel footer; private JScrollPane sp; private JPanel buttons, who;
   /** What render drew last, drawn again when the window's width changes (every text wraps to the width it has). */
   private AlphaDays.Status shown; private String shownNote; private int shownW = -1; private javax.swing.Timer reflow;
-  private ReadableButton sign, codeLink; private JPanel codeRow;
+  private ReadableButton sign, codeLink; private JPanel codeRow; private JTextField codeField;
   private volatile boolean signedOut;
-  private final boolean developer = AlphaAccess.developer();
+  /** The confirmation of a code just accepted, shown at the top until the window closes (null: none). */
+  private String codeOk;
+  /** The window open now (one at a time): it no longer holds the module up, so the menu opens it again while it shows. */
+  private static AlphaDaysWindow open;
+
+  /** Closes the window if it is open: a game shown on the battlefield (started, opened or joined from a menu) is not
+   *  left under it (Mark, 24 Dec 2026). */
+  static void closeOpen() {
+    AlphaDaysWindow w = open;
+    if (w != null && w.dialog != null && w.dialog.isDisplayable()) w.dialog.dispose();
+    open = null;
+  }
 
   AlphaDaysWindow(String module, Component near, ccue.ui.Strings s, AlphaDays days, AlphaAccess.DaysHost host, Runnable changed) {
     this.module = module; this.near = near; this.s = s; this.days = days; this.host = host; this.changed = changed;
@@ -53,8 +64,17 @@ final class AlphaDaysWindow {
 
   void show() {
     Window owner = near == null ? null : (near instanceof Window ? (Window) near : SwingUtilities.getWindowAncestor(near));
-    dialog = new JDialog(owner, title(), Dialog.ModalityType.APPLICATION_MODAL);
+    AlphaDaysWindow was = open;
+    if (was != null && was.dialog != null && was.dialog.isDisplayable()) { was.dialog.toFront(); was.load(null); return; }
+    // not modal (Mark, 24 Dec 2026, 0.1.511: "disables all the menus until 12 days is closed, but allows \"About\" but
+    // that popup appears below 12days and the About window buttons not useable"): the menus stay usable while it shows,
+    // and what they open (About, Settings, Help, a report) comes up in front of it
+    dialog = new JDialog(owner, title(), Dialog.ModalityType.MODELESS);
     dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    open = this;
+    dialog.addWindowListener(new java.awt.event.WindowAdapter() {
+      @Override public void windowClosed(java.awt.event.WindowEvent e) { if (open == AlphaDaysWindow.this) open = null; }
+    });
     JPanel root = new JPanel(new BorderLayout());
     root.setBackground(GREEN);
     JComponent own = null;
@@ -74,10 +94,19 @@ final class AlphaDaysWindow {
     sign = new ReadableButton(t("ui.alpha.signInButton"));
     ReadableButton refresh = new ReadableButton(t("ui.alpha.refresh")), close = new ReadableButton(t("ui.alpha.d.close"));
     codeLink = new ReadableButton(t("ui.alpha.haveCode")); codeLink.setToolTipText(t("ui.alpha.haveCodeTip"));
-    buttons.add(codeLink); buttons.add(sign); buttons.add(refresh); buttons.add(close);
+    buttons.add(codeLink); buttons.add(sign);
+    // Join a game (Mark, 21 Dec 2026: "I think we'll need a join button here"): the game's own Join, from the calendar
+    Runnable joinGame = null; try { joinGame = host == null ? null : host.join(); } catch (RuntimeException e) { LOG.log(Level.FINE, "game join", e); }
+    if (joinGame != null) {
+      String jl = null; try { jl = host.joinLabel(); } catch (RuntimeException e) { jl = null; }
+      ReadableButton jb = new ReadableButton(jl == null || jl.isEmpty() ? t("ui.alpha.d.join") : jl);
+      final Runnable go = joinGame; jb.addActionListener(e -> { dialog.dispose(); go.run(); });
+      buttons.add(jb);
+    }
+    buttons.add(refresh); buttons.add(close);
     codeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0)); codeRow.setOpaque(false); codeRow.setVisible(false);
     JLabel cl = new JLabel(t("ui.alpha.code")); cl.setForeground(CREAM);
-    JTextField code = new JTextField(18); ReadableButton join = new ReadableButton(t("ui.alpha.join"));
+    JTextField code = new JTextField(18); codeField = code; ReadableButton join = new ReadableButton(t("ui.alpha.join"));
     codeRow.add(cl); codeRow.add(code); codeRow.add(join);
     who = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0)); who.setOpaque(false);
     who.add(footer); who.add(Box.createHorizontalStrut(10)); who.add(ccue.ui.PrivacyNotice.link(k -> s == null ? k : s.t(k), CREAM));
@@ -141,12 +170,13 @@ final class AlphaDaysWindow {
   /** Asks the server (joining with {@code code} first when given) off the event thread, then draws what it says. */
   private void load(String code) {
     footer.setText(t("ui.alpha.checking"));
+    if (shown == null && !signedOut && dialog != null && dialog.isDisplayable()) render(null, t("ui.alpha.checking"));   // Refresh after a failure: says it is asking again
     final List<String> before = waves();
     new Thread(() -> {
-      AlphaDays.Status st = null; String note = null; boolean out = false;
+      AlphaDays.Status st = null; String note = null; boolean out = false, joined = false;
       try {
         try { AccountIdentity.get().refresh(DiceService.url); } catch (Throwable e) { LOG.log(Level.FINE, "sign-in check", e); }
-        if (code != null) { AlphaContent.Answer a = AlphaContent.join(DiceService.url, module, AlphaAccess.secret(), code); AlphaContent.get().replace(a.keys); }
+        if (code != null) { AlphaContent.Answer a = AlphaContent.join(DiceService.url, module, AlphaAccess.secret(), code); AlphaContent.get().replace(a.keys); joined = true; }
         st = days.sync(DiceService.url, AlphaAccess.secret());
       } catch (DiceService.Refused r) {
         out = r.status == 401;
@@ -157,10 +187,13 @@ final class AlphaDaysWindow {
         LOG.log(Level.INFO, "alpha days: server not reached", e);
         st = days.last(); note = st != null ? t("ui.alpha.d.offline") : t("ui.alpha.d.offlineNone");
       }
-      final AlphaDays.Status fs = st; final String fn = note; final boolean fo = out;
+      final AlphaDays.Status fs = st; final String fn = note; final boolean fo = out, fj = joined;
       final boolean ch = !before.equals(waves()) || days.downloaded() > 0;
       SwingUtilities.invokeLater(() -> {
         signedOut = fo;
+        // a code accepted: said plainly at the top, with what it opens and until when (Marc, tester, 22 Dec 2026: "no
+        // obvious sign that it worked"); the code box closes
+        if (fj) { codeOk = codeOk(fs); codeField.setText(""); codeRow.setVisible(false); }
         if (ch && changed != null) changed.run();
         render(fs, fn);
       });
@@ -171,6 +204,7 @@ final class AlphaDaysWindow {
   private void render(AlphaDays.Status st, String note) {
     shown = st; shownNote = note; shownW = viewW();
     body.removeAll();
+    if (codeOk != null) { body.add(okCard(codeOk)); body.add(Box.createVerticalStrut(10)); }
     body.add(nextCard(st, note));
     body.add(Box.createVerticalStrut(12));
     if (st != null) {
@@ -188,7 +222,9 @@ final class AlphaDaysWindow {
     footer.setText(wrap(who, room));
     sign.setVisible(st == null || st.name == null);
     // Have a code? only once signed in (Mark, 20 Dec 2026: "it should not even appear until the account is logged in")
-    boolean in = st != null && st.name != null && !signedOut && developer;   // and only for a developer (AlphaAccess.developer)
+    // and for everyone signed in, not only a developer (Mark, 22 Dec 2026: "I thought we reverted to enter a code for everyone, at
+    // least for this test exercise"); the service checks each code
+    boolean in = st != null && st.name != null && !signedOut;
     if (!in) codeRow.setVisible(false);
     codeLink.setVisible(in && !codeRow.isVisible());
     body.revalidate(); body.repaint();
@@ -202,7 +238,10 @@ final class AlphaDaysWindow {
     int inner = bodyW() - 6 - 28, goMax = Math.max(160, inner * 2 / 5);   // the card's border and padding; a button at most two fifths
     AlphaDays.Step cur = st == null ? null : st.current();
     if (st == null) {
-      head = signedOut ? t("ui.alpha.d.headSignIn") : t("ui.alpha.checking");
+      // not signed out and nothing heard: the note is the heading ("Initialising…" while asking, then why it failed, such as
+      // no internet), never "Initialising…" above the failure (Mark, 22 Dec 2026: "An error will be ok if no internet access, right?")
+      if (signedOut) head = t("ui.alpha.d.headSignIn");
+      else { head = note != null ? note : t("ui.alpha.checking"); text = null; }
       if (signedOut) { act = go(goMax, t("ui.alpha.signInButton")); act.addActionListener(e -> FairPlaySignIn.window(dialog, s, () -> load(null))); }
     } else if (cur != null && "lessons".equals(cur.kind)) {
       head = t("ui.alpha.d.headCourse", cur.have, cur.need);
@@ -240,10 +279,13 @@ final class AlphaDaysWindow {
     JLabel title = new JLabel(wrap((x.done ? "★ " : "") + dayName(st, i), textW())); title.setFont(title.getFont().deriveFont(Font.BOLD, 14f));
     title.setForeground(x.done ? DONE.darker() : x.open ? GREEN : INK);
     p.add(title);
+    boolean early = st.early(i) && !opened(x) && !x.done;   // open ahead of its date by a code (v0.112.0)
     String state = x.done ? t("ui.alpha.d.stateDone")
         : x.open ? ("lessons".equals(x.kind) ? t("ui.alpha.d.stateLessons", x.have, x.need) : t("ui.alpha.d.stateGames", Math.max(0, x.need - x.have)))
+        : early ? t("ui.alpha.d.stateEarly", untilText(st))
         : when(x) != null && !opened(x) ? t("ui.alpha.d.stateOpens", when(x)) : t("ui.alpha.d.stateAfter");
-    JLabel sl = new JLabel(wrap(state, textW())); sl.setForeground(x.done ? DONE.darker() : x.open ? OPEN : GREY); sl.setFont(sl.getFont().deriveFont(12f));
+    if (early && x.open) state = t("ui.alpha.d.stateEarlyOpen", state);
+    JLabel sl = new JLabel(wrap(state, textW())); sl.setForeground(x.done ? DONE.darker() : x.open || early ? OPEN : GREY); sl.setFont(sl.getFont().deriveFont(12f));
     p.add(sl); p.add(Box.createVerticalStrut(6));
     if ("lessons".equals(x.kind)) {
       JLabel l = new JLabel(wrap(t("ui.alpha.d.course", x.lessons.size()), textW())); l.setForeground(INK); p.add(l);
@@ -253,8 +295,47 @@ final class AlphaDaysWindow {
       if (x.open && host != null) { JButton b = link(label, textW()); b.setToolTipText(t("ui.alpha.d.playTip", name(code))); b.addActionListener(e -> { dialog.dispose(); host.play(code); }); p.add(b); }
       else { JLabel l = new JLabel(wrap(label, textW())); l.setForeground(x.open ? INK : GREY); l.setFont(l.getFont().deriveFont(12f)); p.add(l); }
     }
+    // the day's own lessons (v0.112.0): a link each while the day is open (or ahead, for a tester with a code)
+    java.util.List<String[]> ls = host == null || i == 0 ? null : host.dayLessons(i);
+    if (ls != null && !ls.isEmpty()) {
+      p.add(Box.createVerticalStrut(4));
+      String h = host.lessonsHeading();
+      JLabel lh = new JLabel(wrap(h == null ? t("ui.alpha.d.lessons") : h, textW())); lh.setForeground(x.open ? INK : GREY); lh.setFont(lh.getFont().deriveFont(Font.BOLD, 12f)); p.add(lh);
+      boolean can = x.open || host.lessonsAhead();
+      for (String[] l : ls) {
+        if (l == null || l.length < 2) continue;
+        String label = (l.length > 2 && "done".equals(l[2]) ? "✓ " : "") + l[1];
+        if (can) { JButton b = link(label, textW()); b.addActionListener(e -> { dialog.dispose(); host.openLesson(l[0]); }); p.add(b); }
+        else { JLabel ll = new JLabel(wrap(label, textW())); ll.setForeground(GREY); ll.setFont(ll.getFont().deriveFont(12f)); p.add(ll); }
+      }
+    }
     p.add(Box.createVerticalGlue());
     return p;
+  }
+
+  /** The words for a code just accepted: what opens early and until when, as the server says (v0.112.0). */
+  String codeOk(AlphaDays.Status st) {
+    if (st == null) return t("ui.alpha.d.codeOk");
+    if (st.earlyUpTo > 0) {
+      List<String> ds = new ArrayList<>();
+      for (int i = 1; i <= st.earlyUpTo && i < st.steps.size(); i++) ds.add(dayName(st, i));
+      if (!ds.isEmpty()) return t("ui.alpha.d.codeOkEarly", untilText(st), String.join(", ", ds));
+    }
+    return t("ui.alpha.d.codeOkSame");
+  }
+  /** When early access ends, in this computer's time, or "" when the server gave no moment. */
+  private static String untilText(AlphaDays.Status st) {
+    try { return st.earlyUntil == null || st.earlyUntil.isEmpty() ? "" : ZonedDateTime.ofInstant(Instant.parse(st.earlyUntil), ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.getDefault())); }
+    catch (RuntimeException e) { return ""; }
+  }
+  /** A green card at the top: a code accepted. */
+  private JComponent okCard(String text) {
+    JPanel c = new JPanel(new BorderLayout()); c.setBackground(new Color(0xe3f1e6)); c.setAlignmentX(0f);
+    c.setBorder(new CompoundBorder(new LineBorder(OPEN, 3, true), new EmptyBorder(10, 14, 10, 14)));
+    JLabel l = new JLabel("<html><body style='width:" + css(bodyW() - 6 - 28) + "px'><b>" + esc(text) + "</b></body></html>");
+    l.setForeground(GREEN); l.setFont(l.getFont().deriveFont(14f)); c.add(l, BorderLayout.CENTER);
+    c.setMaximumSize(new Dimension(Integer.MAX_VALUE, c.getPreferredSize().height + 20));
+    return c;
   }
 
   private String name(String code) { String n = host == null ? null : host.scenarioName(code); return n == null || n.isEmpty() ? code : n; }

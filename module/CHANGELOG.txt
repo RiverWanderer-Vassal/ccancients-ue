@@ -3168,3 +3168,14 @@ Next build - Solo Rules
 - Back works in a v4.3 game as in any other: your own last step, never past dice, a card drawn or the other player's
   step. It is taken back in v4.3 too, and the room's chat says so. Too late once the v4.3 player has moved since.
 
+0.1.316 (28 Dec 2026) - Up to date with the shared core
+- When the game stops for your answer (an attack on your unit, battle back, flags and retreats, evading, a Leader
+  check, Momentum Advance, a bonus attack, a card to play when the turn comes over to you), the question strip's edge
+  pulses gold, then stays gold until you answer. Three pulses in your first 5 games, one after. Settings › "Draw my
+  eye to the game's questions": strongly in my first games (the default), always strongly, or no (core v0.112.0).
+- Help › Privacy… opens on "Privacy in short", with a Full details button (core v0.115.0).
+- Pictures shown smaller than their art are sharp on scaled (Retina) screens: Start Screen, About, box covers, the
+  card chooser and the hover card (core v0.113.0).
+- Sign in with Discord says it comes from this module (core v0.116.0).
+- Under the hood: core v0.118.0 (from v0.110.0), with the safer hidden-hands calls; CCA has no hidden hands yet.
+

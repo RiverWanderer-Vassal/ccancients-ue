@@ -118,7 +118,7 @@ public final class Feedback {
       { "ui.feedback.kind.display", "The display" },
       { "ui.feedback.kind.idea", "An idea" },
       { "ui.feedback.kind.other", "Something else" },
-      { "ui.feedback.kind.translation", "A translation is wrong" },
+      { "ui.feedback.kind.translation", "Translation" },
     };
     for (String[] e : s) EN.put(e[0], e[1]);
     for (String[] e : TranslationReport.EN) EN.put(e[0], e[1]);
@@ -165,7 +165,9 @@ public final class Feedback {
   /** The feedback window (modal; event thread). */
   public static void open(Window owner, String area, String where) {
     BufferedImage shot = IssueReporter.capture(owner);   // before the window covers anything
-    String[] kinds = kinds(area);
+    // Translation only for a module shown in another language: English is the definitive text, so a mistake in it goes
+    // under the other categories (Mark, 22 Dec 2026: "English is definitive, so presumably we aren't capturing english errors here ?")
+    String[] kinds = java.util.Arrays.stream(kinds(area)).filter(k -> !TRANSLATION.equals(k) || !"en".equals(TranslationReport.language())).toArray(String[]::new);
     JDialog d = new JDialog(owner, t("ui.feedback.title"), java.awt.Dialog.ModalityType.APPLICATION_MODAL);
     JPanel p = new JPanel(new GridBagLayout());
     p.setBorder(BorderFactory.createEmptyBorder(12, 14, 8, 14));

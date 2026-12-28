@@ -99,6 +99,14 @@ public final class SetupStrings {
       { "setup.share.resultsName", "Put my commandsandcolors.net name on my results" },
       { "setup.share.note", "Dice are rolled on a secure server and may be tracked against the game. Voice recording for feedback is asked in each test game." },
 
+      { "setup.boxes.head", "Which of these boxes do you own?" },
+      { "setup.boxes.text", "GMT Games asks that at least one player in each game owns the boxes the battle uses. Battles against the computer, and battles you play on your own, are open when you own their boxes. Playing a person, either player''s copy is enough." },
+      { "setup.boxes.note", "Kept on this computer only. Change it any time with Quick setup… on the Start Screen. Lessons are open to everyone." },
+      { "setup.boxes.step", "One new question" },
+      { "setup.boxes.title", "Your GMT boxes" },
+      { "setup.boxes.save", "Save" },
+      { "setup.field.owned", "Boxes you own" }, { "setup.field.ownedAsked", "Boxes asked" },
+
       { "setup.summary.step", "Your setup" },
       { "setup.summary.head", "Ready to apply" },
       { "setup.summary.none", "Nothing to change: these are your settings already." },

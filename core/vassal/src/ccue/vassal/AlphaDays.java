@@ -49,6 +49,9 @@ public final class AlphaDays {
   public static final class Status {
     public final String name; public final int today; public final List<Step> steps; public final Map<String, String> keys;
     public final String json;
+    /** Early access by a code (fairplay-service 0.6.37, {@code early: {upTo, until}}): the days up to earlyUpTo open ahead of
+     *  their date, each once the day before is done, until earlyUntil (an ISO moment); 0 and null without it. */
+    public final int earlyUpTo; public final String earlyUntil;
     Status(String json) {
       this.json = json;
       Map<String, Object> m = obj(Json.parse(json));
@@ -58,11 +61,16 @@ public final class AlphaDays {
       Map<String, String> k = new LinkedHashMap<>();
       for (Map.Entry<String, Object> e : obj(m.get("keys")).entrySet()) if (String.valueOf(e.getValue()).matches("[0-9a-f]{64}")) k.put(e.getKey(), s(e.getValue()));
       keys = Collections.unmodifiableMap(k);
+      Map<String, Object> e = obj(m.get("early"));
+      earlyUpTo = n(e.get("upTo")); earlyUntil = e.get("until") == null ? null : s(e.get("until"));
     }
+    /** Whether that day (1 for the first battle day) opens early for this player by a code. */
+    public boolean early(int day) { return day >= 1 && day <= earlyUpTo; }
     /** Whether the step of that day (0 for the first) is open to this player: its battles may start. */
     public boolean open(int day) { return day >= 0 && day < steps.size() && steps.get(day).open; }
-    /** The first step that is not open yet, or null. */
-    public Step next() { for (Step s : steps) if (!s.open) return s; return null; }
+    /** The first step that is not open yet and not done, or null: a day already done (a code opened it early) is never
+     *  the one to wait for (v0.112.0; Mark, 22 Dec 2026: "Testers progress stays too"). */
+    public Step next() { for (Step s : steps) if (!s.open && !s.done) return s; return null; }
     /** The last open step not done yet (the one to finish to move on), or null. */
     public Step current() { Step c = null; for (Step s : steps) if (s.open && !s.done) c = s; return c; }
   }
