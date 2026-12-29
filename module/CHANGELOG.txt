@@ -3238,3 +3238,11 @@ Next build - Solo Rules
 - Pictures shown smaller than their art (unit studies, reference pages, the card in the prompt and the lessons, dice
   faces) stay sharp on high-resolution screens.
 - Help › Rules opens GMT's published rule books through the shared rule book code the other modules use.
+
+Next build - Movement trails hex by hex
+- The "came from" trail shown when you point at a unit that has moved (a dotted line from the hex it started the turn
+  on) now follows the way the unit actually went, hex by hex, the same legal route its move was walked along, then on
+  along any retreat. Until now it was one straight line from start to end, so a unit that went round another looked as
+  if it had gone straight through it (found in Napoleonics, vassal-module-issues #206).
+- A move or retreat animated without a recorded route (an elephant's retreat through a crowd) now also goes hex by hex
+  instead of jumping straight across when every free way is blocked.

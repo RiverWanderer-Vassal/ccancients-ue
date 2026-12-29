@@ -688,14 +688,34 @@ public final class BoardCanvas extends JComponent {
     g.setColor(new Color(20, 18, 24, (int) (205 * a))); g.fill(new RoundRectangle2D.Double(lx, ly, tw + 12, th + 6, 8, 8));
     g.setColor(new Color(255, 246, 225, (int) (255 * a))); g.drawString(legend, (float) (lx + 6), (float) (ly + 3 + fm.getAscent()));
   }
+  /** The hexes a piece went through from {@code from} (where it started the turn) to {@code to} (where it is): the legal
+   *  route the engine found as it moved (Game.routes), then, when it has been displaced since (a retreat), on from that
+   *  move's end the way it was displaced. Hex by hex, never a straight line across (CCN #206; core "Moves along a legal route"). */
+  static List<Hex> trailHexes(Game gm, Piece p, Hex from, Hex to) {
+    List<Hex> took = gm.routes.get(p.id);
+    if (took != null && took.size() > 1 && took.get(0).equals(from)) {
+      Hex end = took.get(took.size() - 1);
+      if (end.equals(to)) return took;
+      List<Hex> way = new ArrayList<>(took), on = hexPath(gm, end, to, p);
+      way.addAll(on.subList(1, on.size()));
+      return way;
+    }
+    return hexPath(gm, from, to, p);
+  }
   /** A plausible route for the animation: shortest path over passable hexes not held by other units. */
   static List<Hex> hexPath(Game gm, Hex from, Hex to, Piece p) {
+    List<Hex> free = hexPath(gm, from, to, p, true);
+    return free.size() == 2 && !free.get(0).equals(free.get(1)) && !gm.board.adjacent(free.get(0), free.get(1)) ? hexPath(gm, from, to, p, false) : free;
+  }
+  /** As above; {@code clear} false lets the route pass through other units' hexes (an elephant's retreat or a push
+   *  through a crowd), so it still goes hex by hex instead of jumping straight across. */
+  static List<Hex> hexPath(Game gm, Hex from, Hex to, Piece p, boolean clear) {
     Map<Hex, Hex> prev = new HashMap<>(); Deque<Hex> q = new ArrayDeque<>(); prev.put(from, from); q.add(from);
     while (!q.isEmpty()) {
       Hex h = q.poll(); if (h.equals(to)) break;
       for (Hex n : gm.board.neighbours(h)) {
         if (prev.containsKey(n)) continue;
-        if (!n.equals(to) && (gm.board.terrain(n).impassable() || (gm.unitAt(n) != null && gm.unitAt(n) != p))) continue;
+        if (!n.equals(to) && (gm.board.terrain(n).impassable() || (clear && gm.unitAt(n) != null && gm.unitAt(n) != p))) continue;
         prev.put(n, h); q.add(n);
       }
     }
@@ -3307,7 +3327,7 @@ public final class BoardCanvas extends JComponent {
 
   /** Where a unit came from (standards, Mark 9 Nov 2026): pointing at a unit or Leader that has moved this turn shows,
    *  in the movement and combat phases, the hex it started the turn on (a faint dotted blue outline) and a faint
-   *  dotted line from there to where it is. */
+   *  dotted line from there to where it is, hex by hex along the way it went. */
   void paintCameFrom(Graphics2D g) {
     Game gm = g();
     if (gm.historySize() == 0 || hover == null) return;
@@ -3320,12 +3340,22 @@ public final class BoardCanvas extends JComponent {
       Color c = BoardColours.CAME_FROM;
       Point2D a = centre(s), b = centre(p.hex);
       BoardColours.outline(g, in -> hexPath(a, R - in), new Color(c.getRed(), c.getGreen(), c.getBlue(), 170), true);
-      double dx = b.getX() - a.getX(), dy = b.getY() - a.getY(), len = Math.hypot(dx, dy);
-      if (len < 1) return;
-      double ux = dx / len, uy = dy / len;
+      // hex by hex along the way it went, never straight across (CCN #206, Mark 29 Dec 2026: "You are not tracing the
+      // movement trail hex by hex"; core standard "Moves along a legal route")
+      List<Point2D> pts = new ArrayList<>(); Hex last = null;
+      for (Hex h : trailHexes(gm, p, s, p.hex)) { if (!h.equals(last)) pts.add(centre(h)); last = h; }
+      if (pts.size() < 2) return;
+      Point2D a1 = pts.get(1), y = pts.get(pts.size() - 2);
+      double sx = a1.getX() - a.getX(), sy = a1.getY() - a.getY(), sl = Math.hypot(sx, sy);
+      double dx = b.getX() - y.getX(), dy = b.getY() - y.getY(), len = Math.hypot(dx, dy);
+      if (sl < 1 || len < 1) return;
+      Path2D line = new Path2D.Double();
+      line.moveTo(a.getX() + sx / sl * R * 0.4, a.getY() + sy / sl * R * 0.4);
+      for (int i = 1; i < pts.size() - 1; i++) line.lineTo(pts.get(i).getX(), pts.get(i).getY());
+      line.lineTo(b.getX() - dx / len * R * 0.4, b.getY() - dy / len * R * 0.4);
       g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 150));
       g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 3, 9 }, 0));
-      g.draw(new Line2D.Double(a.getX() + ux * R * 0.4, a.getY() + uy * R * 0.4, b.getX() - ux * R * 0.4, b.getY() - uy * R * 0.4));
+      g.draw(line);
       return;
     }
   }
