@@ -1,0 +1,37 @@
+# Lesson module-01 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The Start Screen
+d745a16c: La schermata iniziale
+
+# rules: Using the module
+f7505ee2: Usare il modulo
+
+# say: Welcome to <b>Commands &amp; Colors: Ancients, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
+bb4f0cbc: Benvenuto in <b>Commands &amp; Colors: Ancients, Ultimate Edition</b>. Questo breve corso ti mostra il modulo stesso: come iniziare una battaglia, orientarti sul campo di battaglia, e conservare, segnalare e condividere le tue partite.
+
+# say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
+7e9ff64b: Questa guida resta sul lato destro dello schermo. Un passo che ti chiede di fare qualcosa va avanti da solo appena l'hai fatto; altrimenti premi <b>Avanti</b>. La parte del modulo di cui parla un passo è cerchiata in blu.
+
+# say: <b>New game</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it.
+9d068b88: <b>Nuova partita</b> apre il navigatore degli scenari: ogni battaglia del modulo, con un'anteprima del campo di battaglia, le sue regole speciali e i modi di giocarla. La prossima lezione lo percorre.
+
+# say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
+34b93f05: <b>Partecipa</b> ti porta sul server di Vassal per giocare online contro qualcuno: trova una stanza di gioco, prendi un posto e la battaglia viene preparata per entrambi.
+
+# say: <b>Open</b> opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
+1632399a: <b>Apri</b> apre una partita salvata o un registro: una partita salvata in precedenza, un turno ricevuto per e-mail, o una partita finita da rivedere passo dopo passo.
+
+# say: <b>Report…</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
+91584841: <b>Resoconto…</b> trasforma una partita finita in un resoconto di battaglia: il risultato, immagini del campo di battaglia e la storia della battaglia, pronto da condividere.
+
+# say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the two courses on the rules and the reference sections.
+eb350e46: Sotto <b>Impara</b> hai trovato questo tutorial. Lì ci sono anche il video Come si gioca, le FAQ delle regole e gli aiuti di gioco. Il tutorial contiene questo corso, i due corsi sulle regole e le sezioni di riferimento.
+
+# say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
+cfc2e916: <b>Configurazione rapida…</b> fa alcune domande su come ti piace giocare e imposta il modulo di conseguenza; puoi ripeterla quando vuoi. <b>Informazioni…</b> mostra la versione, i riconoscimenti e dove comprare il gioco.
+
+# say: Open the <b>About</b> page, have a look, then come back here and press <b>Finish</b>.
+68dbc916: Apri la pagina <b>Informazioni</b>, dai un'occhiata, poi torna qui e premi <b>Fine</b>.
+
+# success: That is the Start Screen. Next lesson: choosing a battle.
+490012cb: Questa è la schermata iniziale. Prossima lezione: scegliere una battaglia.

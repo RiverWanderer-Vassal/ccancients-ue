@@ -86,7 +86,7 @@ public final class LessonGame {
   public LessonGame(Lesson l) {
     lesson = l; player = Side.valueOf(l.player);
     game = fresh();
-    for (Piece p : game.pieces()) if (p.hex != null) startIds.put((p.isLeader() ? "L " : "") + p.hex, p.id);
+    if (game != null) for (Piece p : game.pieces()) if (p.hex != null) startIds.put((p.isLeader() ? "L " : "") + p.hex, p.id);
     for (String a : l.pre) apply0(Action.decode(resolve(a)));   // part of the set-up: not undone by Restart
     stepFrom.add(0);
     enterStep();
@@ -101,6 +101,7 @@ public final class LessonGame {
   /** The battlefield as the lesson sets it: the game started with the lesson's options, the hands dealt as written. */
   Game fresh() {
     dice = new ccue.engine.LessonDice(lesson.seed);
+    if (lesson.inModule()) return null;   // the module course: no battlefield of its own
     Game g = new Game(Scenario.parse(lesson.scenario), dice);
     g.noRestore = true;
     g.start(new TreeSet<>(lesson.options));
@@ -119,6 +120,7 @@ public final class LessonGame {
   public void rebuild(int n) {
     List<Action> keep = new ArrayList<>(applied.subList(0, Math.min(n, applied.size())));
     applied.clear(); game = fresh();
+    if (game == null) return;
     for (String a : lesson.pre) apply0(Action.decode(resolve(a)));
     for (Action a : keep) {
       if (inTry() && applied.size() == tryFrom) dice.switchTo(trySeed);
@@ -144,9 +146,10 @@ public final class LessonGame {
   public boolean inTry() { return step >= lesson.steps.size(); }
   public Lesson.Step current() { return inTry() ? null : lesson.steps.get(step); }
   /** The lesson's own actions at the start of a line ("auto"), and the other side's answers, until the player is asked. */
-  void enterStep() { stepDone = false; line = 0; made = 0; advanceAutos(); }
+  void enterStep() { stepDone = false; line = 0; made = 0; waitsSeen.clear(); advanceAutos(); }
   void advanceAutos() {
     Lesson.Step st = current(); if (st == null) return;
+    if (game == null) { stepDone = st.lines.isEmpty() && waitsMet(); return; }
     answerOthers(autoNext(st));
     while (line < st.lines.size() && (st.lines.get(line).auto || (st.lines.get(line).count < 0 && !asked(st.lines.get(line))))) {
       Lesson.Line ln = st.lines.get(line);
@@ -154,7 +157,37 @@ public final class LessonGame {
       line++; made = 0;
       answerOthers(autoNext(st));
     }
-    if (line >= st.lines.size()) stepDone = true;
+    if (line >= st.lines.size()) stepDone = waitsMet();
+  }
+
+  // ---------------------------------------------------------------- the module course's signals (core Coach)
+
+  /** A wait pattern in words ("click:key:ui.x" -> "click:" + its text): set by the UI, which has the words. */
+  public static java.util.function.UnaryOperator<String> resolveWait = p -> p;
+  /** The step's wait lines seen so far (by index), and every signal seen during the try. */
+  public final Set<Integer> waitsSeen = new HashSet<>();
+  public final Set<String> seenInTry = new LinkedHashSet<>();
+  boolean waitsMet() { Lesson.Step st = current(); return st == null || waitsSeen.size() >= st.waits.size(); }
+  /**
+   * A signal from the module (a button pressed, a window opened, the battlefield zoomed...): a wait line it fits is seen,
+   * and the step is done once every wait line is seen and its actions made. In the try, it counts for "seen" goals.
+   */
+  public Result signal(String sig) {
+    if (inTry()) {
+      if (!trying) return Result.REFUSED;
+      seenInTry.add(sig);
+      if (goalMet()) { trying = false; return Result.TRY_SUCCESS; }
+      return Result.ACCEPTED;
+    }
+    Lesson.Step st = current(); if (st == null || stepDone) return Result.REFUSED;
+    boolean hit = false;
+    for (int i = 0; i < st.waits.size() && !hit; i++) {
+      if (waitsSeen.contains(i)) continue;
+      for (String p : st.waits.get(i)) if (Lesson.signalMatches(sig, resolveWait.apply(p))) { waitsSeen.add(i); hit = true; break; }
+    }
+    if (!hit) return Result.REFUSED;
+    stepDone = line >= st.lines.size() && waitsMet();
+    return stepDone ? Result.STEP_DONE : Result.ACCEPTED;
   }
   /** A lesson's own "Done" for a phase the game has already left (its orders were all given for it, say): nothing to do. */
   boolean phaseOver(Action a) {
@@ -181,7 +214,7 @@ public final class LessonGame {
 
   /** The player's action: checked against the step (refused with the step's text as the hint), or free in the try. */
   public Result act(Action a) {
-    if (game.decision() == null || game.decision().side != player) { hint = ""; return Result.REFUSED; }
+    if (game == null || game.decision() == null || game.decision().side != player) { hint = ""; return Result.REFUSED; }
     if (inTry()) {
       if (!trying) { hint = ""; return Result.REFUSED; }
       apply(a); answerOthers();
@@ -191,6 +224,7 @@ public final class LessonGame {
     }
     Lesson.Step st = current();
     if (stepDone || st.isRead()) { hint = "next"; return Result.REFUSED; }
+    if (line >= st.lines.size()) { hint = st.todo.isEmpty() ? st.say : st.todo; return Result.REFUSED; }   // its actions made: it waits for something in the module
     Lesson.Line ln = st.lines.get(line);
     String core = a.core(); boolean ok = false;
     for (String p : ln.alternatives) if (Lesson.matches(core, resolve(p))) ok = true;
@@ -217,6 +251,8 @@ public final class LessonGame {
     if (t == null) { trying = false; return; }
     if (!tryFixed) { tryFrom = "start".equals(t.from) || "pre".equals(t.from) ? 0 : applied.size(); tryFixed = true; }
     trySeed = TRY_SEEDS.nextLong();   // fresh dice each time the try is begun
+    seenInTry.clear();
+    if (game == null) { trying = !"none".equals(t.goal); return; }
     rebuild(tryFrom); answerOthers();
     tryStart = game.historySize();
     trying = !"none".equals(t.goal);
@@ -312,6 +348,7 @@ public final class LessonGame {
     String[] w = c.split("\\s+");
     switch (w[0]) {
       case "none": return true;
+      case "seen": { String want = resolveWait.apply(c.substring(5).trim()); for (String sg : seenInTry) if (Lesson.signalMatches(sg, want)) return true; return false; }
       case "played": { Card p = game.played(); if (p == null) return false; for (int i = 1; i < w.length; i++) if (p.name().equals(w[i])) return true; return false; }
       case "ordered": { for (int i = 1; i < w.length; i++) { Piece p = startPiece(w[i]); if (p == null || !p.ordered) return false; } return true; }
       case "eliminated": { Piece p = startPiece(w[1]); return p != null && (p.gone || p.hex == null); }

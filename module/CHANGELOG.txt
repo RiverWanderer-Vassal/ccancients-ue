@@ -3456,3 +3456,18 @@ Next build - Solo Rules
 - New tab: Army sheets (Community), Tony Langston's quick reference sheets, one per army (Carthaginians, Romans,
   Greeks, Eastern, Barbarians, later Romans, Imperial Romans), and his two terrain charts. Where they differ from the
   rule book, the module follows the rule book.
+
+0.1.347 (29 Dec 2026) - A tutorial course on using the module
+- New course in the tutorial, first in the list: "Using the module", eight short lessons on the module itself (the Start
+  Screen, choosing a battle in the browser, how much the module does for you, the game window and its map buttons,
+  rules and player aids, saving, logs and reports, chat and playing online, and getting help). The guide stays at the
+  right of the screen, rings in blue the part of the module each step talks about, and moves on by itself when you
+  have done what a step asks.
+- The tutorial's lessons now appear in the chosen language (all 11), the rules courses as well as the new one.
+- Player aids: new Expansion 3 tab, and the EPIC command card list; sharp 2548-pixel scans of GMT's cards replace the
+  old 800-pixel sheets where they exist (Expansion 3 mounted units and close combat, Expansion 4 mounted units,
+  Expansion 6 foot units).
+- Two printing errors on GMT's expansion cards corrected on the sheets themselves: the Expansion 3 card now gives the
+  Light Chariot its fire range of 3 (it printed 2), and the Expansion 4 and 6 cards now show the Heavy Chariot's
+  "1 Sword Hit" under May Ignore, as the rule book and the other cards have it. The notes that used to explain the
+  Heavy Chariot under the Expansion 6 sheet are gone. The game itself already played both correctly.

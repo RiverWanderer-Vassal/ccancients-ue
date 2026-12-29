@@ -619,8 +619,8 @@ public final class ScenarioBrowser extends JPanel {
     search.setToolTipText(tip(I18n.t("ui.browser.searchTip")));
     search.setBackground(FIELD); search.setBorder(new CompoundBorder(new LineBorder(new Color(0xb9a77c), 1, true), new EmptyBorder(3, 8, 3, 8)));
     search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-      public void insertUpdate(javax.swing.event.DocumentEvent e) { rebuild(); }
-      public void removeUpdate(javax.swing.event.DocumentEvent e) { rebuild(); }
+      public void insertUpdate(javax.swing.event.DocumentEvent e) { rebuild(); searchSignal(); }
+      public void removeUpdate(javax.swing.event.DocumentEvent e) { rebuild(); searchSignal(); }
       public void changedUpdate(javax.swing.event.DocumentEvent e) { rebuild(); }
     });
     JLabel[] lbl = { new JLabel(I18n.t("ui.browser.search")), new JLabel(I18n.t("ui.browser.groupBy")), new JLabel(I18n.t("ui.browser.len")), new JLabel(I18n.t("ui.browser.rules")), new JLabel(I18n.t("ui.browser.bal")) };
@@ -634,7 +634,10 @@ public final class ScenarioBrowser extends JPanel {
     balanceFilter.setToolTipText(tip(I18n.t("ui.browser.balTip", Ccnet.MIN_GAMES))); balanceFilter.addActionListener(e -> rebuild());
     bp.setVisible(Ccnet.present());   // only with the site's figures in the build
     formatFilter.setToolTipText(tip(I18n.t("ui.browser.fmtTip"))); lengthFilter.setToolTipText(tip(I18n.t("ui.browser.lenTip")));
-    groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild()); lengthFilter.addActionListener(e -> rebuild());
+    groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild());
+    lengthFilter.addActionListener(e -> { rebuild(); ccue.ui.Coach.signal(lengthFilter.getSelectedIndex() == 0 ? "browser.lengthAny" : "browser.length"); });
+    // the module tutorial's anchors (core Coach), as CCN UE's
+    tree.setName("coach.browser.list"); search.setName("coach.browser.search"); lengthFilter.setName("coach.browser.length");
     notReadyToo.setOpaque(false); notReadyToo.setToolTipText(tip(I18n.t("ui.browser.notReadyTip"))); notReadyToo.addActionListener(e -> rebuild());
     communityToo.setOpaque(false); communityToo.setToolTipText(tip(I18n.t("ui.browser.communityTooTip"))); communityToo.addActionListener(e -> rebuild());
     // the format as segments (All / Standard / Epic), kept in step with the list's filter
@@ -682,7 +685,7 @@ public final class ScenarioBrowser extends JPanel {
     tree.addTreeSelectionListener(e -> {
       Object o = e.getPath().getLastPathComponent();
       Object u = o instanceof DefaultMutableTreeNode ? ((DefaultMutableTreeNode) o).getUserObject() : null;
-      if (u instanceof Item) select(((Item) u).s);
+      if (u instanceof Item) { select(((Item) u).s); ccue.ui.Coach.signal("browser.select"); }
     });
     tree.addMouseListener(new java.awt.event.MouseAdapter() {
       @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2 && selected != null && !ccue.ui.FrontDoor.suppressed(start)) start.doClick(); }
@@ -766,7 +769,8 @@ public final class ScenarioBrowser extends JPanel {
     }
     JRadioButton cur = sideButtons.get(currentSide == null ? SOLO : currentSide);
     (cur != null && cur.isEnabled() ? cur : sideButtons.get(SOLO)).setSelected(true);
-    JPanel sides = row(playAsLabel); for (JRadioButton rb : sideButtons.values()) sides.add(rb);
+    JPanel sides = row(playAsLabel); for (JRadioButton rb : sideButtons.values()) { sides.add(rb); rb.addActionListener(e -> ccue.ui.Coach.signal("browser.players")); }
+    sides.setName("coach.browser.players");
     secureDice.setOpaque(false); secureDice.setEnabled(Fair.serviceAvailable());
     secureDice.setToolTipText(tip(I18n.t(Fair.serviceAvailable() ? "ui.browser.secureDiceTip" : "ui.browser.secureDiceOff")));
     soloSystem.setToolTipText(tip(I18n.t("ui.browser.solo.tip")));
@@ -1673,4 +1677,6 @@ public final class ScenarioBrowser extends JPanel {
     }
     boxPanel.revalidate(); boxPanel.repaint();
   }
+  /** The module tutorial: the search box typed in, or cleared. */
+  void searchSignal() { ccue.ui.Coach.signal(search.getText().trim().isEmpty() ? "browser.searchClear" : "browser.search"); }
 }

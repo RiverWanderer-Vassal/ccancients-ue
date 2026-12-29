@@ -80,6 +80,7 @@ public class CCAHarness {
       snap(gm, out + "/first_front.png"); dialogShot(out + "/first_window.png", "Your first battle");
     }
     snap(gm, out + "/1_scenario_browser.png");
+    if (Boolean.getBoolean("moduleCourse")) { moduleCourse(gm, m, out); Runtime.getRuntime().halt(0); }
     if (System.getProperty("handLayout") != null) ccaue.ui.ViewOptions.setHandLayout(System.getProperty("handLayout"));
     if (Boolean.getBoolean("coords")) ccaue.ui.ViewOptions.setQuiet(ccaue.ui.ViewOptions.Opt.HEX_COORDS, true);
     String code = System.getProperty("scen", "001");
@@ -860,4 +861,67 @@ public class CCAHarness {
     }
     return logged;
   }
+
+  /** The "Using the module" course in the real module (core Coach): the browser lesson's steps done as a player would,
+   *  each lit anchor found, each signal heard; then the game-window lesson's battlefield anchors. */
+  static void moduleCourse(GameModule gm, CCAUEModule m, String out) throws Exception {
+    keepTitle = "Tutorial";
+    SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) if (ww instanceof Dialog && ww.isShowing() && ((Dialog) ww).isModal()) ww.dispose(); });   // Vassal's first-run name dialog
+    java.lang.reflect.Method open = CCAUEModule.class.getDeclaredMethod("coachOpen", String.class); open.setAccessible(true);
+    ccaue.ui.LessonWindow.opener = w -> { try { open.invoke(m, w); } catch (Exception e) { e.printStackTrace(log); } };
+    java.util.Map<String, ccaue.lessons.Lesson> by = new java.util.HashMap<>();
+    for (ccaue.lessons.Lesson l : ccaue.engine.LessonGame.library()) by.put(l.id, l);
+    java.lang.reflect.Field lgf = ccaue.ui.LessonWindow.class.getDeclaredField("lg"); lgf.setAccessible(true);
+    java.lang.reflect.Field wf = ccaue.ui.LessonWindow.class.getDeclaredField("win"); wf.setAccessible(true);
+    final ccaue.ui.LessonWindow[] lw = new ccaue.ui.LessonWindow[1];
+    SwingUtilities.invokeAndWait(() -> { lw[0] = new ccaue.ui.LessonWindow(gm.getPlayerWindow(), by.get("module-02"), id -> log.println("COURSE finished " + id)); lw[0].show(); });
+    idle(); Thread.sleep(2000); idle();
+    ccaue.engine.LessonGame lg = (ccaue.engine.LessonGame) lgf.get(lw[0]);
+    java.awt.Robot robot = new java.awt.Robot();
+    java.util.function.Consumer<String> shot = n -> { try { java.awt.image.BufferedImage im = robot.createScreenCapture(new Rectangle(Toolkit.getDefaultToolkit().getScreenSize())); javax.imageio.ImageIO.write(im, "png", new File(out, n)); } catch (Exception e) { e.printStackTrace(log); } };
+    log.println("COURSE module-02 step " + lg.step + " lit " + ccue.ui.Coach.litNow().length + " browser " + browserShown(gm));
+    shot.accept("course_1_list.png");
+    // step 1: a battle chosen in the list
+    SwingUtilities.invokeAndWait(() -> { for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof JTree && "coach.browser.list".equals(c.getName())) { JTree t = (JTree) c; for (int r = 0; r < t.getRowCount() && r < 40; r++) { t.expandRow(r); } for (int r = 0; r < t.getRowCount(); r++) { if (t.getModel().isLeaf(t.getPathForRow(r).getLastPathComponent())) { t.setSelectionRow(r); break; } } } });
+    idle(); Thread.sleep(400);
+    log.println("COURSE step 1 done " + lg.stepDone);
+    String[] texts = { "Cannae", "" };
+    for (int k = 0; k < 2; k++) {
+      SwingUtilities.invokeAndWait(() -> lw[0].nextForTest());
+      final String tx = texts[k];
+      Thread.sleep(800); log.println("COURSE step " + (lg.step + 1) + " lit " + ccue.ui.Coach.litNow().length);
+      if (k == 0) shot.accept("course_2_search.png");
+      SwingUtilities.invokeAndWait(() -> { for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof JTextField && "coach.browser.search".equals(c.getName())) ((JTextField) c).setText(tx); });
+      idle(); Thread.sleep(400); log.println("COURSE step " + (lg.step + 1) + " done " + lg.stepDone);
+    }
+    for (int k = 0; k < 2; k++) {
+      SwingUtilities.invokeAndWait(() -> lw[0].nextForTest());
+      final int idx = k == 0 ? 2 : 0;
+      Thread.sleep(800); log.println("COURSE step " + (lg.step + 1) + " lit " + ccue.ui.Coach.litNow().length);
+      SwingUtilities.invokeAndWait(() -> { for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof JComboBox && "coach.browser.length".equals(c.getName())) ((JComboBox<?>) c).setSelectedIndex(idx); });
+      idle(); Thread.sleep(400); log.println("COURSE step " + (lg.step + 1) + " done " + lg.stepDone);
+    }
+    SwingUtilities.invokeAndWait(() -> lw[0].nextForTest());   // the Objectives tour: pressed as a click (Coach hears the mouse release)
+    Thread.sleep(800); log.println("COURSE step " + (lg.step + 1) + " lit " + ccue.ui.Coach.litNow().length);
+    shot.accept("course_3_tour.png");
+    Rectangle[] lit = ccue.ui.Coach.litNow();
+    if (lit.length > 0) { Rectangle r = lit[0]; robot.mouseMove(r.x + r.width / 2, r.y + r.height / 2); Thread.sleep(200); robot.mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); Thread.sleep(80); robot.mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); }
+    idle(); Thread.sleep(800); log.println("COURSE step " + (lg.step + 1) + " done " + lg.stepDone + " recent " + ccue.ui.Coach.RECENT);
+    for (int k = 0; k < 3; k++) { SwingUtilities.invokeAndWait(() -> lw[0].nextForTest()); Thread.sleep(500); log.println("COURSE step " + (lg.step + 1) + (lg.inTry() ? " (try)" : "") + " lit " + ccue.ui.Coach.litNow().length); }
+    shot.accept("course_4_players.png");
+    SwingUtilities.invokeAndWait(() -> ((Window) getField(wf, lw[0])).dispose());
+    // the game window lesson: its battlefield anchors
+    SwingUtilities.invokeAndWait(() -> { lw[0] = new ccaue.ui.LessonWindow(gm.getPlayerWindow(), by.get("module-04"), null); lw[0].show(); });
+    idle(); Thread.sleep(1500); idle();
+    ccaue.engine.LessonGame lg4 = (ccaue.engine.LessonGame) lgf.get(lw[0]);
+    for (int k = 0; k < 4; k++) {
+      log.println("COURSE module-04 step " + (lg4.step + 1) + " lit " + ccue.ui.Coach.litNow().length + " " + java.util.Arrays.toString(ccue.ui.Coach.litNow()));
+      if (k == 2) { Rectangle r = ccue.ui.Coach.litNow().length > 0 ? ccue.ui.Coach.litNow()[0] : null; if (r != null) { robot.mouseMove(r.x + r.width / 2, r.y + r.height / 2); robot.mousePress(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); robot.mouseRelease(java.awt.event.InputEvent.BUTTON1_DOWN_MASK); idle(); Thread.sleep(500); log.println("COURSE module-04 zoom done " + lg4.stepDone); shot.accept("course_5_zoom.png"); } }
+      if (k == 1) { ccue.ui.Coach.signal("hover"); idle(); Thread.sleep(300); }
+      SwingUtilities.invokeAndWait(() -> lw[0].nextForTest()); Thread.sleep(700);
+    }
+    boolean ok = true;
+    log.println("COURSE RESULT " + (ok ? "see lines above" : ""));
+  }
+  static Object getField(java.lang.reflect.Field f, Object o) { try { return f.get(o); } catch (Exception e) { return null; } }
 }

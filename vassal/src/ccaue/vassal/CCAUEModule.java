@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.346";
+  public static final String VERSION = "0.1.347";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1220,6 +1220,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   /** The line Ask AI copies: game, format, scenario, and whose turn and phase it is. */
   String aiContext() {
+    ccue.ui.Coach.signal("askai.open");   // asked as the menu item is chosen: the module tutorial's signal
     Game g = game;
     if (g == null || g.scenario == null) return I18n.t("ui.askNb.contextNone");
     String f = aiFormat();
@@ -1248,11 +1249,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // as GMT's Fan Creation Policy asks (Mark, 12 Dec 2026); until 0.1.322 CCA's own copy of the class
     VASSAL.tools.menu.MenuProxy rules = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.rules.menu"));
     for (ccue.vassal.RuleBooks.Book b : RULE_BOOKS.offered()) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b.labelKey)) {
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { RULE_BOOKS.open(GameModule.getGameModule().getPlayerWindow(), b); }
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccue.ui.Coach.signal("rules.open"); RULE_BOOKS.open(GameModule.getGameModule().getPlayerWindow(), b); }
     }));
     for (ccue.vassal.RuleBooks.Book b : SOLO_BOOKS.offered()) {   // the CDG Solo System's rules and playsheets: live with no game, or in a CDG game of their format
       AbstractAction a = new AbstractAction(I18n.t(b.labelKey)) {
-        @Override public void actionPerformed(java.awt.event.ActionEvent e) { SOLO_BOOKS.open(GameModule.getGameModule().getPlayerWindow(), b); }
+        @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccue.ui.Coach.signal("rules.open"); SOLO_BOOKS.open(GameModule.getGameModule().getPlayerWindow(), b); }
       };
       a.putValue("epic", b.labelKey.endsWith("Epic")); soloRules.add(a); rules.add(new VASSAL.tools.menu.MenuItemProxy(a));
     }
@@ -2799,10 +2800,22 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The Tutorial (as CCN UE's; Mark, 21 Nov 2026): the rule book's lessons and the reference sections, in the full module
    *  and the Guest alike (a lesson is no game: Guest Module rules, #20). */
   void showTutorial() { showTutorial(null); }
+  /** A module-course step's "open:": the Start Screen ("front") or the scenario browser ("browser", or "browser.reset" for
+   *  a fresh one with no search or filter), when no game is on (a game is never closed for a lesson). */
+  void coachOpen(String what) {
+    if (game != null || what == null) return;
+    switch (what) {
+      case "front": showFront(); break;
+      case "browser": if (browser == null || !browser.isShowing()) showStart(); break;
+      case "browser.reset": showStart(); break;
+      default:
+    }
+  }
   /** The Tutorial; with lessons (Start here's step 1) the first of them not yet done starts at once, and finishing them
    *  brings Start here back with the step ticked. */
   void showTutorial(java.util.List<String> startAmong) {
     Set<String> done = lessonsDone();
+    ccaue.ui.LessonWindow.opener = this::coachOpen;
     ccaue.ui.LessonWindow.showCourses(GameModule.getGameModule().getPlayerWindow(), done, id -> {
       done.add(id); if (lessonsDonePref != null) lessonsDonePref.setValue(String.join(",", done));
       if (startAmong != null && done.containsAll(startAmong) && startAmong.contains(id) && offerFirstBattle()) SwingUtilities.invokeLater(this::showFirstBattle);
@@ -3054,6 +3067,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    *  file"): the game, the level and the Video tick box; then the video's look and music, if a video is asked for, and
    *  GameReport as before. */
   void showReportDialog(ccue.ui.ReportDialog.Source pre) {
+    ccue.ui.Coach.signal("report.open");   // the module tutorial
     if (ccue.ui.OneWindow.front("cca.film")) return;   // a report is being made: its window comes to the front
     ccue.ui.ReportDialog.Spec s = new ccue.ui.ReportDialog.Spec();
     s.t = (k, x) -> I18n.has(k) ? I18n.t(k, x) : null;

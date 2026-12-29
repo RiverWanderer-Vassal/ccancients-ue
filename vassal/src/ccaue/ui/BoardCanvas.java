@@ -1914,6 +1914,7 @@ public final class BoardCanvas extends JComponent {
 
   BoardCanvas(GamePanel panel, Controller c) {
     this.panel = panel; this.c = c;
+    if (panel != null) { synchronized (SHOWN) { SHOWN.put(this, Boolean.TRUE); } }
     setOpaque(true); setName("battlefield");   // its clicks named in the click timings (core ClickLatency)
     setTransferHandler(new TransferHandler() {   // a piece from the Off the battlefield palette
       @Override public boolean canImport(TransferSupport ts) { return ts.isDataFlavorSupported(java.awt.datatransfer.DataFlavor.stringFlavor); }
@@ -2587,6 +2588,21 @@ public final class BoardCanvas extends JComponent {
   /** The zoom buttons' left edge on screen: hover cards keep clear of them (as CCN UE). */
   int buttonsLeft() { Point p = new Point(zoomButton(0).x - 6, 0); SwingUtilities.convertPointToScreen(p, this); return p.x; }
   Rectangle zoomButton(int i) { return new Rectangle(getWidth() - 40, 10 + i * 36, 30, 30); }
+  /** The battlefields made (the module tutorial points at the one showing, the front one first; as CCN UE). */
+  static final Map<BoardCanvas, Boolean> SHOWN = new WeakHashMap<>();
+  static {
+    // the module tutorial's anchors (core Coach): the map buttons down the battlefield's right edge, and the battlefield
+    String[] names = { "zoomIn", "zoomOut", "fit", "window", "los" };
+    for (int k = 0; k < names.length; k++) { final int i = k; ccue.ui.Coach.region("map." + names[k], () -> onScreenPart(b -> b.zoomButton(i))); }
+    ccue.ui.Coach.region("map.board", () -> onScreenPart(b -> new Rectangle(0, 0, b.getWidth(), b.getHeight())));
+  }
+  static Rectangle onScreenPart(java.util.function.Function<BoardCanvas, Rectangle> part) {
+    List<BoardCanvas> l; synchronized (SHOWN) { l = new ArrayList<>(SHOWN.keySet()); }
+    BoardCanvas best = null;
+    for (BoardCanvas b : l) if (b.isShowing() && (best == null || SwingUtilities.getWindowAncestor(b) != null && SwingUtilities.getWindowAncestor(b).isFocused())) best = b;
+    if (best == null) return null;
+    Rectangle r = part.apply(best); Point p = best.getLocationOnScreen(); r.translate(p.x, p.y); return r;
+  }
   /** The board's buttons (core BoardButtons, as CCN UE): zoom in, out, whole battlefield, the battlefield's own window
    *  (or back), and a comment on the last action once there is one. */
   static final int LOS_BUTTON = 4, DICE_BUTTON = 5, COMMENT_BUTTON = 6, PHOTO_BUTTON = 7, VIDEO_BUTTON = 8;
@@ -2657,7 +2673,7 @@ public final class BoardCanvas extends JComponent {
   boolean zoomClick(Point pt) {
     int hit = ccue.ui.BoardButtons.hit(getWidth(), pt, false);
     if (hit == ccue.ui.BoardButtons.WINDOW && panel != null) { Magnifier.hide(); panel.toggleBattleWindow(); return true; }
-    if (panel != null && zoomButton(LOS_BUTTON).contains(pt)) { Magnifier.hide(); setLosMode(!losMode); return true; }
+    if (panel != null && zoomButton(LOS_BUTTON).contains(pt)) { Magnifier.hide(); setLosMode(!losMode); if (losMode) ccue.ui.Coach.signal("map.los"); return true; }
     if (zoomButton(PHOTO_BUTTON).contains(pt) && photoFile() != null) { Magnifier.hide(); java.io.File f = photoFile(); if (f.exists()) panel.note(I18n.t("ui.photo.taken", f.getName())); else c.takePhoto(); return true; }
     if (videoButton() && zoomButton(VIDEO_BUTTON).contains(pt)) { Magnifier.hide(); SwingUtilities.invokeLater(c::videoOfGame); return true; }
     if (commentButton() && zoomButton(COMMENT_BUTTON).contains(pt)) { Magnifier.hide(); SwingUtilities.invokeLater(GamePanel.comment); return true; }
@@ -2670,7 +2686,9 @@ public final class BoardCanvas extends JComponent {
         double cx = getWidth() / 2.0, cy = getHeight() / 2.0; Point2D b0 = toBoard(cx, cy);
         userZoom = z; layoutView(); Point2D s0 = toScreen(b0.getX(), b0.getY()); panX += cx - s0.getX(); panY += cy - s0.getY();
       }
-      layoutView(); Magnifier.hide(); repaint(); return true;
+      layoutView(); Magnifier.hide(); repaint();
+      ccue.ui.Coach.signal(i == 0 ? "map.zoomIn" : i == 1 ? "map.zoomOut" : "map.fit");   // the module tutorial
+      return true;
     }
     return false;
   }
@@ -5143,6 +5161,7 @@ public final class BoardCanvas extends JComponent {
     // nothing to tell on open clear ground (Mark, 19 Nov 2026): no unit, no leader, no place name, no ramparts
     String lbl = gm.board.placeName(hover);
     if (u == null && l == null && gm.board.terrain(hover) == Terrain.CLEAR && (lbl == null || lbl.isEmpty()) && !gm.board.hasRamparts(hover)) { Magnifier.hide(); return; }
+    if (u != null || l != null) ccue.ui.Coach.signal("hover");   // the module tutorial
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
     if (ViewOptions.on(Opt.HOVER_MINIMAL) && !c.studyPieces()) {   // Hover over pieces: Summary (core PieceLook.Hover): the unit's name and blocks only
       if (u == null && l == null) { Magnifier.hide(); return; }
