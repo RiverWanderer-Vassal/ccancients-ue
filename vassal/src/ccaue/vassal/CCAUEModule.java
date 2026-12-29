@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.339";
+  public static final String VERSION = "0.1.340";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -746,10 +746,63 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     aids.setToolTipText(I18n.t("ui.module.playerAidsTip"));
     PlayerAids.game = () -> game;
     aids.addActionListener(e -> PlayerAids.show(gm.getPlayerWindow()));
-    gm.getToolBar().add(aids);
+    gm.getToolBar().add(aids); aidsButton = aids;
+    lookSettings(gm);   // the Classic Vassal look: v4.3's toolbar in its place (its Charts are the player aids)
     measureGraphics();   // light graphics on a slow computer (core v0.97.0): the drawing timed a few seconds after opening
     // #50 (Mark, 14 Nov 2026): no Play online or Resync on the toolbar. Hosting and joining go through New game › Online
     // and Join; Get the game from… and Join a game… are on the More… menu during a game.
+  }
+
+  /** The Classic Vassal look this session (as Napoleonics' v4 style; Mark, 28 Nov 2026): the v4.3 module's toolbar, for a
+   *  player who came from it, unless "Ultimate Edition features" is on. Read when the module opens (the toolbar is laid out
+   *  once); a change in the settings takes effect at the next opening. */
+  static boolean CLASSIC;
+  VASSAL.configure.StringEnumConfigurer lookPref;
+  VASSAL.configure.BooleanConfigurer ueFeaturesPref;
+  VASSAL.configure.StringConfigurer lookCode;
+  /** Whether the Quick setup's answers say the player came from the v4.3 module ("I've played it on Vassal: the v4 module"). */
+  boolean cameFromV4() {
+    try { ccue.setup.Profile p = quickSetup == null ? null : quickSetup.stored(); return p != null && p.experience == ccue.setup.Profile.Experience.VASSAL && p.earlier == ccue.setup.Profile.Earlier.RULES_FREE; }
+    catch (RuntimeException e) { return false; }
+  }
+  /** Settings: Look (Ultimate Edition, or Classic Vassal as the v4.3 module) and, under Classic Vassal, the master option
+   *  "Ultimate Edition features" (this module's own toolbar). The look starts from the Quick setup's answer. */
+  void lookSettings(GameModule gm) {
+    if (Edition.GUEST) return;
+    String[] looks = { I18n.t("ui.v4tb.lookUe"), I18n.t("ui.v4tb.lookClassic") };
+    // the look is kept as a code (V4 or NEW), so it holds whatever the language; the shown choice follows it
+    VASSAL.configure.StringConfigurer code = new VASSAL.configure.StringConfigurer("ccaue.STYLE", "", cameFromV4() ? "V4" : "NEW");
+    gm.getPrefs().addOption(null, code);
+    lookCode = code;
+    lookPref = new VASSAL.configure.StringEnumConfigurer("ccaue.LOOK_SHOWN", I18n.t("ui.v4tb.look"), looks);
+    gm.getPrefs().addOption(PREFS_TAB, lookPref);
+    lookPref.setValue(looks["V4".equals(code.getValueString()) ? 1 : 0]);
+    lookPref.addPropertyChangeListener(e -> code.setValue(looks[1].equals(lookPref.getValueString()) ? "V4" : "NEW"));
+    ueFeaturesPref = new VASSAL.configure.BooleanConfigurer("ccaue.UE_FEATURES", PREF_SUB_MARK + I18n.t("ui.v4tb.ueFeatures"), Boolean.FALSE);
+    gm.getPrefs().addOption(PREFS_TAB, ueFeaturesPref);
+    restorable(ueFeaturesPref, Boolean.FALSE, I18n.t("ui.v4tb.ueFeatures"));
+    subOf(ueFeaturesPref, () -> looks[1].equals(lookPref.getValueString()), lookPref);
+    lookPref.addPropertyChangeListener(e -> SwingUtilities.invokeLater(this::applyLook)); ueFeaturesPref.addPropertyChangeListener(e -> SwingUtilities.invokeLater(this::applyLook));
+    applyLook();
+  }
+  JButton aidsButton;
+  /** Lays the toolbar out for the look chosen: v4.3's buttons (made once) or this module's Player Aids button. */
+  void applyLook() {
+    boolean want = lookPref != null && I18n.t("ui.v4tb.lookClassic").equals(lookPref.getValueString()) && !Boolean.TRUE.equals(ueFeaturesPref.getValue());
+    CLASSIC = want;
+    GameModule gm = GameModule.getGameModule(); if (gm == null) return;
+    ccue.vassal.VassalHooks.guard("Classic Vassal toolbar", () -> {
+      if (want && ClassicToolbar.made.isEmpty()) ClassicToolbar.install(this, gm.getToolBar());
+      ClassicToolbar.shown(want && game != null);
+      if (aidsButton != null) aidsButton.setVisible(!want);
+      gm.getToolBar().revalidate(); gm.getToolBar().repaint();
+    });
+  }
+  /** The Quick setup's answer changed where the player came from: the look follows. */
+  void lookFromQuickSetup(boolean fromV4) {
+    if (lookPref == null) return;
+    String want = fromV4 ? I18n.t("ui.v4tb.lookClassic") : I18n.t("ui.v4tb.lookUe");
+    if (!want.equals(lookPref.getValueString())) lookPref.setValue(want);
   }
 
   /** The saved settings and their defaults, for What I've changed (core ChangedSettings): (configurer, default) pairs. */
@@ -1652,6 +1705,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (panel != null) panel.closeWindows();   // the game closed: its windows close with it (the log's place is remembered)
       server.close();   // a turn-based game: stop listening to its room
       game = null; scenarioName = null; scenarioText = null; carried.clear(); refusedGame = false;
+      ClassicToolbar.shown(false);
       SwingUtilities.invokeLater(() -> { if (game == null) showFront(); });   // the game closed: back to the front page
       return;
     }
@@ -3330,6 +3384,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     panel.board().setFlipped(mine == Side.TOP);
     panel.refresh();
     show("game");
+    if (CLASSIC) ClassicToolbar.shown(true);   // v4.3's toolbar while the battle is on the battlefield
     maximiseOnce();
   }
 
