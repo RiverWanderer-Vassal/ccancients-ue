@@ -1304,6 +1304,11 @@ public final class GameFilm {
     }
     // the action is filmed as it plays (the film's own clock makes it smooth); the sounds go onto its sound track
     for (ViewOptions.Opt o : new ViewOptions.Opt[] { ViewOptions.Opt.ANIMATION, ViewOptions.Opt.MOVE_ANIM, ViewOptions.Opt.SOUND }) ViewOptions.setQuiet(o, true);
+    // Make video's Animation and sound choices (-DfxMoves, -DfxArrows, -DfxSound, -DfxCuFigures; 1 unless 0)
+    if ("0".equals(System.getProperty("fxMoves"))) ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false);
+    if (System.getProperty("fxArrows") != null) ViewOptions.setQuiet(ViewOptions.Opt.ARROWS, !"0".equals(System.getProperty("fxArrows")));
+    Sounds.filmEffects = !"0".equals(System.getProperty("fxSound"));
+    BoardCanvas.closeUpFigures = !"0".equals(System.getProperty("fxCuFigures"));
     // -Dfigures=1|0: the video's own choice of figures or blocks; -Dballoons=1|0: each attack in a combat balloon, as
     // figures twice the size (Mark, 24 Nov 2026: always on for figures, a choice for blocks; on unless turned off)
     if (System.getProperty("figures") != null) ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, "1".equals(System.getProperty("figures")));
