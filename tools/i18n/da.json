@@ -1404,7 +1404,7 @@
  "table.event.ready.off": "{0} er ikke klar",
  "table.event.refused": "{0} blev afvist: {1}",
  "table.event.robot": "Varrobot spiller {0}",
- "table.event.robot.off": "VarRobot spiller ikke længere {0}",
+ "table.event.robot.off": "Varrobot spiller ikke længere {0}",
  "table.event.seated": "{0} har {1}",
  "table.event.started": "Spillet er begyndt",
  "table.event.took": "{0} tog {1}",

@@ -1404,7 +1404,7 @@
  "table.event.ready.off": "{0} is not Ready",
  "table.event.refused": "{0} was refused: {1}",
  "table.event.robot": "Varrobot plays {0}",
- "table.event.robot.off": "VarRobot no longer plays {0}",
+ "table.event.robot.off": "Varrobot no longer plays {0}",
  "table.event.seated": "{0} holds {1}",
  "table.event.started": "The game started",
  "table.event.took": "{0} took {1}",

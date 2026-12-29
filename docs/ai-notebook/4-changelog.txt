@@ -999,10 +999,10 @@ earlier versions replay as they were played.
   asks about legacy continuation loading.
 - The recent games under Open... include games logged in their Game ID folders (0.1.101 on).
 
-0.1.102 (20 Nov 2026) - the computer opponent is VarRobot
-- The computer player is called VarRobot wherever it is named: the Opponent list ("Computer: VarRobot (Standard)"), its
-  chat lines, the preferences, the end-of-game window and battle report ("VarRobot (AI)"), test reports and log names
-  (CCA107-VarRobotVsMarkB-...).
+0.1.102 (20 Nov 2026) - the computer opponent is Varrobot
+- The computer player is called Varrobot wherever it is named: the Opponent list ("Computer: Varrobot (Standard)"), its
+  chat lines, the preferences, the end-of-game window and battle report ("Varrobot (AI)"), test reports and log names
+  (CCA107-VarrobotVsMarkB-...).
 
 0.1.101 (20 Nov 2026) - games named by their Game ID (as CCN)
 - Each game's log folder and files are named CCA<scenario>-<player 1>Vs<player 2>-<game ID>, e.g.
@@ -1046,11 +1046,11 @@ earlier versions replay as they were played.
   has. Only the unit attacking turns yellow; the amber "may still battle" outline is gone, and so are its two rows
   in Help > Board colours (Mark, 20 Nov 2026, as CCN 0.1.208).
 
-0.1.107 (20 Nov 2026) - "How do you want to play?"; VarRobot plays more Army cards in Epic
-- In Epic games VarRobot now plays Army Command cards about a third more often, where it orders 7-9 units, at no cost
+0.1.107 (20 Nov 2026) - "How do you want to play?"; Varrobot plays more Army cards in Epic
+- In Epic games Varrobot now plays Army Command cards about a third more often, where it orders 7-9 units, at no cost
   in strength (Mark, Issus Games 008-012; bot thread, PR #178).
 - The start panel asks one question first, "How do you want to play?": Against the computer, Two players, Solo or
-  Watch (Mark, 20 Nov 2026). Against the computer shows only your army and VarRobot's level: no Where, Players, Seat,
+  Watch (Mark, 20 Nov 2026). Against the computer shows only your army and Varrobot's level: no Where, Players, Seat,
   Secure dice or Solo cards. Two players shows Where and Secure dice, with Players and Seat for an Epic battle; Solo
   shows the Solo cards. Your last choice is remembered, so next time it is pick a battle and Start.
 
@@ -1356,7 +1356,7 @@ earlier versions replay as they were played.
   Commander, shown on the board (and in the chat) of everyone at that army's table.
 - The room's player list shows each player's seats ("Mark (Alexander)"); VASSAL's own side choice stays hidden. Games
   by email, offline games and older saves seat players as before.
-- Still to come: VarRobot taking a whole army from the Table window.
+- Still to come: Varrobot taking a whole army from the Table window.
 
 0.1.138 (22 Nov 2026) - the battle close-up as two pictures
 - The battle close-up (games and videos) is now two separate pictures, the attacker's and the defender's, each beside
