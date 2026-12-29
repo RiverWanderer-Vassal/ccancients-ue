@@ -31,7 +31,7 @@ OUT=CCAncientsUltimate.vmod; [ -n "$GUEST" ] && OUT=CCAncientsUltimate-Guest.vmo
 [ -f "$ROOT/art/film_intro_german.wav" ] || python3 -I "$ROOT/tools/make_martial_music.py" "$ROOT/art" || exit 1   # the cultures' intro pieces (Mark, 30 Nov 2026)
 [ -f "$ROOT/art/snd_hit_thud.wav" ] && [ -f "$ROOT/art/snd_elim_horn.wav" ] && [ -f "$ROOT/art/snd_banner_chime.wav" ] || python3 "$ROOT/tools/make_hit_sounds.py" "$ROOT/art" || exit 1
 [ -f "$ROOT/art/bow_icon.png" ] || { echo "art/bow_icon.png missing (the bow icon): run python3 -I tools/build_bow_icon.py <iCloud CCUE/CCA/src/marker-bow.png> art/bow_icon.png"; exit 1; }
-[ -f "$ROOT/art/v43tb_options.png" ] || { echo "art/v43tb_*.png missing (the Classic Vassal toolbar icons): run python3 -I tools/v43_toolbar_art.py <the v4.3 module, CCAncientsV4-3-34.vmod> art"; exit 1; }
+[ -f "$ROOT/art/v43tb_clocks.png" ] || { echo "art/v43tb_*.png missing (the Classic Vassal toolbar icons): run python3 -I tools/v43_toolbar_art.py <the v4.3 module, CCAncientsV4-3-34.vmod> art"; exit 1; }
 sed -i.bak "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" "$ROOT"/vassal/src/ccaue/vassal/CCAUEModule.java && rm -f "$ROOT"/vassal/src/ccaue/vassal/CCAUEModule.java.bak
 rm -rf "$ROOT"/build/mod "$ROOT"/build/vmod && mkdir -p "$ROOT"/build/mod "$ROOT"/build/vmod/images "$ROOT"/build/vmod/art
 javac -Xlint:-options --release 11 -cp "$V/*" -d "$ROOT"/build/mod @<(find "$ROOT"/engine/src "$ROOT"/core "$ROOT"/vassal/src -name '*.java' | sed 's/.*/"&"/') 2>&1 | grep -v "Picked up\|^Note" || true

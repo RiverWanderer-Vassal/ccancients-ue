@@ -259,6 +259,16 @@ public class CCAHarness {
         int n = 0; for (Component c : gm.getToolBar().getComponents()) if (c instanceof JButton && c.isVisible() && ((JButton) c).getToolTipText() != null) n++;
         Class<?> ct = Class.forName("ccaue.vassal.ClassicToolbar"); java.lang.reflect.Field mf = ct.getDeclaredField("made"); mf.setAccessible(true);
         log.println("CLASSIC toolbar buttons " + ((java.util.List<?>) mf.get(null)).size() + " visible tipped " + n);
+        java.lang.reflect.Field otf = VASSAL.preferences.PrefsEditor.class.getDeclaredField("optionsTab"); otf.setAccessible(true);
+        JTabbedPane tabs = (JTabbedPane) otf.get(gm.getPrefs().getEditor());
+        for (int i = 0; i < tabs.getTabCount(); i++) if (tabs.getTitleAt(i).contains("Ultimate")) {
+          Component tc = tabs.getComponentAt(i); List<String> names = new ArrayList<>();
+          for (Component x : allComponents((Container) tc)) if (x instanceof JLabel && ((JLabel) x).getText() != null && !((JLabel) x).getText().isEmpty()) names.add(((JLabel) x).getText()); else if (x instanceof JCheckBox) names.add(((JCheckBox) x).getText());
+          log.println("CLASSIC settings tab " + names.size() + ": " + names);
+          tc.setSize(700, Math.max(200, tc.getPreferredSize().height)); layoutAll((Container) tc);
+          BufferedImage im = new BufferedImage(700, tc.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); g2.setColor(Color.WHITE); g2.fillRect(0, 0, 700, tc.getHeight()); tc.paint(g2); g2.dispose();
+          ImageIO.write(im, "png", new File(out + "/classic_settings.png"));
+        }
         ccaue.ui.GamePanel gp = null; for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel && c.isShowing()) gp = (ccaue.ui.GamePanel) c;
         gp.classicManifest();
         int before = m.game().historySize(); gp.classicRoll(3);

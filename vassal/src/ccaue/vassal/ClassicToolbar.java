@@ -24,6 +24,7 @@ import javax.swing.*;
  * <li>Combat: the Manual menu (hits, banners, combat by hand);</li>
  * <li>Notes, Charts and Card Manifest: the battle's notes, the player aids and the Command cards' manifest;</li>
  * <li>Terrain &amp; Markers: the pieces off the battlefield, as a palette, in Manual;</li>
+ * <li>Lost Blocks: the game's figures (blocks, units and Leaders lost); the clocks: hold or start both clocks;</li>
  * <li>Game Options: the More… menu (Display, Manual, video, the dice record).</li>
  * </ul>
  * The buttons show only while a game is on the battlefield. Game-only.
@@ -57,6 +58,8 @@ final class ClassicToolbar {
     add(tb, button("v43tb_manifest.png", null, I18n.t("ui.v4tb.manifest")), GamePanel::classicManifest);
     sep(tb);
     add(tb, button("v43tb_palette.png", null, I18n.t("ui.v4tb.palette")), GamePanel::classicPalette);
+    add(tb, button("v43tb_lost.png", null, I18n.t("ui.v4tb.lost")), GamePanel::classicLost);
+    add(tb, button("v43tb_clocks.png", null, I18n.t("ui.v4tb.clocks")), GamePanel::classicClocks);
     JButton opts = button("v43tb_options.png", I18n.t("ui.v4tb.options"), I18n.t("ui.v4tb.optionsTip"));
     opts.setHorizontalTextPosition(SwingConstants.RIGHT);
     opts.addActionListener(e -> { if (m.panel != null) m.panel.openMoreMenu(opts); });

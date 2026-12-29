@@ -11,6 +11,7 @@ NAMES = {
     "draw1": "icn_hourglassHand.png", "combat": "CCAcombatIcon.png",
     "notes": "script_yellow.png", "charts": "icn_clipboard_invoice.png", "manifest": "Card deck.png",
     "palette": "icn_layers_map.png", "options": "icn_bricks.png",
+    "lost": "icn_unit_block_lost.png", "clocks": "nap clocks button.png",
 }
 for n in range(1, 8): NAMES["dice%d" % n] = "icn_dice_%d.png" % n
 

@@ -113,6 +113,12 @@ final class GameFlow {
     r.add(new EndDialog.Row(I18n.t("ui.flow.row.luck"), luck(f.hits[0], f.expected[0]), luck(f.hits[1], f.expected[1]), null, false, I18n.t("ui.flow.row.luckTip")));
     r.add(new EndDialog.Row(I18n.t("ui.flow.row.leaders"), "" + f.leaders[0], "" + f.leaders[1]));
     r.add(new EndDialog.Row(I18n.t("ui.flow.row.blocks"), "" + f.blocksLost[0], "" + f.blocksLost[1]));
+    // the dice rolled and the orders used, side by side (as Napoleonics' game over; Mark, 18 Nov and 2 Dec 2026)
+    int[] dice = new int[2]; for (Game.Roll ro : g.rolls) if (ro.side != null) dice[ro.side == ccue.engine.Side.TOP ? 0 : 1] += ro.faces.size();
+    r.add(new EndDialog.Row(I18n.t("ui.flow.row.dice"), "" + dice[0], "" + dice[1]));
+    int[][] now = g.ordersNow();
+    int[] given = { g.ordersGiven[0] + now[0][0], g.ordersGiven[1] + now[1][0] }, used = { g.ordersUsed[0] + now[0][1], g.ordersUsed[1] + now[1][1] };
+    r.add(new EndDialog.Row(I18n.t("ui.flow.row.ordersUsed"), I18n.t("ui.flow.row.ordersUsedVal", used[0], given[0]), I18n.t("ui.flow.row.ordersUsedVal", used[1], given[1]), null, false, I18n.t("ui.flow.row.ordersUsedTipCca")));
     return r;
   }
   static String luck(double hits, double expected) {
