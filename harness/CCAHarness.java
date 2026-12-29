@@ -209,6 +209,24 @@ public class CCAHarness {
     }
     snap(gm, out + "/5_after_play.png");
     if (Boolean.getBoolean("dockTest")) dockTest(gm, out);
+    if (System.getProperty("reviewGame") != null) {   // a review game (from BotReview): opened, stepped, nothing playable
+      keepTitle = "Review";
+      try {
+        Class<?> rc = Class.forName("ccaue.vassal.ReviewGame");
+        java.lang.reflect.Method of = rc.getDeclaredMethod("openFile", CCAUEModule.class, File.class); of.setAccessible(true);
+        java.lang.reflect.Method st = rc.getDeclaredMethod("step", CCAUEModule.class, int.class); st.setAccessible(true);
+        java.lang.reflect.Method on = rc.getDeclaredMethod("on"); on.setAccessible(true);
+        SwingUtilities.invokeAndWait(() -> { try { of.invoke(null, m, new File(System.getProperty("reviewGame"))); } catch (Exception e) { e.printStackTrace(log); } });
+        idle(); int h0 = m.game().historySize();
+        SwingUtilities.invokeAndWait(() -> { try { for (int i = 0; i < 40; i++) st.invoke(null, m, 1); } catch (Exception e) { e.printStackTrace(log); } });
+        idle(); Thread.sleep(800);
+        java.lang.reflect.Method ob = CCAUEModule.class.getDeclaredMethod("observer"); ob.setAccessible(true);
+        Decision d = m.game().decision();
+        log.println("REVIEW open " + on.invoke(null) + " at " + h0 + " then " + m.game().historySize() + " observer " + ob.invoke(m) + " can act " + (d != null && m.canActOn(d)) + ((Boolean) on.invoke(null) && m.game().historySize() == h0 + 40 && !(d != null && m.canActOn(d)) ? " OK" : " FAIL"));
+        snap(gm, out + "/review.png");
+        for (Window ww : Window.getWindows()) if (ww instanceof Dialog && ww.isShowing() && String.valueOf(((Dialog) ww).getTitle()).startsWith("Review")) log.println("REVIEW bar " + ((Dialog) ww).getTitle() + " " + ww.getSize());
+      } catch (Exception e) { e.printStackTrace(log); }
+    }
     if (Boolean.getBoolean("timesTest")) {   // core GameTimes (v0.154.0): every action's time in the game's own log
       try {
         java.lang.reflect.Field cf = Class.forName("ccaue.vassal.AutoLog").getDeclaredField("current"); cf.setAccessible(true);

@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.344";
+  public static final String VERSION = "0.1.345";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -3641,6 +3641,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   static String rosterName(Side s) { return s == Side.TOP ? ROSTER_TOP : ROSTER_BOTTOM; }
   boolean observer() {
+    if (ReviewGame.on()) return true;   // a review game: both sides watch
     String s = PlayerRoster.getMySide();
     return s != null && mySide() == null && !s.toLowerCase(Locale.ROOT).startsWith("solo") && !s.toLowerCase(Locale.ROOT).startsWith("referee") && !s.toLowerCase(Locale.ROOT).startsWith("moderator");
   }
@@ -4123,6 +4124,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The computer's seat when the decision in hand is its to answer here, else null. It plays only the side named in the
    *  game's start option, only on the computer of the person playing the other side, never while a person holds that
    *  side, and never while a start, roll or request is still being settled. */
+  /** Review games (from CCN UE #464): a game the computer played against itself, stepped through and commented on. */
+  @Override public void openReview() { ReviewGame.open(this); }
+  @Override public boolean reviewing() { return ReviewGame.on(); }
   ccue.seat.SeatPlayer.Seat<Game, Action> computerSeatNow(Game g) {
     if (g != null && g.anyManual() && !g.option("AI_MANUAL_OK")) {   // #32: the computer never plays a side in Manual; it plays its own (Mark, 16 Nov 2026: it stalled while the person's army was in Manual)
       ccue.seat.SeatPlayers.Choice c0 = ccue.seat.SeatPlayers.choice(g.options());
