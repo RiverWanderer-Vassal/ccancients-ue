@@ -1501,8 +1501,16 @@ public final class ScenarioBrowser extends JPanel {
     if (c.startsWith("Community")) return "3";
     return "2";
   }
+  /** A GMT collection's name in the chosen language (ui.collection.<name as a slug>); community collections, named
+   *  for their designers, and any collection without a key stay as written. */
+  static String collectionName(String c) {
+    if (c == null) return "";
+    String key = "ui.collection." + c.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+    return I18n.has(key) ? I18n.t(key) : c;
+  }
+
   static String groupLabel(String k, int by) {
-    if (by == 0) return k.startsWith("3") ? "✎ " + k.substring(1) : k.substring(1);   // a designer's section, marked as CCN UE marks them
+    if (by == 0) return k.startsWith("3") ? "✎ " + k.substring(1) : collectionName(k.substring(1));   // a designer's section, marked as CCN UE marks them
     if (by == 2) { if (k.equals("~")) return I18n.t("ui.browser.other"); int c0 = Integer.parseInt(k) - 10000; return I18n.t("ui.browser.century", c0 < 0 ? Scenarios.yearText(c0) + " – " + Scenarios.yearText(c0 + 99) : Scenarios.yearText(Math.max(1, c0)) + " – " + Scenarios.yearText(c0 + 99)); }
     return k;
   }
@@ -1524,7 +1532,7 @@ public final class ScenarioBrowser extends JPanel {
     // the heading: name, date; then the box or designer, the code, Official or Community
     String d = designer(s);
     heading.setText("<html><span style='font-size:16pt'><b>" + BattleNotes.esc(name(s)) + "</b></span>" + (s.date.isEmpty() ? "" : " &nbsp;<span style='font-size:12pt'>" + BattleNotes.esc(date(s)) + "</span>")
-        + "<br><span style='color:#6b5a37'>" + BattleNotes.esc(d != null ? d : s.collection) + " · " + BattleNotes.esc(shortCode(s.code)) + " · " + I18n.t(d != null ? "ui.browser.community" : "ui.browser.official") + "</span></html>");
+        + "<br><span style='color:#6b5a37'>" + BattleNotes.esc(d != null ? d : collectionName(s.collection)) + " · " + BattleNotes.esc(shortCode(s.code)) + " · " + I18n.t(d != null ? "ui.browser.community" : "ui.browser.official") + "</span></html>");
     showSides(s);
     StringBuilder sb = new StringBuilder();
     if (!s.ready()) {

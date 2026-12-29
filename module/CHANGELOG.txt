@@ -3269,3 +3269,4 @@ Next build - Solo Rules
 Next build - Browser tick boxes wrap
 - The scenario browser's two tick boxes (Community scenarios, scenarios not yet rules-complete) wrap onto a second
   line instead of being cut off (German showed "...noch nicht regelvollstä...").
+- The scenario browser's GMT box headings (Base Game, Expansion 1 ...) appear in the chosen language.
