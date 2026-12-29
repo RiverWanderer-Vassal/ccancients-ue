@@ -923,6 +923,8 @@
  "log.waverLeaves": "{0}离开战场。",
  "log.waverObey": "{0}：努米底亚人服从命令，此后亦然。",
  "log.wetlands": "{0}陷入湿地：撤退就此终止，并损失一个方块。",
+ "log.why.noLeader": "{0|other:#个}统帅符号不计：{1}同格和相邻都没有统帅。",
+ "log.why.swordIgnored": "{0|other:#个}剑符号不计：{1}无视之。",
  "log.wins": "{0}赢得战斗！",
  "log.worksRemoved": "{0}拆毁{1}的营地工事。",
  "orders.group": "一组",

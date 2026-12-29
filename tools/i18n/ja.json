@@ -923,6 +923,8 @@
  "log.waverLeaves": "{0}が戦場を離れます。",
  "log.waverObey": "{0}：ヌミディア兵は命令に従い、以後も従う。",
  "log.wetlands": "{0}は湿地にはまる：退却はそこで終わり、ブロックを1つ失う。",
+ "log.why.noLeader": "指揮官の目{0|other:#個}は数えません：{1}には同じヘクスにも隣にも指揮官がいません。",
+ "log.why.swordIgnored": "剣{0|other:#個}は数えません：{1}はそれを無視します。",
  "log.wins": "{0}が戦闘に勝利！",
  "log.worksRemoved": "{0}が{1}の陣地工事を取り壊す。",
  "orders.group": "1グループ",

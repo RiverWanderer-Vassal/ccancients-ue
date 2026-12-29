@@ -923,6 +923,8 @@
  "log.waverLeaves": "{0} leaves the battlefield.",
  "log.waverObey": "{0}: the Numidians obey their orders, and will from now on.",
  "log.wetlands": "{0} is caught in the wetlands: its retreat ends there and it loses a block.",
+ "log.why.noLeader": "{0|one:The leader symbol does|other:The # leader symbols do} not count: {1} has no leader with it or next to it.",
+ "log.why.swordIgnored": "{0|one:A sword does|other:# swords do} not count: {1} disregards {0|one:it|other:them}.",
  "log.wins": "{0} wins the battle!",
  "log.worksRemoved": "{0} pulls down the camp-works at {1}.",
  "orders.group": "a group",

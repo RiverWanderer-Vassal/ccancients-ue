@@ -923,6 +923,8 @@
  "log.waverLeaves": "{0} abandona el campo de batalla.",
  "log.waverObey": "{0}: los númidas obedecen sus órdenes, y lo harán en adelante.",
  "log.wetlands": "{0} queda atrapada en los humedales: su retirada termina allí y pierde un bloque.",
+ "log.why.noLeader": "{0|one:El símbolo de líder no cuenta|other:Los # símbolos de líder no cuentan}: {1} no tiene ningún líder con ella ni a su lado.",
+ "log.why.swordIgnored": "{0|one:Una espada no cuenta|other:# espadas no cuentan}: {1} {0|one:la|other:las} ignora.",
  "log.wins": "¡{0} gana la batalla!",
  "log.worksRemoved": "{0} derriba las obras del campamento en {1}.",
  "orders.group": "un grupo",

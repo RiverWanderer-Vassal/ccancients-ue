@@ -3362,3 +3362,13 @@ Next build - Solo Rules
   a side at random. That battle shows a hint for each step of your turn in a small window beside the game; Hide closes
   it for the game, No more hints for good. Both end once you have finished a battle against Varrobot. Players who
   already have games never see it; Tools › Start here as a new player shows it for one session.
+
+0.1.335 (29 Dec 2026) - Pieces your way, a tour in step (from Medieval)
+- Units shown as: two new choices, one block for each unit with its strength as a number, or with a small block up its
+  side for each block of strength (Settings, and More › Display options). Blocks, Figures and v4 counters as before.
+- Leaders on full-size blocks (new option, on): a Leader block as large as a unit's block.
+- The tour lights each terrain feature a special rule names as its words come up, one after another, instead of all at
+  once; the word being shown is marked in the text. A river named on the battlefield lights that whole river.
+- Hovers name the terrain only when it changes something: plain open ground is no longer listed.
+- After a roll, the log says why a symbol did not count: a leader symbol with no leader with the unit or next to it, or a
+  sword the unit disregards. In all 11 languages.
