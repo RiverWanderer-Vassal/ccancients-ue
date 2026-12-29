@@ -14,9 +14,9 @@ CLONE="$CACHE/art-gmt"; export GIT_TERMINAL_PROMPT=0
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$CACHE"
   git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$REPO.git" "$CLONE"
-  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/ui/" "/$GAME/MANIFEST.sha256"
+  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256"
 else
-  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/ui/" "/$GAME/ui/" "/$GAME/MANIFEST.sha256"
+  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256"
   git -C "$CLONE" fetch -q --depth 1 origin HEAD
   git -C "$CLONE" reset -q --hard FETCH_HEAD
 fi
@@ -27,7 +27,7 @@ bad = n = 0
 for line in open('MANIFEST.sha256', encoding='utf-8'):
     if not line.strip(): continue
     h, f = line.rstrip('\n').split(None, 1); f = f.lstrip('*').removeprefix('./')
-    if not f.startswith(('scenarios/', 'ui/')): continue
+    if not f.startswith(('scenarios/', 'ui/', 'i18n/')): continue
     n += 1
     if not os.path.isfile(f) or hashlib.sha256(open(f, 'rb').read()).hexdigest() != h:
         bad += 1; print('MANIFEST MISMATCH:', f)
@@ -40,3 +40,7 @@ cp "$CLONE/$SUB"/* engine/src/ccaue/scenarios/
 mkdir -p vassal/src/ccaue/ui
 cp "$CLONE/$GAME/ui"/* vassal/src/ccaue/ui/
 echo "scenarios: $(ls engine/src/ccaue/scenarios | wc -l) files from $SUB"
+# The scenarios' text in the module's languages (art-gmt cc-ancients/i18n): built into git-ignored bundles.
+rm -rf tools/i18n/scen; mkdir -p tools/i18n/scen
+if [ -d "$CLONE/$GAME/i18n" ]; then cp "$CLONE/$GAME/i18n"/*.scen.json tools/i18n/scen/ 2>/dev/null || true; fi
+python3 tools/i18n/scen.py write >/dev/null && echo "scenario text: $(ls tools/i18n/scen | grep -vc "^en\.") languages from $GAME/i18n"
