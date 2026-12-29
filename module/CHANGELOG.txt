@@ -3326,3 +3326,7 @@ Next build - Solo Rules
   taking ground or a Leader check puts its buttons in a bubble beside the unit, clear of the fight.
 - Settings: Answer buttons in the question strip, on the right (as before) or on the left for left-handed players.
 - A Window menu before Help lists every open window, to bring one back from behind the battlefield.
+
+0.1.330 (29 Dec 2026) - Dice seen once; graphics card in reports
+- Dice already shown are not thrown again when the game is copied or brought up to date from the other player.
+- Reports now name the computer's graphics card, which helps with drawing faults on some computers.

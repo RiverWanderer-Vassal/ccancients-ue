@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.329";
+  public static final String VERSION = "0.1.330";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -502,6 +502,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // 2026; as CCN UE): on stock Vassal the Player restarts once through a link named after the module
     if (ccue.vassal.DockName.restart(GameModule.getGameModule().getGameName(), DOCK_NAME_PREF)) return;
     instance = this;
+    ccue.ui.GraphicsCards.start();   // the graphics card(s) for reports, read in the background (core v0.141.0)
     AutoLog.onBegin = this::timelineBegan;
     AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };
     SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("chat log", () -> {   // the chat indexed by game position and saved beside the log (core ChatLog, standard "Chat log"; until 0.1.322 CCA had none)
