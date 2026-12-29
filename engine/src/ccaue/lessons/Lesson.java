@@ -128,7 +128,9 @@ public final class Lesson {
     }
     return l;
   }
-  static String join(String a, String b) { return a.isEmpty() ? b : a + " " + b; }
+  static String join(String a, String b) { return a.isEmpty() ? b : a + (cjk(a.charAt(a.length() - 1)) || cjk(b.isEmpty() ? ' ' : b.charAt(0)) ? "" : " ") + b; }
+  /** Chinese and Japanese text has no spaces between sentences (the lessons' translations, as CCN UE). */
+  static boolean cjk(char c) { return (c >= '\u3000' && c <= '\u30ff') || (c >= '\u4e00' && c <= '\u9fff') || (c >= '\uff00' && c <= '\uffef'); }
 
   /** Does an action's text (fields joined by '|') match a pattern? '*' matches any one field; a trailing "|**" any rest. */
   public static boolean matches(String action, String pattern) {
