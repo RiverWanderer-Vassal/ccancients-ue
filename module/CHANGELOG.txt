@@ -3471,3 +3471,7 @@ Next build - Solo Rules
   Light Chariot its fire range of 3 (it printed 2), and the Expansion 4 and 6 cards now show the Heavy Chariot's
   "1 Sword Hit" under May Ignore, as the rule book and the other cards have it. The notes that used to explain the
   Heavy Chariot under the Expansion 6 sheet are gone. The game itself already played both correctly.
+
+0.1.348 (29 Dec 2026) - Player aids: Light Barbarian Chariot
+- The Expansion 3 and Expansion 4 cards now show the Light Barbarian Chariot's "1 Flag" (ignored at full strength)
+  under May Ignore, as the rule book and the other cards have it. The game already played it that way.
