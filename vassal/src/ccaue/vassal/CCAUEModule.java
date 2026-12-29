@@ -232,9 +232,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         loss[k] = before - (u.gone ? 0 : u.blocks);
       } catch (RuntimeException e) { return; }   // anything unexpected: the player answers
     }
-    // the rule itself is core's (FlagIgnore, v0.132.0): no card or counter in CCA changes a retreat once flags are rolled
-    if (ccue.engine.FlagIgnore.auto(max, max, loss[0] > loss[max], false, false) == ccue.engine.FlagIgnore.ASK) return;   // taking them all costs nothing more: the player chooses
-    int k = 0; while (loss[k] > loss[max]) k++;
+    // the rule itself is core's (FlagIgnore.fewest, v0.136.0, from this code): the fewest flags that lose no more blocks
+    // than any other answer; no card or counter in CCA changes a retreat once flags are rolled
+    int k = ccue.engine.FlagIgnore.fewest(loss, false, false);
+    if (k == ccue.engine.FlagIgnore.ASK || k == 0) return;   // ignoring saves nothing: the player chooses
     final int n = k;
     SwingUtilities.invokeLater(() -> {
       Decision now = game == null ? null : game.decision();
