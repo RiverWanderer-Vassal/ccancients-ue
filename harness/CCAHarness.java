@@ -95,6 +95,19 @@ public class CCAHarness {
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
+    if (Boolean.getBoolean("tourShot")) {   // the tour's special rule step: its terrain lit in step with its words (TourBeats)
+      SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Field pf = CCAUEModule.class.getDeclaredField("panel"); pf.setAccessible(true); ccaue.ui.GamePanel gp = (ccaue.ui.GamePanel) pf.get(m);
+        java.lang.reflect.Field ts = ccaue.ui.GamePanel.class.getDeclaredField("tourStep"); ts.setAccessible(true);
+        java.lang.reflect.Method st = ccaue.ui.GamePanel.class.getDeclaredMethod("tourSteps", Game.class); st.setAccessible(true);
+        int n = ((java.util.List<?>) st.invoke(gp, m.game())).size();
+        ts.setInt(gp, Integer.getInteger("tourStep", n - 1)); gp.refresh();
+        log.println("TOUR step " + n + " hexes " + gp.tourHexes());
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(500); snap(gm, out + "/tour_a.png");
+      Thread.sleep(1800); snap(gm, out + "/tour_b.png");
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Field pf = CCAUEModule.class.getDeclaredField("panel"); pf.setAccessible(true); log.println("TOUR later hexes " + ((ccaue.ui.GamePanel) pf.get(m)).tourHexes()); } catch (Exception e) { e.printStackTrace(log); } });
+    }
     SwingUtilities.invokeAndWait(() -> m.startGame());
     idle(); Thread.sleep(800); idle();
     log.println("STARTED: decision " + m.game().decision() + " players " + Seats.players(m.game()) + " seats TOP " + m.seats(Side.TOP) + " BOTTOM " + m.seats(Side.BOTTOM) + " label " + m.sideLabel());

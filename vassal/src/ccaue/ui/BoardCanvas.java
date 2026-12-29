@@ -5099,8 +5099,11 @@ public final class BoardCanvas extends JComponent {
       if (u.ordered) sb.append("<br><font size=2>").append(I18n.t("ui.board.hover.ordered")).append(orderedBy(gm, u)).append(u.moved > 0 ? I18n.t("ui.board.stateMoved", u.moved) : "")
         .append(u.battled ? I18n.t("ui.board.stateBattled") : u.noBattle ? I18n.t("ui.board.stateMayNotBattle") : "").append("</font>");
     } else if (l != null) sb.append(I18n.t("ui.board.hover.leaderAlone", I18n.piece(gm, l))).append(l.ordered || l.detached ? I18n.t("ui.board.hover.leaderOrdered") + orderedBy(gm, l) : "");
-    if (sb.length() > "<html>".length()) sb.append("<hr>");
-    sb.append(MiniAid.terrain(gm, at));
+    // open ground says nothing unless something there changes it (Mark, 29 Dec 2026, standard "Hover leaves out open ground")
+    if (gm.board.terrain(at) != Terrain.CLEAR || gm.board.hasRamparts(at) || sb.length() == "<html>".length()) {
+      if (sb.length() > "<html>".length()) sb.append("<hr>");
+      sb.append(MiniAid.terrain(gm, at));
+    }
     Decision d = gm.decision();
     if (d != null && d.kind == Kind.COMBAT && selected != null) {
       Piece a = gm.piece(selected);

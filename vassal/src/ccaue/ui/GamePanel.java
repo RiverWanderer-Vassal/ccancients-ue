@@ -1039,13 +1039,21 @@ public final class GamePanel extends JPanel {
     }
     if (sc.specialRules.isEmpty()) l.add(new String[] { "", I18n.t("ui.tour.noRules") });
     for (int i = 0; i < sc.specialRules.size(); i++) {
-      String en = sc.specialRules.get(i).toLowerCase(Locale.ROOT);
-      String spec = ruleTerrain(en);
-      l.add(new String[] { spec, I18n.t("ui.tour.rule", i + 1, I18n.text().scenarioPart(sc, "rule." + (i + 1))) });
+      l.add(new String[] { "RULE:" + i, I18n.t("ui.tour.rule", i + 1, I18n.text().scenarioPart(sc, "rule." + (i + 1))) });
     }
     return l;
   }
 
+  /** The terrain a rule names, lit as its words come up (TourBeats; Mark, 29 Dec 2026). */
+  final TourBeats tourBeats = new TourBeats(() -> { if (GamePanel.this.board != null) GamePanel.this.board.repaint(); refreshTourText(); });
+  /** The tour step's text with the word being lit in bold (English only: the words are matched in the English rule). */
+  void refreshTourText() {
+    Game g = c.game(); if (g == null || tourStep < 0) return;
+    List<String[]> steps = tourSteps(g); if (tourStep >= steps.size()) return;
+    String t = steps.get(tourStep)[1], w = tourBeats.word();
+    if (w != null && "en".equals(I18n.language())) t = t.replaceFirst("(?i)\\b" + java.util.regex.Pattern.quote(w) + "\\b", "<b><u>" + w + "</u></b>");
+    promptText.setText(I18n.t("ui.panel.tourStep", tourStep + 1, steps.size(), t)); wrapPrompt();
+  }
   /** The terrain a special rule speaks of, as tour tokens (as CCN UE 0.1.60: the rule's step lights that terrain). */
   static String ruleTerrain(String en) {
     StringBuilder b = new StringBuilder();
@@ -1091,7 +1099,8 @@ public final class GamePanel extends JPanel {
     Game g = c.game(); if (g == null || tourStep < 0) return l;
     List<String[]> steps = tourSteps(g); if (tourStep >= steps.size()) return l;
     for (String tok : steps.get(tourStep)[0].split("\\s+")) {
-      if (tok.equals("RIVER")) { for (Board.Hex h : g.board.allHexes()) { Board.Terrain t = g.board.terrain(h); if (t == Board.Terrain.RIVER || t == Board.Terrain.FORDABLE_RIVER || t == Board.Terrain.BRIDGE) l.add(h); } }
+      if (tok.startsWith("RULE:")) l.addAll(tourBeats.hexes());   // the terrain the rule names, each in step with its words
+      else if (tok.equals("RIVER")) { for (Board.Hex h : g.board.allHexes()) { Board.Terrain t = g.board.terrain(h); if (t == Board.Terrain.RIVER || t == Board.Terrain.FORDABLE_RIVER || t == Board.Terrain.BRIDGE) l.add(h); } }
       else if (tok.startsWith("T:")) { for (Board.Hex h : g.board.allHexes()) if (terrainToken(tok, g.board.terrain(h)) && !l.contains(h)) l.add(h); }
       else if (tok.equals("RAMPART")) { for (Board.Hex h : g.board.allHexes()) if ((g.board.hasRamparts(h) || g.wall(h)) && !l.contains(h)) l.add(h); }
       else if (tok.startsWith("UNITS:")) { Side sd = Side.valueOf(tok.substring(6)); for (Piece p : g.pieces()) if (p.side == sd && !p.gone && p.hex != null && !l.contains(p.hex)) l.add(p.hex); }
@@ -1193,15 +1202,18 @@ public final class GamePanel extends JPanel {
     List<String[]> steps = tourSteps(g);
     if (tourStep >= 0 && tourStep < steps.size()) {
       int n = steps.size();
+      String spec = steps.get(tourStep)[0];
+      tourBeats.show(tourStep + ":" + spec, spec.startsWith("RULE:") ? TourBeats.beats(g, g.scenario.specialRules.get(Integer.parseInt(spec.substring(5)))) : Collections.emptyList());
       promptText.setText(I18n.t("ui.panel.tourStep", tourStep + 1, n, steps.get(tourStep)[1]));
       if (tourStep > 0) button(I18n.t("ui.panel.tourBack"), () -> { tourStep--; refresh(); }, false);
-      if (tourStep < n - 1) button(I18n.t("ui.panel.tourNext"), () -> { tourStep++; refresh(); }, true);
+      if (tourStep < n - 1) button(I18n.t("ui.panel.tourNext"), () -> { if (!tourBeats.nextBeat()) { tourStep++; refresh(); } }, true);
       boolean notStarted = g.historySize() == 0;   // before the game: "Start game" on every page; during a game: back to it
       if (!notStarted) button(I18n.t("ui.panel.tourEnd"), () -> { tourStep = -1; refresh(); }, tourStep == n - 1);
       else if (!c.isObserver() && !c.isGuest()) startButton(tourStep == n - 1, true);
       promptButtons.add(toursOffTick(c::toursOff, c::setToursOff));
-      donePrompt(); return;
+      donePrompt(); refreshTourText(); return;
     }
+    tourBeats.stop();
     if (g.historySize() == 0) {   // set out, not started: every scenario waits for "Start game"
       int nr = g.scenario.specialRules.size();
       promptText.setText(I18n.t("ui.panel.ready", I18n.text().scenarioPart(g.scenario, "name"), nr > 0 ? I18n.t("ui.panel.readyRules", nr) : I18n.t("ui.panel.readyNoRules")));
