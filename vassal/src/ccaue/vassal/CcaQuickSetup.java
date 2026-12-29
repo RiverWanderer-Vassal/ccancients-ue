@@ -109,6 +109,9 @@ final class CcaQuickSetup implements QuickSetupGame {
     if (CCAUEModule.getInstance() != null && (was == null || p.screen != was.screen)) ScreenLayoutsCca.start(CCAUEModule.getInstance(), p.screen);
   }
   @Override public boolean offersScreen() { return true; }
+  /** The boxes question (core v0.114.0; GMT asks that at least one player in each game owns its boxes): CCA's six boxes.
+   *  Not in the Guest, which starts no battle. */
+  @Override public java.util.List<String> boxes() { return guest ? java.util.Collections.emptyList() : ccaue.ui.Boxes.names(); }
 
   @Override public boolean offersKeyMoments() { return true; }
   @Override public boolean offersOpponent() { return !guest; }

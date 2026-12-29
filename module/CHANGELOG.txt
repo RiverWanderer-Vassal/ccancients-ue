@@ -3212,3 +3212,12 @@ Next build - Solo Rules
 - Your opponent's steps, online, in a turn-based game or in a log being stepped through, are shown one at a time: each
   waits until the board has shown the one before (its dice landed, hits fallen, moves made, sounds heard). Several
   arriving at once no longer show their hits and moves before their dice (core v0.96.0, as CCN UE).
+
+0.1.320 (29 Dec 2026) - Your GMT boxes (core features CCA was missing, part 4)
+- Quick setup asks which GMT boxes you own (GMT's requirement for Vassal play): GMT Games asks that at least one player
+  in each game owns the boxes the battle uses. Change your answer any time with Quick setup… on the Start Screen.
+- Playing on your own or against Varrobot, a battle opens when you own its boxes: the Base Game, the box of each army's
+  blocks (Expansion 1 blue and tan, Expansions 2 & 3 green and red, Expansion 4 purple, Expansion 6 orange), and
+  Expansion 5 for an Epic battle. Otherwise the module says which boxes it needs, with Find a copy… and Change my boxes….
+- Playing others (online, by email, pass and play) every battle is open: the players' boxes together are enough.
+- If you set the module up before this version, nothing is locked for you, and you are asked only if you open Quick setup… again.

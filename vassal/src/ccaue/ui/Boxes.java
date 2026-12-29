@@ -98,11 +98,37 @@ public final class Boxes {
     if (epic) return byId("exp5");
     Box best = byId("base"); int rank = 0;
     if (s != null) for (String c : s.colour.values()) {
-      String id = c == null ? "" : c.equals("blue") || c.equals("tan") ? "exp1" : c.equals("green") || c.equals("red") ? "exp23" : c.equals("purple") ? "exp4" : c.equals("orange") ? "exp6" : "base";
+      String id = colourBox(c);
       int r = java.util.Arrays.asList("base", "exp1", "exp23", "exp4", "exp6").indexOf(id);
       if (r > rank) { rank = r; best = byId(id); }
     }
     return best;
+  }
+  /** The boxes in the Quick setup's boxes question (core QuickSetupGame.boxes): their names, the base game first; each
+   *  one's number in Profile.owned is its place in {@link #ALL}. */
+  public static List<String> names() { List<String> l = new ArrayList<>(); for (Box b : ALL) l.add(b.title()); return l; }
+  /** A box by its number in the boxes question. */
+  public static Box byNumber(int i) { return i >= 0 && i < ALL.length ? ALL[i] : null; }
+  /** A block colour's box: base grey and brown, Expansion 1 blue and tan, Expansions 2 &amp; 3 green and red,
+   *  Expansion 4 purple, Expansion 6 orange (as {@link #forBattle}). */
+  static String colourBox(String c) {
+    return c == null ? "base" : c.equals("blue") || c.equals("tan") ? "exp1" : c.equals("green") || c.equals("red") ? "exp23" : c.equals("purple") ? "exp4" : c.equals("orange") ? "exp6" : "base";
+  }
+  /**
+   * The boxes a battle needs, by number (GMT asks that at least one player in each game owns the boxes the battle uses;
+   * Mark, 24 Dec 2026, for CCN: "boxes by blocks, not by book"): the Base Game always (its Command cards, battlefield
+   * and terrain), the box of each army's block colour, and Expansion 5 for an Epic battle (its Epic board and deck).
+   */
+  public static java.util.SortedSet<Integer> needed(Scenario s) {
+    java.util.SortedSet<Integer> out = new java.util.TreeSet<>(); out.add(0);
+    if (s == null) return out;
+    for (String c : s.colour.values()) out.add(java.util.Arrays.asList(ALL).indexOf(byId(colourBox(c))));
+    if (s.cols >= 20) out.add(java.util.Arrays.asList(ALL).indexOf(byId("exp5")));
+    return out;
+  }
+  /** The needed boxes not in {@code owned} (null: not answered, so none counts as owned). */
+  public static java.util.SortedSet<Integer> missing(Scenario s, java.util.Set<Integer> owned) {
+    java.util.SortedSet<Integer> m = needed(s); if (owned != null) m.removeAll(owned); return m;
   }
   /** The box's picture key in the shared "Vassal" Discord application: cca for the base game, cca1, cca2 (Expansions 2
    *  &amp; 3, one box), cca4, cca5, cca6 (core v0.51.0, standards "Discord status"). */
