@@ -1404,7 +1404,7 @@
  "table.event.ready.off": "{0} 준비 안 됨",
  "table.event.refused": "{0}이(가) 거절되었습니다: {1}",
  "table.event.robot": "Varrobot이 {0}을(를) 맡음",
- "table.event.robot.off": "VarRobot이 더 이상 {0}을(를) 맡지 않습니다",
+ "table.event.robot.off": "Varrobot이 더 이상 {0}을(를) 맡지 않습니다",
  "table.event.seated": "{0}이(가) {1}을(를) 맡습니다",
  "table.event.started": "게임이 시작되었습니다",
  "table.event.took": "{0}이(가) {1}을(를) 맡았습니다",

@@ -1404,7 +1404,7 @@
  "table.event.ready.off": "{0}未准备好",
  "table.event.refused": "{0}被拒绝：{1}",
  "table.event.robot": "Varrobot执掌{0}",
- "table.event.robot.off": "VarRobot 不再执掌{0}",
+ "table.event.robot.off": "Varrobot 不再执掌{0}",
  "table.event.seated": "{0}执掌{1}",
  "table.event.started": "对局已开始",
  "table.event.took": "{0}接手了{1}",

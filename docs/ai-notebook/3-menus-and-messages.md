@@ -1648,7 +1648,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is not Ready [table.event.ready.off]
 - {0} was refused: {1} [table.event.refused]
 - Varrobot plays {0} [table.event.robot]
-- VarRobot no longer plays {0} [table.event.robot.off]
+- Varrobot no longer plays {0} [table.event.robot.off]
 - {0} holds {1} [table.event.seated]
 - The game started [table.event.started]
 - {0} took {1} [table.event.took]
