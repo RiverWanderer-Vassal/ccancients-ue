@@ -44,6 +44,9 @@ final class CcaQuickSetup implements QuickSetupGame {
     String solo = c.length > 4 ? c[4] : "";
     p.soloMode = "CDG".equals(solo) ? Profile.SoloMode.CDG : "PO3".equals(solo) ? Profile.SoloMode.POWER_OF_THREE : Profile.SoloMode.NORMAL;
     p.testReports = on(Opt.TEST_REPORTS);
+    // where the player usually plays (core v0.49.0): the screens' look until it has been answered
+    Object raw = VASSAL.build.GameModule.getGameModule() == null ? null : VASSAL.build.GameModule.getGameModule().getPrefs().getValue("ccaue.QUICK_SETUP");
+    if (raw == null || !String.valueOf(raw).contains("screen=")) p.screen = ccue.ui.ScreenLayouts.looksLikeLaptop() ? Profile.Screen.LAPTOP : Profile.Screen.DESKTOP;
     // play style (core v0.45.0): at the board game's pace only while play is still hands on with no dice worked out ahead
     if (p.style == Profile.Style.TABLE && (p.automation != Profile.Automation.HANDS_ON || on(Opt.DICE_PREVIEW) || !on(Opt.DRAG_MOVES))) p.style = Profile.Style.ADMIN;
     return p;
@@ -101,7 +104,11 @@ final class CcaQuickSetup implements QuickSetupGame {
     }
     // What may be sent
     ViewOptions.set(Opt.TEST_REPORTS, p.testReports);
+    // where the player usually plays (core v0.49.0): the starting layout when the answer changes; kept per set of screens after
+    Profile was = stored.get();
+    if (CCAUEModule.getInstance() != null && (was == null || p.screen != was.screen)) ScreenLayoutsCca.start(CCAUEModule.getInstance(), p.screen);
   }
+  @Override public boolean offersScreen() { return true; }
 
   @Override public boolean offersKeyMoments() { return true; }
   @Override public boolean offersOpponent() { return !guest; }

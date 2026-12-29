@@ -3179,3 +3179,17 @@ Next build - Solo Rules
 - Sign in with Discord says it comes from this module (core v0.116.0).
 - Under the hood: core v0.118.0 (from v0.110.0), with the safer hidden-hands calls; CCA has no hidden hands yet.
 
+
+0.1.317 (29 Dec 2026) - Core features CCA was missing, part 1
+- Help › Ask AI, just after Rules: ask about the rules (the notebook for the format you are playing) or about using the
+  module. It opens an AI notebook in your browser and copies a line saying what you are playing, to paste ahead of your
+  question. CCA's notebooks are added once they are public (core v0.100.0).
+- Making a video shows the shared progress window: "Making Video for Vassal: <battle>", what it is doing above the bar
+  ("Filming the battle · about 2 minutes left", "Adding the music and sound…") and Stop beside it (core v0.100.0).
+- Flags on the battlefield: each lit retreat hex is labelled at its top in the dice labels' look, and a hex reached by
+  ignoring flags shows the "May Ignore" mark with the number of flags ignored (Stay too). The flag buttons carry the
+  mark as well (core v0.68.0, v0.69.0).
+- A layout for each set of screens: the chat's place, the main window, where the hand goes and the battlefield's own
+  window are kept for each arrangement of screens and put back when you use it again, also when a monitor is plugged in
+  or out. Quick setup asks "Where do you usually play?" (laptop or desk), which sets the starting layout (core v0.49.0).
+- Player text no longer points to "Vassal's Preferences": it names the module's own Settings.
