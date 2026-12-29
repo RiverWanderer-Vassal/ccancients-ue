@@ -38,9 +38,50 @@ public final class LessonGame {
     String idx = Text.resource("ccaue/lessons/index.txt");
     for (String id : idx == null ? new String[0] : idx.split("\\s+")) {
       if (id.isEmpty() || id.startsWith("#")) continue;
-      String t = Text.resource("ccaue/lessons/" + id + ".txt"); if (t != null) l.add(Lesson.parse(t));
+      String t = Text.resource("ccaue/lessons/" + id + ".txt"); if (t != null) l.add(Lesson.parse(localized(id, t)));
     }
     return l;
+  }
+
+  /** The language the lessons are shown in ("de", "ja"…; "en" or empty: English). The UI sets it with its own. */
+  public static volatile String language = "en";
+  /** The lines a lesson's translation replaces: what the player reads. Everything else (steps, actions, what a step
+   *  lights or waits for) stays the English file's, so a translation can never change what a step asks for. */
+  static final java.util.regex.Pattern READ = java.util.regex.Pattern.compile("^(\\s*(?:title|rules|say|done|todo|hint|success):\\s*)(.*?)\\s*$");
+  /** A lesson in the player's language, as CCN UE's (LessonGame.localized; Mark, 22 Dec 2026: "lessons in the selected
+   *  language are pretty important"): its translation, ccaue/lessons/&lt;id&gt;_&lt;lang&gt;.txt, holds lines
+   *  "&lt;key&gt;: &lt;text&gt;", the key being {@link #lineKey} of the English text it translates (tools/i18n/lessons.py).
+   *  An English line with no key in it stays English; a lesson with no translation is the English one. */
+  public static String localized(String id, String english) {
+    String lang = language;
+    if (english == null || lang == null || lang.isEmpty() || lang.startsWith("en")) return english;
+    String tr = Text.resource("ccaue/lessons/" + id + "_" + lang.toLowerCase(Locale.ROOT) + ".txt");
+    if (tr == null) return english;
+    Map<String, String> by = new HashMap<>();
+    for (String raw : tr.split("\\r?\\n")) {
+      String s = raw.trim(); if (s.isEmpty() || s.startsWith("#")) continue;
+      int k = s.indexOf(':'); if (k != 8) continue;
+      String v = s.substring(k + 1).trim(); if (!v.isEmpty()) by.put(s.substring(0, k).toLowerCase(Locale.ROOT), v);
+    }
+    if (by.isEmpty()) return english;
+    StringBuilder out = new StringBuilder(); boolean scen = false;
+    for (String raw : english.split("\\r?\\n", -1)) {
+      String s = raw.trim();
+      if (scen) { if (s.equals("end")) scen = false; out.append(raw).append('\n'); continue; }
+      if (s.equals("scenario:")) { scen = true; out.append(raw).append('\n'); continue; }
+      java.util.regex.Matcher m = READ.matcher(raw);
+      String t = m.matches() ? by.get(lineKey(m.group(2))) : null;
+      out.append(t == null ? raw : m.group(1) + t).append('\n');
+    }
+    return out.toString();
+  }
+  /** The key of an English line's text: the first 8 hex digits of its SHA-1 (tools/i18n/lessons.py makes the same). */
+  public static String lineKey(String english) {
+    try {
+      byte[] h = java.security.MessageDigest.getInstance("SHA-1").digest(english.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+      StringBuilder b = new StringBuilder(); for (int i = 0; i < 4; i++) b.append(String.format("%02x", h[i] & 0xff));
+      return b.toString();
+    } catch (java.security.NoSuchAlgorithmException e) { return ""; }
   }
   public LessonGame(Lesson l) {
     lesson = l; player = Side.valueOf(l.player);
