@@ -3372,3 +3372,13 @@ Next build - Solo Rules
 - Hovers name the terrain only when it changes something: plain open ground is no longer listed.
 - After a roll, the log says why a symbol did not count: a leader symbol with no leader with the unit or next to it, or a
   sword the unit disregards. In all 11 languages.
+
+0.1.336 (29 Dec 2026) - Balance from commandsandcolors.net, video choices, Varrobot's badge
+- Scenario browser: each battle shows how many games have been played on commandsandcolors.net and how often each side
+  won, and a Balance filter: High (each side wins 40-60%), Medium (20-80%), Low (one side over 80%) or Indeterminate
+  (under 30 games played there). The browser keeps it with the other filters.
+- Make video: Animation and sound choices, as in Napoleonics: moves hex by hex, attack arrows, sound effects, and
+  figures in the close-ups (with blocks and zoom on).
+- Highlights videos: a run of moves made one after another plays as one wave.
+- Varrobot's badge beside its army's name on the army bar.
+- In all 11 languages.

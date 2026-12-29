@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.335";
+  public static final String VERSION = "0.1.336";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2293,6 +2293,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
 
   /** The computer opponent's name (Mark, 20 Nov 2026: "make sure the bot is referred to as VarRobot"; 22 Nov 2026: "Varrobot", lower case b deliberate). */
   static final String BOT_NAME = "Varrobot";
+  /** Varrobot's badge beside its side's label on the army bar (as CCN's Bernabotte; the gap list of 29 Dec 2026). */
+  @Override public java.awt.image.BufferedImage avatar(Side s) {
+    if (game == null || s == null) return null;
+    ccue.seat.SeatPlayers.Choice c = ccue.seat.SeatPlayers.choice(game.options());
+    return c != null && s.name().equals(c.side) ? ccaue.ui.BotBadge.get() : null;
+  }
   /** A side's player as the log's name gives it: the computer as Varrobot, else the player who took the side (the roster, or
    *  the seat record the game started with), or "Open". */
   String logPlayer(Side s) {
@@ -3233,6 +3239,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     op.add(new JLabel(I18n.t("ui.film.optLook"))); op.add(figs); op.add(blocks); op.add(balloons); op.add(zoom); op.add(panelBox);
     JCheckBox tour = new JCheckBox(I18n.t("ui.film.optTour"), fp.getBoolean("tour", true)); op.add(tour);   // the battlefield tour (27 Nov 2026)
+    // Animation and sound, each on or off and kept for the next film (as CCN: Mark, 2 Dec 2026, "animation and sound
+    // options to cover the available animations"; "Closeup keeping blocks should be a selectable option")
+    JCheckBox fxMoves = new JCheckBox(I18n.t("ui.film.fx.moves"), fp.getBoolean("fxMoves", true));
+    JCheckBox fxArrows = new JCheckBox(I18n.t("ui.film.fx.arrows"), fp.getBoolean("fxArrows", true));
+    JCheckBox fxSound = new JCheckBox(I18n.t("ui.film.fx.sound"), fp.getBoolean("fxSound", true));
+    JCheckBox fxCuFig = new JCheckBox(I18n.t("ui.film.fx.cufigures"), fp.getBoolean("fxCuFigures", true));
+    Runnable cuSync = () -> fxCuFig.setEnabled(blocks.isSelected() && zoom.isEnabled() && zoom.isSelected());
+    for (AbstractButton b : new AbstractButton[] { blocks, figs, zoom, balloons, panelBox }) b.addActionListener(e -> cuSync.run()); cuSync.run();
+    op.add(Box.createVerticalStrut(8)); op.add(new JLabel(I18n.t("ui.film.fx.head"))); op.add(fxMoves); op.add(fxArrows); op.add(fxCuFig); op.add(fxSound);
     JComboBox<String> music = musicChoice(fp); op.add(musicRow(music));
     JComboBox<String> pace = paceChoice(fp); op.add(paceRow(pace));
     for (java.awt.Component c : op.getComponents()) ((JComponent) c).setAlignmentX(0f);
@@ -3241,6 +3256,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (pick != 0) { if (deleteAfter) gameFile.delete(); return; }
     highlights = spec.isEmpty() && hi.isSelected();
     if (spec.isEmpty()) fp.putBoolean("highlights", hi.isSelected());
+    fp.putBoolean("fxMoves", fxMoves.isSelected()); fp.putBoolean("fxArrows", fxArrows.isSelected()); fp.putBoolean("fxSound", fxSound.isSelected()); fp.putBoolean("fxCuFigures", fxCuFig.isSelected());
     fp.putBoolean("figures", figs.isSelected()); fp.put("music", MUSIC[music.getSelectedIndex()]); fp.put("pace", ccaue.ui.GameFilm.PACES[pace.getSelectedIndex()]); fp.putBoolean("tour", tour.isSelected());
     final boolean filmTour = tour.isSelected();
     final String filmMusic = MUSIC[music.getSelectedIndex()];
@@ -3248,7 +3264,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     File base = into != null ? new File(into.getPath() + (highlights ? " highlights" : "")) : new File(dir, name.replaceAll("[\\\\/:*?\"<>|]", "-") + (highlights ? " highlights " : " ") + new java.text.SimpleDateFormat("yyyy-MM-dd HH.mm").format(new java.util.Date()));
     String vmod = GameModule.getGameModule().getDataArchive().getName();
     List<String> cmd = new ArrayList<>(Arrays.asList(new File(new File(System.getProperty("java.home"), "bin"), "java").getPath(),
-        "-Xmx2500m", "-Djava.awt.headless=true", "-Dccaue.vmod=" + vmod, "-Dsegments=" + spec, "-Dmode=" + (highlights ? "highlights" : "full"), "-Dccaue.opts=" + filmOptions(), "-Dfigures=" + (filmFigures ? 1 : 0), "-Dplayed=" + playedAt(deleteAfter && AutoLog.current != null ? AutoLog.current : gameFile), "-Dballoons=" + (filmBalloons ? 1 : 0), "-Dzoom=" + (filmZoomOn ? 1 : 0), "-Dpanel=" + (filmPanel ? 1 : 0), "-Dmusic=" + filmMusic, "-Dtour=" + (filmTour ? 1 : 0), "-Dpace=" + ccaue.ui.GameFilm.PACES[pace.getSelectedIndex()], "-Dlevel=" + (highlights ? "extended" : "full"),
+        "-Xmx2500m", "-Djava.awt.headless=true", "-Dccaue.vmod=" + vmod, "-Dsegments=" + spec, "-Dmode=" + (highlights ? "highlights" : "full"), "-Dccaue.opts=" + filmOptions(), "-Dfigures=" + (filmFigures ? 1 : 0), "-Dplayed=" + playedAt(deleteAfter && AutoLog.current != null ? AutoLog.current : gameFile), "-Dballoons=" + (filmBalloons ? 1 : 0), "-Dzoom=" + (filmZoomOn ? 1 : 0), "-Dpanel=" + (filmPanel ? 1 : 0), "-Dmusic=" + filmMusic, "-Dtour=" + (filmTour ? 1 : 0), "-DfxMoves=" + (fxMoves.isSelected() ? 1 : 0), "-DfxArrows=" + (fxArrows.isSelected() ? 1 : 0), "-DfxSound=" + (fxSound.isSelected() ? 1 : 0), "-DfxCuFigures=" + (fxCuFig.isSelected() ? 1 : 0), "-Dpace=" + ccaue.ui.GameFilm.PACES[pace.getSelectedIndex()], "-Dlevel=" + (highlights ? "extended" : "full"),
         "-Dplayers=" + (deleteAfter && game != null ? "TOP=" + logPlayer(Side.TOP) + "|BOTTOM=" + logPlayer(Side.BOTTOM) : ""),   // the end credits (23 Nov 2026)
         "-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccaue.ui.GameFilm", gameFile.getPath(), base.getPath()));
     // the film's progress window (core v0.100.0 FilmProgress, standard "The film's progress window"; Mark, 18 Dec 2026):

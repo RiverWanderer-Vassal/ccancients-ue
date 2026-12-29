@@ -70,6 +70,8 @@ public final class ScenarioBrowser extends JPanel {
   final JComboBox<String> groupBy = new JComboBox<>(new String[] { I18n.t("ui.browser.by.collection"), I18n.t("ui.browser.by.army"), I18n.t("ui.browser.by.year") });
   /** Filters (as CCN UE): battlefield format (as segments) and game length by the banners needed to win. */
   final JComboBox<String> formatFilter = new JComboBox<>(new String[] { I18n.t("ui.browser.fmt.all"), I18n.t("ui.browser.fmt.standard"), I18n.t("ui.browser.fmt.epic") });
+  /** How even a battle plays, by commandsandcolors.net's games (Ccnet; as CCN, Mark 13 Dec 2026). */
+  final JComboBox<String> balanceFilter = new JComboBox<>(new String[] { I18n.t("ui.browser.bal.all"), I18n.t("ui.browser.bal.high"), I18n.t("ui.browser.bal.medium"), I18n.t("ui.browser.bal.low"), I18n.t("ui.browser.bal.unknown", Ccnet.MIN_GAMES) });
   final JComboBox<String> lengthFilter = new JComboBox<>(new String[] { I18n.t("ui.browser.len.all"), I18n.t("ui.browser.len.45"), I18n.t("ui.browser.len.90"), I18n.t("ui.browser.len.120"), I18n.t("ui.browser.len.180") });
   final List<Segment> formatSegments = new ArrayList<>();
   static int format(Scenario s) { return s.cols >= 20 ? 2 : 1; }
@@ -107,7 +109,7 @@ public final class ScenarioBrowser extends JPanel {
   boolean swapView;
   /** The filters and the scenario last chosen, for the rest of the VASSAL session (as CCN UE: whatever was changed here comes back). */
   static String sessionSearch = "", sessionRule = "", sessionCode;
-  static int sessionFormat, sessionGroup, sessionLength;
+  static int sessionFormat, sessionGroup, sessionLength, sessionBalance;
   static boolean sessionCommunity = true, sessionNotReady, sessionKept;
 
   // ---------------------------------------------------------------- the screen's palette and parts (as CCN UE's)
@@ -616,13 +618,16 @@ public final class ScenarioBrowser extends JPanel {
       public void removeUpdate(javax.swing.event.DocumentEvent e) { rebuild(); }
       public void changedUpdate(javax.swing.event.DocumentEvent e) { rebuild(); }
     });
-    JLabel[] lbl = { new JLabel(I18n.t("ui.browser.search")), new JLabel(I18n.t("ui.browser.groupBy")), new JLabel(I18n.t("ui.browser.len")), new JLabel(I18n.t("ui.browser.rules")) };
+    JLabel[] lbl = { new JLabel(I18n.t("ui.browser.search")), new JLabel(I18n.t("ui.browser.groupBy")), new JLabel(I18n.t("ui.browser.len")), new JLabel(I18n.t("ui.browser.rules")), new JLabel(I18n.t("ui.browser.bal")) };
     int lw = 0; for (JLabel l : lbl) lw = Math.max(lw, l.getPreferredSize().width);
     for (JLabel l : lbl) l.setPreferredSize(new Dimension(lw, l.getPreferredSize().height));   // the boxes line up
     JPanel sp = new JPanel(new BorderLayout(6, 0)); sp.setOpaque(false); sp.add(lbl[0], BorderLayout.WEST); sp.add(search);
     JPanel gp = new JPanel(new BorderLayout(6, 0)); gp.setOpaque(false); gp.add(lbl[1], BorderLayout.WEST); gp.add(groupBy);
     JPanel lp = new JPanel(new BorderLayout(6, 0)); lp.setOpaque(false); lp.add(lbl[2], BorderLayout.WEST); lp.add(lengthFilter);
     JPanel rp = new JPanel(new BorderLayout(6, 0)); rp.setOpaque(false); rp.add(lbl[3], BorderLayout.WEST); rp.add(ruleButton);
+    JPanel bp = new JPanel(new BorderLayout(6, 0)); bp.setOpaque(false); bp.add(lbl[4], BorderLayout.WEST); bp.add(balanceFilter);
+    balanceFilter.setToolTipText(tip(I18n.t("ui.browser.balTip", Ccnet.MIN_GAMES))); balanceFilter.addActionListener(e -> rebuild());
+    bp.setVisible(Ccnet.present());   // only with the site's figures in the build
     formatFilter.setToolTipText(tip(I18n.t("ui.browser.fmtTip"))); lengthFilter.setToolTipText(tip(I18n.t("ui.browser.lenTip")));
     groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild()); lengthFilter.addActionListener(e -> rebuild());
     notReadyToo.setOpaque(false); notReadyToo.setToolTipText(tip(I18n.t("ui.browser.notReadyTip"))); notReadyToo.addActionListener(e -> rebuild());
@@ -650,7 +655,7 @@ public final class ScenarioBrowser extends JPanel {
       if (t != null && !t.startsWith("<html>")) cb.setText("<html><body style='width:200px'>" + t.replace("&", "&amp;").replace("<", "&lt;") + "</body></html>");
     }
     JPanel tops = new JPanel(); tops.setLayout(new BoxLayout(tops, BoxLayout.Y_AXIS)); tops.setOpaque(false);
-    for (JComponent c : new JComponent[] { sp, fseg, gp, lp, rp, communityToo, notReadyToo }) { c.setAlignmentX(0f); c.setMaximumSize(new Dimension(Integer.MAX_VALUE, c.getPreferredSize().height)); tops.add(c); tops.add(Box.createVerticalStrut(5)); }
+    for (JComponent c : new JComponent[] { sp, fseg, gp, lp, bp, rp, communityToo, notReadyToo }) { c.setAlignmentX(0f); c.setMaximumSize(new Dimension(Integer.MAX_VALUE, c.getPreferredSize().height)); tops.add(c); tops.add(Box.createVerticalStrut(5)); }
     left.add(tops, BorderLayout.NORTH);
     tree.setRootVisible(false); tree.setShowsRootHandles(true); tree.putClientProperty("JTree.lineStyle", "None");
     tree.setBackground(PAPER); tree.setCellRenderer(new ccue.ui.BrowserLook.RowRenderer(u -> {
@@ -705,7 +710,7 @@ public final class ScenarioBrowser extends JPanel {
     ((CardLayout) previewCards.getLayout()).show(previewCards, listOn ? "pieces" : "map");
     details.setEditable(false); details.setOpaque(false); details.setBorder(null); details.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
     details.setFont(new JLabel().getFont()); details.setForeground(INK);
-    details.addHyperlinkListener(e -> { if (e.getEventType() == javax.swing.event.HyperlinkEvent.EventType.ACTIVATED) try { Desktop.getDesktop().browse(e.getURL().toURI()); } catch (Exception ignored) { } });
+    details.addHyperlinkListener(e -> { if (e.getEventType() == javax.swing.event.HyperlinkEvent.EventType.ACTIVATED && e.getURL() != null) try { Desktop.getDesktop().browse(e.getURL().toURI()); } catch (Exception ignored) { } });
     JScrollPane ds = new JScrollPane(details); ds.setBorder(null); ds.getViewport().setOpaque(false); ds.setOpaque(false);
     ds.getVerticalScrollBar().setUnitIncrement(16); ds.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
     JPanel lower = new JPanel(new BorderLayout(10, 8)); lower.setOpaque(false);
@@ -886,14 +891,14 @@ public final class ScenarioBrowser extends JPanel {
   }
   void saveSession() {
     sessionSearch = search.getText(); sessionRule = ruleFilter; sessionCode = selected == null ? null : selected.code;
-    sessionFormat = formatFilter.getSelectedIndex(); sessionGroup = groupBy.getSelectedIndex(); sessionLength = lengthFilter.getSelectedIndex();
+    sessionFormat = formatFilter.getSelectedIndex(); sessionGroup = groupBy.getSelectedIndex(); sessionLength = lengthFilter.getSelectedIndex(); sessionBalance = balanceFilter.getSelectedIndex();
     sessionCommunity = communityToo.isSelected(); sessionNotReady = notReadyToo.isSelected(); sessionKept = true;
   }
   void restoreSession() {
     if (!sessionKept) return;
     rebuilding = true;
     try {
-      search.setText(sessionSearch); groupBy.setSelectedIndex(sessionGroup); lengthFilter.setSelectedIndex(sessionLength);
+      search.setText(sessionSearch); groupBy.setSelectedIndex(sessionGroup); lengthFilter.setSelectedIndex(sessionLength); balanceFilter.setSelectedIndex(sessionBalance);
       formatFilter.setSelectedIndex(sessionFormat); if (sessionFormat < formatSegments.size()) formatSegments.get(sessionFormat).setSelected(true);
       communityToo.setSelected(sessionCommunity); notReadyToo.setSelected(sessionNotReady); setRuleFilter(sessionRule);
       if (sessionCode != null) for (Scenario s : all) if (s.code.equals(sessionCode)) selected = s;
@@ -1255,7 +1260,7 @@ public final class ScenarioBrowser extends JPanel {
     if (code == null) return;
     rebuilding = true;
     try {
-      search.setText(""); lengthFilter.setSelectedIndex(0); formatFilter.setSelectedIndex(0);
+      search.setText(""); lengthFilter.setSelectedIndex(0); balanceFilter.setSelectedIndex(0); formatFilter.setSelectedIndex(0);
       if (!formatSegments.isEmpty()) formatSegments.get(0).setSelected(true);
       setRuleFilter("");
       for (Scenario s : all) if (s.code.equals(code)) selected = s;
@@ -1492,6 +1497,7 @@ public final class ScenarioBrowser extends JPanel {
       if (!communityToo.isSelected() && designer(s) != null) continue;
       if (formatFilter.getSelectedIndex() > 0 && format(s) != formatFilter.getSelectedIndex()) continue;
       if (lengthFilter.getSelectedIndex() > 0 && length(s) != lengthFilter.getSelectedIndex()) continue;
+      if (balanceFilter.getSelectedIndex() > 0 && Ccnet.band(s.code).ordinal() != balanceFilter.getSelectedIndex() - 1) continue;
       if (!RuleTypes.matches(s, ruleFilter)) continue;
       String hay = (s.code + " " + s.name + " " + name(s) + " " + s.date + " " + s.commander.values() + " " + s.collection + " " + s.sideName.values() + " " + String.join(" ", s.specialRules)).toLowerCase(Locale.ROOT);
       if (!q.isEmpty() && !hay.contains(q)) continue;
@@ -1586,6 +1592,12 @@ public final class ScenarioBrowser extends JPanel {
       sb.append("</ul>");
     }
     sb.append("<b>").append(I18n.t("ui.notes.victory")).append(":</b> ").append(I18n.t("ui.notes.banners", s.banners));
+    if (Ccnet.present()) {   // how even it plays, by the site's games (as CCN)
+      Ccnet.Band band = Ccnet.band(s.code); String bn = I18n.t("ui.browser.bal." + (band == Ccnet.Band.INDETERMINATE ? "unknown" : band.name().toLowerCase(Locale.ROOT)), Ccnet.MIN_GAMES);
+      int games = Ccnet.games(s.code); String[] r = Ccnet.row(s.code);   // games played there and each side's wins (as Medieval)
+      if (games > 0) sb.append("<br><font color='#5a4a2a'>").append(BattleNotes.esc(I18n.t("ui.browser.ccnStats", games, army(s, Side.TOP), Ccnet.num(r, 4), army(s, Side.BOTTOM), Ccnet.num(r, 5)))).append("</font>");
+      sb.append("<br>").append(BattleNotes.esc(I18n.t("ui.browser.balLine", bn)));
+    }
     if (!s.specialRules.isEmpty()) {
       sb.append("<p><b>").append(I18n.t("ui.notes.specialRules")).append("</b></p><ul style='margin-left:16px'>");
       for (int i = 0; i < s.specialRules.size(); i++) sb.append("<li>").append(BattleNotes.esc(I18n.text().scenarioPart(s, "rule." + (i + 1)))).append("</li>");

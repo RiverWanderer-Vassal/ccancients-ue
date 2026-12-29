@@ -1304,6 +1304,11 @@ public final class GameFilm {
     }
     // the action is filmed as it plays (the film's own clock makes it smooth); the sounds go onto its sound track
     for (ViewOptions.Opt o : new ViewOptions.Opt[] { ViewOptions.Opt.ANIMATION, ViewOptions.Opt.MOVE_ANIM, ViewOptions.Opt.SOUND }) ViewOptions.setQuiet(o, true);
+    // Make video's Animation and sound choices (-DfxMoves, -DfxArrows, -DfxSound, -DfxCuFigures; 1 unless 0)
+    if ("0".equals(System.getProperty("fxMoves"))) ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false);
+    if (System.getProperty("fxArrows") != null) ViewOptions.setQuiet(ViewOptions.Opt.ARROWS, !"0".equals(System.getProperty("fxArrows")));
+    Sounds.filmEffects = !"0".equals(System.getProperty("fxSound"));
+    BoardCanvas.closeUpFigures = !"0".equals(System.getProperty("fxCuFigures"));
     // -Dfigures=1|0: the video's own choice of figures or blocks; -Dballoons=1|0: each attack in a combat balloon, as
     // figures twice the size (Mark, 24 Nov 2026: always on for figures, a choice for blocks; on unless turned off)
     if (System.getProperty("figures") != null) ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, "1".equals(System.getProperty("figures")));
@@ -2007,6 +2012,8 @@ public final class GameFilm {
   /** The intro's sound file: -Dmusic=<a style> for that piece, none (0) for none, else (auto, random) one picked at random
    *  among the pieces that suit the battle's armies (Mark, 30 Nov 2026: "give an option to choose randomly based on
    *  suitable options for the battle itself"): Raphia's Successors 08, Carthage against Rome 09, 10 or 01. */
+  /** The most moves one wave of a highlights film walks out together. */
+  static final int WAVE_MAX = 12;
   static String music(Scenario sc) {
     String m = System.getProperty("music", "auto").trim().toLowerCase(Locale.ROOT);
     if (m.equals("none") || m.equals("0") || m.equals("off")) return null;
@@ -2456,7 +2463,9 @@ public final class GameFilm {
               if (silent.contains(applied)) { g.applyRecorded(nx); applied++; i++; done++; continue; }
               if (nx.type != Action.Type.MOVE) break;
               Point2D[] st = moveStep(f[0], g, nx); Board.Hex from = g.piece(nx.intArg(0)).hex;
-              if (st == null || st[0].distance(step[0]) > 2 || !nextTo(g, from, starts)) break;
+              // highlights films: a run of moves is one wave, walked out together in one hold, up to WAVE_MAX (as CCN, Mark
+              // 17 Dec 2026: "the overview needs to be more aggressive in summarising the longer movement sequences")
+              if (st == null || group + 1 >= WAVE_MAX || !"highlights".equals(System.getProperty("mode")) && (st[0].distance(step[0]) > 2 || !nextTo(g, from, starts))) break;
               starts.add(from); g.applyRecorded(nx); applied++; i++; done++; group++;
             }
             // a retreat or evade of several hexes, one movement through each hex (Mark, 24 Nov 2026: "do retreat & evade

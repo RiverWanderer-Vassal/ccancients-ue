@@ -3603,7 +3603,9 @@ public final class BoardCanvas extends JComponent {
     return p.isLeader() || !figures() ? null : Art.get("fig_" + p.art + ".png");
   }
   /** The battlefield drawn as figures: the display's choice, or a battle close-up under way. */
-  boolean figures() { return !panelPaint && (ViewOptions.on(Opt.FIGURES) || inBalloon || camera.active() && (camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM || inVignette)); }
+  boolean figures() { return !panelPaint && (ViewOptions.on(Opt.FIGURES) || inBalloon || closeUpFigures && camera.active() && (camera.mode == ccue.ui.CloseUpCamera.Mode.ZOOM || inVignette)); }
+  /** A close-up draws the battle as figures (Make video's "Close-ups show figures"); off, it keeps the pieces shown. */
+  static volatile boolean closeUpFigures = true;
   /** The board is being painted inside the vignette (its figures, the battle at the close-up's view). */
   boolean inVignette;
   /** " by the Left Field General": the general who ordered the piece, in team play (Mark, 22 Nov 2026: "The mouseover ...

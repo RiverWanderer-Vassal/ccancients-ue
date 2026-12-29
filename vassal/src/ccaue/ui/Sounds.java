@@ -241,6 +241,7 @@ public final class Sounds {
    *  banner lands, GameFilm and BoardCanvas). */
   public static void filmSound(String name, long at) {
     List<Object[]> f = heardInFilm; if (f == null) return;
+    if (!filmEffects && !name.startsWith("film_")) return;   // Make video's "Sound effects" off: the music only
     if (name.equals("snd_collapse.wav")) name = "snd_elim_horn.wav";
     synchronized (f) { f.add(new Object[] { at, name }); }
   }
@@ -254,6 +255,8 @@ public final class Sounds {
   /** No sound at all: a video being made (Mark, 21 Nov 2026: "when making a video - don't play its sounds on the local
    *  computer during transcription"). GameFilm sets it, and -Dccaue.mute=true. */
   public static volatile boolean muted = Boolean.getBoolean("ccaue.mute");
+  /** A film's sound effects (Make video's "Sound effects"); off, its track carries the music alone. */
+  public static volatile boolean filmEffects = true;
   private static void start(String name) {
     List<Object[]> f = heardInFilm;
     if (f != null) { filmSound(name, Clock.now()); return; }

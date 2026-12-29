@@ -2097,7 +2097,11 @@ public final class GamePanel extends JPanel {
       gr.setColor(new Color(0, 0, 0, 90)); gr.drawLine(getWidth() - 1, 0, getWidth() - 1, getHeight());
       BufferedImage emb = BoardCanvas.sideEmblem(g, s), label = BoardCanvas.armyLabel(g, s);
       int pw = dim ? 30 : 40;
-      int x = mirror ? getWidth() - 8 - pw : 8;
+      // the computer opponent's badge, beside the label at the bar's edge, never over it; left out on a narrow bar
+      BufferedImage av = c.avatar(s);
+      int avD = dim ? 24 : 32, avW = av != null && getWidth() >= 380 ? avD + 6 : 0;
+      if (avW > 0) { int ax = mirror ? getWidth() - 8 - avD : 8; gr.drawImage(av, ax, (H - avD) / 2, avD, avD, null); }
+      int x = mirror ? getWidth() - 8 - avW - pw : 8 + avW;
       if (label != null) { Object q = gr.getRenderingHint(RenderingHints.KEY_INTERPOLATION); gr.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         gr.drawImage(label, x, (H - pw) / 2, pw, pw, null); gr.setRenderingHint(RenderingHints.KEY_INTERPOLATION, q); }   // the army's label, not its block
       int textEdge = mirror ? x - 9 : x + pw + 9;
