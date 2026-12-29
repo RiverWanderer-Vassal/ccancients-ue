@@ -874,6 +874,7 @@ public final class ScenarioBrowser extends JPanel {
     // the filters and the scenario as last left in this VASSAL session
     restoreSession();
     rebuild();
+    applyFirstBattle();
     addHierarchyListener(e -> { if ((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED) != 0 && !isShowing()) { saveSession(); Magnifier.hide(); } });
   }
   JPanel optsGroup;
@@ -1242,6 +1243,27 @@ public final class ScenarioBrowser extends JPanel {
     teamRow.setVisible(m == Mode.TWO && selected != null && selected.cols >= 20);
     whereEnable(); soloEnable(); seatsEnable(); opponentEnable(); updateStart(); refreshPreview();
     revalidate(); repaint();
+  }
+  /** Start here (FirstBattle): the next browser opens on this starter with no filter, a side at random and the computer as
+   *  the opponent; the player presses Start. Taken once. */
+  static String firstBattle;
+  public static void presetFirstBattle(String code) { firstBattle = code; }
+  void applyFirstBattle() {
+    String code = firstBattle; firstBattle = null;
+    if (code == null) return;
+    rebuilding = true;
+    try {
+      search.setText(""); lengthFilter.setSelectedIndex(0); formatFilter.setSelectedIndex(0);
+      if (!formatSegments.isEmpty()) formatSegments.get(0).setSelected(true);
+      setRuleFilter("");
+      for (Scenario s : all) if (s.code.equals(code)) selected = s;
+    } finally { rebuilding = false; }
+    rebuild();
+    javax.swing.tree.TreePath p = tree.getSelectionPath(); if (p != null) { tree.expandPath(p.getParentPath()); tree.scrollPathToVisible(p); }
+    if (!opponentLevels.isEmpty()) setMode(Mode.COMPUTER);
+    click(RANDOM);
+    JRadioButton here = whereButtons.get(HERE); if (here != null) here.setSelected(true);
+    updateStart();
   }
   void saveChoice() {
     String side = sideButtons.entrySet().stream().filter(e -> e.getValue().isSelected()).map(Map.Entry::getKey).findFirst().orElse("");

@@ -52,6 +52,7 @@ public class CCAHarness {
     String vmod = a[0], out = a[1]; int steps = Integer.parseInt(a[2]);
     new File(out).mkdirs();
     log = new PrintStream(new FileOutputStream(out + "/harness.log"), true, "UTF-8");
+    if (Boolean.getBoolean("firstShot")) keepTitle = "Your first battle|Hints";
     killDialogs();
     new Thread(() -> { try { VASSAL.launch.Player.main(new String[] { "--load", vmod }); } catch (Throwable t) { t.printStackTrace(log); } }).start();
     long t0 = System.currentTimeMillis();
@@ -71,6 +72,12 @@ public class CCAHarness {
     idle(); Thread.sleep(1500); idle();
     SwingUtilities.invokeAndWait(() -> { JFrame f = gm.getPlayerWindow(); f.setExtendedState(Frame.NORMAL); f.setSize(w, h); f.validate(); });
     idle();
+    if (Boolean.getBoolean("firstShot")) {   // Start here (core StartHere): the Start Screen and the window, as a new player sees them
+      keepTitle = "Your first battle|Hints";
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method f = CCAUEModule.class.getDeclaredMethod("showFront"); f.setAccessible(true); f.invoke(m); } catch (Exception e) { e.printStackTrace(log); } });
+      idle(); Thread.sleep(2500); idle();
+      snap(gm, out + "/first_front.png"); dialogShot(out + "/first_window.png", "Your first battle");
+    }
     snap(gm, out + "/1_scenario_browser.png");
     if (System.getProperty("handLayout") != null) ccaue.ui.ViewOptions.setHandLayout(System.getProperty("handLayout"));
     if (Boolean.getBoolean("coords")) ccaue.ui.ViewOptions.setQuiet(ccaue.ui.ViewOptions.Opt.HEX_COORDS, true);
@@ -135,6 +142,7 @@ public class CCAHarness {
       done++;
       if (Boolean.getBoolean("reportTest") && done == 12) SwingUtilities.invokeAndWait(() -> gm.getChatter().send("<Harness Player> - #comment rules on \"a test action\": a comment from the harness  [t1.2.11]"));
       Game g = m.game();
+      if (Boolean.getBoolean("firstShot") && (done == 3 || done == 9)) { idle(); Thread.sleep(1500); idle(); snap(gm, out + "/first_hints_" + done + ".png"); dialogShot(out + "/first_hintwin_" + done + ".png", "Hints"); }
       if (Boolean.getBoolean("endTurnShot") && !shotEndTurn && g.decision() != null && g.decision().options.contains("END_TURN")) {   // End turn before the draw (core PlayFlow)
         idle(); Thread.sleep(5600); idle(); snap(gm, out + "/endturn.png"); shotEndTurn = true; log.println("END TURN ASKED " + g.decision().side + " hand " + g.hand(g.decision().side).size());
       }
@@ -522,6 +530,12 @@ public class CCAHarness {
   static boolean find(Container c, String cls) { for (Component k : c.getComponents()) { if (k.getClass().getSimpleName().equals(cls) && k.isShowing()) return true; if (k instanceof Container && find((Container) k, cls)) return true; } return false; }
   static void idle() throws Exception { for (int i = 0; i < 6; i++) { SwingUtilities.invokeAndWait(() -> { }); Thread.sleep(150); } }
   static void layoutAll(Container c) { c.doLayout(); for (Component k : c.getComponents()) if (k instanceof Container) layoutAll((Container) k); }
+  /** A dialog with this title, as shown now. */
+  static void dialogShot(String f, String title) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isShowing() && String.valueOf(((JDialog) w).getTitle()).startsWith(title)) { try {
+      BufferedImage im = new BufferedImage(w.getWidth(), w.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); w.paint(g2); g2.dispose();
+      ImageIO.write(im, "png", new File(f)); log.println("DIALOG SHOT " + title + " " + w.getSize()); } catch (Exception e) { e.printStackTrace(log); } } });
+  }
   static void snap(GameModule gm, String f) throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       try {
@@ -544,7 +558,7 @@ public class CCAHarness {
           for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible()) {
             JDialog d = (JDialog) w;
             if (Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccaue.keep"))) continue;
-            if (keepTitle != null && String.valueOf(d.getTitle()).startsWith(keepTitle)) continue;   // a window under test (FrontCheck)   // the module's own windows (log, hand, video)
+            if (keepTitle != null && java.util.Arrays.stream(keepTitle.split("\\|")).anyMatch(k -> String.valueOf(d.getTitle()).startsWith(k))) continue;   // a window under test (FrontCheck)   // the module's own windows (log, hand, video)
             List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs);
             StringBuilder sb = new StringBuilder(); for (JButton b : bs) sb.append("[").append(b.getText()).append("] ");
             log.println("DIALOG: '" + d.getTitle() + "' " + sb + texts(d.getContentPane()));

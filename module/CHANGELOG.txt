@@ -3355,3 +3355,10 @@ Next build - Solo Rules
 - Figures view: each unit's figures cast one soft shadow together, and each figure a very faint edge on those behind it,
   in place of a shadow under every figure.
 - Comments on an action can be about the computer opponent.
+
+0.1.334 (29 Dec 2026) - Start here
+- New players: the Start Screen's Start here (framed in gold) opens two steps to a first battle against Varrobot: the
+  first five rules lessons, then a small battle from the base game (Akragas, Ticinus River, Dertosa or Great Plains),
+  a side at random. That battle shows a hint for each step of your turn in a small window beside the game; Hide closes
+  it for the game, No more hints for good. Both end once you have finished a battle against Varrobot. Players who
+  already have games never see it; Tools › Start here as a new player shows it for one session.

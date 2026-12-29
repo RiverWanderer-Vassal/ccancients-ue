@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.333";
+  public static final String VERSION = "0.1.334";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -697,6 +697,17 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     new javax.swing.Timer(1500, e -> seatGuard()).start();   // one player per seat (Mark's Issus Epic game, 21 Nov 2026)
     lessonsDonePref = new VASSAL.configure.StringConfigurer("ccaue.LESSONS_DONE", "", "");   // the tutorial's lessons finished (hidden)
     gm.getPrefs().addOption(null, lessonsDonePref);
+    if (!Edition.LITE && !Edition.GUEST) {   // Start here (core StartHere; as CCN UE's First battle path): finished, hints wanted, hidden, new player, opened once
+      firstDonePref = new VASSAL.configure.BooleanConfigurer("ccaue.FIRST_BATTLE_DONE", "", Boolean.FALSE); gm.getPrefs().addOption(null, firstDonePref);
+      firstHintsPref = new VASSAL.configure.BooleanConfigurer("ccaue.FIRST_BATTLE_HINTS", "", Boolean.TRUE); gm.getPrefs().addOption(null, firstHintsPref);
+      firstNeverPref = new VASSAL.configure.BooleanConfigurer("ccaue.FIRST_BATTLE_HIDE", "", Boolean.FALSE); gm.getPrefs().addOption(null, firstNeverPref);
+      firstOpenedPref = new VASSAL.configure.BooleanConfigurer("ccaue.FIRST_BATTLE_OPENED", "", Boolean.FALSE); gm.getPrefs().addOption(null, firstOpenedPref);
+      firstNewPref = new VASSAL.configure.StringConfigurer("ccaue.FIRST_NEW", "", ""); gm.getPrefs().addOption(null, firstNewPref);
+      // a new player (as CCN UE, Mark, 15 Dec 2026, option A: "never shown to players who already have games"): decided once
+      if (firstNewPref.getValueString() == null || firstNewPref.getValueString().isEmpty())
+        firstNewPref.setValue(lessonsDone().isEmpty() && !anyGameLogged() ? "new" : "old");
+      new javax.swing.Timer(200, e -> { try { watchFirstBattle(); } catch (RuntimeException ignored) { } }).start();   // the first battles' hints
+    }
     quickSetup = ccue.vassal.QuickSetupLink.install("ccaue", PREFS_TAB, I18n::t);   // core v0.40.0: the answers, and the names in games
     { // the GMT boxes question (as CCN UE, Mark 24 Dec 2026): a player who set the module up before the question is never
       // locked and is asked only if they go back into Quick setup… ("testers only get asked if they go back into quick setup")
@@ -1003,6 +1014,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setEnabled(server.mayClaim()); }
         @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
         @Override public void menuCanceled(javax.swing.event.MenuEvent e) { } });
+      if (firstNewPref != null) {   // Tools › Start here as a new player: the Start Screen as a new player sees it, this session only
+        JMenuItem asNew = new JMenuItem(I18n.t("ui.first.preview")); asNew.setToolTipText(I18n.t("ui.first.previewTip"));
+        asNew.addActionListener(e -> previewFirstBattle()); tools.insert(asNew, at); at++;
+      }
       tools.insert(front, at); tools.insert(signIn, at + 1); tools.insert(notes, at + 2); tools.insert(turns, at + 3); tools.insert(claim, at + 4); tools.insert(it, at + 5);
       if (!Edition.LITE) {   // a v4.3 log into UE, straight to its video, and kept as a UE save (Mark, 27 Nov 2026)
         JMenuItem v4 = new JMenuItem(I18n.t("ui.v4.menu")); v4.setToolTipText(I18n.t("ui.v4.menuTip"));
@@ -1275,7 +1290,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.tutorial"), I18n.t("ui.front.tutorialTip"), this::showTutorial).always());
     } else {
       if (Edition.GUEST) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.guest.browse"), I18n.t("ui.guest.browseTip"), this::showStart));
-      else s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.newGame"), I18n.t("ui.front.newGameTip"), this::newGame));
+      else {
+        firstShown = !busy && offerFirstBattle();
+        firstLabel = firstShown ? I18n.t("ui.first.buttonStep", ccaue.ui.FirstBattle.suggested(lessonsDone(), knowsBoardGame())) : null;
+        if (firstShown) s.verbs.add(ccue.ui.FrontDoor.Action.staying(firstLabel, I18n.t("ui.first.buttonTip"), this::showFirstBattle));   // Start here: first, and the default, for a new player
+        s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.newGame"), I18n.t("ui.front.newGameTip"), this::newGame));
+      }
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), Edition.GUEST ? this::guestJoin : this::joinGame));
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), Edition.GUEST ? this::guestOpen : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile())));
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.report"), st("start.reportTip"), () -> showReportDialog(null)).always());
@@ -1294,6 +1314,58 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     return s;
   }
+  // ---------------------------------------------------------------- Start here (core StartHere; ccaue.ui.FirstBattle)
+  VASSAL.configure.BooleanConfigurer firstDonePref, firstHintsPref, firstNeverPref, firstOpenedPref; VASSAL.configure.StringConfigurer firstNewPref;
+  boolean firstShown, firstPreview, firstPreviewOpen; String firstLabel;
+  static boolean on(VASSAL.configure.BooleanConfigurer c, boolean dflt) { return c == null ? dflt : Boolean.TRUE.equals(c.getValue()); }
+  /** The Start Screen offers Start here: full builds with the computer opponent, to a new player, until a battle against
+   *  Varrobot is finished or the player says not to show it again. */
+  boolean offerFirstBattle() {
+    if (Edition.LITE || Edition.GUEST || firstNewPref == null || ccaue.ui.FirstBattle.starters(Scenarios.all().values()).isEmpty() || !ccue.seat.SeatPlayers.available()) return false;
+    if (firstPreview) return true;
+    return "new".equals(firstNewPref.getValueString()) && !on(firstDonePref, false) && !on(firstNeverPref, false);
+  }
+  void previewFirstBattle() { firstPreview = true; firstPreviewOpen = true; showFront(); }
+  Set<String> lessonsDone() {
+    Set<String> done = new TreeSet<>();
+    String v = lessonsDonePref == null ? null : lessonsDonePref.getValueString();
+    if (v != null) for (String x : v.split(",")) if (!x.trim().isEmpty()) done.add(x.trim());
+    return done;
+  }
+  /** Any game logged on this computer (the logs folder holds one): the player is not new. */
+  static boolean anyGameLogged() {
+    try (java.util.stream.Stream<java.nio.file.Path> w = java.nio.file.Files.walk(AutoLog.base().toPath(), 4)) {
+      return w.anyMatch(p -> { String n = p.getFileName().toString().toLowerCase(Locale.ROOT); return n.endsWith(".vlog") || n.endsWith(".vsav"); });
+    } catch (Exception e) { return false; }
+  }
+  boolean knowsBoardGame() {
+    try { return quickSetup.stored().experience == ccue.setup.Profile.Experience.BOARD_GAME; } catch (RuntimeException e) { return false; }
+  }
+  void showFirstBattle() {
+    ccaue.ui.FirstBattle.Host h = new ccaue.ui.FirstBattle.Host();
+    h.knowsBoardGame = knowsBoardGame(); h.lessonsDone = lessonsDone(); h.scenarios = Scenarios.all().values();
+    h.openRules = () -> showTutorial(ccaue.ui.FirstBattle.RULES_LESSONS);
+    h.play = code -> { ScenarioBrowser.presetFirstBattle(code); showStart(); };
+    h.hintsOn = () -> on(firstHintsPref, true);
+    h.setHints = x -> { if (firstHintsPref != null) firstHintsPref.setValue(x); if (!x) ccaue.ui.FirstBattle.closeHints(); };
+    h.never = () -> { if (firstNeverPref != null) firstNeverPref.setValue(Boolean.TRUE); firstPreview = false; showFront(); };
+    ccaue.ui.FirstBattle.show(GameModule.getGameModule().getPlayerWindow(), h);
+  }
+  /** Five times a second: the first battles' hint window, when one is wanted. */
+  void watchFirstBattle() {
+    if (firstNewPref == null || on(firstDonePref, false)) return;
+    if (!firstPreview && !"new".equals(firstNewPref.getValueString())) return;
+    Side ai = null; if (game != null) for (String o : game.options()) if (o.startsWith("AI:")) { String[] f = o.split(":"); if (f.length > 1) try { ai = Side.valueOf(f[1]); } catch (IllegalArgumentException ignored) { } }
+    Side me = mySide();
+    boolean vsComputer = game != null && ai != null && me == ai.other() && !replayingLog();
+    if (vsComputer && game.phase() == Game.Phase.OVER) { if (firstDonePref != null) firstDonePref.setValue(Boolean.TRUE); return; }   // done its job
+    if (!on(firstHintsPref, true)) return;
+    if (ccaue.ui.FirstBattle.currentGame == null) { ccaue.ui.FirstBattle.currentGame = () -> game; ccaue.ui.FirstBattle.mySide = this::mySide; }
+    ccaue.ui.FirstBattle.watch(GameModule.getGameModule().getPlayerWindow(), panel != null && holder.isShowing() && panel.isShowing() ? game : null, me, vsComputer,
+        () -> { if (firstDonePref != null) firstDonePref.setValue(Boolean.TRUE); },
+        () -> { if (firstHintsPref != null) firstHintsPref.setValue(Boolean.FALSE); });
+  }
+
   boolean startAtBrowser() { return startAtBrowserPref != null && Boolean.TRUE.equals(startAtBrowserPref.getValue()); }
   /** "Start at the scenario browser next time" (the Start Screen's tick box; Preferences). */
   VASSAL.configure.BooleanConfigurer startAtBrowserPref;
@@ -1364,7 +1436,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The front door in the module's own window: the About page centred, the default verb on Enter. */
   void showFrontCard() {
     if (frontCard != null) holder.remove(frontCard);
+    firstShown = false; firstLabel = null;
     frontCard = ccue.ui.FrontDoor.card(frontSpec(), null); if (!Edition.LITE) linkBoxes(frontCard);
+    if (firstShown && firstLabel != null) {
+      ccaue.ui.FirstBattle.goldFrame(frontCard, firstLabel);   // Start here outlined in gold (as CCN UE, Mark, 15 Dec 2026)
+      boolean auto = firstPreviewOpen || !on(firstOpenedPref, false);   // it opens by itself once (or once from Tools as a new player)
+      if (auto) { firstPreviewOpen = false; if (firstOpenedPref != null) firstOpenedPref.setValue(Boolean.TRUE); SwingUtilities.invokeLater(() -> { if (frontCard != null && frontCard.isShowing()) showFirstBattle(); }); }
+    }
     { java.awt.GridBagConstraints lc = new java.awt.GridBagConstraints(); lc.gridx = 0; lc.gridy = 1; lc.fill = java.awt.GridBagConstraints.HORIZONTAL; lc.insets = new java.awt.Insets(6, 0, 0, 0);
       // "Play in your language" (core LanguageRow, v0.148.0): each language by its own name; a click says, in it, how to switch
       frontCard.add(ccue.ui.LanguageRow.row(I18n.t("ui.alpha.langs"), ccue.ui.LanguageRow.LANGS,
@@ -2569,11 +2647,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   VASSAL.configure.StringConfigurer lessonsDonePref;
   /** The Tutorial (as CCN UE's; Mark, 21 Nov 2026): the rule book's lessons and the reference sections, in the full module
    *  and the Guest alike (a lesson is no game: Guest Module rules, #20). */
-  void showTutorial() {
-    Set<String> done = new TreeSet<>();
-    String v = lessonsDonePref == null ? null : lessonsDonePref.getValueString();
-    if (v != null) for (String x : v.split(",")) if (!x.trim().isEmpty()) done.add(x.trim());
-    ccaue.ui.LessonWindow.showCourses(GameModule.getGameModule().getPlayerWindow(), done, id -> { done.add(id); if (lessonsDonePref != null) lessonsDonePref.setValue(String.join(",", done)); });
+  void showTutorial() { showTutorial(null); }
+  /** The Tutorial; with lessons (Start here's step 1) the first of them not yet done starts at once, and finishing them
+   *  brings Start here back with the step ticked. */
+  void showTutorial(java.util.List<String> startAmong) {
+    Set<String> done = lessonsDone();
+    ccaue.ui.LessonWindow.showCourses(GameModule.getGameModule().getPlayerWindow(), done, id -> {
+      done.add(id); if (lessonsDonePref != null) lessonsDonePref.setValue(String.join(",", done));
+      if (startAmong != null && done.containsAll(startAmong) && startAmong.contains(id) && offerFirstBattle()) SwingUtilities.invokeLater(this::showFirstBattle);
+    }, startAmong);
   }
   /** The How-to-play video; until the videos are published, the game's page on commandsandcolors.net. */
   static final String HOW_TO_PLAY_URL = "https://www.commandsandcolors.net/ancients";

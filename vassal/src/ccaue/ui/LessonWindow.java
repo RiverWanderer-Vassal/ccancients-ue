@@ -183,7 +183,9 @@ public final class LessonWindow implements Controller {
    * The Tutorial (the front page's button and Help): the rule book's lessons, then the reference sections (Units,
    * Leaders, Terrain, the Command cards of both decks), each ticked once finished.
    */
-  public static void showCourses(Window owner, Set<String> done, Consumer<String> markDone) {
+  public static void showCourses(Window owner, Set<String> done, Consumer<String> markDone) { showCourses(owner, done, markDone, null); }
+  /** startAmong: the first of these lessons not done is chosen and started at once (Start here). */
+  public static void showCourses(Window owner, Set<String> done, Consumer<String> markDone, List<String> startAmong) {
     if (ccue.ui.OneWindow.front("cca.lessons")) return;   // one window of each kind (core standards)
     List<Lesson> rules = LessonGame.library(), ref = ReferenceLessons.all();
     JDialog d = new JDialog(owner, I18n.t("ui.lessons.title"), Dialog.ModalityType.MODELESS);
@@ -231,6 +233,12 @@ public final class LessonWindow implements Controller {
       }).show();
     };
     start.addActionListener(e -> go.run()); close.addActionListener(e -> d.dispose());
+    if (startAmong != null) {   // Start here: its lessons, the first not yet done
+      String want = null; for (String id : startAmong) if (!done.contains(id)) { want = id; break; }
+      if (want == null && !startAmong.isEmpty()) want = startAmong.get(0);
+      for (int i = 0; want != null && i < m.size(); i++) if (m.get(i) instanceof Lesson && ((Lesson) m.get(i)).id.equals(want)) { list.setSelectedIndex(i); list.ensureIndexIsVisible(i); break; }
+      SwingUtilities.invokeLater(go);
+    }
     list.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) go.run(); } });
     JPanel bs = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bs.add(ccue.vassal.Feedback.button(ccue.vassal.Feedback.TUTORIAL, () -> "the list of lessons")); bs.add(start); bs.add(close);
     JPanel p = new JPanel(new BorderLayout(0, 8)); p.setBorder(new EmptyBorder(10, 10, 10, 10));
