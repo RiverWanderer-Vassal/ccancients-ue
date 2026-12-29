@@ -209,6 +209,17 @@ final class LegacyRooms {
     final ccue.ui.ReadableButton draw = new ccue.ui.ReadableButton(I18n.t("ui.v4room.draw")), leave = new ccue.ui.ReadableButton(I18n.t("ui.v4room.leave"));
     Path home, out, stop; Process proc; volatile boolean done, drew, begun, leaving;
     volatile PrintWriter toChild;
+    /** Find an opponent (OfferWindow): the battle comes to UE's board, and UE's steps go to the room, only once this room
+     *  is chosen (its v4.3 player arrived first); what the offer hears: the room open, who is in it, the end. */
+    volatile boolean offer, chosen; volatile Path heldPreview;
+    Runnable onOpen; java.util.function.Consumer<String> onPlayers, onEnd;
+    /** This room's opponent arrived first: the battle on UE's board and UE's steps to the room from now on. */
+    void chosen() {
+      chosen = true;
+      PrintWriter o = toChild; if (o != null) CCAUEModule.bridgeOut = enc -> { synchronized (o) { o.println("ACT " + enc); } };
+      Path p = heldPreview; heldPreview = null;
+      if (p != null) { CCAUEModule.bridgeWaiting = true; state(p, true); }
+    }
 
     Run(Component owner, File v4, String room, Side side, String hostCode) {
       this.owner = owner; this.v4 = v4; this.room = room; this.side = side; this.hostCode = hostCode;
@@ -259,7 +270,7 @@ final class LegacyRooms {
         proc = pb.start();
         PrintWriter pw2 = new PrintWriter(new OutputStreamWriter(proc.getOutputStream(), StandardCharsets.UTF_8), true);
         toChild = pw2;
-        CCAUEModule.bridgeOut = enc -> { synchronized (pw2) { pw2.println("ACT " + enc); } };
+        if (!offer || chosen) CCAUEModule.bridgeOut = enc -> { synchronized (pw2) { pw2.println("ACT " + enc); } };
         Runtime.getRuntime().addShutdownHook(new Thread(() -> { if (proc.isAlive()) proc.destroy(); }));
         try (BufferedReader in = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
           for (String l; (l = in.readLine()) != null; ) line(l);
@@ -281,15 +292,17 @@ final class LegacyRooms {
         failed = f.contains("SEAT_TAKEN") ? I18n.t("ui.v4room.seatTaken") : f.contains("NOT_A_BATTLE") ? I18n.t("ui.v4room.notBattle") : f;
       }
       else if (x.startsWith("joined ")) show(I18n.t("ui.v4room.joined", room));
-      else if (x.startsWith("hosting ")) show(I18n.t("ui.v4room.open", room));
+      else if (x.startsWith("hosting ")) { show(I18n.t("ui.v4room.open", room)); if (onOpen != null) onOpen.run(); }
       else if (x.startsWith("seated ")) show(I18n.t("ui.v4room.seated", room));
       else if (x.startsWith("players ")) {
         String who = x.substring(8).trim();
+        if (onPlayers != null) onPlayers.accept(who);
         if (!begun) show(who.isEmpty() ? I18n.t("ui.v4room.open", room) : I18n.t("ui.v4room.arrived", who));
         boolean on = !who.isEmpty() && !drew && !begun; SwingUtilities.invokeLater(() -> draw.setEnabled(on));
       }
       else if (x.startsWith("drawn")) { drew = true; SwingUtilities.invokeLater(() -> draw.setEnabled(false)); }
-      else if (x.startsWith("preview ")) { CCAUEModule.bridgeWaiting = true; state(Paths.get(x.substring(8).trim()), true); }
+      else if (x.startsWith("preview ")) { if (offer && !chosen) { heldPreview = Paths.get(x.substring(8).trim()); return; } CCAUEModule.bridgeWaiting = true; state(Paths.get(x.substring(8).trim()), true); }
+      else if (offer && !chosen && (x.startsWith("state ") || x.startsWith("act "))) return;   // not chosen (yet): nothing reaches UE's board
       else if (x.startsWith("state ")) { CCAUEModule.bridgeWaiting = false; state(Paths.get(x.substring(6).trim()), false); }
       else if (x.startsWith("act ")) { String a = x.substring(4).trim(); SwingUtilities.invokeLater(() -> CCAUEModule.bridgeAct(a)); }
       else if (x.startsWith("note ")) { String n = x.substring(5).trim(); SwingUtilities.invokeLater(() -> notes.append(n + "\n")); }
@@ -327,6 +340,8 @@ final class LegacyRooms {
 
     void finish(String fail) {
       done = true;
+      if (onEnd != null) onEnd.accept(fail);
+      if (offer && !chosen) { if (home != null) V4Child.deleteTree(home.toFile()); SwingUtilities.invokeLater(win::dispose); return; }   // an offer that lost: UE's board is not this room's
       CCAUEModule.bridgeOut = null; CCAUEModule.bridgeWaiting = false;
       String saved = null;
       try {

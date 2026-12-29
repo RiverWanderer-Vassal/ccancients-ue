@@ -98,6 +98,9 @@ final class Setup implements CCAUEModule.SetupHook {
         if (m.table != null) m.table.newGame();   // the Table window: players take seats, then Start (core v0.37.0)
         else Lobby.waiting(m.holder, m::seatsText, () -> m.game == null || m.game.historySize() > 0);
       });
+    } else if (ScenarioBrowser.OFFER.equals(where) && m.game != null) {   // Find an opponent (core OfferScreen): every place ticked
+      Scenario osc = m.game.scenario; int seat = m.mySide() == ccue.engine.Side.TOP ? 1 : 0;
+      javax.swing.SwingUtilities.invokeLater(() -> OfferWindow.open(m.holder, osc, seat));
     } else if (ScenarioBrowser.EMAIL.equals(where)) {
       m.server.wanted = true; startGame();   // held online once it starts (Turn-based games…; ServerPlay, from CCN UE)
     }
