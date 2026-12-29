@@ -532,8 +532,24 @@ public final class GamePanel extends JPanel {
     if (logBox.getParent() != logDock) { logDock.add(logBox, BorderLayout.CENTER); logDock.revalidate(); logDock.repaint(); }
     placeHands();
   }
+  /** The dice tray in a window of its own (core DiceTrayWindow, v0.125.0, from CCN; issue 93 there: "a separate window
+   *  that displays the current/last dice roll, as it would be displayed on the map"), opened by the battlefield's dice
+   *  button: the newest roll, or the rolls of the last step that rolled several times, drawn as the combat window draws
+   *  them, kept until the next roll. */
+  final ccue.ui.DiceTrayWindow<Game.Roll> diceTray = new ccue.ui.DiceTrayWindow<>(new ccue.ui.DiceTrayWindow.Host<Game.Roll>() {
+    public Component owner() { return c.game() == null ? null : GamePanel.this; }
+    public Component board() { return board; }
+    public List<Game.Roll> rolls() { Game g = c.game(); return g == null ? java.util.Collections.emptyList() : g.rolls; }
+    public int chainFrom() { Game g = c.game(); int n = g == null ? 0 : g.rolls.size(); return board.stepRolled && board.rollsFrom >= 0 && board.rollsFrom < n && n - board.rollsFrom <= 4 ? board.rollsFrom : -1; }
+    public int slots(Game.Roll r) { return Math.max(1, r.faces.size()); }
+    public double boxH(Game.Roll r, double w, int dw) { return 124 + board.rollExtra(r, w); }
+    public void paintRoll(Graphics2D g, Game.Roll r, double x, double y, double w, double h, int dw) { board.paintRollBox(g, r, x, y, w, h, dw); }
+    public String title() { return I18n.t("ui.diceTray.title"); }
+    public String none() { return I18n.t("ui.diceTray.none"); }
+    public java.util.prefs.Preferences prefs() { return java.util.prefs.Preferences.userRoot().node("ccaue/diceTrayWindow"); }
+  });
   /** The game closed: close its windows without changing where the player keeps them. */
-  public void closeWindows() { BannerTrack.closeAll();
+  public void closeWindows() { BannerTrack.closeAll(); diceTray.close();
     if (logWin != null) { JDialog w = logWin; putLogBack(); w.dispose(); }
     if (handWin != null) { JDialog w = handWin; w.remove(hand); handWin = null; w.dispose(); placed = null; placeHands(); }
   }
@@ -584,7 +600,7 @@ public final class GamePanel extends JPanel {
     autoEndPhase(g);
     if (botBar != null) botBar.refresh();
     if (ccue.ui.RollPreview.up() && g.historySize() != board.previewAt) ccue.ui.RollPreview.close();   // the game moved on (an undo, the other side): the preview goes
-    board.animateNewRolls(); noteLogHold(g); Sounds.update(g); board.animateMoves(); noteBanners(g); board.continueRetreat(); BannerTrack.refreshAll(); c.afterRefresh();
+    board.animateNewRolls(); noteLogHold(g); Sounds.update(g); board.animateMoves(); noteBanners(g); board.continueRetreat(); BannerTrack.refreshAll(); diceTray.update(); c.afterRefresh();
     if (!tourShown && g.historySize() == 0 && c.tourWanted()) { tourShown = true; tourStep = 0; }   // set out for its tour, not yet started
     if (g.historySize() > 0 && wasSetOut) tourStep = -1;   // started (from the tour or not): the tour has done its job
     wasSetOut = g.historySize() == 0;
@@ -2808,6 +2824,7 @@ public final class GamePanel extends JPanel {
           if (++col == 3) { col = 0; row++; }
         }
       }
+      if (board.landing.overTable && board.landing.held != null) board.landing.paintDropHint(gr, this, play);   // a card dragged over the table: where it will go (core CardLanding)
       gr.dispose();
     }
     /** A small card (or an empty outline) with its count in a badge. */

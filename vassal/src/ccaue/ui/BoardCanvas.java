@@ -207,6 +207,8 @@ public final class BoardCanvas extends JComponent {
   /** Test harness: point at a hex. */
   public void hoverForTest(Hex h) { hover = h; }
   /** Test harness: put every landed card away, as a click does. */
+  /** A press on a landed card picks it up (core CardLanding: board units for the card, the canvas point for the hit). */
+  boolean landingGrab(Point at) { Point2D b = toBoard(at.x, at.y); return landing.grab(b.getX(), b.getY(), at); }
   public void sendOffAllForTest() { for (CardLanding.Play p : new ArrayList<>(landing.plays)) landing.sendOff(p); }
   double scale = 1, ox, oy;
   final Map<Integer, Hex> turnStart = new HashMap<>();
@@ -1926,7 +1928,7 @@ public final class BoardCanvas extends JComponent {
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null;
         if (SwingUtilities.isLeftMouseButton(e) && onRulesStrip(e.getPoint())) { pressAt = null; panel.offerRulesBack(); return; }   // the Rules OFF strip: the rules back on?
-        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landing.press(e.getPoint(), e.getLocationOnScreen())) { pressAt = null; return; }   // the landed card
+        if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && landingGrab(e.getPoint())) { pressAt = null; return; }   // the landed card
         if (SwingUtilities.isLeftMouseButton(e) && !e.isAltDown() && cwHit(e.getPoint())) { cwPress = e.getPoint(); cwMoved = false; pressAt = null; return; }   // the combat window: drag it, or click to close
         Hex h = hexAt(e.getPoint());
         if (SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e))) return;   // pan
@@ -1942,7 +1944,7 @@ public final class BoardCanvas extends JComponent {
       }
       @Override public void mouseReleased(MouseEvent e) {
         if (losDragging) { losDragging = false; losReleased(e); return; }
-        if (landing.pressed()) { landing.release(e.getLocationOnScreen()); setCursor(Cursor.getDefaultCursor()); return; }
+        if (landing.holding()) { landing.release(e.getPoint()); setCursor(Cursor.getDefaultCursor()); return; }
         if (manualDrag != null) {   // #32: dropped: to that hex, as one logged move; on its own hex, nothing
           Piece p = g().piece(manualDrag); Hex to = hexAt(e.getPoint()); manualDrag = null; manualDragAt = null; setCursor(Cursor.getDefaultCursor());
           if (to != null && !to.equals(p.hex)) manual("PLACE", String.valueOf(p.id), to.toString()); else repaint();
@@ -1995,14 +1997,14 @@ public final class BoardCanvas extends JComponent {
         layoutView(); Magnifier.hide(); repaint();
       }
       @Override public void mousePressed(MouseEvent e) {
-        if (cwPress != null || manualDrag != null || ruleDrag != null || landing.pressed()) return;
+        if (cwPress != null || manualDrag != null || ruleDrag != null || landing.holding()) return;
         if (losMode && SwingUtilities.isLeftMouseButton(e) && !e.isAltDown()) { drag = null; return; }   // the line of sight thread, not a pan
         if (panButton(e) || SwingUtilities.isLeftMouseButton(e)) drag = e.getPoint();
         if (SwingUtilities.isMiddleMouseButton(e) && e.getClickCount() == 2) { userZoom = 1; panX = panY = 0; repaint(); }
       }
       @Override public void mouseDragged(MouseEvent e) {
         if (losDragging) { if (los != null) { Hex h = hexAt(e.getPoint()); if (h != null) los.to = h.equals(los.from) ? null : h; losModifiers(e); } repaint(); return; }
-        if (landing.pressed()) { landing.drag(e.getLocationOnScreen()); if (landing.moved()) setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); return; }
+        if (landing.holding()) { Point2D b = toBoard(e.getX(), e.getY()); landing.drag(b.getX(), b.getY(), e.getPoint()); return; }
         if (manualDrag != null) { manualDragAt = e.getPoint(); setCursor(Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR)); repaint(); return; }
         if (ruleDrag != null) {   // the unit follows the pointer once it has travelled; its reachable hexes show as when picked
           if (!ruleDragMoved && ruleDragFrom.distance(e.getPoint()) < 6) return;
@@ -2582,7 +2584,7 @@ public final class BoardCanvas extends JComponent {
   Rectangle zoomButton(int i) { return new Rectangle(getWidth() - 40, 10 + i * 36, 30, 30); }
   /** The board's buttons (core BoardButtons, as CCN UE): zoom in, out, whole battlefield, the battlefield's own window
    *  (or back), and a comment on the last action once there is one. */
-  static final int LOS_BUTTON = 4, COMMENT_BUTTON = 5, PHOTO_BUTTON = 6, VIDEO_BUTTON = 7;
+  static final int LOS_BUTTON = 4, DICE_BUTTON = 5, COMMENT_BUTTON = 6, PHOTO_BUTTON = 7, VIDEO_BUTTON = 8;
   /** The photo button (Mark, 21 Nov 2026): below the map's buttons once the game has begun; greyed once this action's
    *  photo is taken. The video button under it once the game is over. */
   java.io.File photoFile() { return panel == null || c == null ? null : c.photoFile(); }
@@ -2596,6 +2598,12 @@ public final class BoardCanvas extends JComponent {
       g.setColor(losMode ? new Color(255, 214, 120, 235) : new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
       g.setColor(losMode ? new Color(0xb0402a) : new Color(0x8c7a52)); g.setStroke(new BasicStroke(losMode ? 2.2f : 1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
       LosThread.icon(g, r, losMode);
+    }
+    if (diceTrayButton()) {   // the dice tray in a window of its own, lit while it is open (core DiceTrayWindow, v0.125.0, from CCN)
+      Rectangle r = zoomButton(DICE_BUTTON); boolean on = panel.diceTray.isOpen();
+      g.setColor(on ? new Color(255, 214, 120, 235) : new Color(255, 250, 235, 215)); g.fillRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      g.setColor(on ? new Color(0xb0402a) : new Color(0x8c7a52)); g.setStroke(new BasicStroke(on ? 2.2f : 1.5f)); g.drawRoundRect(r.x, r.y, r.width, r.height, 8, 8);
+      diceIcon(g, r);
     }
     if (commentButton()) {
       Rectangle r = zoomButton(COMMENT_BUTTON);
@@ -2636,7 +2644,21 @@ public final class BoardCanvas extends JComponent {
     java.io.File pf = photoFile();
     if (pf != null && zoomButton(PHOTO_BUTTON).contains(pt)) return I18n.t(pf.exists() ? "ui.mapTip.photoTaken" : "ui.mapTip.photo");
     if (videoButton() && zoomButton(VIDEO_BUTTON).contains(pt)) return I18n.t("ui.mapTip.video");
+    if (diceTrayButton() && zoomButton(DICE_BUTTON).contains(pt)) return I18n.t(panel.diceTray.isOpen() ? "ui.mapTip.diceTrayClose" : "ui.mapTip.diceTray");
     return null;
+  }
+  /** The dice tray window's button: in a game on its battlefield (not in a film). */
+  boolean diceTrayButton() { return panel != null && !film && g() != null; }
+  /** Two dice, drawn: the dice tray window's button. */
+  static void diceIcon(Graphics2D g, Rectangle r) {
+    g.setStroke(new BasicStroke(1.4f));
+    int[][] d = { { r.x + 5, r.y + 11, 12 }, { r.x + 14, r.y + 6, 11 } };
+    for (int[] q : d) {
+      g.setColor(new Color(255, 250, 235)); g.fillRoundRect(q[0], q[1], q[2], q[2], 4, 4);
+      g.setColor(new Color(0x2a1d0a)); g.drawRoundRect(q[0], q[1], q[2], q[2], 4, 4);
+    }
+    g.fillOval(r.x + 7, r.y + 13, 3, 3); g.fillOval(r.x + 12, r.y + 18, 3, 3);   // the front die's two
+    g.fillOval(r.x + 18, r.y + 10, 3, 3);   // the back die's one
   }
   /** The comment button shows once the game has an action to comment on. */
   public boolean commentButton() { return GamePanel.comment != null && g() != null && g().historySize() > 0; }
@@ -2647,6 +2669,7 @@ public final class BoardCanvas extends JComponent {
     if (zoomButton(PHOTO_BUTTON).contains(pt) && photoFile() != null) { Magnifier.hide(); java.io.File f = photoFile(); if (f.exists()) panel.note(I18n.t("ui.photo.taken", f.getName())); else c.takePhoto(); return true; }
     if (videoButton() && zoomButton(VIDEO_BUTTON).contains(pt)) { Magnifier.hide(); SwingUtilities.invokeLater(c::videoOfGame); return true; }
     if (commentButton() && zoomButton(COMMENT_BUTTON).contains(pt)) { Magnifier.hide(); SwingUtilities.invokeLater(GamePanel.comment); return true; }
+    if (diceTrayButton() && zoomButton(DICE_BUTTON).contains(pt)) { Magnifier.hide(); panel.diceTray.toggle(); repaint(); return true; }
     for (int i = 0; i < 3; i++) if (zoomButton(i).contains(pt)) closeUpCancel();
     for (int i = 0; i < 3; i++) if (zoomButton(i).contains(pt)) {
       if (i == 2) { userZoom = 1; panX = panY = 0; }

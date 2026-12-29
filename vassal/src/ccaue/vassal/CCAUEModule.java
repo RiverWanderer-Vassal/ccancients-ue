@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.324";
+  public static final String VERSION = "0.1.325";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1564,14 +1564,24 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     for (Command s : subs) flatten(s, into);
   }
   @Override public Command getRestoreCommand() {
-    showAll();   // a save holds every step received, shown or not
     if (game == null) return new NullCommand();
-    Command c = state(game.encodedHistory());
+    // a save holds every step received, shown or not, but applies none: Vassal calls this after every log write
+    // (core LogSaver's setModified(false)), and a flush here played every waiting step at once (core v0.126.0)
+    Command c = state(historyWithWaiting());
     if (game.historySize() == 0 && pendingOptions != null) c = c.append(new SetupCmd(scenarioName, pendingOptions));   // set out, not started: its options travel too (#30)
     if (hostId != null) c = c.append(new TableCmd("HOST", hostId, ""));   // a joiner learns whose order the table follows (#51)
     if (!seatNames.isEmpty()) c = c.append(new SeatsCmd(seatNames));   // the seat record travels with the game
     if (clocks != null && clocksGame != null) c = c.append(new ClocksCmd(clocksGame, clocks.encode(System.currentTimeMillis()), false));   // the clocks too (0.1.93)
     return c;
+  }
+  /** The game's history and then the steps received but still waiting their turn on the board (core StepQueue.pending),
+   *  each only if it follows on (a step sent twice is dropped, as when it is applied). Nothing here is applied. */
+  List<String> historyWithWaiting() {
+    List<ActionCmd> w = showQueue.pending();
+    if (w.isEmpty()) return game.encodedHistory();
+    Game cp = game.copy(); if (cp == null) cp = Game.replay(game.scenario, game.encodedHistory());
+    for (ActionCmd a : w) { try { cp.applyRecorded(Action.decode(a.action)); } catch (RuntimeException ignored) { } }
+    return cp.encodedHistory();
   }
   void announceHost() { if (hostId != null && onServer()) GameModule.getGameModule().getServer().sendToOthers(new TableCmd("HOST", hostId, "")); }
 
@@ -3784,7 +3794,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       VASSAL.configure.BooleanConfigurer why = new VASSAL.configure.BooleanConfigurer("ccaue.AI_WHY", I18n.t("ui.prefs.aiWhy"), Boolean.FALSE);
       gm.getPrefs().addOption(PREFS_TAB, why);
       aiWhyPref = () -> Boolean.TRUE.equals(why.booleanValue());
-      ccue.seat.SeatPlayers.sayWhy = () -> true;   // every reason reaches said(): kept beside the log (core GameFiles .why), told in the chat only when asked
+      ccue.seat.SeatPlayers.sayWhy = aiWhyPref;   // told in the chat only when asked; kept beside the log always (reasoned, core v0.123.0)
     }
     ccue.ui.ComputerSeatTimer<Game, Action> t = new ccue.ui.ComputerSeatTimer<>(new ccue.seat.ComputerSeat.Host<Game, Action>() {
       public Game game() { return game; }
@@ -3802,16 +3812,16 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       }
       public void apply(Action a) {
         Decision d = game == null ? null : game.decision();
-        whyAt = game == null ? -1 : game.historySize(); whyAct = a.encode(); whySide = d == null || d.side == null ? "" : d.side.name();
+        whySide = d == null || d.side == null ? "" : d.side.name();
         computerAct(a);
       }
       public boolean busy() { return panel != null && panel.board().busy(); }
       public boolean revealed(Game g, Action a) { return g.lastStepRevealed() || a.type == Action.Type.PLAY_CARD; }
       public void changed() { if (panel != null) panel.refresh(); }
-      public void said(String reason) {
-        try { if (game != null && whyAt >= 0) ccue.vassal.GameFiles.why(gameKey(game), whyAt, whySide, whyAct, reason); } catch (RuntimeException ignored) { }
-        if (aiWhyPref.getAsBoolean()) GameModule.getGameModule().warn(I18n.t("ui.ai.why", BOT_NAME, reason));
+      public void reasoned(Game g, Action a, int index, String reason) {   // every computer move's reason, kept beside the log (<log>.why)
+        if (g != null && reason != null && !reason.isEmpty()) ccue.vassal.GameFiles.why(gameKey(g), index, whySide, a.encode(), reason);
       }
+      public void said(String reason) { GameModule.getGameModule().warn(I18n.t("ui.ai.why", BOT_NAME, reason)); }
       public void failed(Throwable x) { panelFlash(I18n.t("ui.ai.failed", String.valueOf(x))); }
     }, "ccaue-ai");
     computer = new ComputerSeatTimerRef(t);
@@ -3819,8 +3829,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   /** Whether the player asked for the computer's reasons in the chat (Settings); they are always kept in the .why file. */
   java.util.function.BooleanSupplier aiWhyPref = () -> false;
-  /** The computer's step being applied: where, by which side, as encoded (for its reason in the .why file). */
-  int whyAt = -1; String whyAct = "", whySide = "";
+  /** The side whose computer step is being applied (for its reason in the .why file). */
+  String whySide = "";
   /** The computer's seat when the decision in hand is its to answer here, else null. It plays only the side named in the
    *  game's start option, only on the computer of the person playing the other side, never while a person holds that
    *  side, and never while a start, roll or request is still being settled. */

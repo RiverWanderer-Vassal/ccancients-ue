@@ -59,7 +59,7 @@ public final class BattleReport {
   static void row(StringBuilder b, String label, String a, String c) { b.append("| ").append(label).append(" | ").append(a).append(" | ").append(c).append(" |\n"); }
   static String luck(MatchScore.Figures f, int s) {
     if (f.expected[s] <= 0) return "–";
-    return round(f.hits[s]) + " / " + round(f.expected[s]) + " (" + Math.round(100 * f.hits[s] / f.expected[s]) + "%)";
+    return ccue.results.MatchScore.round(f.hits[s]) + " / " + ccue.results.MatchScore.round(f.expected[s]) + " (" + Math.round(100 * f.hits[s] / f.expected[s]) + "%)";
   }
   static void flush(StringBuilder b, String turn, List<String> items) {
     if (turn == null && items.isEmpty()) return;
@@ -69,7 +69,6 @@ public final class BattleReport {
     for (String s : items) b.append("  - ").append(s).append('\n');
   }
   /** Two decimals, as MatchScore writes them (core keeps its own private). */
-  static String round(double v) { return String.valueOf(Math.round(v * 100) / 100.0); }
   /** The battle log in English, each line with the index of the action that wrote it ("...  [t3.57]" at its end; the set-up
    *  lines "t0.-"): "&lt;name&gt; battle.txt" beside the game's log (core GameFiles; as CCN). Any use of Manual heads it. */
   public static String logText(Game g) {
