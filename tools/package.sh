@@ -33,10 +33,10 @@ OUT=CCAncientsUltimate.vmod; [ -n "$GUEST" ] && OUT=CCAncientsUltimate-Guest.vmo
 [ -f "$ROOT/art/bow_icon.png" ] || { echo "art/bow_icon.png missing (the bow icon): run python3 -I tools/build_bow_icon.py <iCloud CCUE/CCA/src/marker-bow.png> art/bow_icon.png"; exit 1; }
 sed -i.bak "s/public static final String VERSION = \"[^\"]*\"/public static final String VERSION = \"$VER\"/" "$ROOT"/vassal/src/ccaue/vassal/CCAUEModule.java && rm -f "$ROOT"/vassal/src/ccaue/vassal/CCAUEModule.java.bak
 rm -rf "$ROOT"/build/mod "$ROOT"/build/vmod && mkdir -p "$ROOT"/build/mod "$ROOT"/build/vmod/images "$ROOT"/build/vmod/art
-javac -Xlint:-options --release 11 -cp "$V/*" -d "$ROOT"/build/mod $(find "$ROOT"/engine/src "$ROOT"/core "$ROOT"/vassal/src -name '*.java') 2>&1 | grep -v "Picked up\|^Note" || true
+javac -Xlint:-options --release 11 -cp "$V/*" -d "$ROOT"/build/mod @<(find "$ROOT"/engine/src "$ROOT"/core "$ROOT"/vassal/src -name '*.java' | sed 's/.*/"&"/') 2>&1 | grep -v "Picked up\|^Note" || true
 # the silent sound stand-ins for the hidden v4.3 player (core's vassal/hush, copied to vassal/hush), kept in the module
 # as ccaue/vassal/hush/*.bin so the player's own Vassal never loads them
-rm -rf "$ROOT"/build/hush && mkdir -p "$ROOT"/build/hush "$ROOT"/build/mod/ccaue/vassal/hush && javac -Xlint:-options --release 11 -cp "$V/*" -d "$ROOT"/build/hush $(find "$ROOT"/vassal/hush -name '*.java') 2>&1 | grep -v "Picked up" || true
+rm -rf "$ROOT"/build/hush && mkdir -p "$ROOT"/build/hush "$ROOT"/build/mod/ccaue/vassal/hush && javac -Xlint:-options --release 11 -cp "$V/*" -d "$ROOT"/build/hush @<(find "$ROOT"/vassal/hush -name '*.java' | sed 's/.*/"&"/') 2>&1 | grep -v "Picked up" || true
 for c in "$ROOT"/build/hush/VASSAL/tools/*.class; do cp "$c" "$ROOT"/build/mod/ccaue/vassal/hush/$(basename "$c" .class).bin; done
 compgen -G "$ROOT/engine/src/ccaue/scenarios/*.txt" >/dev/null && [ -f "$ROOT"/vassal/src/ccaue/ui/ccnet_logo.png ] || bash "$ROOT"/tools/get-scenarios.sh
 mkdir -p "$ROOT"/build/mod/ccaue/i18n "$ROOT"/build/mod/ccaue/scenarios "$ROOT"/build/mod/ccaue/lessons
@@ -57,7 +57,7 @@ if [ -n "$GUEST" ]; then   # the Guest Module: no set-up code, no playable libra
     :
   else
   rm -rf "$ROOT"/build/browsetool && mkdir -p "$ROOT"/build/browsetool
-  javac -Xlint:-options -nowarn --release 11 -cp "$ROOT/build/mod:$V/*" -d "$ROOT"/build/browsetool $(find "$ROOT"/tools/java -name '*.java') 2>&1 | grep -v "Picked up\|^Note" || true
+  javac -Xlint:-options -nowarn --release 11 -cp "$ROOT/build/mod:$V/*" -d "$ROOT"/build/browsetool @<(find "$ROOT"/tools/java -name '*.java' | sed 's/.*/"&"/') 2>&1 | grep -v "Picked up\|^Note" || true
   (cd "$ROOT" && java -Djava.awt.headless=true -cp "$ROOT/build/browsetool:$ROOT/build/mod:$V/*" ccaue.ui.BrowseCatalogue "$ROOT"/engine/src/ccaue/scenarios "$ROOT"/art "$ROOT"/build/vmod/ccaue/browse "$GUEST_SCENARIOS" 2>&1 | grep -v "Picked up")
   fi
 fi

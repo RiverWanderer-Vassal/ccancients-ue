@@ -3394,3 +3394,8 @@ Next build - Solo Rules
 0.1.338 (29 Dec 2026) - Plain words for online dice
 - Messages about online dice, Discord sign-in and turn-based games no longer say "Fair Play", "secured" or "the server":
   they say online dice, rolled on this computer, checked, or Discord, in all 11 languages (as in Medieval).
+
+0.1.339 (29 Dec 2026) - Core v0.151.1
+- Core v0.151.1: the Privacy window falls back to English for any text a language lacks, and core's own English says
+  online dice. Ancients already had every Privacy text in all 11 languages.
+- Building the module works from a folder whose path has spaces (as iCloud Drive's does).
