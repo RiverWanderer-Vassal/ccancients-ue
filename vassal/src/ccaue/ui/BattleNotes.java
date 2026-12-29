@@ -19,7 +19,7 @@ public final class BattleNotes {
     StringBuilder sb = new StringBuilder("<html><body style='font-family:serif; margin:10px; background:#f6f0dc'>");
     sb.append("<h2 style='margin:0'>").append(esc(t.scenarioPart(sc, "name"))).append("</h2>");
     if (!sc.date.isEmpty()) sb.append("<i>").append(esc(t.scenarioPart(sc, "date"))).append("</i>");
-    sb.append("<br><font size=2>").append(esc(sc.collection)).append(sc.code.isEmpty() ? "" : " · " + esc(sc.code)).append("</font>");
+    sb.append("<br><font size=2>").append(esc(ScenarioBrowser.collectionName(sc.collection))).append(sc.code.isEmpty() ? "" : " · " + esc(sc.code)).append("</font>");
     if (!sc.ready()) {
       sb.append("<p style='color:#a01010'><b>").append(I18n.t("ui.notes.notReady")).append("</b></p><ul>");
       for (String p : sc.problems) sb.append("<li><font size=2>").append(esc(p)).append("</font></li>");
