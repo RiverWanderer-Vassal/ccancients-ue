@@ -41,6 +41,9 @@ public interface Controller {
   /** Why not (translated), or null / empty. */
   default String undoWhyNot() { Game g = game(); return g != null && g.lastStepRevealed() ? I18n.t("ui.undo.revealed") : g != null && g.stepCorrection(g.historySize() - 1) ? I18n.t("ui.undo.correction") : undoHint(); }
   default boolean canRedo() { return false; }
+  /** Review games: open one (More… › Open a review game…), and whether one is open (nothing can be played). */
+  default void openReview() { }
+  default boolean reviewing() { return false; }
   /** A log being read (VASSAL's step through a log): the screen only shows it. */
   default boolean replayingLog() { return false; }
   default int redoSteps() { return 0; }

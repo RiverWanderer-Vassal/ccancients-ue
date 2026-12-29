@@ -3438,3 +3438,11 @@ Next build - Solo Rules
   first, then its crossing places flash in gold with the river still lit, as Napoleonics' tour does; in the game's tour
   and now in the scenario chooser's tours too, where a rule's terrain is lit in step with its words. Crimissos (002):
   the river, then its five bends.
+
+0.1.345 (29 Dec 2026) - Review games; Varrobot
+- Review games, as Napoleonics: More… › Open a review game… opens a game Varrobot played against itself (a .game file),
+  to step through with Page Up / Page Down (or the review bar), comment on any action (F8) and send the comments as a
+  review. Nothing can be played in a review game. The games are made by the bot thread's new BotReview, which picks
+  the games where the loser played worst.
+- The computer opponent is "Varrobot" in every text, in every language (one line of the table window's log still said
+  "VarRobot").
