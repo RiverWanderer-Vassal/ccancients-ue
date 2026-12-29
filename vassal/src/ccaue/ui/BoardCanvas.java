@@ -3919,13 +3919,18 @@ public final class BoardCanvas extends JComponent {
     });
   }
   /** Foot units stand two up (two files side by side); mounted units, chariots and elephants in one file. */
-  static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4(); }
+  static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4() && !single(); }
   /** The v4 counters (Mark, 24 Nov 2026: "the block icon option known from Vassal module v4.2"): one block for each unit,
    *  as the v4 module drew it, its strength as small block icons (v4.2's "Show unit blocks as: Icons") and its unit code
    *  above (v4's "Show unit code"). Figures, when on, are drawn instead. */
   static boolean v4() { return ViewOptions.on(Opt.V4_COUNTERS) && !ViewOptions.on(Opt.FIGURES); }
   /** The blocks drawn in a unit's formation: one for a v4 counter. */
-  static int shown(Piece u) { return v4() ? 1 : Math.max(1, Math.min(u.blocks, 6)); }
+  static int shown(Piece u) { return v4() || single() ? 1 : Math.max(1, Math.min(u.blocks, 6)); }
+  /** One block for each unit, its strength as a number or as block icons up its side (ViewOptions SINGLE_NUMBER/ICONS;
+   *  from Medieval, Mark 29 Dec 2026). Figures, when on, are drawn instead. */
+  static boolean single() { return !ViewOptions.on(Opt.FIGURES) && !v4() && (ViewOptions.on(Opt.SINGLE_NUMBER) || ViewOptions.on(Opt.SINGLE_ICONS)); }
+  /** The one block's size (of its art). */
+  static final double SINGLE_SIZE = 0.86;
   static final double V4_SIZE = 1.22;
   static final double FILE_DX = 0.27, FILE_DY = 0.21, TWO_UP_GAP = 0.98;
   /** The size (board units) a unit's blocks are drawn at: the art's own proportions, smaller if the formation would
@@ -3936,6 +3941,7 @@ public final class BoardCanvas extends JComponent {
     double across = two ? 1 + TWO_UP_GAP : 1;
     double w = im.getWidth() * (across + (deep - 1) * FILE_DX), max = R * 1.70;
     if (v4()) return R * V4_SIZE / Math.max(im.getWidth(), im.getHeight());   // one counter, the same size for every unit
+    if (single()) return SINGLE_SIZE;
     return Math.min(BLOCK, max / w);
   }
   /** Block centres (board units, from the hex centre), back block first. */
@@ -3973,13 +3979,20 @@ public final class BoardCanvas extends JComponent {
     return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY());
   }
   static final double LEADER_ATTACHED = 0.85, LEADER_ALONE = 1.05;
+  /** A Leader block's scale: as wide as a unit's block (Opt.LEADER_BLOCKS; Mark, 29 Dec 2026: "leaders on full blocks is
+   *  more immersive too") or the smaller Leader block. Figures and v4 counters keep their own. */
+  static double leaderScale(Piece l, BufferedImage im, boolean attached) {
+    if (!ViewOptions.on(Opt.LEADER_BLOCKS) || v4() || ViewOptions.on(Opt.FIGURES)) return attached ? LEADER_ATTACHED : LEADER_ALONE;
+    double unitW = 90 * (single() ? SINGLE_SIZE : BLOCK);   // a foot unit's block (the stickers are 90 wide)
+    return unitW * (attached ? 0.92 : 1.0) / (im == null ? 57 : im.getWidth());
+  }
   /** The leader himself on the battlefield (board units): a circle round his badge or block where it stands, for a
    *  highlight that picks him out rather than his hex (Mark, 27 Nov 2026: the tour's stop for Alexander). */
   Ellipse2D leaderMark(Game gm, Piece l) {
     Point2D c = centre(l.hex); Piece u = gm.unitAt(l.hex);
     Point2D p = u != null ? leaderSpot(c, u) : c;
     BufferedImage im = art(l);
-    double sc = u != null ? LEADER_ATTACHED : LEADER_ALONE, iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
+    double sc = leaderScale(l, im, u != null), iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     double r = figures() && im != null ? iw * (u != null ? 1.22 : 1.35) / 2 + 6 : Math.hypot(iw, ih) / 2 + 4;
     if (figures() && im != null && u == null) p = new Point2D.Double(p.getX(), p.getY() - iw * 0.7);
     return new Ellipse2D.Double(p.getX() - r, p.getY() - r, 2 * r, 2 * r);
@@ -3991,7 +4004,7 @@ public final class BoardCanvas extends JComponent {
       Piece u = g().unitAt(l.hex); if (u == null) continue;
       Point2D q = toBoardUpright(pt.x, pt.y, centre(l.hex)); double x = q.getX(), y = q.getY();   // standing up on its hex when tilted
       Point2D c0 = leaderSpot(centre(l.hex), u);
-      BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2;
+      BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * leaderScale(l, im, true) / 2;
       if (Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1)) return l.hex;   // the leader's visible top only: the rest is the unit
     }
     return null;
@@ -4002,7 +4015,7 @@ public final class BoardCanvas extends JComponent {
     if (l == null) return false;
     if (u == null) return true;
     Point2D c0 = leaderSpot(centre(h), u);
-    BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * LEADER_ATTACHED / 2 + 3;
+    BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * leaderScale(l, im, true) / 2 + 3;
     Point2D q = toBoardUpright(e.getX(), e.getY(), centre(h)); double x = q.getX(), y = q.getY();
     return Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1);
   }
@@ -4186,6 +4199,7 @@ public final class BoardCanvas extends JComponent {
     base(g, u, new Point2D.Double(p.getX(), p.getY() + maxY + ih * 0.42), Math.min(R * 1.65, iw * (twoUp(u) ? 2.3 : 1.6)), R * 0.5, d);
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
+    boolean one = single(); double dep = iw * 0.12;
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
@@ -4197,6 +4211,11 @@ public final class BoardCanvas extends JComponent {
     g.setComposite(old);
     double frontLX = frontX; for (double[] o : f) if (Math.abs(p.getY() + o[1] - frontY) <= 1) frontLX = Math.min(frontLX, p.getX() + o[0]);
     if (v4()) paintV4(g, u, p, iw, ih, n);
+    if (one && !Double.isNaN(frontX)) {   // the one block's strength, always shown (it is the only way to read it)
+      // the block art's front face is its left 88% and lower 88%, its right side face the rest (as Medieval's stickers)
+      if (ViewOptions.on(Opt.SINGLE_ICONS)) ccue.ui.PieceLook.strengthIcons(g, n, frontX - iw / 2 + iw * 0.88, frontY - ih / 2 + ih * 0.12, ih * 0.88, ih * 0.88, dep);
+      else ccue.ui.PieceLook.strengthDisc(g, n, frontX + iw / 2 + 2, frontY + ih / 2 + 2, Math.max(9, ih * 0.17));
+    }
     paintUnitMarks(g, u, iw, ih, frontX, frontY, frontLX, n);
     paintSpecialOnBlock(g, u, iw, ih, frontLX, frontY);
   }
@@ -4398,7 +4417,7 @@ public final class BoardCanvas extends JComponent {
       g.drawImage(bowIcon(78), (int) Math.round(cx - s / 2.0), (int) Math.round(cy - s / 2.0), s, s, null);
       if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
     }
-    if (ViewOptions.on(Opt.STRENGTH) && !v4() && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right (a v4 counter has its block icons)
+    if (ViewOptions.on(Opt.STRENGTH) && !v4() && !(single() && !figures()) && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right (a v4 counter has its block icons)
       double px = frontX + iw / 2 - 8, py = frontY + ih / 2 - 8;
       g.setFont(new Font("SansSerif", Font.BOLD, 12));
       g.setColor(new Color(0, 0, 0, 175)); g.fill(new Ellipse2D.Double(px - 9, py - 9, 18, 18));
@@ -4445,7 +4464,7 @@ public final class BoardCanvas extends JComponent {
 
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
-    double sc = attached ? LEADER_ATTACHED : LEADER_ALONE;
+    double sc = leaderScale(l, im, attached);
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))

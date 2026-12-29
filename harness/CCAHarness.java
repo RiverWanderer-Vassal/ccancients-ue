@@ -137,6 +137,8 @@ public class CCAHarness {
     Side me = Side.valueOf(System.getProperty("side", "Bottom").toUpperCase());
     int computerSteps = 0, waited = 0;
     if (Boolean.getBoolean("figures")) SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.FIGURES, true));   // Figures view (core GroupShadow)
+    if (System.getProperty("pieces") != null) SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.Several.PIECES.choose(System.getProperty("pieces"), false));   // BLOCKS, BLOCK_NUMBER, BLOCK_ICONS, FIGURES, LABELS
+    if (System.getProperty("leaderBlocks") != null) SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.setQuiet(ccaue.ui.ViewOptions.Opt.LEADER_BLOCKS, Boolean.getBoolean("leaderBlocks")));
     if (Boolean.getBoolean("edgeBanners")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.EDGE_BANNERS, true); });   // Victory Banners along the edge (core EdgeBanners)
     if (Boolean.getBoolean("v4num")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, true); ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_NUMBER, true); });   // v4 counters with the strength as a number (core PieceLook.faceNumber)
     if (Boolean.getBoolean("bubble")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccaue.ui.GamePanel.setAnswersLeft(Boolean.getBoolean("answersLeft")); });   // choices beside the unit (core ChoiceBubble)
