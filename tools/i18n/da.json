@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "Modulets afgørelse (regelbog s. 19): en enhed, der denne tur flytter eller rykker frem ind på et vadbart flod- eller sumpfelt, må ikke lave fremstød ud derfra denne tur; kun en enhed, der begyndte turen dér, må.",
  "ui.aids.title": "Spilhjælp — Commands & Colors: Ancients",
  "ui.aids.units": "Enheder",
+ "ui.alpha.langHow": "For at spille på dansk: åbn modulets {0}, vælg Generelt › Sprog (General › Language), vælg Dansk, og genstart Vassal. Skriv venligst fejlrapporter på engelsk.",
+ "ui.alpha.langs": "Spil på dit sprog:",
  "ui.answers.LEFT": "Til venstre (venstrehåndet)",
  "ui.answers.RIGHT": "Til højre",
  "ui.answers.pref": "Svarknapper i spørgsmålsbjælken",

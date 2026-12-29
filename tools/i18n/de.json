@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "Entscheidung des Moduls (Regelbuch S. 19): Eine Einheit, die in diesem Zug auf ein Furt- oder Sumpffeld zieht oder dorthin vorrückt, darf in diesem Zug keinen Schwungvorstoß daraus machen; nur eine Einheit, die den Zug dort begann, darf es.",
  "ui.aids.title": "Spielhilfen — Commands & Colors: Ancients",
  "ui.aids.units": "Einheiten",
+ "ui.alpha.langHow": "Um auf Deutsch zu spielen: Öffne im Modul {0}, dann Allgemein › Sprache (General › Language), wähle Deutsch und starte Vassal neu. Fehlerberichte bitte auf Englisch.",
+ "ui.alpha.langs": "In deiner Sprache spielen:",
  "ui.answers.LEFT": "Links (für Linkshänder)",
  "ui.answers.RIGHT": "Rechts",
  "ui.answers.pref": "Antwortknöpfe in der Frageleiste",

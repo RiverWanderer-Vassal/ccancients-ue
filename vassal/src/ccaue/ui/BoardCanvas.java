@@ -4331,11 +4331,10 @@ public final class BoardCanvas extends JComponent {
       g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 105)); g.fill(baseE);
       g.setColor(ac.darker()); g.setStroke(new BasicStroke(2.4f)); g.draw(baseE);
     } else {   // a soft ground shadow under the group instead of a base (Mark, 29 Nov 2026: "Shadow rather than bases might be an improvement, no?")
-      Ellipse2D sh = new Ellipse2D.Double(p.getX() - bw * 0.46, p.getY() + R * 0.30 - bh * 0.30, bw * 0.92, bh * 0.60);
-      for (int k = 0; k < 6; k++) {
-        double gr = 1 + k * 0.07; Ellipse2D e = new Ellipse2D.Double(sh.getCenterX() - sh.getWidth() * gr / 2, sh.getCenterY() - sh.getHeight() * gr / 2, sh.getWidth() * gr, sh.getHeight() * gr);
-        g.setColor(new Color(40, 30, 10, 26)); g.fill(e);
-      }
+      // one shadow for the group, from the figures' feet (core GroupShadow, standard "Figures cast one shadow for the group")
+      java.util.List<Shape> feet = new ArrayList<>();
+      for (double[] o : f) feet.add(ccue.ui.GroupShadow.foot(p.getX() + o[0], p.getY() + o[1] + fh * 0.47, fw * 0.87));
+      ccue.ui.GroupShadow.paint(g, feet);
       if ("rim".equals(look)) { g.setColor(new Color(ac.getRed(), ac.getGreen(), ac.getBlue(), 220)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(new java.awt.geom.Arc2D.Double(baseE.getX(), baseE.getY(), baseE.getWidth(), baseE.getHeight(), 200, 140, java.awt.geom.Arc2D.OPEN)); }
     }
     base(g, u, new Point2D.Double(p.getX(), baseE.getCenterY()), bw + 8, bh + 8, d);
@@ -4344,9 +4343,11 @@ public final class BoardCanvas extends JComponent {
     double frontX = Double.NaN, frontY = 0;
     boolean flip = faceFlip(u, p);
     double[] st = strideAt(u.id); ccue.ui.Stride.Gait gt = gait(u); int k = 0;
+    ccue.ui.GroupShadow.Edges edges = new ccue.ui.GroupShadow.Edges();   // each figure's faint edge on those behind it (core v0.149.0)
+    BufferedImage shown = flip ? mirrored(fig) : fig;
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
-      g.setColor(new Color(20, 20, 0, 70)); g.fill(new Ellipse2D.Double(bx - fw * 0.40, by + fh * 0.42, fw * 0.80, fh * 0.12));
+      edges.before(g, shown, bx - fw / 2, by - fh / 2, fw, fh);
       if (st != null) {   // on the move: the figures stride (core standard "Figures walk"); foot in step, riders a little apart
         Graphics2D q = (Graphics2D) g.create();
         try {
@@ -4355,6 +4356,7 @@ public final class BoardCanvas extends JComponent {
         } finally { q.dispose(); }
       } else if (flip) g.drawImage(fig, (int) (bx + fw / 2), (int) (by - fh / 2), -(int) fw, (int) fh, null);
       else g.drawImage(fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, null);
+      edges.after(shown, bx - fw / 2, by - fh / 2, fw, fh);
       k++;
       noteBox(u.id, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // the figures, not the picture's clear margins
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
@@ -4366,6 +4368,15 @@ public final class BoardCanvas extends JComponent {
     double gx = -1e9, gy = 1e9; for (double[] o : f) { gx = Math.max(gx, o[0]); gy = Math.min(gy, o[1]); }
     bowSpot = new Point2D.Double(Math.min(p.getX() + gx + fw * 0.30, p.getX() + R * 0.72 - 13), Math.max(p.getY() + gy - fh * 0.30, p.getY() - R * 0.80 + 13));
     try { paintUnitMarks(g, u, fw, fh, frontX, frontY, frontLX, u.blocks); } finally { bowSpot = null; }
+  }
+  /** A figure facing the other way (kept: the edges read its silhouette). */
+  private static final Map<BufferedImage, BufferedImage> MIRRORED = Collections.synchronizedMap(new WeakHashMap<>());
+  static BufferedImage mirrored(BufferedImage fig) {
+    return MIRRORED.computeIfAbsent(fig, f0 -> {
+      BufferedImage m = new BufferedImage(f0.getWidth(), f0.getHeight(), BufferedImage.TYPE_INT_ARGB);
+      Graphics2D mg = m.createGraphics(); mg.drawImage(f0, f0.getWidth(), 0, -f0.getWidth(), f0.getHeight(), null); mg.dispose();
+      return m;
+    });
   }
   /** Where the bow badge goes when not on the front block (the figures view), or null. */
   private Point2D bowSpot;

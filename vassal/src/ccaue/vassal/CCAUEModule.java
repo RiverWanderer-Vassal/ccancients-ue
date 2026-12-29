@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.332";
+  public static final String VERSION = "0.1.333";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1365,6 +1365,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   void showFrontCard() {
     if (frontCard != null) holder.remove(frontCard);
     frontCard = ccue.ui.FrontDoor.card(frontSpec(), null); if (!Edition.LITE) linkBoxes(frontCard);
+    { java.awt.GridBagConstraints lc = new java.awt.GridBagConstraints(); lc.gridx = 0; lc.gridy = 1; lc.fill = java.awt.GridBagConstraints.HORIZONTAL; lc.insets = new java.awt.Insets(6, 0, 0, 0);
+      // "Play in your language" (core LanguageRow, v0.148.0): each language by its own name; a click says, in it, how to switch
+      frontCard.add(ccue.ui.LanguageRow.row(I18n.t("ui.alpha.langs"), ccue.ui.LanguageRow.LANGS,
+          code -> ccaue.engine.Text.of(code).t("ui.alpha.langHow", ccue.setup.Settings.where()), ccue.ui.FrontDoor.NAVY, ccue.ui.FrontDoor.CREAM, ccue.ui.FrontDoor.GOLD), lc); }
     holder.add(frontCard, "front");
     show("front");
     if (!Edition.LITE) checkServerGames();   // turn-based games waiting for this player

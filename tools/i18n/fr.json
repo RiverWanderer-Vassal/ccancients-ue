@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "Décision du module (livret de règles p. 19) : une unité qui entre ou avance ce tour-ci sur un hex de rivière guéable ou de marais ne peut pas en sortir par une avance d'élan ce tour-ci ; seule une unité qui y a commencé le tour le peut.",
  "ui.aids.title": "Aides de jeu — Commands & Colors: Ancients",
  "ui.aids.units": "Unités",
+ "ui.alpha.langHow": "Pour jouer en français : ouvrez {0} du module, puis Général › Langue (General › Language), choisissez Français et redémarrez Vassal. Merci d'écrire les rapports de problème en anglais.",
+ "ui.alpha.langs": "Jouez dans votre langue :",
  "ui.answers.LEFT": "À gauche (gauchers)",
  "ui.answers.RIGHT": "À droite",
  "ui.answers.pref": "Boutons de réponse dans la barre des questions",
