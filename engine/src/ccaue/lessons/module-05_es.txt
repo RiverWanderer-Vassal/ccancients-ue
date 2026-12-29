@@ -1,0 +1,40 @@
+# Lesson module-05 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Rules and player aids
+332b45f7: Reglas y ayudas de juego
+
+# rules: Using the module
+f7505ee2: Usar el módulo
+
+# say: Everything you might look up at the table is in the module. The <b>Help</b> menu, at the top of the screen (on a Mac, in the menu bar), holds the <b>Rules</b>: GMT's rule book, the EPIC rules and the solo rules.
+1d53ea84: Todo lo que consultaría en la mesa está en el módulo. El menú <b>Ayuda</b>, en la parte superior de la pantalla (en un Mac, en la barra de menús), tiene las <b>Reglas</b>: el reglamento de GMT, las reglas EPIC y las reglas en solitario.
+
+# say: Open <b>Help › Rules</b> and choose any rule book.
+336298ee: Abra <b>Ayuda › Reglas</b> y elija cualquier reglamento.
+
+# todo: In the menu bar, choose <b>Help › Rules</b>, then any rule book.
+8c78c27b: En la barra de menús, elija <b>Ayuda › Reglas</b> y luego cualquier reglamento.
+
+# done: The rule books open in your web browser, beside the game, so you can keep playing while you read.
+e4430590: Los reglamentos se abren en su navegador web, junto a la partida, para que pueda seguir jugando mientras lee.
+
+# say: The <b>Player Aids</b> (also in the Help menu) are the reference sheets: GMT's reference card, the Terrain chart, the army sheets and each expansion's cards. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+7bbb0fae: Las <b>Ayudas de juego</b> (también en el menú Ayuda) son las hojas de referencia: la tarjeta de referencia de GMT, la tabla de terrenos, las hojas de ejército y las tarjetas de cada expansión. Cada una se abre como hoja entera: la rueda acerca, arrastrar la mueve. Ábralas.
+
+# todo: In the menu bar, choose <b>Help › Player Aids</b>.
+717023af: En la barra de menús, elija <b>Ayuda › Ayudas de juego</b>.
+
+# done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
+bbfb8b45: En una partida, las ventanas emergentes del campo de batalla muestran los mismos datos de la unidad o el hexágono bajo el puntero.
+
+# say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
+fa3efe0c: En una partida, el botón <b>Recorrido del escenario</b> repite el recorrido de la batalla (objetivos, reglas especiales, las unidades y el terreno del campo de batalla), y <b>Ayudas de juego</b>, a su lado, también abre las ayudas.
+
+# say: A battle's own special rules are also in the pop-up of each objective and in <b>Battle notes</b>.
+d581fd61: Las reglas especiales propias de una batalla también están en la ventana emergente de cada objetivo y en las <b>Notas de la batalla</b>.
+
+# say: Open a rule book and the player aids once more, then press <b>Finish</b>.
+8ca826a3: Abra otra vez un reglamento y las ayudas de juego; luego pulse <b>Terminar</b>.
+
+# success: Help is never more than a menu away.
+44ed0631: La ayuda nunca está a más de un menú.

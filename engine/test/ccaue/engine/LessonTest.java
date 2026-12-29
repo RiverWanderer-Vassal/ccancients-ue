@@ -35,6 +35,7 @@ public final class LessonTest {
     if (failures > 0) System.exit(1);
   }
   static boolean quiet;
+  static String dec(LessonGame lg) { return lg.game == null ? "(the module)" : String.valueOf(lg.game.decision()); }
   static Map<String, Integer> why = new TreeMap<>();
   static void fail(Lesson l, String m) { failures++; if (!quiet) System.out.println("FAIL " + l.id + ": " + m); else why.merge(m.replaceAll("\\d+", "#").replaceAll("(candidates|at) .*", "$1 ..."), 1, Integer::sum); }
   static void say(String s) { if (verbose) System.out.println("    " + s); }
@@ -47,9 +48,9 @@ public final class LessonTest {
     for (int s = 0; s < l.steps.size(); s++) {
       Lesson.Step st = l.steps.get(s);
       say("step " + (s + 1) + ": " + st.say.replaceAll("<[^>]+>", "").substring(0, Math.min(90, st.say.replaceAll("<[^>]+>", "").length())));
-      say("  decision: " + lg.game.decision());
+      say("  decision: " + dec(lg));
       int guard = 0;
-      while (!lg.stepDone && !st.isRead() && guard++ < 50) {
+      while (!lg.stepDone && !st.isRead() && lg.line < st.lines.size() && guard++ < 50) {
         Lesson.Line ln = st.lines.get(lg.line);
         Action pick = null;
         for (Action a : lg.candidates()) { for (String p : ln.alternatives) if (Lesson.matches(a.core(), lg.resolve(p))) { pick = a; break; } if (pick != null) break; }
@@ -59,6 +60,10 @@ public final class LessonTest {
         say("  did " + pick.core() + " -> " + r + "; now " + lg.game.decision());
         if (r == LessonGame.Result.REFUSED) { fail(l, "step " + (s + 1) + ": " + pick.core() + " refused"); return; }
       }
+      for (List<String> w : st.waits) {   // the module course: the signals the step waits for, as the module would give them
+        LessonGame.Result r = lg.signal(w.get(0));
+        if (r == LessonGame.Result.REFUSED) { fail(l, "step " + (s + 1) + ": signal " + w.get(0) + " refused"); return; }
+      }
       if (!lg.canNext()) { fail(l, "step " + (s + 1) + ": Next not offered (decision " + lg.game.decision() + ")"); return; }
       for (String c : st.checks) if (!lg.holds(c)) { fail(l, "step " + (s + 1) + ": check '" + c + "' does not hold"); dumpLog(lg); }
       if (verbose) dumpLog(lg);
@@ -67,8 +72,14 @@ public final class LessonTest {
     Lesson.Try t = l.tryIt;
     if (t == null) { fail(l, "no try"); return; }
     if ("none".equals(t.goal)) return;
-    say("try: " + t.goal + "; decision " + lg.game.decision());
+    say("try: " + t.goal + "; decision " + dec(lg));
     if (quiet) return;
+    if (t.goal.startsWith("seen ")) {   // the module course: the signals its goal names
+      lg.startTry(); LessonGame.Result r = null;
+      for (String c : t.goal.split("\\s+and\\s+")) r = lg.signal(c.trim().substring(5).trim());
+      if (r != LessonGame.Result.TRY_SUCCESS) fail(l, "the try's goal '" + t.goal + "' was not met by its signals");
+      return;
+    }
     boolean met = false;
     for (int seed = 0; seed < 60 && !met; seed++) {
       LessonGame.TRY_SEEDS = new Random(seed);

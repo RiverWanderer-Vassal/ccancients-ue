@@ -36,12 +36,30 @@ public final class LessonWindow implements Controller {
   final JButton back = button(I18n.t("ui.lessons.back"));
 
   static JButton button(String t) { JButton b = new ccue.ui.ReadableButton(t); b.setFocusable(true); return b; }
+  /** What the module shows when a step asks for it ("open: front", "browser"...): set by the module. */
+  public static Consumer<String> opener;
+  /** Stops listening to the module's signals (the window closed). */
+  Runnable unlisten;
+  /** A key's words for the coach: its text, with any "{0}" and what follows matched as "anything" (as CCN UE). */
+  static String words(String key) {
+    java.util.function.BiFunction<String, Object[], String> own = (k, x) -> I18n.has(k) ? I18n.t(k, x) : null;
+    String t = I18n.has(key) ? I18n.t(key) : key.startsWith("start.") ? ccue.ui.StartStrings.t(own, key) : key.startsWith("setup.") ? ccue.setup.SetupStrings.t(own, key) : I18n.t(key);
+    int b = t.indexOf('{');
+    return b < 0 ? t : t.substring(0, b).trim() + "*";
+  }
+  /** A wait pattern's words: "click:key:ui.x" -> "click:" + the words of ui.x; "key:F5" (a key) is left as it is. */
+  static String waitWords(String p) {
+    int k = -1; for (String pre : new String[] { "key:ui.", "key:start.", "key:setup.", "key:intro." }) { k = p.indexOf(pre); if (k >= 0) break; }
+    if (k < 0) return p;
+    return p.substring(0, k) + words(p.substring(k + 4));
+  }
+  static { LessonGame.resolveWait = LessonWindow::waitWords; }
   static boolean usable(JButton b) { return b.isEnabled() && !ccue.ui.FrontDoor.suppressed(b); }
 
   public LessonWindow(Window owner, Lesson l, Consumer<String> onFinished) {
     this.lg = new LessonGame(l); this.onFinished = onFinished;
     win = new JDialog(owner, I18n.t("ui.lessons.title") + " — " + l.title, Dialog.ModalityType.MODELESS);
-    panel = new GamePanel(this);
+    panel = l.inModule() ? null : new GamePanel(this);
     JPanel coach = new JPanel(new BorderLayout(0, 8));
     coach.setBackground(new Color(0xfbf6e8)); coach.setBorder(new CompoundBorder(new MatteBorder(0, 2, 0, 0, new Color(0xc9a640)), new EmptyBorder(12, 14, 12, 14)));
     coach.setPreferredSize(new Dimension(360, 600));
@@ -66,10 +84,25 @@ public final class LessonWindow implements Controller {
     tryAgain.addActionListener(e -> { lg.startTry(); outcome = 0; refresh(); });
     finish.addActionListener(e -> { if (onFinished != null) onFinished.accept(l.id); win.dispose(); });
     close.addActionListener(e -> win.dispose());
-    JPanel root = new JPanel(new BorderLayout()); root.add(panel, BorderLayout.CENTER); root.add(coach, BorderLayout.EAST);
+    JPanel root = new JPanel(new BorderLayout()); if (panel != null) root.add(panel, BorderLayout.CENTER); root.add(coach, panel != null ? BorderLayout.EAST : BorderLayout.CENTER);
     win.setContentPane(root);
     Rectangle scr = owner != null && owner.getGraphicsConfiguration() != null ? owner.getGraphicsConfiguration().getBounds() : new Rectangle(0, 0, 1440, 875);
-    win.setSize(Math.min(1440, scr.width - 40), Math.min(875, scr.height - 60)); win.setLocationRelativeTo(owner);
+    if (panel != null) { win.setSize(Math.min(1440, scr.width - 40), Math.min(875, scr.height - 60)); win.setLocationRelativeTo(owner); }
+    else {   // the module course: the coach stands at the right of the screen, beside the module's own windows (as CCN UE)
+      win.setSize(380, Math.min(620, scr.height - 80)); win.setLocation(scr.x + scr.width - 380 - 12, scr.y + 60);
+      win.setAlwaysOnTop(true);
+    }
+    // what the player does in the module comes back as signals (core Coach); the lit anchors follow the steps
+    unlisten = ccue.ui.Coach.listen(sig -> SwingUtilities.invokeLater(() -> {
+      if (!win.isDisplayable()) return;
+      LessonGame.Result r = lg.signal(sig);
+      if (r == LessonGame.Result.TRY_SUCCESS) outcome = 1;
+      if (r != LessonGame.Result.REFUSED) refresh();
+    }));
+    if (panel == null) ccue.ui.Coach.coachWindow = win;   // the module course: the coach steps aside from what it points at
+    win.addWindowListener(new java.awt.event.WindowAdapter() {
+      @Override public void windowClosed(java.awt.event.WindowEvent e) { if (unlisten != null) unlisten.run(); unlisten = null; ccue.ui.Coach.clear(); if (ccue.ui.Coach.coachWindow == win) ccue.ui.Coach.coachWindow = null; }
+    });
     // keys: Right arrow or Page Down is Next, Left arrow or Page Up is Back (the reference sections)
     JRootPane rp = win.getRootPane();
     rp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("RIGHT"), "lessonNext"); rp.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("PAGE_DOWN"), "lessonNext");
@@ -78,6 +111,8 @@ public final class LessonWindow implements Controller {
     rp.getActionMap().put("lessonBack", new AbstractAction() { @Override public void actionPerformed(java.awt.event.ActionEvent e) { if (back.isVisible() && usable(back)) back.doClick(); } });
     refresh();
   }
+  /** (tests) Next, as the button would, when it is offered. */
+  public void nextForTest() { if (lg.canNext()) { lg.next(); outcome = 0; refresh(); } }
   public void show() { ccue.ui.OneWindow.track("cca.lesson", win); win.setVisible(true); }
   /** A lesson with nothing to do but read (the reference sections): Back is offered, Restart is not. */
   boolean readOnly() { for (Lesson.Step s : lg.lesson.steps) if (!s.isRead()) return false; return lg.lesson.tryIt == null || "none".equals(lg.lesson.tryIt.goal); }
@@ -96,15 +131,16 @@ public final class LessonWindow implements Controller {
     if (!tryShown) {
       stepNo.setText(I18n.t("ui.lessons.step", lg.step + 1, lg.lesson.steps.size()));
       b.append(expand(st.say));
+      if (!lg.stepDone && !st.todo.isEmpty()) b.append("<p style='color:#2e6b2e'><b>").append(st.todo).append("</b></p>");   // what to do, and where
       if (lg.stepDone && !st.done.isEmpty()) b.append("<p style='color:#2e6b2e'><b>").append(expand(st.done)).append("</b></p>");
-      panel.lessonSpec = st.light; card = st.card;
+      if (panel != null) panel.lessonSpec = st.light; card = st.card;
     } else {
       Lesson.Try t = lg.lesson.tryIt;
       stepNo.setText(I18n.t("ui.lessons.try"));
       if (t != null) b.append(expand(t.say));
       if (outcome == 1 && t != null && !t.success.isEmpty()) b.append("<p style='color:#2e6b2e'><b>").append(t.success).append("</b></p>");
       if (outcome == 2) b.append("<p style='color:#9a3412'><b>").append(I18n.t("ui.lessons.notThisTime")).append("</b></p>");
-      panel.lessonSpec = null;
+      if (panel != null) panel.lessonSpec = null;
     }
     showCard(card);
     text.setText(b.append("</body></html>").toString()); text.setCaretPosition(0);
@@ -116,8 +152,22 @@ public final class LessonWindow implements Controller {
     restartLesson.setVisible(!ro);
     tryAgain.setVisible(tryShown && !noGoal); ccue.ui.FrontDoor.available(tryAgain, outcome != 0 || lg.trying, null);
     finish.setVisible(tryShown); ccue.ui.FrontDoor.available(finish, noGoal || outcome != 0, null);
-    panel.refresh();
+    if (panel != null) panel.refresh();
+    coachModule(st, tryShown);
     SwingUtilities.invokeLater(() -> { if (next.isVisible() && usable(next)) next.requestFocusInWindow(); else if (finish.isVisible() && usable(finish)) finish.requestFocusInWindow(); });
+  }
+  /** The step whose "open:" was last done (each step, and the try, opens its window once, as it begins). */
+  int openedFor = -2;
+  /** The module course: the step's window opened as it begins, and what it points at lit (core Coach). */
+  void coachModule(Lesson.Step st, boolean tryShown) {
+    int at = tryShown ? -1 : lg.step;
+    String open = tryShown ? (lg.lesson.tryIt == null ? "" : lg.lesson.tryIt.open) : st.open;
+    if (openedFor != at) { openedFor = at; if (!open.isEmpty() && opener != null) { String o = open; SwingUtilities.invokeLater(() -> opener.accept(o)); } }
+    String point = tryShown ? (lg.lesson.tryIt == null || outcome != 0 ? "" : lg.lesson.tryIt.point) : (lg.stepDone && !st.waits.isEmpty() ? "" : st.point);
+    String p = point;
+    // lit a moment later, once a window the step opens is on screen
+    javax.swing.Timer t = new javax.swing.Timer(open.isEmpty() ? 50 : 600, e -> { if (win.isDisplayable()) ccue.ui.Coach.light(p.isEmpty() ? null : p, LessonWindow::words); });
+    t.setRepeats(false); t.start();
   }
   /** The card face a step shows (the Cards sections), at a size that leaves room for the text. */
   void showCard(String card) {
@@ -131,7 +181,7 @@ public final class LessonWindow implements Controller {
   }
   /** "{unit x,y}" and "{terrain x,y}" in a step's text: that hex's hover card (MiniAid), as the battlefield shows it. */
   String expand(String s) {
-    if (s == null || s.indexOf('{') < 0) return s;
+    if (s == null || s.indexOf('{') < 0 || lg.game == null) return s;
     Matcher m = Pattern.compile("\\{(unit|terrain) (\\d+,\\d+)\\}").matcher(s); StringBuffer out = new StringBuffer();
     while (m.find()) {
       Board.Hex h = Board.parse(m.group(2)); String r = "";
@@ -193,7 +243,7 @@ public final class LessonWindow implements Controller {
     String hRef = I18n.t("ui.lessons.courseReference");
     String course = null;   // a heading for each course: the basics on Section cards, then the other cards (Mark, 22 Nov 2026)
     for (Lesson l : rules) {
-      if (!l.course.equals(course)) { course = l.course; m.addElement(I18n.t("cards".equals(course) ? "ui.lessons.courseCards" : "ui.lessons.courseRules")); }
+      if (!l.course.equals(course)) { course = l.course; m.addElement(I18n.t("cards".equals(course) ? "ui.lessons.courseCards" : "module".equals(course) ? "ui.lessons.courseModule" : "ui.lessons.courseRules")); }
       m.addElement(l);
     }
     m.addElement(hRef); for (Lesson l : ref) m.addElement(l);

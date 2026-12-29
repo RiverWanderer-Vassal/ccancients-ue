@@ -1,0 +1,77 @@
+# Course "Using the module": the game window (as CCN UE's module-04). Our own words.
+lesson: module-04
+course: module
+title: The game window
+rules: Using the module
+seed: 1
+player: BOTTOM
+hand: BOTTOM ORDER_2_CENTER ORDER_3_LEFT ORDER_2_RIGHT COORDINATED_ATTACK ORDER_3_CENTER
+scenario:
+name: Module lesson 4 — The game window
+board: 13 9
+side: TOP Carthaginian cards=4 colour=brown art=car
+side: BOTTOM Roman cards=5 first colour=gray art=rom
+banners: 4
+terrain: HILL 9,5
+terrain: FOREST 3,5
+unit: BOTTOM LC 2,8 art=rom_cav_lt
+unit: BOTTOM LI 4,7 art=rom_inf_lt
+unit: BOTTOM MI 5,8 art=rom_inf_md
+unit: BOTTOM HI 6,8 art=rom_inf_hv
+unit: BOTTOM MI 7,8 art=rom_inf_md
+unit: BOTTOM MC 11,8 art=rom_cav_md
+leader: BOTTOM Scipio 6,8 art=rom_leader_grey
+unit: TOP MI 4,3 art=car_inf_md
+unit: TOP HI 6,3 art=car_inf_hv
+unit: TOP MI 7,3 art=car_inf_md
+unit: TOP LC 11,3 art=car_cav_lt
+leader: TOP Hanno 6,3 art=car_leader
+end
+
+step:
+point: region:map.board
+say: This is a game window, with a small practice battlefield. You command the <b>Romans</b> at the bottom; the Carthaginians are at the top. The battlefield is the large area in the middle.
+say: The line above the battlefield always says what to do next.
+
+step:
+point: region:map.board
+say: Your <b>Command cards</b> are in your hand at the foot of the window. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
+wait: hover
+todo: Move the pointer over any block on the battlefield and keep it still for a moment.
+done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
+
+step:
+point: region:map.zoomIn
+say: The buttons down the right edge of the battlefield are the <b>map buttons</b>. Zoom in with <b>+</b> (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
+wait: map.zoomIn
+todo: Click <b>+</b>, the top button down the right edge of the battlefield.
+done: Zoomed in.
+
+step:
+point: region:map.fit
+say: The third button shows the <b>whole battlefield</b> again.
+wait: map.fit
+todo: Click the third button down the right edge of the battlefield.
+done: In a game, the one below it puts the battlefield in a window of its own, for a second screen.
+
+step:
+point: region:map.los
+say: The eye is the <b>line of sight</b> tool: click it, then drag from one hex to another. The line is clear where the view is open and red where it is blocked. Try it.
+wait: map.los
+todo: Click the eye button down the right edge of the battlefield, then drag from one hex to another.
+done: Click the eye again to put it away.
+
+step:
+point: key:ui.panel.more
+say: <b>More…</b> holds the rest: the display options (blocks or figures, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
+wait: click:key:ui.panel.more
+todo: Click <b>More…</b>, under the battle log on the right.
+done: A display choice made there is for this game; the defaults for new games are this module's own settings, in {settings}.
+
+step:
+say: The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does <b>◀ Back</b> among the action buttons); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
+say: <b>Battle notes</b> and <b>Player Aids</b> are under the battle log too; in a game, so is the <b>Scenario tour</b>.
+
+try:
+say: Look round as long as you like: hover over the units and terrain, zoom, open the menus. Then press <b>Finish</b>.
+success: Next: the rules and player aids, always at hand.

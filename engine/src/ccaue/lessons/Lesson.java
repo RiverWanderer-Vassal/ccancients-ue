@@ -46,7 +46,10 @@ import java.util.*;
  * </pre>
  */
 public final class Lesson {
-  public String id = "", course = "", title = "", rules = "", player = "BOTTOM", scenario = "";
+  public String id = "", course = "", title = "", rules = "", player = "BOTTOM", scenario = "", where = "battlefield";
+  /** A lesson with no battlefield of its own: its coach stands beside the module's own windows (the "Using the module"
+   *  course, as CCN UE's). */
+  public boolean inModule() { return "module".equals(where) || scenario.trim().isEmpty(); }
   public long seed = 1;
   public final List<String> options = new ArrayList<>(), pre = new ArrayList<>();
   public final Map<String, List<String>> hands = new LinkedHashMap<>();
@@ -61,12 +64,17 @@ public final class Lesson {
   }
   public static final class Step {
     public String say = "", light = "", done = "", card = "";
+    /** (module course) what to light in the module's own windows (core Coach anchors), the window the step opens as
+     *  it begins, and what to do there, shown in green while the step waits. */
+    public String point = "", open = "", todo = "";
+    /** (module course) the signals the step waits for, each a list of alternatives (all lines, in any order). */
+    public final List<List<String>> waits = new ArrayList<>();
     public final List<Line> lines = new ArrayList<>();
     public final List<String> checks = new ArrayList<>();
-    public boolean isRead() { return lines.isEmpty(); }
+    public boolean isRead() { return lines.isEmpty() && waits.isEmpty(); }
   }
   public static final class Try {
-    public String from = "here", say = "", goal = "none", success = "";
+    public String from = "here", say = "", goal = "none", success = "", point = "", open = "";
     public final List<String> solve = new ArrayList<>();
   }
 
@@ -83,7 +91,7 @@ public final class Lesson {
       if (s.equals("step:")) { st = new Step(); l.steps.add(st); tr = null; continue; }
       if (s.equals("try:")) { tr = new Try(); l.tryIt = tr; st = null; continue; }
       int k = s.indexOf(':'); if (k < 0) continue;
-      String key = s.substring(0, k).trim(), v = s.substring(k + 1).trim();
+      String key = s.substring(0, k).trim(), v = settings(s.substring(k + 1).trim());
       if (tr != null) {
         switch (key) {
           case "from": tr.from = v; break;
@@ -91,6 +99,8 @@ public final class Lesson {
           case "goal": tr.goal = v; break;
           case "solve": tr.solve.add(v); break;
           case "success": tr.success = join(tr.success, v); break;
+          case "point": tr.point = v; break;
+          case "open": tr.open = v; break;
           default:
         }
         continue;
@@ -100,6 +110,10 @@ public final class Lesson {
           case "say": st.say = join(st.say, v); break;
           case "light": st.light = v; break;
           case "card": st.card = v; break;
+          case "point": st.point = v; break;
+          case "open": st.open = v; break;
+          case "todo": st.todo = join(st.todo, v); break;
+          case "wait": st.waits.add(Arrays.asList(v.split("\\s+or\\s+"))); break;
           case "done": st.done = join(st.done, v); break;
           case "check": st.checks.add(v); break;
           case "do": case "auto": {
@@ -123,6 +137,7 @@ public final class Lesson {
         case "options": l.options.addAll(Arrays.asList(v.split("\\s+"))); break;
         case "hand": { String[] w = v.split("\\s+"); l.hands.put(w[0], new ArrayList<>(Arrays.asList(w).subList(1, w.length))); break; }
         case "pre": l.pre.add(v); break;
+        case "where": l.where = v; break;
         default:
       }
     }
@@ -140,5 +155,21 @@ public final class Lesson {
     if (rest ? a.length < n : a.length != n) return false;
     for (int i = 0; i < n; i++) if (!p[i].equals("*") && !p[i].equals(a[i])) return false;
     return true;
+  }
+
+  /** {settings}: where this module's own settings are, by system (core Settings.where()). */
+  static String settings(String v) { return v.contains("{settings}") ? v.replace("{settings}", ccue.setup.Settings.where()) : v; }
+  /** Does a signal from the module fit a wait pattern (both already resolved to words)? Case, HTML, a trailing "…" or
+   *  "..." and spacing are ignored; a pattern ending in '*' matches the start of the signal. */
+  public static boolean signalMatches(String signal, String pattern) {
+    String a = norm(signal), p = norm(pattern);
+    if (p.endsWith("*")) return a.startsWith(p.substring(0, p.length() - 1).trim());
+    return a.equals(p);
+  }
+  static String norm(String t) {
+    if (t == null) return "";
+    String x = t.replaceAll("<[^>]+>", "").replace('\u00a0', ' ').replaceAll("\\s+", " ").trim().toLowerCase(Locale.ROOT);
+    while (x.endsWith("\u2026") || x.endsWith("...")) x = x.substring(0, x.length() - (x.endsWith("...") ? 3 : 1)).trim();
+    return x;
   }
 }

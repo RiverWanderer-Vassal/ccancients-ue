@@ -14,9 +14,9 @@ CLONE="$CACHE/art-gmt"; export GIT_TERMINAL_PROMPT=0
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$CACHE"
   git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$REPO.git" "$CLONE"
-  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/rules/CCA Reference card-2018 HiRes.pdf" "/$GAME/sources/rules/CCA_terrain_V1.1.pdf" "/$GAME/sources/rules/CCA_Base_QRS7.pdf"
+  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/rules/CCA Reference card-2018 HiRes.pdf" "/$GAME/sources/rules/CCA_terrain_V1.1.pdf" "/$GAME/sources/rules/CCA_Base_QRS7.pdf" "/$GAME/sources/aids/"
 else
-  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/rules/CCA Reference card-2018 HiRes.pdf" "/$GAME/sources/rules/CCA_terrain_V1.1.pdf" "/$GAME/sources/rules/CCA_Base_QRS7.pdf"
+  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/rules/CCA Reference card-2018 HiRes.pdf" "/$GAME/sources/rules/CCA_terrain_V1.1.pdf" "/$GAME/sources/rules/CCA_Base_QRS7.pdf" "/$GAME/sources/aids/"
   git -C "$CLONE" fetch -q --depth 1 origin HEAD
   git -C "$CLONE" reset -q --hard FETCH_HEAD
 fi
@@ -44,6 +44,8 @@ echo "scenarios: $(ls engine/src/ccaue/scenarios | wc -l) files from $SUB"
 # pymupdf); without them the module shows the v4 scans
 if [ -d art ]; then
   python3 -I tools/make_ref_aids.py "$CLONE/$GAME/sources/rules" art || echo "WARNING: player aid sheets not rendered (pip3 install pymupdf), the v4 scans stay"
+  # GMT's expansion reference cards: the sharp scans where there are any, and the Exp 3 and Epic sheets (29 Dec 2026)
+  if [ -d "$CLONE/$GAME/sources/aids" ]; then cp "$CLONE/$GAME/sources/aids"/*.jpg art/ 2>/dev/null || true; fi
 fi
 # The scenarios' text in the module's languages (art-gmt cc-ancients/i18n): built into git-ignored bundles.
 rm -rf tools/i18n/scen; mkdir -p tools/i18n/scen
