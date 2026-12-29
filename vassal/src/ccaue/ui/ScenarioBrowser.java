@@ -444,6 +444,8 @@ public final class ScenarioBrowser extends JPanel {
   final ButtonGroup sideGroup = new ButtonGroup();
   final Map<String, JRadioButton> sideButtons = new LinkedHashMap<>();
   final JButton start = new Flat(I18n.t("ui.browser.start"), INK, CREAM);
+  /** Start pressed again (after the GMT boxes question allowed the battle). */
+  public void pressStart() { if (start.isEnabled()) start.doClick(); }
   /** Secure dice from the UE dice service (email and offline play; needs internet). */
   final JCheckBox secureDice = new JCheckBox(I18n.t("ui.browser.secureDice"), false);
   /** Offered since core v0.2.0: the module uses core's Fair Play client (ccue.vassal.DiceService), which matches the

@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.319";
+  public static final String VERSION = "0.1.320";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -674,6 +674,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     lessonsDonePref = new VASSAL.configure.StringConfigurer("ccaue.LESSONS_DONE", "", "");   // the tutorial's lessons finished (hidden)
     gm.getPrefs().addOption(null, lessonsDonePref);
     quickSetup = ccue.vassal.QuickSetupLink.install("ccaue", PREFS_TAB, I18n::t);   // core v0.40.0: the answers, and the names in games
+    { // the GMT boxes question (as CCN UE, Mark 24 Dec 2026): a player who set the module up before the question is never
+      // locked and is asked only if they go back into Quick setup… ("testers only get asked if they go back into quick setup")
+      boxesExemptPref = new VASSAL.configure.BooleanConfigurer("ccaue.BOXES_EXEMPT", "", Boolean.FALSE); gm.getPrefs().addOption(null, boxesExemptPref);
+      VASSAL.configure.BooleanConfigurer boxesSeen = new VASSAL.configure.BooleanConfigurer("ccaue.BOXES_SEEN", "", Boolean.FALSE); gm.getPrefs().addOption(null, boxesSeen);
+      if (!Boolean.TRUE.equals(boxesSeen.getValue())) {
+        if (quickSetup != null && quickSetup.answered() && quickSetup.owned() == null) boxesExemptPref.setValue(Boolean.TRUE);
+        boxesSeen.setValue(Boolean.TRUE);
+      }
+    }
     // the Start Screen (core standards, "The Start Screen and About"; Mark, 26 Nov 2026): start at the browser instead,
     // and the check for a new version at start-up (core ModuleUpdate; on by default)
     if (!Edition.LITE) { startAtBrowserPref = new VASSAL.configure.BooleanConfigurer("ccaue.START_AT_BROWSER", st("start.startAtBrowser"), Boolean.FALSE); gm.getPrefs().addOption(PREFS_TAB, startAtBrowserPref); }
@@ -1310,6 +1319,50 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static ccue.vassal.QuickSetupLink quickSetup;
   /** No settings of this module stored when it opened: the Quick setup comes before the About page. */
   boolean newInstall;
+  // ---------------------------------------------------------------- the GMT boxes (as CCN UE, Mark 24 Dec 2026)
+  VASSAL.configure.BooleanConfigurer boxesExemptPref;
+  /** Set the module up before the boxes question: never locked, asked only in Quick setup…. */
+  boolean boxesExempt() { return boxesExemptPref != null && Boolean.TRUE.equals(boxesExemptPref.getValue()); }
+  /** What starting a battle does about the boxes: "play", "ask" (the question first: never answered) or "lock". Played
+   *  with a person (online, by email, pass and play) or watched: play (the players' boxes together are enough); on your
+   *  own or against Varrobot: the battle's boxes must be your own. Exempt: play. */
+  static String boxesDecision(boolean alone, boolean exempt, Scenario sc, Set<Integer> owned) {
+    if (!alone || exempt) return "play";
+    if (ccaue.ui.Boxes.missing(sc, owned == null ? java.util.Collections.singleton(0) : owned).isEmpty()) return "play";
+    return owned == null ? "ask" : "lock";
+  }
+  /** Whether the battle chosen in the browser may start, as far as the GMT boxes go; otherwise the question, or why not
+   *  (Find a copy…, Change my boxes…, Close). {@code retry} starts it again once the answer allows it. */
+  boolean ownsBoxesFor(String code, ScenarioBrowser b, Runnable retry) {
+    if (Edition.GUEST || GraphicsEnvironment.isHeadless() || quickSetup == null || b == null) return true;
+    String text = textFor(code); Scenario sc; try { sc = Scenario.parse(text); } catch (RuntimeException e) { return true; }
+    boolean alone = b.mode == ScenarioBrowser.Mode.COMPUTER || b.mode == ScenarioBrowser.Mode.SOLO;
+    Set<Integer> owned = quickSetup.owned();
+    String how = boxesDecision(alone, boxesExempt(), sc, owned);
+    if ("play".equals(how)) return true;
+    java.awt.Window w = GameModule.getGameModule().getPlayerWindow();
+    if ("ask".equals(how)) {   // never answered: the question now, then the battle again (skipping it gains nothing)
+      quickSetup.askBoxes(w, quickSetupGame(), o -> { if (o != null && ccaue.ui.Boxes.missing(sc, o).isEmpty()) SwingUtilities.invokeLater(retry); else if (o != null) SwingUtilities.invokeLater(() -> ownsBoxesFor(code, b, retry)); });
+      return false;
+    }
+    StringBuilder html = new StringBuilder("<html><body style='width:420px'><p>").append(I18n.t("ui.boxes.lockIntro")).append("</p><ul>");
+    for (int i : ccaue.ui.Boxes.missing(sc, owned)) html.append("<li>").append(ccaue.ui.Boxes.byNumber(i).title().replace("&", "&amp;").replace("<", "&lt;")).append("</li>");
+    html.append("</ul><p>").append(I18n.t("ui.boxes.lockPerson")).append("</p></body></html>");
+    JDialog d = new JDialog(w, I18n.t("ui.boxes.lockTitle"), java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+    JPanel p = new JPanel(new BorderLayout(10, 10)); p.setBorder(BorderFactory.createEmptyBorder(14, 16, 12, 16));
+    p.add(new JLabel(html.toString()), BorderLayout.CENTER);
+    JPanel bs = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+    int[] pick = { 0 };
+    JButton find = new ccue.ui.ReadableButton(I18n.t("ui.boxes.find")), change = new ccue.ui.ReadableButton(I18n.t("ui.boxes.change")), close = new ccue.ui.ReadableButton(I18n.t("ui.boxes.close"));
+    find.addActionListener(e -> ccaue.ui.Boxes.show(find));
+    change.addActionListener(e -> { pick[0] = 1; d.dispose(); }); close.addActionListener(e -> d.dispose());
+    bs.add(find); bs.add(change); bs.add(close);
+    p.add(bs, BorderLayout.SOUTH); d.setContentPane(p); d.getRootPane().setDefaultButton(close);
+    d.pack(); d.setLocationRelativeTo(w); d.setVisible(true);
+    if (pick[0] == 1) quickSetup.askBoxes(w, quickSetupGame(), o -> { if (o != null && ccaue.ui.Boxes.missing(sc, o).isEmpty()) SwingUtilities.invokeLater(retry); });
+    return false;
+  }
+
   CcaQuickSetup quickSetupGame() {
     GameModule gm = GameModule.getGameModule();
     return new CcaQuickSetup(() -> quickSetup.stored(),
@@ -2453,7 +2506,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     startCard.setBackground(new Color(0x2b2a33));
     ScenarioBrowser[] ref = new ScenarioBrowser[1];
     ScenarioBrowser b = new ScenarioBrowser(Scenarios.all().values(), currentChoice(), takenChoices(), VERSION,
-        (code, side) -> { claimSide(side, false); startNew(code, ref[0].chosenOptions()); whereNext(ref[0].where()); });
+        (code, side) -> {
+          if (!ownsBoxesFor(code, ref[0], ref[0]::pressStart)) return;   // GMT's requirement: the battle's boxes (as CCN UE)
+          claimSide(side, false); startNew(code, ref[0].chosenOptions()); whereNext(ref[0].where()); });
     ref[0] = b; browser = b;
     if (Edition.GUEST) b.browseOnly(this::showGuestFront);   // Browse scenarios (Mark, 14 Nov 2026): read, never start
     GridBagConstraints bc = new GridBagConstraints(); bc.gridy = 0; bc.anchor = GridBagConstraints.WEST; bc.insets = new Insets(8, 10, 0, 10);
