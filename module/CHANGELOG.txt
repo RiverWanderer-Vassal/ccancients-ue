@@ -3390,3 +3390,7 @@ Next build - Solo Rules
   Stop watching keeps the room's game as a v4.3 log in the module's log folder (Show log folder opens it).
 - The Privacy window's summary, Back and Full details, and the parts on what is kept with your Discord sign-in and on
   teaching the computer opponent, were in English in every language: now in all 11.
+
+0.1.338 (29 Dec 2026) - Plain words for online dice
+- Messages about online dice, Discord sign-in and turn-based games no longer say "Fair Play", "secured" or "the server":
+  they say online dice, rolled on this computer, checked, or Discord, in all 11 languages (as in Medieval).
