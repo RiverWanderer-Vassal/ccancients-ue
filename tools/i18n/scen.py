@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Medieval game code, not LGPL.
+# SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 """Scenario text in the module's languages. The scenarios are GMT's text, so their translations live with them in the
 private art repo (art-gmt cc-ancients/i18n/<lang>.scen.json, fetched into tools/i18n/scen/ by tools/get-scenarios.sh) and
 the bundles built from them (engine/src/ccaue/i18n/ccaue_scen_<lang>.properties) are git-ignored.
