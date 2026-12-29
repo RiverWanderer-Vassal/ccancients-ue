@@ -53,6 +53,9 @@ public final class ViewOptions {
     /** The Victory Banners won along each army's own edge of the battlefield, a block for each unit or Leader won (core
      *  EdgeBanners, v0.134.0, standard "Victory Banners along the board's edge", from CCN); with its strength sub-option. */
     EDGE_BANNERS(false),
+    /** A hover over an objective's marker on the battlefield names it and what it scores (core standard "Hover: Full, Summary
+     *  or None, and objective hovers"). */
+    HOVER_OBJ(true),
     EDGE_BANNER_STRENGTH(true),
     HEX_COORDS(false),
     TOOLTIPS(true),

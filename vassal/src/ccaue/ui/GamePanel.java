@@ -2119,6 +2119,22 @@ public final class GamePanel extends JPanel {
         if (i < vbShown && emb != null) gr.drawImage(emb, px, by, iw, ih, null);
         else { gr.setColor(new Color(255, 255, 255, 80)); gr.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1, new float[] { 3, 3 }, 0)); gr.drawRect(px, by, Math.min(iw - 1, step - 3), ih - 1); }
       }
+      // the side's objectives beside its banners (core ObjectiveIcons, v0.139.0, standard "Objective icons on the side bars",
+      // from CCN): a hex in the army's tint with the objective's terrain, the hourglass for a banner held only while the
+      // hexes are, the count of hexes on its tag; grey while it scores nothing now; a hover for each
+      objRects.clear(); objTips.clear();
+      {
+        List<Object[]> objs = objectives(g, s);   // {tile, temporary, tag, now, tip}
+        int os = ih, oStep = os + 5, used = Math.max(gr.getFontMetrics().stringWidth(bl), slots * step), room = avail - used - 8;
+        List<Object[]> fitted = ccue.ui.ObjectiveIcons.fit(objs, o -> oStep, o -> (Integer) o[3] > 0, Math.max(0, room));
+        int ox0 = mirror ? bx - 8 - fitted.size() * oStep : bx + used + 8;
+        for (int i = 0; i < fitted.size(); i++) {
+          Object[] o = fitted.get(i); int ox = ox0 + i * oStep;
+          Color oBack = (Integer) o[3] > 0 || !(Boolean) o[1] ? ccue.ui.ObjectiveIcons.tint(board.sideColor(s)) : new Color(150, 150, 150);
+          ccue.ui.ObjectiveIcons.paint(gr, ox, by, os, (BufferedImage) o[0], oBack, (Boolean) o[1], (String) o[2], 1f);
+          objRects.add(new Rectangle(ox, by, os, os)); objTips.add((String) o[4]);
+        }
+      }
       if (bigNum != null) {   // the new count over everything else in the bar, the banners included (Mark, 27 Nov 2026)
         String num = (String) bigNum[0];
         double t = (Long) bigNum[4] / (double) FLASH_MS, vbGrow = t < 0.15 ? t / 0.15 : t > 0.8 ? (1 - t) / 0.2 : 1; vbGrow = vbGrow * vbGrow * (3 - 2 * vbGrow);
@@ -2142,11 +2158,52 @@ public final class GamePanel extends JPanel {
       setToolTipText(tip.append("<br><i>").append(I18n.t("ui.panel.clickArmy")).append(" ").append(I18n.t("ui.track.click")).append("</i></html>").toString());
       gr.dispose();
     }
+    /** The objectives' icons as painted, and their hovers. */
+    final List<Rectangle> objRects = new ArrayList<>(); final List<String> objTips = new ArrayList<>();
+    @Override public String getToolTipText(MouseEvent e) {
+      for (int i = 0; i < objRects.size() && i < objTips.size(); i++) if (objRects.get(i).contains(e.getPoint())) return "<html>" + objTips.get(i) + "</html>";
+      return super.getToolTipText(e);
+    }
     Font fit(Graphics2D gr, Font f, String t, int w, float min) {
       while (gr.getFontMetrics(f).stringWidth(t) > w && f.getSize2D() > min) f = f.deriveFont(f.getSize2D() - 0.5f);
       return f;
     }
   }
+  /** A side's objectives for the bar: {tile, temporary, tag, now, hover} each, in the scenario's order. Held hexes
+   *  (hold:) give a banner only while held (temporary), camp raids and exits for good. */
+  static List<Object[]> objectives(Game g, Side s) {
+    List<Object[]> out = new ArrayList<>(); Scenario sc = g.scenario;
+    java.util.function.Function<String, String> t = I18n::t;
+    for (Scenario.Hold h : sc.holds) {
+      Set<Board.Hex> hx = holdHexes(g, h);
+      if (h.side != s || hx.isEmpty()) continue;
+      int now = 0; for (Board.Hex x : hx) { Piece u = g.unitAt(x); if (u != null && (h.any || (h.foe ? u.side != s : u.side == s))) now++; }
+      Board.Hex first = hx.iterator().next();
+      String tag = ccue.ui.ObjectiveIcons.tag(false, hx.size() > 1 && h.min <= 1, h.min > 1 && h.min >= hx.size(), hx.size());
+      String place = BattleNotes.esc(I18n.cap(I18n.describe(g, first)));
+      out.add(new Object[] { objTile(g, first), true, tag, now, ccue.ui.ObjectiveIcons.tip(place, false, true, now, t, n -> I18n.t("ui.panel.objNow", n)) });
+    }
+    for (Scenario.CampRaid c : sc.campRaids) {
+      if (c.side != s || c.hexes.isEmpty()) continue;
+      int now = 0; for (Board.Hex x : c.hexes) { Piece u = g.unitAt(x); if (u != null && u.side == s) now++; }
+      Board.Hex first = c.hexes.iterator().next();
+      String place = BattleNotes.esc(I18n.cap(I18n.describe(g, first)));
+      out.add(new Object[] { objTile(g, first), false, ccue.ui.ObjectiveIcons.tag(false, c.hexes.size() > 1 && c.min <= 1, c.min > 1, c.hexes.size()), now, "<b>" + place + "</b>: " + I18n.t("ui.panel.objTipPerm") });
+    }
+    for (Scenario.Exit e : sc.exits) {
+      if (e.side != s || e.hexes.isEmpty()) continue;
+      Board.Hex first = e.hexes.iterator().next();
+      String place = BattleNotes.esc(I18n.cap(I18n.describe(g, first)));
+      out.add(new Object[] { objTile(g, first), false, null, 1, "<b>" + place + "</b>: " + I18n.t("ui.panel.objTipPerm") });
+    }
+    return out;
+  }
+  /** A hold's hexes: its own, or every hex of its terrain (hold: SIDE CAMP). */
+  static Set<Board.Hex> holdHexes(Game g, Scenario.Hold h) {
+    if (!h.hexes.isEmpty() || h.terrain == null) return h.hexes;
+    Set<Board.Hex> out = new LinkedHashSet<>(); for (Board.Hex x : g.board.allHexes()) if (g.board.terrain(x) == h.terrain) out.add(x); return out;
+  }
+  static BufferedImage objTile(Game g, Board.Hex h) { String f = BoardCanvas.tileFor(g.board.terrain(h)); return f == null ? null : Art.get(f); }
   static String phaseText(Game g) {
     switch (g.phase()) { case CARD: case ORDER: case MOVE: case COMBAT: case MOVE2: case END: return I18n.t("ui.panel.phase." + g.phase().name()); default: return ""; }
   }
