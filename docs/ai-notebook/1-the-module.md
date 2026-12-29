@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients Ultimate Edition 0.1.335: module description and reuse guide
+# Commands & Colors: Ancients Ultimate Edition 0.1.339: module description and reuse guide
 
-Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.150.0 (0bb5448)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (29 Dec 2026, cc-ue-core v0.151.1 (54d8049)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Ancients Ultimate Edition for Vassal")
-- **Version:** 0.1.335; **library description:** Ultimate Edition - taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.150.0 (0bb5448))
+- **Version:** 0.1.339; **library description:** Ultimate Edition - taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.151.1 (54d8049))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,18 +20,13 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.335
+### What is new in 0.1.339
 
 ```
-0.1.335 (29 Dec 2026) - Pieces your way, a tour in step (from Medieval)
-- Units shown as: two new choices, one block for each unit with its strength as a number, or with a small block up its
-  side for each block of strength (Settings, and More › Display options). Blocks, Figures and v4 counters as before.
-- Leaders on full-size blocks (new option, on): a Leader block as large as a unit's block.
-- The tour lights each terrain feature a special rule names as its words come up, one after another, instead of all at
-  once; the word being shown is marked in the text. A river named on the battlefield lights that whole river.
-- Hovers name the terrain only when it changes something: plain open ground is no longer listed.
-- After a roll, the log says why a symbol did not count: a leader symbol with no leader with the unit or next to it, or a
-  sword the unit disregards. In all 11 languages.
+0.1.339 (29 Dec 2026) - Core v0.151.1
+- Core v0.151.1: the Privacy window falls back to English for any text a language lacks, and core's own English says
+  online dice. Ancients already had every Privacy text in all 11 languages.
+- Building the module works from a folder whose path has spaces (as iCloud Drive's does).
 ```
 
 ### Materials in the module
@@ -40,7 +35,7 @@ Counted from `art/` (no built module found). Families are the file-name prefix b
 
 **Data resources:** `ccaue/i18n (.properties)` 11; `ccaue/lessons (.txt)` 18
 
-**Translations (keys per language):** da 3818, de 3818, en 3521, es 3818, fr 3818, it 3818, ja 3818, ko 3818, nl 3818, pl 3818, zh 3818
+**Translations (keys per language):** da 3866, de 3866, en 3586, es 3866, fr 3866, it 3866, ja 3866, ko 3866, nl 3866, pl 3866, zh 3866
 
 <details><summary>CREDITS.txt</summary>
 
