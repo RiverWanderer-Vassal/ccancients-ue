@@ -27,6 +27,9 @@ public interface Controller {
   default String playerName(Side s) { return null; }
   /** Offer a change of side (VASSAL: player roster). */
   default void changeSide() { }
+  /** The avatar of the player of this side, or null (the computer opponent's badge, beside the army's label on its bar;
+   *  from CCN, Mark 17 Nov 2026). */
+  default java.awt.image.BufferedImage avatar(Side s) { return null; }
   /** Label for the local player's current side. */
   default String sideLabel() { return I18n.t("ui.browser.side.solo"); }
   /** The game was set out but not started (the scenario tour runs first): deal, set up and start it now. */

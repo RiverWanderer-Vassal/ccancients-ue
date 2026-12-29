@@ -2293,6 +2293,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
 
   /** The computer opponent's name (Mark, 20 Nov 2026: "make sure the bot is referred to as VarRobot"; 22 Nov 2026: "Varrobot", lower case b deliberate). */
   static final String BOT_NAME = "Varrobot";
+  /** Varrobot's badge beside its side's label on the army bar (as CCN's Bernabotte; the gap list of 29 Dec 2026). */
+  @Override public java.awt.image.BufferedImage avatar(Side s) {
+    if (game == null || s == null) return null;
+    ccue.seat.SeatPlayers.Choice c = ccue.seat.SeatPlayers.choice(game.options());
+    return c != null && s.name().equals(c.side) ? ccaue.ui.BotBadge.get() : null;
+  }
   /** A side's player as the log's name gives it: the computer as Varrobot, else the player who took the side (the roster, or
    *  the seat record the game started with), or "Open". */
   String logPlayer(Side s) {
