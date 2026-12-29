@@ -96,7 +96,7 @@ public final class ScenarioBrowser extends JPanel {
   /** The Game pieces list, in the map's place (CardLayout "map" / "pieces"). */
   final ScenarioPieces pieces = new ScenarioPieces();
   final JPanel previewCards = new JPanel(new CardLayout());
-  final MapButtons mapButtons = new MapButtons();
+  final ccue.ui.MapButtons mapButtons = mapButtons(false);
   final ListZoom listZoom = new ListZoom();
   final TourCardLayer cardLayer = new TourCardLayer();
 
@@ -702,11 +702,11 @@ public final class ScenarioBrowser extends JPanel {
     JPanel right = new JPanel(new BorderLayout(6, 6)); right.setOpaque(false);
     JScrollPane piecesScroll = new JScrollPane(pieces);
     pieces.onChange = listZoom::repaint; piecesScroll.getViewport().addChangeListener(ev -> listZoom.repaint());
-    piecesScroll.setBorder(new CompoundBorder(new EmptyBorder(0, 0, 0, MapButtons.W + 10), new LineBorder(new Color(0x8c7a52), 1))); piecesScroll.getVerticalScrollBar().setUnitIncrement(20);
+    piecesScroll.setBorder(new CompoundBorder(new EmptyBorder(0, 0, 0, ccue.ui.MapButtons.W + 10), new LineBorder(new Color(0x8c7a52), 1))); piecesScroll.getVerticalScrollBar().setUnitIncrement(20);
     piecesScroll.setOpaque(false); piecesScroll.getViewport().setOpaque(true); piecesScroll.getViewport().setBackground(ScenarioPieces.PAPER);
     previewCards.setOpaque(false); previewCards.add(preview, "map"); previewCards.add(piecesScroll, "pieces");
     JPanel ps = new JPanel(null) {   // the map (or the list) with its buttons over it at the right, under the zoom buttons
-      @Override public void doLayout() { cardLayer.setBounds(0, 0, getWidth(), getHeight()); previewCards.setBounds(0, 0, getWidth(), getHeight()); mapButtons.setBounds(getWidth() - MapButtons.W - 6, MapButtons.TOP, MapButtons.W, mapButtons.height()); listZoom.setBounds(getWidth() - 34, 6, 29, 87); }
+      @Override public void doLayout() { cardLayer.setBounds(0, 0, getWidth(), getHeight()); previewCards.setBounds(0, 0, getWidth(), getHeight()); mapButtons.setBounds(getWidth() - ccue.ui.MapButtons.W - 6, ccue.ui.MapButtons.TOP, ccue.ui.MapButtons.W, mapButtons.height()); listZoom.setBounds(getWidth() - 34, 6, 29, 87); }
       @Override public boolean isOptimizedDrawingEnabled() { return false; }
       @Override public Dimension getPreferredSize() { return previewCards.getPreferredSize(); }
       @Override public Dimension getMinimumSize() { return previewCards.getMinimumSize(); }
@@ -941,15 +941,15 @@ public final class ScenarioBrowser extends JPanel {
   FitImage bigPreview;
   /** The detached map's own buttons (the map's, less the Game pieces list and saving it; Mark, 6 Dec 2026) and the pane
    *  holding both. */
-  MapButtons winButtons;
+  ccue.ui.MapButtons winButtons;
   JPanel bigPane;
   void battleWindow() {
     if (!isShowing()) return;
     if (bigPreview == null) {
       bigPreview = new FitImage();
-      winButtons = new MapButtons(true); bigPreview.onFollow = winButtons::repaint;
+      winButtons = mapButtons(true); bigPreview.onFollow = winButtons::repaint;
       bigPane = new JPanel(null) {   // as the chooser's map: the buttons over it at the right, under the zoom buttons
-        @Override public void doLayout() { bigPreview.setBounds(0, 0, getWidth(), getHeight()); winButtons.setBounds(getWidth() - MapButtons.W - 6, MapButtons.TOP, MapButtons.W, winButtons.height()); }
+        @Override public void doLayout() { bigPreview.setBounds(0, 0, getWidth(), getHeight()); winButtons.setBounds(getWidth() - ccue.ui.MapButtons.W - 6, ccue.ui.MapButtons.TOP, ccue.ui.MapButtons.W, winButtons.height()); }
         @Override public boolean isOptimizedDrawingEnabled() { return false; }
       };
       bigPane.add(winButtons); bigPane.add(bigPreview);
@@ -981,132 +981,57 @@ public final class ScenarioBrowser extends JPanel {
     else if (o.equals("menu")) ruleButton.doClick();
   }
   /**
-   * The map's switches under its zoom buttons (as CCN UE; Mark, 11 Nov 2026), each showing what it changes to: the side
-   * swap, the GMT view (on the VASSAL view) or the VASSAL view (on the GMT view), Terrain only, the Game pieces list on
-   * or off, the list saved as a text file, and the battlefield in its own window. Named on hover; they act on the press.
+   * The map's switches under its zoom buttons (core MapButtons, v0.157.0, from CCN UE; Mark, 11 Nov 2026), each showing
+   * what it changes to: the side swap, the GMT view or the Vassal view, tilted or flat, Terrain only, the Game pieces
+   * list on or off, the list saved as a text file, and the battlefield in its own window. The detached window's set
+   * (Mark, 6 Dec 2026) has the same buttons less the list and saving it, and acts on the map whatever the chooser shows.
    */
-  final class MapButtons extends JComponent {
-    static final int W = 28, H = 26, STEP = 30, TOP = 100;
-    /** The detached window's set (Mark, 6 Dec 2026: "When a map is detached still allow all the relevant buttons. Like
-     *  flipping the map, no blocks, map type etc. inventory stuff excluded"): the same buttons less the Game pieces list
-     *  and saving it, acting on the map whatever the chooser shows. */
-    final boolean detached;
-    final int[] FN;   // 6: tilted or flat (after the view; CCN UE's)
-    final int N;
-    int height() { return STEP * (N - 1) + H + 2; }
-    /** The Game pieces list as these buttons see it: never in the detached window, which always shows the map. */
-    boolean listShown() { return listOn && !detached; }
-    MapButtons() { this(false); }
-    MapButtons(boolean detached) {
-      this.detached = detached;
-      FN = detached ? new int[] { 3, 0, 6, 1, 5 } : new int[] { 3, 0, 6, 1, 2, 4, 5 };
-      N = FN.length;
-      setOpaque(false); ToolTipManager.sharedInstance().registerComponent(this); setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-      addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override public void mousePressed(java.awt.event.MouseEvent e) {
-          if (!SwingUtilities.isLeftMouseButton(e)) return; ToolTipManager.sharedInstance().mouseExited(e);
-          switch (at(e.getPoint())) {
-            case 0: if (detached) setViewDetached(view == 1 ? 0 : 1); else setView(view == 1 ? 0 : 1); break;
-            case 1: if (!listShown()) setTerrainOnly(!terrainOnly); break;
-            case 2: setList(!listOn); break;
-            case 3: if (!listShown() && view != 1) swap(); break;   // the GMT sheet stays as printed
-            case 4: if (listOn && selected != null) ScenarioPieces.save(ScenarioBrowser.this, previewGame); break;
-            case 5: toggleBattlefield(); break;
-            case 6: if (!listShown() && view != 1) toggleTilt(); break;
-            default:
-          }
+  ccue.ui.MapButtons mapButtons(boolean detached) {
+    ccue.ui.MapButtons.Kind SWAP = ccue.ui.MapButtons.Kind.SWAP, VIEW = ccue.ui.MapButtons.Kind.VIEW, TILT = ccue.ui.MapButtons.Kind.TILT,
+        TERRAIN = ccue.ui.MapButtons.Kind.TERRAIN_ONLY, LIST = ccue.ui.MapButtons.Kind.LIST, SAVE = ccue.ui.MapButtons.Kind.SAVE_LIST, WIN = ccue.ui.MapButtons.Kind.WINDOW;
+    ccue.ui.MapButtons.Host host = new ccue.ui.MapButtons.Host() {
+      boolean listShown() { return listOn && !detached; }   // the detached window always shows the map
+      @Override public void press(ccue.ui.MapButtons.Kind k) {
+        switch (k) {
+          case VIEW: if (detached) setViewDetached(view == 1 ? 0 : 1); else setView(view == 1 ? 0 : 1); break;
+          case TERRAIN_ONLY: setTerrainOnly(!terrainOnly); break;
+          case LIST: setList(!listOn); break;
+          case SWAP: swap(); break;
+          case SAVE_LIST: ScenarioPieces.save(ScenarioBrowser.this, previewGame); break;
+          case WINDOW: toggleBattlefield(); break;
+          case TILT: toggleTilt(); break;
+          default:
         }
-      });
-    }
-    int at(Point p) { int i = p.y / STEP; return p.x >= 0 && p.x < W && i >= 0 && i < N && p.y - i * STEP < H ? FN[i] : -1; }
-    @Override public String getToolTipText(java.awt.event.MouseEvent e) {
-      switch (at(e.getPoint())) {
-        case 0: return tip(I18n.t(view == 1 ? "ui.browser.btn.toVassal" : "ui.browser.btn.toGmt"));
-        case 1: return tip(I18n.t(terrainOnly ? "ui.browser.btn.showPieces" : "ui.browser.btn.terrainOnly"));
-        case 2: return tip(I18n.t(listOn ? "ui.browser.btn.listOff" : "ui.browser.btn.listOn"));
-        case 3: return tip(I18n.t(view == 1 && !listShown() ? "ui.browser.btn.swapGmt" : "ui.browser.btn.swap"));
-        case 4: return tip(I18n.t(listOn ? "ui.browser.btn.savePieces" : "ui.browser.btn.savePiecesOff"));
-        case 5: return tip(I18n.t(ccue.ui.BattlefieldWindow.isOpen() ? "ui.mapTip.windowBack" : "ui.mapTip.window"));
-        case 6: return tip(I18n.t(view == 1 || listShown() ? "ui.browser.btn.tiltOff" : previewTilt ? "ui.browser.btn.flat" : "ui.browser.btn.tilt"));
-        default: return null;
+        buttonsRepaint();
       }
-    }
-    @Override protected void paintComponent(Graphics g0) {
-      Graphics2D g = (Graphics2D) g0.create();
-      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-      g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-      g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-      for (int i = 0; i < N; i++) {
-        boolean listOn = listShown();   // (the detached window always shows the map)
-        int y = i * STEP, fn = FN[i]; boolean on = fn == 2 && listOn || fn == 6 && previewTilt && view != 1 && !listOn, off = listOn ? fn == 1 || fn == 3 || fn == 6 : fn == 4 || ((fn == 3 || fn == 6) && view == 1);
-        g.setColor(on ? new Color(0xe9dcb5) : new Color(0xfbf8f0)); g.fillRoundRect(0, y, W, H, 7, 7);   // opaque: map names must not show through
-        g.setColor(new Color(0x8c7a52)); g.drawRoundRect(0, y, W, H, 7, 7);
-        Graphics2D q = (Graphics2D) g.create(); q.translate(0, y);
-        if (off) q.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f));
-        switch (fn) {
-          case 0: if (view == 1) vassalIcon(q); else gmtIcon(q); break;
-          case 1: blockIcon(q, !terrainOnly); break;
-          case 2: listIcon(q); break;
-          case 3: swapIcon(q); break;
-          case 5: ccue.ui.BoardButtons.windowIcon(q, new Rectangle(-1, -2, W, H), ccue.ui.BattlefieldWindow.isOpen()); break;
-          case 6: tiltIcon(q, !previewTilt); break;
-          default: saveIcon(q);
+      @Override public boolean enabled(ccue.ui.MapButtons.Kind k) {
+        switch (k) {
+          case TERRAIN_ONLY: return !listShown();
+          case SWAP: case TILT: return !listShown() && view != 1;   // the GMT sheet stays as printed
+          case SAVE_LIST: return listOn && selected != null;
+          default: return true;
         }
-        q.dispose();
       }
-      g.dispose();
-    }
-    /** The board as a trapezium, narrower at the far edge, with a block standing on it (tilted); or flat, a square board
-     *  seen from above, when the button turns the tilt off (as CCN UE's). */
-    void tiltIcon(Graphics2D g, boolean tilted) {
-      g.setStroke(new BasicStroke(1.4f));
-      java.awt.geom.Path2D b = new java.awt.geom.Path2D.Double();
-      if (tilted) { b.moveTo(8, 9); b.lineTo(W - 8, 9); b.lineTo(W - 3, H - 5); b.lineTo(3, H - 5); }
-      else { b.moveTo(5, 6); b.lineTo(W - 5, 6); b.lineTo(W - 5, H - 6); b.lineTo(5, H - 6); }
-      b.closePath();
-      g.setColor(new Color(0xd9c58e)); g.fill(b); g.setColor(new Color(0x5c4a2a)); g.draw(b);
-      g.setColor(new Color(0x2f5fa8));
-      if (tilted) g.fillRect(W / 2 - 3, 6, 6, 9);   // a block standing up
-      else g.fillRect(W / 2 - 3, H / 2 - 3, 6, 6);   // a block from above
-    }
-    /** "GMT" in white on red: drawn, not GMT's logo art. */
-    void gmtIcon(Graphics2D g) {
-      g.setColor(new Color(0xc8102e)); g.fillRoundRect(3, 6, W - 6, H - 12, 4, 4);
-      g.setColor(Color.WHITE); g.setFont(new Font("SansSerif", Font.BOLD, 9)); FontMetrics fm = g.getFontMetrics();
-      g.drawString("GMT", (W - fm.stringWidth("GMT")) / 2f, H / 2f + fm.getAscent() / 2f - 1.5f);
-    }
-    void vassalIcon(Graphics2D g) {
-      BufferedImage v = vassalLogo();
-      if (v != null) g.drawImage(v, 4, 3, W - 8, H - 6, null);
-      else { g.setColor(new Color(0x2b2b2b)); g.setFont(new Font("SansSerif", Font.BOLD, 14)); FontMetrics fm = g.getFontMetrics(); g.drawString("V", (W - fm.stringWidth("V")) / 2f, 19); }
-    }
-    /** A unit block (front, top and side); crossed out for "Terrain only". */
-    void blockIcon(Graphics2D g, boolean crossed) {
-      int x = 7, y = 9, s = 11, d = 4;
-      g.setColor(new Color(0x8a2a22)); g.fillPolygon(new int[] { x, x + d, x + s + d, x + s }, new int[] { y, y - d, y - d, y }, 4);
-      g.setColor(new Color(0x5e1c17)); g.fillPolygon(new int[] { x + s, x + s + d, x + s + d, x + s }, new int[] { y, y - d, y + s - d, y + s }, 4);
-      g.setColor(new Color(0x9c3329)); g.fillRect(x, y, s, s);
-      g.setColor(new Color(0xf1dcc0)); g.fillRect(x + 2, y + 2, s - 4, s - 5);
-      if (crossed) { g.setColor(new Color(0xc8102e)); g.setStroke(new BasicStroke(2.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.drawLine(5, H - 5, W - 5, 4); }
-    }
-    void listIcon(Graphics2D g) {
-      g.setColor(new Color(0x2b2b2b));
-      for (int k = 0; k < 3; k++) { int y = 7 + k * 5; g.fillRect(6, y, 3, 3); g.fillRect(11, y + 1, 11, 2); }
-    }
-    /** A page with an arrow down into it: the list saved as a text file. */
-    void saveIcon(Graphics2D g) {
-      g.setColor(new Color(0xfbf8f0)); g.fillRect(8, 6, 12, 15);
-      g.setColor(new Color(0x2b2b2b)); g.setStroke(new BasicStroke(1.2f)); g.drawRect(8, 6, 12, 15);
-      for (int k = 0; k < 3; k++) g.drawLine(10, 9 + k * 3, 15, 9 + k * 3);
-      g.setColor(new Color(0x1d5a2a)); g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-      g.drawLine(18, 11, 18, 20); g.drawLine(18, 20, 15, 17); g.drawLine(18, 20, 21, 17);
-    }
-    /** Two arrows, up and down: the other side's view. */
-    void swapIcon(Graphics2D g) {
-      g.setColor(new Color(0x2b2b2b)); g.setStroke(new BasicStroke(1.8f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-      g.drawLine(10, 6, 10, 20); g.drawLine(10, 6, 7, 9); g.drawLine(10, 6, 13, 9);
-      g.drawLine(18, 6, 18, 20); g.drawLine(18, 20, 15, 17); g.drawLine(18, 20, 21, 17);
-    }
+      @Override public boolean on(ccue.ui.MapButtons.Kind k) { return k == LIST && listShown() || k == TILT && previewTilt && view != 1 && !listShown(); }
+      @Override public String tip(ccue.ui.MapButtons.Kind k) {
+        switch (k) {
+          case VIEW: return I18n.t(view == 1 ? "ui.browser.btn.toVassal" : "ui.browser.btn.toGmt");
+          case TERRAIN_ONLY: return I18n.t(terrainOnly ? "ui.browser.btn.showPieces" : "ui.browser.btn.terrainOnly");
+          case LIST: return I18n.t(listOn ? "ui.browser.btn.listOff" : "ui.browser.btn.listOn");
+          case SWAP: return I18n.t(view == 1 && !listShown() ? "ui.browser.btn.swapGmt" : "ui.browser.btn.swap");
+          case SAVE_LIST: return I18n.t(listOn ? "ui.browser.btn.savePieces" : "ui.browser.btn.savePiecesOff");
+          case WINDOW: return I18n.t(ccue.ui.BattlefieldWindow.isOpen() ? "ui.mapTip.windowBack" : "ui.mapTip.window");
+          case TILT: return I18n.t(view == 1 || listShown() ? "ui.browser.btn.tiltOff" : previewTilt ? "ui.browser.btn.flat" : "ui.browser.btn.tilt");
+          default: return null;
+        }
+      }
+      @Override public boolean sheetShown() { return view == 1; }
+      @Override public boolean terrainOnly() { return terrainOnly; }
+      @Override public boolean tilted() { return previewTilt; }
+      @Override public boolean windowOpen() { return ccue.ui.BattlefieldWindow.isOpen(); }
+      @Override public BufferedImage vassalLogo() { return ScenarioBrowser.vassalLogo(); }
+    };
+    return detached ? new ccue.ui.MapButtons(host, SWAP, VIEW, TILT, TERRAIN, WIN) : new ccue.ui.MapButtons(host, SWAP, VIEW, TILT, TERRAIN, LIST, SAVE, WIN);
   }
   static BufferedImage vassalLogo;
   static boolean vassalLogoTried;

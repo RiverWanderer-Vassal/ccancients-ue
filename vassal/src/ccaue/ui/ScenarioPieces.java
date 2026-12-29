@@ -20,50 +20,17 @@ import javax.swing.*;
  * others. A piece's hover card pops up over it, as on the battlefield. Zoom in and out and fit (kept for the session),
  * and the list can be saved as a text file ({@link #text}).
  */
-final class ScenarioPieces extends JComponent implements Scrollable {
-  static final Color INK = new Color(0x2b2418), SOFT = new Color(0x6b5a37), RULE = new Color(0xc9b88f), PAPER = new Color(0xfffdf6);
-  /** One piece in a row: a picture (or text), how many, and its hover text. */
-  static final class Entry {
-    final BufferedImage pic; String text; final int count; final String tip;
-    boolean block, tile;
-    Hex hex; String card;
-    String name; List<String> names;
-    Entry(BufferedImage pic, String text, int count, String tip) { this.pic = pic; this.text = text; this.count = count; this.tip = tip; }
-    Entry asBlock() { block = pic != null; return this; }
-    Entry asTile() { tile = pic != null; return this; }
-    Entry card(Hex h, String kind) { hex = h; card = kind; return this; }
-    Entry named(String n) { name = n; if (pic == null && text == null) text = n; return this; }
-  }
-  /** An army's heading (big) or a row: its title at the left and its pieces. */
-  static final class Group {
-    final String title; final Color colour; final boolean big; final List<Entry> entries = new ArrayList<>();
-    Group(String title, Color colour, boolean big) { this.title = title; this.colour = colour; this.big = big; }
-  }
-  final List<Group> groups = new ArrayList<>();
+final class ScenarioPieces extends ccue.ui.PiecesList {
+  static { BLOCK = 30 / 90.0; }   // CCA's blocks: a foot block (90 pixels in the art) 30 high, so mounted (100), elephants and chariots (110) and Leaders (57) keep their true sizes against it
   Game game;
 
-  ScenarioPieces() {
-    setOpaque(true); setBackground(PAPER); ToolTipManager.sharedInstance().registerComponent(this);
-    addMouseMotionListener(new java.awt.event.MouseMotionAdapter() { @Override public void mouseMoved(java.awt.event.MouseEvent ev) { hoverCard(ev); } });
-    addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseExited(java.awt.event.MouseEvent ev) { hovered = null; ccue.ui.Magnifier.hide(); } });
+  // the hover card of a piece, as on the battlefield (core PiecesList, v0.157.0, from CCN UE)
+  @Override protected boolean hasCards() { return game != null; }
+  @Override protected JComponent cardFor(Entry e) {
+    return e.names != null ? ccue.ui.Magnifier.piece(null, e.pic, "<html>" + e.tip + "</html>") : ScenarioBrowser.hoverCard(game, (Hex) e.at, e.card);
   }
-  Entry hovered;
-  Entry entryAt(Point p0) {
-    List<Object[]> at = new ArrayList<>(); Graphics2D g = measure(); try { layout(g, logicalW(getWidth()), at); } finally { g.dispose(); }
-    Point p = new Point((int) (p0.x / zoom), (int) (p0.y / zoom));
-    for (Object[] o : at) if (o[0] instanceof Entry && ((Rectangle) o[1]).contains(p)) return (Entry) o[0];
-    return null;
-  }
-  void hoverCard(java.awt.event.MouseEvent ev) {
-    Entry e = entryAt(ev.getPoint());
-    if (e == hovered) return;
-    hovered = e; ccue.ui.Magnifier.hide();
-    if (e == null || e.hex == null || game == null) return;
-    JComponent c = e.names != null ? ccue.ui.Magnifier.piece(null, e.pic, "<html>" + e.tip + "</html>") : ScenarioBrowser.hoverCard(game, e.hex, e.card);
-    if (c == null) return;
-    Point sp = new Point(ev.getPoint()); SwingUtilities.convertPointToScreen(sp, this);
-    ccue.ui.Magnifier.show(this, e, c, new Point(sp.x + 18, sp.y + 12));
-  }
+  @Override protected void showCard(Entry e, JComponent card, Point screen) { ccue.ui.Magnifier.show(this, e, card, screen); }
+  @Override protected void hideCard() { ccue.ui.Magnifier.hide(); }
 
   /** The pieces of a scenario's opening position. */
   void show(Game g) {
@@ -182,105 +149,4 @@ final class ScenarioPieces extends JComponent implements Scrollable {
     try { java.nio.file.Files.write(f.toPath(), text(g).getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
     catch (Exception ex) { JOptionPane.showMessageDialog(parent, I18n.t("ui.pieces.saveFailed", ex.getMessage()), I18n.t("ui.pieces.saveTitle"), JOptionPane.WARNING_MESSAGE); }
   }
-
-  // ---------------------------------------------------------------- layout and painting
-  static final int PAD = 12, ROW = 46, PIC = 30, HEAD = 28, GAP = 12, TITLE = 110, TILE = 45;
-  /** The blocks' one scale: a foot block (90 pixels in the art) 30 high, so mounted (100), elephants and chariots (110)
-   *  and Leaders (57) keep their true sizes against it. */
-  static final double BLOCK = 30 / 90.0;
-  static int picW(Entry e) {
-    if (e.pic == null) return 0;
-    if (e.block) return (int) Math.round(e.pic.getWidth() * BLOCK);
-    int ph = e.tile ? TILE : PIC; double k = ph / (double) e.pic.getHeight();
-    return (int) Math.round(Math.min(e.pic.getWidth() * k, ph * 1.6));
-  }
-  static int picH(Entry e) { return e.pic == null ? 0 : e.block ? (int) Math.round(e.pic.getHeight() * BLOCK) : Math.min(e.tile ? TILE : PIC, (int) Math.round(e.pic.getHeight() * picW(e) / (double) e.pic.getWidth())); }
-  static int rowH(Group gr) { int h = ROW; for (Entry e : gr.entries) h = Math.max(h, picH(e) + 10); return h; }
-  int layout(Graphics2D g, int w, List<Object[]> out) {
-    Font base = font(); FontMetrics fm = g.getFontMetrics(base.deriveFont(Font.BOLD));
-    int y = PAD;
-    for (Group gr : groups) {   // a title too long for its place wraps and the group grows (core "Wrap, never truncate")
-      if (gr.big) {
-        FontMetrics bm = g.getFontMetrics(base.deriveFont(Font.BOLD, base.getSize2D() + 3));
-        int hh = HEAD + (TextFit.count(bm, gr.title, w - 2 * PAD) - 1) * bm.getHeight();
-        if (out != null) out.add(new Object[] { gr, new Rectangle(PAD, y, w - 2 * PAD, hh) }); y += hh + 6; continue;
-      }
-      int x0 = PAD + (gr.title.isEmpty() ? 0 : TITLE), x = x0, rh = rowH(gr), top = y;
-      Object[] title = null;
-      if (out != null && !gr.title.isEmpty()) out.add(title = new Object[] { gr, new Rectangle(PAD, y, TITLE - 6, rh) });
-      for (Entry e : gr.entries) {
-        int ew = (e.pic != null ? picW(e) : fm.stringWidth(e.text) + 6) + 4 + fm.stringWidth("×" + e.count);
-        if (x > x0 && x + ew > w - PAD) { x = x0; y += rh; }
-        if (out != null) out.add(new Object[] { e, new Rectangle(x, y, ew, rh) });
-        x += ew + GAP;
-      }
-      int th = gr.title.isEmpty() ? 0 : TextFit.count(fm, gr.title, TITLE - 6) * fm.getHeight() + 4;
-      y = Math.max(y + rh, top + th);
-      if (title != null) ((Rectangle) title[1]).height = y - top;
-      y += 2;
-    }
-    return y + PAD;
-  }
-  Font font() { return getFont() != null ? getFont() : new Font(Font.SANS_SERIF, Font.PLAIN, 12); }
-  Graphics2D measure() { return new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB).createGraphics(); }
-  /** The list's zoom, kept for the VASSAL session once set (as CCN UE: "inventory zoom levels should persist once set"). */
-  static double zoom = 1;
-  static final double MIN = 0.5, MAX = 3;
-  Runnable onChange;
-  int logicalW(int w) { return (int) Math.max(300, w / zoom); }
-  boolean canZoomIn() { return zoom < MAX - 1e-6; }
-  boolean canZoomOut() { return zoom > MIN + 1e-6; }
-  void zoomBy(double k) { zoom = Math.max(MIN, Math.min(MAX, zoom * k)); changed(); }
-  double fitValue() {
-    int vw = getParent() instanceof JViewport ? getParent().getWidth() : getWidth(), vh = getParent() instanceof JViewport ? getParent().getHeight() : getHeight();
-    if (vw <= 0 || vh <= 0) return zoom;
-    Graphics2D g = measure();
-    try { double best = MIN; for (double z = MIN; z <= MAX + 0.001; z += 0.05) if (layout(g, (int) Math.max(300, vw / z), null) * z <= vh) best = z; return Math.round(best * 100) / 100.0; } finally { g.dispose(); }
-  }
-  boolean scrolled() { return getParent() instanceof JViewport && ((JViewport) getParent()).getViewPosition().y > 0; }
-  boolean canFit() { return Math.abs(fitValue() - zoom) > 0.005 || scrolled(); }
-  void fitZoom() { zoom = fitValue(); if (getParent() instanceof JViewport) ((JViewport) getParent()).setViewPosition(new Point(0, 0)); changed(); }
-  void changed() { revalidate(); repaint(); if (onChange != null) SwingUtilities.invokeLater(onChange); }
-  @Override public Dimension getPreferredSize() {
-    int w = getParent() instanceof JViewport ? getParent().getWidth() : Math.max(getWidth(), 600);
-    Graphics2D g = measure(); try { return new Dimension(w, (int) Math.ceil(layout(g, logicalW(w), null) * zoom)); } finally { g.dispose(); }
-  }
-  @Override public String getToolTipText(java.awt.event.MouseEvent ev) {
-    Entry e = entryAt(ev.getPoint());
-    if (e == null || e.hex != null && game != null) return null;
-    String t = e.tip; return t == null ? null : "<html><body style='width:300px'>" + t + "</body></html>";
-  }
-  @Override protected void paintComponent(Graphics g0) {
-    Graphics2D g = (Graphics2D) g0.create();
-    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-    g.setColor(getBackground()); g.fillRect(0, 0, getWidth(), getHeight());
-    g.scale(zoom, zoom);
-    List<Object[]> at = new ArrayList<>(); layout(g, logicalW(getWidth()), at);
-    Font base = font();
-    for (Object[] o : at) {
-      Rectangle r = (Rectangle) o[1];
-      if (o[0] instanceof Group) {
-        Group gr = (Group) o[0];
-        g.setFont(base.deriveFont(Font.BOLD, gr.big ? base.getSize2D() + 3 : base.getSize2D())); g.setColor(gr.big ? gr.colour : SOFT);
-        FontMetrics fm = g.getFontMetrics(); String t = gr.title; int n = TextFit.count(fm, t, r.width);
-        TextFit.draw(g, t, r.x, gr.big ? r.y + fm.getAscent() + 4 : n == 1 ? r.y + (Math.min(r.height, rowH(gr)) + fm.getAscent() - fm.getDescent()) / 2 : r.y + fm.getAscent() + 2, r.width, -1);
-        if (gr.big) { g.setColor(RULE); g.drawLine(r.x, r.y + r.height, r.x + r.width, r.y + r.height); }
-        continue;
-      }
-      Entry e = (Entry) o[0];
-      int px = r.x, pw;
-      g.setFont(base.deriveFont(Font.BOLD)); FontMetrics fm = g.getFontMetrics();
-      if (e.pic != null) { pw = picW(e); int h = picH(e); g.drawImage(e.pic, px, r.y + (r.height - h) / 2, pw, h, null); }
-      else { g.setColor(INK); g.drawString(e.text, px, r.y + (r.height + fm.getAscent() - fm.getDescent()) / 2); pw = fm.stringWidth(e.text) + 6; }
-      g.setColor(INK); g.drawString("×" + e.count, px + pw + 4, r.y + (r.height + fm.getAscent() - fm.getDescent()) / 2);
-    }
-    g.dispose();
-  }
-  @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
-  @Override public int getScrollableUnitIncrement(Rectangle v, int o, int d) { return 20; }
-  @Override public int getScrollableBlockIncrement(Rectangle v, int o, int d) { return Math.max(20, v.height - 40); }
-  @Override public boolean getScrollableTracksViewportWidth() { return true; }
-  @Override public boolean getScrollableTracksViewportHeight() { return false; }
 }

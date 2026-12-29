@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.348";
+  public static final String VERSION = "0.1.349";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2842,6 +2842,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   void show(String card) {
     SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed);   // the Start Screen, the browser or the battle: the Discord status follows
     ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint();
+    ccue.ui.ChatPlace.offBoard = !"game".equals(card);   // no chat on the Start Screen or in the browser: Window › Chat greyed there (core v0.158.0)
     if (!"front".equals(card)) { JRootPane r = SwingUtilities.getRootPane(holder); if (r != null) r.setDefaultButton(null); }   // Enter belongs to the Start Screen only there
   }
 
