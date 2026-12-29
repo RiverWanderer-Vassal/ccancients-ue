@@ -37,6 +37,7 @@ public class LobbyHarness {
     log = new PrintStream(new FileOutputStream(out + "/lobby-" + role + ".log"), true, "UTF-8");
     CCAHarness.log = log;
     CCAHarness.killDialogs();
+    if ("OFFER".equals(System.getProperty("where"))) CCAHarness.keepTitle = "Find an opponent";
     new Thread(() -> { try { VASSAL.launch.Player.main(new String[] { "--load", vmod }); } catch (Throwable t) { t.printStackTrace(log); } }).start();
     long t0 = System.currentTimeMillis();
     while (GameModule.getGameModule() == null || GameModule.getGameModule().getPlayerWindow() == null || !GameModule.getGameModule().getPlayerWindow().isVisible()) {
@@ -265,11 +266,12 @@ public class LobbyHarness {
       SwingUtilities.invokeAndWait(() -> { try {
         Method c = CCAUEModule.class.getDeclaredMethod("claimSide", String.class); c.setAccessible(true); c.invoke(m, hostSide);
         Method s = CCAUEModule.class.getDeclaredMethod("startNew", String.class, Set.class); s.setAccessible(true); s.invoke(m, code, startOpts);
-        Method w = CCAUEModule.class.getDeclaredMethod("whereNext", String.class); w.setAccessible(true); w.invoke(m, "ONLINE");
+        Method w = CCAUEModule.class.getDeclaredMethod("whereNext", String.class); w.setAccessible(true); w.invoke(m, System.getProperty("where", "ONLINE"));   // -Dwhere=OFFER: Find an opponent (core OfferScreen)
       } catch (Exception e) { e.printStackTrace(log); } });
       long tw = System.currentTimeMillis();
       while (System.currentTimeMillis() - tw < 30000) { Room r = room(gm); if (r != null && (p2p ? gm.getServer().isConnected() : r.getName().startsWith("CCAUE "))) break; Thread.sleep(300); }
       log.println("HOSTED in room: " + (room(gm) == null ? null : room(gm).getName()));
+      if ("OFFER".equals(System.getProperty("where"))) offerShot(out + "/3_offer.png");
       Thread.sleep(1500); CCAHarness.idle();
       CCAHarness.snap(gm, out + "/3_waiting.png");
       // wait for the other player in the room, with a seat
@@ -287,6 +289,7 @@ public class LobbyHarness {
         log.println("TABLE started: " + th(m).record().started + "; my seats " + m.seats(Side.TOP) + "/" + m.seats(Side.BOTTOM));
       }
       while (th(m) == null && System.currentTimeMillis() - tw < 90000) { Room r = room(gm); if (r != null && r.getPlayerList().size() >= 1 + others && seatedOthers(m) >= others) break; Thread.sleep(500); }
+      if ("OFFER".equals(System.getProperty("where"))) { Thread.sleep(1500); offerShot(out + "/3c_offer_taken.png"); }
       log.println("OTHER PLAYER in: " + (room(gm) == null ? 0 : room(gm).getPlayerList().size()) + " players; seated " + otherSeated(m));
       Thread.sleep(1500);
       for (int i = 0; i < 20 && !m.mayStart(); i++) Thread.sleep(500);   // a Guest at the first seat says so every few seconds
@@ -448,6 +451,12 @@ public class LobbyHarness {
     return "no start line";
   }
   /** #30: what this seat's controls show: shown, greyed (with its hover) or hidden. */
+  /** The Find an opponent window, as shown now (its status lines). */
+  static void offerShot(String f) throws Exception {
+    SwingUtilities.invokeAndWait(() -> { for (java.awt.Window w : java.awt.Window.getWindows()) if (w instanceof JDialog && w.isShowing() && "Find an opponent".equals(((JDialog) w).getTitle())) { try {
+      java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(w.getWidth(), w.getHeight(), java.awt.image.BufferedImage.TYPE_INT_RGB); java.awt.Graphics2D g2 = im.createGraphics(); w.paint(g2); g2.dispose();
+      javax.imageio.ImageIO.write(im, "png", new File(f)); log.println("OFFER WINDOW " + f); } catch (Exception e) { e.printStackTrace(log); } } });
+  }
   static String roles(CCAUEModule m) {
     StringBuilder b = new StringBuilder();
     try {

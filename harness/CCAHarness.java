@@ -93,6 +93,23 @@ public class CCAHarness {
     log.println("STARTED: decision " + m.game().decision() + " players " + Seats.players(m.game()) + " seats TOP " + m.seats(Side.TOP) + " BOTTOM " + m.seats(Side.BOTTOM) + " label " + m.sideLabel());
     snap(gm, out + "/3_opening.png");
     if (System.getProperty("markVlog") != null) { markVlog(m, gm, out); Runtime.getRuntime().halt(0); }
+    if (Boolean.getBoolean("offerShot")) {   // Find an opponent (core OfferScreen): the window and the browser's Where row
+      keepTitle = "Find an opponent";
+      final Object[] ow = new Object[1];
+      SwingUtilities.invokeAndWait(() -> { try {
+        Class<?> c = Class.forName("ccaue.vassal.OfferWindow"); java.lang.reflect.Method o = c.getDeclaredMethod("open", Component.class, ccaue.engine.Scenario.class, int.class); o.setAccessible(true);
+        java.lang.reflect.Method a2 = c.getDeclaredMethod("any", ccaue.engine.Scenario.class, int.class); a2.setAccessible(true);
+        log.println("OFFER any place: " + a2.invoke(null, m.game().scenario, 0));
+        ow[0] = o.invoke(null, m.holder, m.game().scenario, 0); } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(6000); idle();
+      SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) log.println("WINDOW " + ww.getClass().getSimpleName() + " " + (ww instanceof Dialog ? ((Dialog) ww).getTitle() : "") + " showing " + ww.isShowing()); });
+      SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) if (ww instanceof Dialog && ((Dialog) ww).getTitle().startsWith("Set your")) ww.dispose(); });
+      Thread.sleep(3000); idle();
+      SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) if (ww instanceof JDialog && ww.isShowing()) { Window w0 = ww; try {
+        BufferedImage im = new BufferedImage(w0.getWidth(), w0.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); w0.paint(g2); g2.dispose();
+        ImageIO.write(im, "png", new File(out + "/offer_" + ((JDialog) w0).getTitle().replaceAll("[^A-Za-z]", "") + ".png")); log.println("OFFER WINDOW " + ((JDialog) w0).getTitle() + " " + w0.getSize()); } catch (Exception e) { e.printStackTrace(log); } } });
+      log.println("OFFER opened: " + (ow[0] != null));
+    }
     if (Boolean.getBoolean("armyTest")) armyTest(m, gm, out);
     Random r = new Random(Long.getLong("seed", 42)); RandomPlayer rp = new RandomPlayer(r);
     int done = 0; boolean battleShot = false;

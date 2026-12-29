@@ -486,7 +486,9 @@ public final class ScenarioBrowser extends JPanel {
    *  one step: connected, a room made, and waiting for players) or By email (set up and the first turn saved to send). */
   /** Not an engine option: the module takes it out of the start and switches this player's armies to Manual (#32). */
   public static final String PLAY_MANUAL = "PLAY_MANUAL";
-  public static final String HERE = "HERE", ONLINE = "ONLINE", EMAIL = "EMAIL";
+  public static final String HERE = "HERE", ONLINE = "ONLINE", EMAIL = "EMAIL", OFFER = "OFFER";
+  /** Find an opponent (core OfferScreen, standard "Offer and Join"): a battle some place can play (set by the module). */
+  public static volatile java.util.function.Predicate<Scenario> offerable;
   final ButtonGroup whereGroup = new ButtonGroup();
   final Map<String, JRadioButton> whereButtons = new LinkedHashMap<>();
   public String where() { for (Map.Entry<String, JRadioButton> e : whereButtons.entrySet()) if (e.getValue().isSelected() && e.getValue().isEnabled()) return e.getKey(); return HERE; }
@@ -503,6 +505,8 @@ public final class ScenarioBrowser extends JPanel {
   private void whereEnable() {
     boolean side = sideChosen(), person = side && (opponent.getSelectedIndex() <= 0 || opponentLevels.isEmpty());
     for (String w : new String[] { ONLINE, EMAIL }) { JRadioButton b = whereButtons.get(w); if (b != null) b.setEnabled(person); }
+    { JRadioButton b = whereButtons.get(OFFER); java.util.function.Predicate<Scenario> o = offerable;
+      if (b != null) b.setEnabled(person && o != null && selected != null && playerCount() == 2 && o.test(selected)); }
     JRadioButton here = whereButtons.get(HERE);
     here.setText(I18n.t(person ? "ui.browser.where.PASS" : "ui.browser.where.HERE"));
     here.setToolTipText("<html><body style='width:380px'>" + I18n.t(person ? "ui.browser.where.PASS.tip" : "ui.browser.where.HERE.tip") + "</body></html>");
@@ -787,8 +791,8 @@ public final class ScenarioBrowser extends JPanel {
     }
     JPanel whereRow = row(new JLabel(I18n.t("ui.browser.where")));
     boolean firstW = true;
-    for (String w : new String[] { HERE, ONLINE, EMAIL }) {
-      JRadioButton rb = new Segment(I18n.t("ui.browser.where." + w), firstW, EMAIL.equals(w), INK); firstW = false;
+    for (String w : offerable != null ? new String[] { HERE, ONLINE, EMAIL, OFFER } : new String[] { HERE, ONLINE, EMAIL }) {
+      JRadioButton rb = new Segment(I18n.t("ui.browser.where." + w), firstW, (offerable != null ? OFFER : EMAIL).equals(w), INK); firstW = false;
       rb.setToolTipText(tip(I18n.t("ui.browser.where." + w + ".tip")));
       whereGroup.add(rb); whereButtons.put(w, rb); whereRow.add(rb);
       rb.addActionListener(e -> { opponentEnable(); start.setText(I18n.t(HERE.equals(where()) ? "ui.browser.start" : "ui.browser.start." + where())); updateStart(); });
@@ -1536,7 +1540,7 @@ public final class ScenarioBrowser extends JPanel {
   void select(Scenario s) {
     if (tourStep >= 0 && s != selected) tour(-1);
     boolean changed = s != selected;
-    selected = s; soloEnable(); seatsEnable(); optionalEnable();
+    selected = s; soloEnable(); seatsEnable(); optionalEnable(); if (!whereButtons.isEmpty()) whereEnable();
     if (teamRow != null) { boolean t = mode == Mode.TWO && s.cols >= 20; if (teamRow.isVisible() != t) { teamRow.setVisible(t); revalidate(); } }
     updateStart(); fairNoteView();
     ccue.ui.FrontDoor.available(online, BattleNotes.scenarioUrl(s) != null, null);

@@ -3342,3 +3342,9 @@ Next build - Solo Rules
   have not moved and could not battle from where they stand, they are outlined first and a second click goes on anyway.
 - More › Hand corrections: when a hand is short or long by mistake, draw a card or discard one at random, logged as an
   umpire override. In a game with online dice against a person elsewhere, the opponent agrees to each one first.
+
+0.1.332 (29 Dec 2026) - Find an opponent
+- New game against a person: Where › Find an opponent puts the battle up in every place you tick, UE players (a room of
+  its own, as Online) and v4.3 players (a v4.3 room, when the v4.3 module is in your library and has the battle). The
+  first opponent to arrive plays you, and the other places stop looking. Untick a place to stop looking there; the
+  ticks are remembered.
