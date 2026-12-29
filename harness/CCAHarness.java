@@ -62,7 +62,7 @@ public class CCAHarness {
     log.println("MODULE LOADED in " + (System.currentTimeMillis() - t0) + "ms: " + gm.getGameName() + " " + gm.getGameVersion());
     log.println("CCAUE component present: " + (CCAUEModule.getInstance() != null));
     CCAUEModule m = CCAUEModule.getInstance();
-    if (Boolean.getBoolean("bugTest")) GameModule.setUserId("harness-pw-7f3a9c");   // a password to look for in what is sent
+    if (Boolean.getBoolean("bugTest") || Boolean.getBoolean("overTest")) GameModule.setUserId("harness-pw-7f3a9c");   // a password to look for in what is sent
     int w = Integer.getInteger("w", 1440), h = Integer.getInteger("h", 810);
     SwingUtilities.invokeAndWait(() -> { JFrame f = gm.getPlayerWindow(); f.setExtendedState(Frame.NORMAL); f.setSize(w, h); f.setLocation(0, 0); });
     for (int i = 0; i < 30 && m.game() == null && !browserShown(gm); i++) Thread.sleep(300);   // quick start opens the chooser by itself
@@ -153,6 +153,21 @@ public class CCAHarness {
     if (Boolean.getBoolean("bgLogTest")) bgLogTest(m, out);
     if (Boolean.getBoolean("overTest") && m.game().phase() == Game.Phase.OVER) {   // game over: the window, then Swap sides (a Match) and Play again
       Thread.sleep(1500); idle();
+      // a finished game's log holds no player's Vassal password (core RosterScrub; Fable's Medieval review, 29 Dec 2026):
+      // a seat is taken now, so the log's roster gets a line carrying this player's password, which must not stay
+      try {
+        java.lang.reflect.Method cs = CCAUEModule.class.getDeclaredMethod("claimSide", String.class, boolean.class); cs.setAccessible(true);
+        SwingUtilities.invokeAndWait(() -> { try { cs.invoke(m, ccaue.ui.ScenarioBrowser.BOTTOM, false); } catch (Exception e) { e.printStackTrace(log); } });
+        idle();
+        java.lang.reflect.Field cf = Class.forName("ccaue.vassal.AutoLog").getDeclaredField("current"); cf.setAccessible(true);
+        SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method fl = Class.forName("ccaue.vassal.AutoLog").getDeclaredMethod("flush"); fl.setAccessible(true); fl.invoke(null); } catch (Exception e) { throw new RuntimeException(e); } });
+        Thread.sleep(500);
+        java.io.File f = (java.io.File) cf.get(null);
+        String pw = GameModule.getUserId();
+        String st = f != null && f.exists() ? savedText(f) : "";
+        boolean has = st.contains(pw), roster = st.contains("PLAYER\t");
+        log.println("SCRUB finished log " + (f == null ? "missing" : f.getName()) + ": roster line " + (roster ? "there" : "missing FAIL") + ", password " + (has ? "still there FAIL" : "gone OK"));
+      } catch (Exception e) { e.printStackTrace(log); }
       try {
         java.lang.reflect.Field ff = CCAUEModule.class.getDeclaredField("flow"); ff.setAccessible(true); Object flow = ff.get(m);
         Class<?> fc = flow.getClass();
