@@ -6,9 +6,9 @@ import ccue.engine.Side;
 import ccaue.engine.Game;
 import ccaue.results.BattleReport;
 import ccaue.results.GameFigures;
-import ccaue.results.MatchScore;
-import ccaue.results.MatchScore.Tie;
-import ccaue.ui.EndDialog;
+import ccue.results.MatchScore;
+import ccue.results.MatchScore.Tie;
+import ccue.ui.EndDialog;
 import ccaue.ui.I18n;
 import ccaue.ui.ScenarioBrowser;
 import ccaue.ui.ViewOptions;
@@ -122,9 +122,11 @@ final class GameFlow {
 
   // ---------------------------------------------------------------- Match over
 
+  /** CCA's Match tie-breaks, in order (Mark, 16 Nov 2026): core's MatchScore also has OBJECTIVES, which CCA does not use. */
+  static final Tie[] TIES = { Tie.LUCK, Tie.LEADERS, Tie.BLOCKS };
   static List<Tie> ties() {
     List<Tie> l = new ArrayList<>();
-    for (Tie t : Tie.values()) if (ViewOptions.on(opt(t))) l.add(t);
+    for (Tie t : TIES) if (ViewOptions.on(opt(t))) l.add(t);
     return l;
   }
   static ViewOptions.Opt opt(Tie t) {
@@ -164,7 +166,7 @@ final class GameFlow {
         l.add(new EndDialog.Row(I18n.t("ui.flow.match.game", 1), "" + g1.banners[0], "" + g1.banners[1]));
         l.add(new EndDialog.Row(I18n.t("ui.flow.match.game", 2), "" + g2.banners[1], "" + g2.banners[0]));
         l.add(new EndDialog.Row(I18n.t("ui.flow.match.total"), "" + r.banners[0], "" + r.banners[1], null, r.decidedBy == null && r.winner >= 0, null));
-        for (Tie t : Tie.values()) {
+        for (Tie t : TIES) {
           String a, b;
           switch (t) {
             case LUCK: a = pct(r.luck(0)); b = pct(r.luck(1)); break;
@@ -175,7 +177,7 @@ final class GameFlow {
         }
         return l;
       }
-      @Override public void ticked(int row, boolean on) { int i = row - 3; if (i >= 0 && i < Tie.values().length) ViewOptions.set(opt(Tie.values()[i]), on); }
+      @Override public void ticked(int row, boolean on) { int i = row - 3; if (i >= 0 && i < TIES.length) ViewOptions.set(opt(TIES[i]), on); }
       @Override public String note() { return I18n.t("ui.flow.match.note"); }
       @Override public List<EndDialog.Button> buttons() {
         return EndDialog.buttons(

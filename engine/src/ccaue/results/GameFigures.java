@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.results;
 
+import ccue.results.MatchScore;
 import ccue.engine.Msg;
 import ccue.engine.Side;
 import ccaue.engine.*;
