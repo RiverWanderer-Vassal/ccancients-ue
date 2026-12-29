@@ -439,8 +439,10 @@ public final class ScenarioBrowser extends JPanel {
     if (lbl != null && !lbl.isEmpty()) sb.append("<b>").append(I18n.cap(I18n.place(gm, h))).append("</b><br>");
     if (u != null) sb.append(MiniAid.unit(gm, u));
     else if (l != null) sb.append(I18n.t("ui.board.hover.leaderAlone", I18n.piece(gm, l)));
-    if (u != null || l != null) sb.append("<hr>");
-    sb.append(MiniAid.terrain(gm, h));
+    if (gm.board.terrain(h) != Board.Terrain.CLEAR || gm.board.hasRamparts(h)) {   // open ground only when something there changes it (Mark, 29 Dec 2026)
+      if (u != null || l != null) sb.append("<hr>");
+      sb.append(MiniAid.terrain(gm, h));
+    }
     if (obj) sb.append("<br><i>").append(I18n.t("ui.browser.objectiveHex")).append("</i>");
     return Magnifier.piece(u == null ? null : BoardCanvas.art(u), l == null ? null : BoardCanvas.art(l), sb.append("</html>").toString());
   }

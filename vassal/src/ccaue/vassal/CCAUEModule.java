@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.334";
+  public static final String VERSION = "0.1.335";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2583,6 +2583,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     s.choose = u -> {   // the look only (as the Quick setup's Units answer, CcaQuickSetup.apply)
       ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.FIGURES, u == ccue.setup.Profile.Units.FIGURES);
       ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, u == ccue.setup.Profile.Units.LABELS);
+      if (u != ccue.setup.Profile.Units.BLOCKS) { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.SINGLE_NUMBER, false); ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.SINGLE_ICONS, false); }
     };
     s.words = (k, a) -> "intro.look.where".equals(k) ? I18n.t("ui.panel.more") + " › " + I18n.t("ui.panel.displayOptions") : I18n.has(k) ? I18n.t(k, a) : null;
     s.parts.addAll(ccue.ui.GuestIntro.standardWindow(s, I18n.has("intro.buttons") ? I18n.t("intro.buttons") : "Back and Reset (take back an action, or the phase), Player Aids (also Esc), Battle notes (the scenario's special rules) and More… (display options, comments, the battlefield turned, conceding)"));

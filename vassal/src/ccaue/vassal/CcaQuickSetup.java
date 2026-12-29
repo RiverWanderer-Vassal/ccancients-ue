@@ -93,6 +93,7 @@ final class CcaQuickSetup implements QuickSetupGame {
     // Units
     ViewOptions.set(Opt.FIGURES, p.units == Profile.Units.FIGURES);
     ViewOptions.set(Opt.V4_COUNTERS, p.units == Profile.Units.LABELS);   // core's third look: CCA's v4 counters
+    if (p.units != Profile.Units.BLOCKS) { ViewOptions.set(Opt.SINGLE_NUMBER, false); ViewOptions.set(Opt.SINGLE_ICONS, false); }   // Blocks keeps a one-block choice
     // Usual opponent: the scenario chooser's opening choice (mode | side | Varrobot level | where), side and level kept
     if (!guest) {
       String[] c = (startChoice.get() == null ? "" : startChoice.get()).split("\\|", -1);

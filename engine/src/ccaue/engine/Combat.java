@@ -868,6 +868,7 @@ final class Combat {
           int swordIgnore = !d.isLeader() && close() ? swordIgnores(g, a, d) : 0;
           if (!d.isLeader() && d.specialOpt(g, "SWORD_IMMUNE")) swordIgnore = 99;   // JB16: the elite Hyperborean horse
           int swordHits = 0, weightHits = 0, leaderHits = 0, caltropHits = 0; flags = 0;
+          int swordsIgnored = 0, helmetsMissed = 0;   // why a symbol did not count, for the log (from Medieval, Mark 29 Dec 2026)
           boolean elephantRolls = close() && !d.isLeader() && ((a.kind.elephant() && !(d.kind.elephant() && g.option("EL_VS_EL_RETREAT:" + a.side))) || (a.specialOpt(g, "SWORD_REROLL") && type != Type.BATTLE_BACK && type != Type.EVADE));   // JB04: the scythed chariots roll their swords again when attacking
           List<Face> roll = g.rollDice(n);
           if (type == Type.RANGED && a.emplaced && !d.isLeader() && d.kind.elephant()) g.scored.add("machineElephant:" + a.id);   // X11: its first shot at an elephant is made
@@ -910,10 +911,10 @@ final class Combat {
               if (close() ? !(a.kind.swordHits() || ambush || (g.cutter(a, d) && swordHits == 0) || (type == Type.BATTLE_BACK && XRules.swordsBack(g, a)) || XRules.swordsClose(g, a) || XRules.armsSwords(g, a)) : !(oil || (pilumDice > 0 && !XRules.pilumNoSword(g, a)) || Siege.swordsDown(g, a, d) || XRules.slingSwords(g, a, d) || XRules.swordsFire(g, a, d) || XRules.swordsNear(g, a, d))) continue;   // X12: the Balearic slingers and the Numidians   // GC04: oil, and fire down off the wall, hit on swords
               if (rawMiss) { rawMiss = false; continue; }
               if (nat && faces.size() <= rolled) { q.add(g.rollDie()); continue; }
-              if (swordIgnore > 0) { swordIgnore--; continue; }
+              if (swordIgnore > 0) { swordIgnore--; swordsIgnored++; continue; }
               swordHits++;
               if (elephantRolls && swordHits + weightHits + leaderHits < d.blocks) q.add(g.rollDie());   // an elephant's sword is rolled again (not once the target is sure to be destroyed: the v4 module stops there too)
-            } else if (f == Face.LEADER) { if (helmetsHit && !(a.kind.elephant() && leaderHits >= 1)) leaderHits++; }   // an elephant counts one helmet at most
+            } else if (f == Face.LEADER) { if (helmetsHit && !(a.kind.elephant() && leaderHits >= 1)) leaderHits++; else if (!helmetsHit) helmetsMissed++; }   // an elephant counts one helmet at most
             else if (f == Face.FLAG && nat && faces.size() <= rolled) q.add(g.rollDie());
             else if (f == Face.FLAG) { flags++; if (terror && faces.size() <= rolled) q.add(g.rollDie()); }   // BS08 Assyrian Terror: each flag rolled again (once), the result added
           }
@@ -974,6 +975,8 @@ final class Combat {
           r.result = Msg.of("result.hits", hits, flags);
           g.log("log.roll", Msg.p(a), Msg.dice(faces), hits, flags);
           if (why.size() > 1) g.log("log.diceWhy", n, Msg.join(why));
+          if (helmetsMissed > 0 && close() && type != Type.EVADE && !leaderHelmets(g, a) && !d.isLeader() && !a.isLeader() && !a.kind.elephant() && !XRules.aec(g, a) && !g.baggage(a) && !g.baggage(d)) g.log("log.why.noLeader", helmetsMissed, Msg.p(a));
+          if (swordsIgnored > 0 && swordsIgnored < 99 && !g.baggage(d)) g.log("log.why.swordIgnored", swordsIgnored, Msg.p(d));
           Piece led = g.attachedLeader(d);
           Piece aled = caltropHits > 0 ? g.attachedLeader(a) : null;
           if (caltropHits > 0) g.holdVictory = true;   // the two units' losses are taken together

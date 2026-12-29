@@ -95,6 +95,19 @@ public class CCAHarness {
     idle(); Thread.sleep(800); idle();
     log.println("SET OUT: " + m.game().scenario.name + " history " + m.game().historySize());
     snap(gm, out + "/2_set_out.png");
+    if (Boolean.getBoolean("tourShot")) {   // the tour's special rule step: its terrain lit in step with its words (TourBeats)
+      SwingUtilities.invokeAndWait(() -> { try {
+        java.lang.reflect.Field pf = CCAUEModule.class.getDeclaredField("panel"); pf.setAccessible(true); ccaue.ui.GamePanel gp = (ccaue.ui.GamePanel) pf.get(m);
+        java.lang.reflect.Field ts = ccaue.ui.GamePanel.class.getDeclaredField("tourStep"); ts.setAccessible(true);
+        java.lang.reflect.Method st = ccaue.ui.GamePanel.class.getDeclaredMethod("tourSteps", Game.class); st.setAccessible(true);
+        int n = ((java.util.List<?>) st.invoke(gp, m.game())).size();
+        ts.setInt(gp, Integer.getInteger("tourStep", n - 1)); gp.refresh();
+        log.println("TOUR step " + n + " hexes " + gp.tourHexes());
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(500); snap(gm, out + "/tour_a.png");
+      Thread.sleep(1800); snap(gm, out + "/tour_b.png");
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Field pf = CCAUEModule.class.getDeclaredField("panel"); pf.setAccessible(true); log.println("TOUR later hexes " + ((ccaue.ui.GamePanel) pf.get(m)).tourHexes()); } catch (Exception e) { e.printStackTrace(log); } });
+    }
     SwingUtilities.invokeAndWait(() -> m.startGame());
     idle(); Thread.sleep(800); idle();
     log.println("STARTED: decision " + m.game().decision() + " players " + Seats.players(m.game()) + " seats TOP " + m.seats(Side.TOP) + " BOTTOM " + m.seats(Side.BOTTOM) + " label " + m.sideLabel());
@@ -124,6 +137,8 @@ public class CCAHarness {
     Side me = Side.valueOf(System.getProperty("side", "Bottom").toUpperCase());
     int computerSteps = 0, waited = 0;
     if (Boolean.getBoolean("figures")) SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.FIGURES, true));   // Figures view (core GroupShadow)
+    if (System.getProperty("pieces") != null) SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.Several.PIECES.choose(System.getProperty("pieces"), false));   // BLOCKS, BLOCK_NUMBER, BLOCK_ICONS, FIGURES, LABELS
+    if (System.getProperty("leaderBlocks") != null) SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.setQuiet(ccaue.ui.ViewOptions.Opt.LEADER_BLOCKS, Boolean.getBoolean("leaderBlocks")));
     if (Boolean.getBoolean("edgeBanners")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.EDGE_BANNERS, true); });   // Victory Banners along the edge (core EdgeBanners)
     if (Boolean.getBoolean("v4num")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, true); ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_NUMBER, true); });   // v4 counters with the strength as a number (core PieceLook.faceNumber)
     if (Boolean.getBoolean("bubble")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccaue.ui.GamePanel.setAnswersLeft(Boolean.getBoolean("answersLeft")); });   // choices beside the unit (core ChoiceBubble)

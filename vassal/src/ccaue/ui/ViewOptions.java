@@ -12,6 +12,12 @@ public final class ViewOptions {
     FIGURES(false),
     /** One counter for each unit, its strength as block icons, as in the v4 module (Mark, 24 Nov 2026). */
     V4_COUNTERS(false),
+    /** Blocks: one block for each unit, its strength as a number on it (core PieceLook.faceNumber; from Medieval, Mark,
+     *  29 Dec 2026: "your strength count on the single block is excellent"). */
+    SINGLE_NUMBER(false),
+    /** Blocks: one block for each unit, a small block up its side for each block of strength (core PieceLook.strengthIcons;
+     *  Mark, 29 Dec 2026: "Block icons up the side of a single block should also be an option"). */
+    SINGLE_ICONS(false),
     /** Labels: the strength on the one counter as a number on its face, not the row of block icons (core PieceLook.faceNumber,
      *  v0.137.0, standard "Strength on a single block"; Mark, 29 Dec 2026). */
     V4_NUMBER(false),
@@ -55,6 +61,9 @@ public final class ViewOptions {
     PASS_AND_PLAY(false),
     SOLO_RANDOM_FIRST_STRIKE(false),
     LEADER_NAMES(true),
+    /** Leaders on blocks the size of a unit's block (Mark, 29 Dec 2026: "leaders on full blocks is more immersive too",
+     *  as CCN and Medieval); off: the smaller Leader blocks. */
+    LEADER_BLOCKS(true),
     AUTO_LOG(true),
     PLACE_LABELS(true),
     /** The Victory Banners won along each army's own edge of the battlefield, a block for each unit or Leader won (core
@@ -154,7 +163,7 @@ public final class ViewOptions {
    *  the close-up's style (two pictures / duel panel / circle / map zoom: three ticks that overrode each other), and
    *  sound (on / key moments only / off). */
   public enum Several {
-    PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS }, "BLOCKS", "FIGURES", "LABELS"),
+    PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS, Opt.SINGLE_NUMBER, Opt.SINGLE_ICONS }, "BLOCKS", "BLOCK_NUMBER", "BLOCK_ICONS", "FIGURES", "LABELS"),
     FIGHTS("ui.fights", new Opt[] { Opt.BATTLE_CLOSEUP, Opt.COMBAT_BALLOONS }, "MAP", "CLOSEUP", "BALLOONS"),
     CLOSEUP_STYLE("ui.closeUpStyle", new Opt[] { Opt.CLOSEUP_PAIR, Opt.CLOSEUP_DUEL, Opt.CLOSEUP_VIGNETTE }, "PAIR", "DUEL", "VIGNETTE", "ZOOM"),
     SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF"),
@@ -171,7 +180,7 @@ public final class ViewOptions {
     private String mode(boolean now) {
       java.util.function.Predicate<Opt> v = now ? ViewOptions::on : ViewOptions::raw;
       switch (this) {
-        case PIECES: return v.test(Opt.FIGURES) ? "FIGURES" : v.test(Opt.V4_COUNTERS) ? "LABELS" : "BLOCKS";
+        case PIECES: return v.test(Opt.FIGURES) ? "FIGURES" : v.test(Opt.V4_COUNTERS) ? "LABELS" : v.test(Opt.SINGLE_NUMBER) ? "BLOCK_NUMBER" : v.test(Opt.SINGLE_ICONS) ? "BLOCK_ICONS" : "BLOCKS";
         case FIGHTS: return v.test(Opt.COMBAT_BALLOONS) ? "BALLOONS" : v.test(Opt.BATTLE_CLOSEUP) ? "CLOSEUP" : "MAP";
         case CLOSEUP_STYLE: return v.test(Opt.CLOSEUP_PAIR) ? "PAIR" : v.test(Opt.CLOSEUP_DUEL) ? "DUEL" : v.test(Opt.CLOSEUP_VIGNETTE) ? "VIGNETTE" : "ZOOM";
         case HOVER_PIECES: return !v.test(Opt.TOOLTIPS) ? "NONE" : v.test(Opt.HOVER_MINIMAL) ? "SUMMARY" : "FULL";
@@ -182,7 +191,7 @@ public final class ViewOptions {
     public void choose(String m, boolean save) {
       java.util.function.BiConsumer<Opt, Boolean> put = save ? ViewOptions::set : ViewOptions::setQuiet;
       switch (this) {
-        case PIECES: put.accept(Opt.FIGURES, "FIGURES".equals(m)); put.accept(Opt.V4_COUNTERS, "LABELS".equals(m)); break;
+        case PIECES: put.accept(Opt.FIGURES, "FIGURES".equals(m)); put.accept(Opt.V4_COUNTERS, "LABELS".equals(m)); put.accept(Opt.SINGLE_NUMBER, "BLOCK_NUMBER".equals(m)); put.accept(Opt.SINGLE_ICONS, "BLOCK_ICONS".equals(m)); break;
         case FIGHTS: put.accept(Opt.BATTLE_CLOSEUP, "CLOSEUP".equals(m)); put.accept(Opt.COMBAT_BALLOONS, "BALLOONS".equals(m)); break;
         case CLOSEUP_STYLE: put.accept(Opt.CLOSEUP_PAIR, "PAIR".equals(m)); put.accept(Opt.CLOSEUP_DUEL, "DUEL".equals(m)); put.accept(Opt.CLOSEUP_VIGNETTE, "VIGNETTE".equals(m)); break;
         case HOVER_PIECES: put.accept(Opt.TOOLTIPS, !"NONE".equals(m)); put.accept(Opt.HOVER_MINIMAL, "SUMMARY".equals(m)); break;
