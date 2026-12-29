@@ -53,6 +53,7 @@ public class CCAHarness {
     new File(out).mkdirs();
     log = new PrintStream(new FileOutputStream(out + "/harness.log"), true, "UTF-8");
     if (Boolean.getBoolean("firstShot")) keepTitle = "Your first battle|Hints";
+    if (Boolean.getBoolean("classicShot")) keepTitle = "Card manifest";
     killDialogs();
     new Thread(() -> { try { VASSAL.launch.Player.main(new String[] { "--load", vmod }); } catch (Throwable t) { t.printStackTrace(log); } }).start();
     long t0 = System.currentTimeMillis();
@@ -252,6 +253,32 @@ public class CCAHarness {
       SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && ((JDialog) tw).getTitle().contains("Victory Banners")) {
         BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getContentPane().paint(g2); g2.dispose();
         try { ImageIO.write(im, "png", new File(out + "/track.png")); } catch (Exception e) { } } });
+    }
+    if (Boolean.getBoolean("classicShot")) {   // the Classic Vassal toolbar (ccaue.vassal.ClassicToolbar): its buttons, the card manifest, a roll under the rules
+      SwingUtilities.invokeAndWait(() -> { try {
+        int n = 0; for (Component c : gm.getToolBar().getComponents()) if (c instanceof JButton && c.isVisible() && ((JButton) c).getToolTipText() != null) n++;
+        Class<?> ct = Class.forName("ccaue.vassal.ClassicToolbar"); java.lang.reflect.Field mf = ct.getDeclaredField("made"); mf.setAccessible(true);
+        log.println("CLASSIC toolbar buttons " + ((java.util.List<?>) mf.get(null)).size() + " visible tipped " + n);
+        ccaue.ui.GamePanel gp = null; for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel && c.isShowing()) gp = (ccaue.ui.GamePanel) c;
+        gp.classicManifest();
+        int before = m.game().historySize(); gp.classicRoll(3);
+        log.println("CLASSIC roll under the rules: steps " + before + "->" + m.game().historySize() + " canRoll " + gp.classicCanRoll());
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(1500); idle();
+      SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && ((JDialog) tw).getTitle().contains("manifest")) {
+        BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getContentPane().paint(g2); g2.dispose();
+        try { ImageIO.write(im, "png", new File(out + "/manifest.png")); } catch (Exception e) { } log.println("CLASSIC manifest shown"); } });
+      snap(gm, out + "/classic_board.png");
+      SwingUtilities.invokeAndWait(() -> { try {
+        m.act(new ccaue.engine.Action(ccaue.engine.Action.Type.OVERRIDE, "MANUAL", "ALL", "1", "harness"));
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(600); idle();
+      SwingUtilities.invokeAndWait(() -> { try {
+        ccaue.ui.GamePanel gp = null; for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel && c.isShowing()) gp = (ccaue.ui.GamePanel) c;
+        int before = m.game().historySize(), rolls = m.game().rolls.size(); gp.classicRoll(4);
+        log.println("CLASSIC roll in Manual: canRoll " + gp.classicCanRoll() + " steps " + before + "->" + m.game().historySize());
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(2500); idle(); snap(gm, out + "/classic_manual_roll.png");
     }
     if (Boolean.getBoolean("trayShot")) {   // the dice tray window (core DiceTrayWindow): opened from the battlefield's dice button
       SwingUtilities.invokeAndWait(() -> { try {

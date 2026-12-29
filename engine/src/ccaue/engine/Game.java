@@ -1817,6 +1817,15 @@ public final class Game {
     return solo == null && played != null ? n + 1 : n;
   }
   public List<Card> hand(Side s) { return Collections.unmodifiableList(hh == null ? hands.get(s) : hh.seen(hands.get(s))); }   // (hidden hands: this computer's own cards as they are)
+  /** The Command cards the battle plays with, card by card (the deck as it was made: Epic's 100 cards on an Epic
+   *  battlefield, less any the scenario takes out): Classic Vassal's Card Manifest. */
+  public Map<Card, Integer> makeup() {
+    Map<Card, Integer> m = new EnumMap<>(Card.class);
+    boolean epicDeck = scenario.cols >= 20;
+    for (Card c : Card.values()) { int n = epicDeck ? c.epicCount : c.count; if (n > 0) m.put(c, n); }
+    for (String o : scenario.options) if (o.startsWith("DECK_REMOVE:")) for (String kv : o.substring(12).split(",")) { String[] f = kv.split("="); Card c = Card.valueOf(f[0]); m.merge(c, -(f.length > 1 ? Integer.parseInt(f[1]) : 1), Integer::sum); if (m.get(c) <= 0) m.remove(c); }
+    return m;
+  }
   public int deckSize() { return deck.size(); }
   public int discardSize() { return discard.size(); }
   public List<Card> discardPile() { return Collections.unmodifiableList(discard); }

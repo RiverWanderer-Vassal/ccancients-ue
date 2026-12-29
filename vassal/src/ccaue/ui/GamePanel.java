@@ -253,6 +253,7 @@ public final class GamePanel extends JPanel {
     }
     // the four used most stay as buttons; the rest are under "More…"
     JButton more = new ccue.ui.ReadableButton(I18n.t("ui.panel.more"));
+    moreButton = more;
     more.setMargin(new Insets(2, 3, 2, 3));
     more.addActionListener(e -> {
       JPopupMenu m = new JPopupMenu();
@@ -346,7 +347,7 @@ public final class GamePanel extends JPanel {
         dbg.addActionListener(ev -> { copyDebug(gm); flash(I18n.t("ui.panel.copiedDebug")); });
         m.add(dbg);
       }
-      m.show(more, 0, -m.getPreferredSize().height);
+      if (moreAt != null) m.show(moreAt, 0, moreAt.getHeight()); else m.show(more, 0, -m.getPreferredSize().height);
     });
     reset.setMargin(new Insets(2, 4, 2, 4)); reset.setFocusable(false);
     reset.addActionListener(e -> resetPhase());
@@ -682,6 +683,54 @@ public final class GamePanel extends JPanel {
   /** The game's own windows: the main one, the battlefield's, and any window it owns that is not a modal dialog (the hand's, the log's). */
   static boolean gameWindow(Window active, Window main) { return ccue.ui.BattlefieldWindow.isActive() || ccue.ui.KeyRouter.ownedBy(active, main); }
   /** F12: the phase's finish button (Done ordering, Finish movement, Finish combat), as if clicked; nothing when there is none. */
+  // ---------------------------------------------------------------- Classic Vassal toolbar (ccaue.vassal.ClassicToolbar)
+  /** The tool strip's More… button, and where its menu opens when a toolbar button asks for it (null: above More…). */
+  JButton moreButton; Component moreAt;
+  /** Classic Vassal's Game Options button: the More… menu, opened under the button. */
+  public void openMoreMenu(Component at) { if (moreButton == null) return; moreAt = at; try { moreButton.doClick(); } finally { moreAt = null; } }
+  /** Classic Vassal's P1 / P2 buttons: show (or stop showing) that side's hand, as a click on its army bar. */
+  public void classicHand(Side s) {
+    Game g = c.game(); if (g == null) return;
+    if (pinnedHand == s) pinnedHand = null; else { pinnedHand = s; pinnedTurn = g.turn(); }
+    hand.repaint();
+  }
+  /** Whether this player may roll dice by hand now: an army of theirs in Manual, or the whole table in Manual. */
+  public boolean classicCanRoll() {
+    Game g = c.game(); if (g == null || g.historySize() == 0 || g.phase() == Game.Phase.OVER) return false;
+    if (g.allManual() && c.atTable()) return true;
+    for (Side s : Side.values()) if (g.manual(s) && c.canAct(s) && c.canSeeHand(s)) return true;
+    return false;
+  }
+  /** Classic Vassal's dice buttons (v4.3's x1 to x6 and x7+): a roll by hand in Manual; under the rules the module rolls
+   *  each attack's dice when its target is picked, so the button says so. */
+  public void classicRoll(int n) {
+    if (classicCanRoll()) act(manualAction("ROLL", String.valueOf(n)));
+    else flash(I18n.t("ui.v4tb.diceRules"));
+  }
+  /** Classic Vassal's Combat button: the Manual menu (hits, banners, combat by hand), opened under the button. */
+  public void classicCombat(Component at) {
+    Game g = c.game(); if (g == null) return;
+    JPopupMenu m = new JPopupMenu();
+    if (g.historySize() > 0) { JMenu mm = manualMenu(g); for (Component x : mm.getMenuComponents()) m.add(x); }
+    else if (c.canSaveScenario()) m.add(saveScenarioItem(g));
+    if (m.getComponentCount() == 0) { flash(I18n.t("ui.v4tb.combatNone")); return; }
+    m.show(at, 0, at.getHeight());
+  }
+  /** Classic Vassal's Terrain &amp; Markers palette: the pieces off the battlefield (core OffBoardPalette), in Manual. */
+  public void classicPalette() {
+    Game g = c.game();
+    if (g == null || !(g.anyManual() && c.atTable())) { flash(I18n.t("ui.v4tb.paletteManual")); return; }
+    board.offBoard.toggle(this);
+  }
+  /** Classic Vassal's Draw 1 &amp; end turn (F12): the phase's finish button, as F12. */
+  public void classicFinish() { finishKey(); }
+  /** Classic Vassal's Card Manifest: the Command cards, where each copy is. */
+  public void classicManifest() { CardManifest.toggle(this, c::game, c::canSeeHand); }
+  /** Classic Vassal's Charts: the player aids (F1). */
+  public void classicCharts() { PlayerAids.toggle(this); }
+  /** Classic Vassal's Notes: the battle's notes. */
+  public void classicNotes() { BattleNotes.show(this, c.game()); }
+
   void finishKey() {
     String done = I18n.t("ui.panel.doneOrdering", "\u0000"); done = done.substring(0, Math.max(0, done.indexOf('\u0000')));
     for (Component x : promptButtons.getComponents()) {

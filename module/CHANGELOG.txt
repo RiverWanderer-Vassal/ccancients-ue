@@ -3399,3 +3399,14 @@ Next build - Solo Rules
 - Core v0.151.1: the Privacy window falls back to English for any text a language lacks, and core's own English says
   online dice. Ancients already had every Privacy text in all 11 languages.
 - Building the module works from a folder whose path has spaces (as iCloud Drive's does).
+
+0.1.340 (29 Dec 2026) - Classic Vassal look
+- New in Settings: Look, Ultimate Edition or Classic Vassal (as the v4.3 module). A player who tells the Quick setup
+  they played the v4 module starts with Classic Vassal: the toolbar is laid out as v4.3's, with its icons. P1 and P2
+  show each side's hand; Draw & end turn (F12); dice x1 to x6 and x7+ roll by hand in Manual (under the rules the module
+  rolls each attack's dice); Combat opens the Manual menu; Notes, Charts (F1) and Card Manifest; Terrain & Markers is the
+  palette of pieces off the battlefield in Manual; Game Options is the More… menu. The buttons show only during a game.
+  "Ultimate Edition features", under it, brings back this module's own toolbar. Changes take effect at once.
+- Card Manifest: every Command card the battle plays with, its copies, how many are discarded, in play, in your hand
+  and still to come, kept up to date as the game goes.
+- Core v0.152.0 (the retreat flags rule as Mark settled it; Ancients already played it).

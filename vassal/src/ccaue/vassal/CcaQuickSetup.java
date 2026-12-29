@@ -108,6 +108,10 @@ final class CcaQuickSetup implements QuickSetupGame {
     // where the player usually plays (core v0.49.0): the starting layout when the answer changes; kept per set of screens after
     Profile was = stored.get();
     if (CCAUEModule.getInstance() != null && (was == null || p.screen != was.screen)) ScreenLayoutsCca.start(CCAUEModule.getInstance(), p.screen);
+    // came from the v4.3 module: the Classic Vassal look (its toolbar), as Napoleonics' v4 style; the answer changed: the look follows
+    boolean v4 = p.experience == Profile.Experience.VASSAL && p.earlier == Profile.Earlier.RULES_FREE;
+    boolean wasV4 = was != null && was.experience == Profile.Experience.VASSAL && was.earlier == Profile.Earlier.RULES_FREE;
+    if (!guest && CCAUEModule.getInstance() != null && (was == null ? v4 : v4 != wasV4)) CCAUEModule.getInstance().lookFromQuickSetup(v4);
   }
   @Override public boolean offersScreen() { return true; }
   /** The boxes question (core v0.114.0; GMT asks that at least one player in each game owns its boxes): CCA's six boxes.
