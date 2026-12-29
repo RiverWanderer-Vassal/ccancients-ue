@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.322";
+  public static final String VERSION = "0.1.323";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -459,7 +459,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy || checking) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
     List<String> back = new ArrayList<>(h.subList(0, at));
     loadState(scenarioName, back);
-    GameModule.getGameModule().sendAndLog(state(back));
+    sendAndLogEach(state(back));
     server.undone(back.size());
     try {
       actLocal(new Action(Action.Type.NOTE, "DICE", mySide().name(), "REDONE", asker, diceWhat(roll), why, String.valueOf(game.turn())));
@@ -1549,6 +1549,19 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     return new VersionCmd(VERSION, minVersion(judged)).append(c);   // #47: checked before the game is opened
   }
+  /** Sends and logs each command of a compound on its own (from CCSB 0.0.45). VASSAL's log is rewritten after every step,
+   *  and each rewrite wraps the logged commands in BasicLogger.LogCommand, which strips the original's subcommands: from
+   *  the second write on, a logged compound reaches the file as its first command alone (a Back logged only its version
+   *  line, a seat change only its first roster entry). Sent one by one, every part stays in the log. Until core fixes
+   *  LogSaver and VASSAL's own write is worked around there. */
+  static void sendAndLogEach(Command c) {
+    List<Command> all = new ArrayList<>(); flatten(c, all);
+    for (Command x : all) GameModule.getGameModule().sendAndLog(x);
+  }
+  static void flatten(Command c, List<Command> into) {
+    Command[] subs = c.getSubCommands(); c.stripSubCommands(); into.add(c);
+    for (Command s : subs) flatten(s, into);
+  }
   @Override public Command getRestoreCommand() {
     showAll();   // a save holds every step received, shown or not
     if (game == null) return new NullCommand();
@@ -1969,7 +1982,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     String print = TableCheck.listPrint(game.encodedHistory(), game.historySize());
     if (now - lastBroadcast < 1500 && lastBroadcastPrint.equals(print)) return;   // one answer for a burst of asks about the same copy
     lastBroadcast = now; lastBroadcastPrint = print; recoveries.merge("sent host copy", 1, Integer::sum);
-    GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));
+    sendAndLogEach(state(game.encodedHistory()));
     GameModule.getGameModule().warn(I18n.t("bug".equals(why) ? "ui.table.bugHost" : "ui.table.recoveredHost"));
   }
   void onTable(TableCmd t) {
@@ -2380,7 +2393,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (panel != null) panel.refresh();
     }); }
     Tours.played(scenarioName);
-    GameModule.getGameModule().sendAndLog(state(game.encodedHistory()));   // the opening deal travels with it
+    sendAndLogEach(state(game.encodedHistory()));   // the opening deal travels with it
     showGame();
     String ln = logName();
     SwingUtilities.invokeLater(() -> AutoLog.begin(ln));   // every game is logged (Documents/C&C Ultimate Edition for Vassal/Ancients)
@@ -2662,7 +2675,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (!ScenarioBrowser.OBSERVER.equals(choice) && !ScenarioBrowser.SOLO.equals(choice)) seats.put(toRoster(choice), name);
     if (!seats.equals(seatNames)) c = c.append(new SeatsCmd(seats));
     c.execute();
-    gm.sendAndLog(c);
+    sendAndLogEach(c);
     recordSeats();   // results recording: the side taken
   }
   /** Players at the table: the game's, or before the start the set-out options' (PLAYERS:n, Epic only), so that joiners
@@ -3593,7 +3606,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     redo.undone(h.get(h.size() - 1), h.size()); redoGame = h.get(0);
     loadState(scenarioName, back);
-    GameModule.getGameModule().sendAndLog(state(back));
+    sendAndLogEach(state(back));
     server.undone(back.size());   // a turn-based game: its room takes back the same step
     GameModule.getGameModule().warn(I18n.t("ui.module.undone"));
   }
