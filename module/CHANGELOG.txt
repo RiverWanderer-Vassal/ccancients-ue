@@ -3348,3 +3348,10 @@ Next build - Solo Rules
   its own, as Online) and v4.3 players (a v4.3 room, when the v4.3 module is in your library and has the battle). The
   first opponent to arrive plays you, and the other places stop looking. Untick a place to stop looking there; the
   ticks are remembered.
+
+0.1.333 (29 Dec 2026) - Play in your language; figure shadows
+- Start Screen: "Play in your language", each of the module's 11 languages by its own name; a click says, in that
+  language, how to switch to it.
+- Figures view: each unit's figures cast one soft shadow together, and each figure a very faint edge on those behind it,
+  in place of a shadow under every figure.
+- Comments on an action can be about the computer opponent.

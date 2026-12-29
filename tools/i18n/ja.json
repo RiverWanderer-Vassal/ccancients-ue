@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "モジュールの裁定（ルールブック19ページ）：このターンに徒渉できる川か沼地のヘクスへ移動または前進したユニットは、このターンそこから勢いの前進はできない。ターン開始時にそこにいたユニットのみ可能。",
  "ui.aids.title": "プレイヤーエイド — Commands & Colors: Ancients",
  "ui.aids.units": "ユニット",
+ "ui.alpha.langHow": "日本語で遊ぶには：モジュールの {0} を開き、「全般」›「言語」（General › Language）で日本語を選んでから Vassal を再起動してください。問題の報告は英語でお願いします。",
+ "ui.alpha.langs": "あなたの言語でプレイ：",
  "ui.answers.LEFT": "左側（左利き向け）",
  "ui.answers.RIGHT": "右側",
  "ui.answers.pref": "質問バーの回答ボタン",

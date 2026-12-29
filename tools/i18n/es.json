@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "Decisión del módulo (reglamento p. 19): una unidad que mueve o avanza este turno a un hexágono de río vadeable o ciénaga no puede salir de él con un avance por impulso este turno; solo puede hacerlo una unidad que empezó allí el turno.",
  "ui.aids.title": "Ayudas de juego — Commands & Colors: Ancients",
  "ui.aids.units": "Unidades",
+ "ui.alpha.langHow": "Para jugar en español: abre {0} del módulo, ve a General › Idioma (General › Language), elige Español y reinicia Vassal. Escribe los informes de problemas en inglés, por favor.",
+ "ui.alpha.langs": "Juega en tu idioma:",
  "ui.answers.LEFT": "A la izquierda (zurdos)",
  "ui.answers.RIGHT": "A la derecha",
  "ui.answers.pref": "Botones de respuesta en la barra de preguntas",

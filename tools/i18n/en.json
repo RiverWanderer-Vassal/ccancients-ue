@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "Module ruling (rule book p.19): a unit that moves onto a fordable river or marsh hex this turn, or advances onto it, may not Momentum Advance out of it this turn; only a unit that started the turn there may.",
  "ui.aids.title": "Player Aids — Commands & Colors: Ancients",
  "ui.aids.units": "Units",
+ "ui.alpha.langHow": "To play in English: open the module's {0}, choose General › Language, pick English, then restart Vassal. Please write problem reports in English.",
+ "ui.alpha.langs": "Play in your language:",
  "ui.answers.LEFT": "On the left (left-handed)",
  "ui.answers.RIGHT": "On the right",
  "ui.answers.pref": "Answer buttons in the question strip",

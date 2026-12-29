@@ -1609,6 +1609,8 @@
  "ui.aids.terrainNote": "모듈 판정(규칙서 19쪽): 이번 턴에 도하 가능한 강이나 늪 헥스로 이동하거나 전진한 부대는 이번 턴에 그곳에서 기세 전진할 수 없음. 턴을 그곳에서 시작한 부대만 가능.",
  "ui.aids.title": "플레이어 도움말 — Commands & Colors: Ancients",
  "ui.aids.units": "부대",
+ "ui.alpha.langHow": "한국어로 플레이하려면: 모듈의 {0}을(를) 열고 ‘일반’ › ‘언어’(General › Language)에서 한국어를 고른 뒤 Vassal을 다시 시작하십시오. 문제 보고는 영어로 작성해 주십시오.",
+ "ui.alpha.langs": "내 언어로 플레이:",
  "ui.answers.LEFT": "왼쪽 (왼손잡이용)",
  "ui.answers.RIGHT": "오른쪽",
  "ui.answers.pref": "질문 막대의 응답 버튼",
