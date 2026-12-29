@@ -48,9 +48,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_POINTER = "CCAUEX\t", P_POINTMARK = "CCAUEM\t";
   /** Player clocks (0.1.93): game key, record, whether to say it (Pause / Resume). Older modules skip it. */
   static final String P_CLOCKS = "CCAUEC\t";
+  /** The game's wall-clock times (core GameTimes, v0.154.0; as CCN UE's CCN6T, Mark, 16 Nov 2026): the whole record after
+   *  each saved or sent state, and in the starting state of the game's log, kept current, so one file holds the whole
+   *  game with its times for posting. Older modules skip it and the actions are untouched. Never rename it. */
+  static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.342";
+  public static final String VERSION = "0.1.343";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1766,7 +1770,33 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       Set<String> o = new TreeSet<>(pendingOptions); o.add(Starter.BY + "BOTTOM:O:x");
       judged = Collections.singletonList(Game.startAction(o).encode());
     }
-    return new VersionCmd(VERSION, minVersion(judged)).append(c);   // #47: checked before the game is opened
+    return new VersionCmd(VERSION, minVersion(judged)).append(c).append(timesAll());   // #47: checked before the game is opened
+  }
+  /** The whole times record of the game in play (an empty command when there is none). */
+  static Command timesAll() { String k = ccue.results.GameTimes.key(); return k.isEmpty() ? new NullCommand() : new TimesCmd(k, ccue.results.GameTimes.all()); }
+  /** Time the game's new actions here, now. received: an action that arrived; with no one else here it came from a log
+   *  being stepped through (or a game opened), so it keeps the time it carries in the file. */
+  void timesNow(boolean received) {
+    if (game == null || game.firstAction() == null) return;
+    boolean stepped = replayingLog() || received && Lobby.others().isEmpty();
+    ccue.results.GameTimes.seen(game.firstAction(), game.historySize(), stepped);
+    timesIntoLog();
+  }
+  private String logBase; private Object logSet;
+  /** A log begun by hand (play by email): its starting state gets the game's times as they are now, as the automatic log
+   *  does at each save (AutoLog.flush), so the file holds every move's time when Vassal writes it. */
+  void timesIntoLog() {
+    if (AutoLog.current != null) return;   // the automatic log does this itself
+    GameModule gm = GameModule.getGameModule(); VASSAL.build.module.BasicLogger bl = gm == null ? null : gm.getBasicLogger();
+    if (bl == null || !bl.isLogging() || bl.isReplaying() || ccue.results.GameTimes.key().isEmpty()) return;
+    try {
+      Object cur = AutoLog.beginning(bl);
+      if (!(cur instanceof Command)) return;
+      if (cur != logSet) logBase = gm.encode((Command) cur);   // a log begun since: its own starting state
+      Command c = logBase == null ? null : gm.decode(logBase);
+      if (c == null) return;
+      c.append(timesAll()); AutoLog.setBeginning(bl, c); logSet = c;
+    } catch (Exception ignored) { }
   }
   /** Sends and logs each command of a compound on its own (from CCSB 0.0.45). VASSAL's log is rewritten after every step,
    *  and each rewrite wraps the logged commands in BasicLogger.LogCommand, which strips the original's subcommands: from
@@ -1812,6 +1842,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (c instanceof ReplyCmd) { ReplyCmd r = (ReplyCmd) c; return P_REPLY + r.id + "\t" + r.accepted; }
     if (c instanceof GuestCmd) return P_GUEST + ((GuestCmd) c).id;
     if (c instanceof LosCmd) { LosCmd l = (LosCmd) c; return P_LOS + l.who + "\t" + l.from + "\t" + l.to + "\t" + (l.fort ? 1 : 0); }
+    if (c instanceof TimesCmd) return P_TIMES + ((TimesCmd) c).key + "\t" + ((TimesCmd) c).payload;
     if (c instanceof ClocksCmd) { ClocksCmd k = (ClocksCmd) c; return P_CLOCKS + k.game.replace('\t', ' ') + "\t" + k.record + "\t" + (k.said ? "1" : "0"); }
     if (c instanceof SeatsCmd) { List<String> e = new ArrayList<>(); for (Map.Entry<String, String> x : ((SeatsCmd) c).names.entrySet()) e.add(x.getKey() + "\u0001" + x.getValue()); return P_SEATS + String.join("\u0002", e); }
     if (c instanceof VersionCmd) return P_VERSION + ((VersionCmd) c).made + "\t" + ((VersionCmd) c).min;
@@ -1835,6 +1866,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (s.startsWith(P_REQUEST)) { String[] p = s.substring(P_REQUEST.length()).split("\t", 4); return new RequestCmd(p[0], p[1], p[2], p.length > 3 ? p[3] : ""); }
     if (s.startsWith(P_GUEST)) return new GuestCmd(s.substring(P_GUEST.length()));
     if (s.startsWith(P_LOS)) { String[] p = s.substring(P_LOS.length()).split("\t", -1); return p.length < 4 ? null : new LosCmd(p[0], p[1], p[2], p[3].equals("1")); }
+    if (s.startsWith(P_TIMES)) { String[] p = s.substring(P_TIMES.length()).split("\t", 2); return new TimesCmd(p[0], p.length > 1 ? p[1] : ""); }
     if (s.startsWith(P_CLOCKS)) { String[] p = s.substring(P_CLOCKS.length()).split("\t", -1); return p.length < 3 ? null : new ClocksCmd(p[0], p[1], "1".equals(p[2])); }
     if (s.startsWith(P_SEATS)) {
       Map<String, String> m = new TreeMap<>();
@@ -1873,6 +1905,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     @Override protected void executeCommand() { if (instance != null) instance.receive(this); }
     @Override protected Command myUndoCommand() { return null; }
     @Override public String getDetails() { return action; }
+  }
+  /** The game's times (P_TIMES): merged into this client's record when it is this game's. */
+  public static final class TimesCmd extends Command {
+    final String key, payload;
+    TimesCmd(String key, String payload) { this.key = key == null ? "" : key; this.payload = payload == null ? "" : payload; }
+    @Override protected void executeCommand() { ccue.results.GameTimes.merge(key, payload); }
+    @Override protected Command myUndoCommand() { return null; }
   }
   /** Whole-game state: scenario code + action history (saves, joins, resync, undo). */
   public static final class StateCmd extends Command {
@@ -2439,6 +2478,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       return;
     }
     final boolean opened = another && !serverOpening;   // a turn-based game's seat is its room's: no seat question
+    if (game.firstAction() != null) {
+      ccue.results.GameTimes.game(game.firstAction());
+      // a save or log opened to play on: a new session from the next move here (the days between turns are not play)
+      if (opened && !replayingLog() && Lobby.others().isEmpty()) ccue.results.GameTimes.resumed(game.firstAction(), game.historySize());
+    }
     SwingUtilities.invokeLater(() -> {
       showGame(); if (game != null && game.historySize() > 0) { AutoLog.begin(logName()); AutoLog.flushSoon(); }
       if (seatOffer) { seatOffer = false; SwingUtilities.invokeLater(() -> { if (liveTable() == null && !checkSeatOnJoin()) changeSide(); restoreVassalSidePrompt(); }); }   // at a Table: its window seats him   // joined a game: take a seat
@@ -2610,6 +2654,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** After an action was applied here: made on this computer (local) or received. */
   void timelineAction(boolean local) {
     tableTurn();
+    timesNow(!local);
     ccaue.results.TimelineRecorder r = AutoLog.recorder; if (r == null || game == null) return;
     r.action(game.historySize() - 1, local);
   }
@@ -2630,6 +2675,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (panel != null) panel.refresh();
     }); }
     Tours.played(scenarioName);
+    ccue.results.GameTimes.game(game.firstAction()); timesNow(false);   // timed from START
     sendAndLogEach(state(game.encodedHistory()));   // the opening deal travels with it
     showGame();
     String ln = logName();

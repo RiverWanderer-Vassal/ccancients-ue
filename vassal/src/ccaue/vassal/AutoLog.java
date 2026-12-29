@@ -219,7 +219,7 @@ final class AutoLog {
     try {
       if (bl == null || !current.equals(get(bl, "outputFile"))) { current = null; return; }   // the game was closed or another log begun
       fillOpen(); if (current == null) return;
-      if (startState != null) set(bl, "beginningState", gm.decode(startState));
+      if (startState != null) { VASSAL.command.Command b = gm.decode(startState); b.append(CCAUEModule.timesAll()); set(bl, "beginningState", b); }   // with the game's times as they are now (core GameTimes)
       // a finished game's files are the ones players share: VASSAL's roster lines carry each player's password, so
       // they are replaced with the side taken (core RosterScrub, v0.13.0). Never while the game is in progress.
       final File f = current;
@@ -238,6 +238,9 @@ final class AutoLog {
     return f;
   }
   private static void set(BasicLogger bl, String n, Object v) throws Exception { field(n).set(bl, v); }
+  /** A log's starting state (a log begun by hand gets the game's times in it: CCAUEModule.timesIntoLog). */
+  static Object beginning(BasicLogger bl) throws Exception { return get(bl, "beginningState"); }
+  static void setBeginning(BasicLogger bl, Object c) throws Exception { set(bl, "beginningState", c); }
   private static Object get(BasicLogger bl, String n) throws Exception { return field(n).get(bl); }
   private static void action(BasicLogger bl, String n, boolean on) throws Exception { Object a = get(bl, n); if (a instanceof javax.swing.Action) ((javax.swing.Action) a).setEnabled(on); }
 

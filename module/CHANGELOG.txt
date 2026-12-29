@@ -3427,3 +3427,8 @@ Next build - Solo Rules
 - Retreat flags (Mark's rule, core v0.153.0): when a unit must ignore some flags to keep its blocks but may ignore
   more, the module no longer decides for it. It asks at once, offering only the least needed or more, on the usual
   retreat hexes and ignore marks. When nothing more can be ignored, it still ignores them by itself.
+
+0.1.343 (29 Dec 2026) - Each move's time in the game's own file
+- The game's files (saves and the log) now carry the time of every move, as Napoleonics does, so one file holds the
+  whole game with its times for posting. Days between turns of a game by email count as a break, not as play. Older
+  modules skip the times; nothing in play changes (core v0.154.0 GameTimes).

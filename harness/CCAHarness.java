@@ -209,6 +209,20 @@ public class CCAHarness {
     }
     snap(gm, out + "/5_after_play.png");
     if (Boolean.getBoolean("dockTest")) dockTest(gm, out);
+    if (Boolean.getBoolean("timesTest")) {   // core GameTimes (v0.154.0): every action's time in the game's own log
+      try {
+        java.lang.reflect.Field cf = Class.forName("ccaue.vassal.AutoLog").getDeclaredField("current"); cf.setAccessible(true);
+        SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method fl = Class.forName("ccaue.vassal.AutoLog").getDeclaredMethod("flush"); fl.setAccessible(true); fl.invoke(null); } catch (Exception e) { e.printStackTrace(log); } });
+        Thread.sleep(500);
+        java.io.File f = (java.io.File) cf.get(null);
+        String st = f != null && f.exists() ? savedText(f) : "", key = ccue.results.GameTimes.key();
+        String carried = ccue.results.LogTimes.collect(st, "CCAUEI", key);
+        java.util.Set<String> idx = new java.util.TreeSet<>(); for (String e : carried.split(",")) if (e.contains(":")) idx.add(e.substring(0, e.indexOf(':')));
+        int n = m.game().historySize();
+        log.println("TIMES key " + key + " log " + (f == null ? "missing" : f.getName()) + ": " + idx.size() + " actions timed of " + n + (idx.size() >= n && n > 1 ? " OK" : " FAIL"));
+        log.println("TIMES timeline lines " + ccue.results.GameTimes.timelineText().split("\n").length);
+      } catch (Exception e) { e.printStackTrace(log); }
+    }
     if (Boolean.getBoolean("undoTest")) undoTest(m, out);
     if (Boolean.getBoolean("bgLogTest")) bgLogTest(m, out);
     if (Boolean.getBoolean("overTest") && m.game().phase() == Game.Phase.OVER) {   // game over: the window, then Swap sides (a Match) and Play again
