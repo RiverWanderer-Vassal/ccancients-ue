@@ -628,6 +628,12 @@ public final class ScenarioBrowser extends JPanel {
       m.show(ruleButton, 0, ruleButton.getHeight());
     });
     setRuleFilter(ruleFilter);
+    // the tick boxes' words wrap inside the 330 px column (200 CSS px is about 270 screen px), never cut (core standard "Wrap, never truncate"; German
+    // "Szenarien zeigen, die noch nicht regelvollständig sind" was cut off, 0.1.324 on Mark's iMac)
+    for (JCheckBox cb : new JCheckBox[] { communityToo, notReadyToo }) {
+      String t = cb.getText();
+      if (t != null && !t.startsWith("<html>")) cb.setText("<html><body style='width:200px'>" + t.replace("&", "&amp;").replace("<", "&lt;") + "</body></html>");
+    }
     JPanel tops = new JPanel(); tops.setLayout(new BoxLayout(tops, BoxLayout.Y_AXIS)); tops.setOpaque(false);
     for (JComponent c : new JComponent[] { sp, fseg, gp, lp, rp, communityToo, notReadyToo }) { c.setAlignmentX(0f); c.setMaximumSize(new Dimension(Integer.MAX_VALUE, c.getPreferredSize().height)); tops.add(c); tops.add(Box.createVerticalStrut(5)); }
     left.add(tops, BorderLayout.NORTH);
