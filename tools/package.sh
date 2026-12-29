@@ -95,8 +95,9 @@ echo "no source in the module: OK"
 
 # Load it as a player would (VASSAL's own class loader, nothing on the classpath): the edition must be the one built.
 if command -v xvfb-run >/dev/null 2>&1; then
+  # -Dccue.dockNamed=1: never the Mac Dock-name restart (core DockName, 0.1.322), which would print the LOADCHECK lines in the restarted copy only
   mkdir -p $ROOT/build/loadcheck && javac -nowarn -cp "$V/*" -d $ROOT/build/loadcheck $ROOT/harness/loadcheck/LoadCheck.java 2>&1 | grep -v "Picked up" || true
-  LC=$(cd /tmp && timeout 180 xvfb-run -a java -Duser.home=$(mktemp -d) -cp "$V/*:$ROOT/build/loadcheck" LoadCheck $ROOT/build/$OUT 2>&1 | grep LOADCHECK)
+  LC=$(cd /tmp && timeout 180 xvfb-run -a java -Dccue.dockNamed=1 -Duser.home=$(mktemp -d) -cp "$V/*:$ROOT/build/loadcheck" LoadCheck $ROOT/build/$OUT 2>&1 | grep LOADCHECK)
   echo "$LC"
   WANT="GUEST false"; [ -n "$GUEST" ] && WANT="GUEST true"
   echo "$LC" | grep -q "$WANT" || { echo "WRONG EDITION UNDER VASSAL'S LOADER, build refused"; rm -f $ROOT/build/$OUT; exit 1; }
