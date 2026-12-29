@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.328";
+  public static final String VERSION = "0.1.329";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -601,6 +601,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       Runnable ap = () -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, java.util.Arrays.asList(an).indexOf(ac.getValueString()))]));
       ap.run(); ac.addPropertyChangeListener(e -> ap.run());
     }
+    // ---- the answers' side in the question strip (core standard "Answer buttons on the left or right", v0.140.0, from CCN;
+    // Mark, 22 Dec 2026: "a left hand mode that reverses the order to put the buttons from the left"): right by default
+    { final String[] sk = { "RIGHT", "LEFT" }; final String[] sn = new String[2];
+      for (int i = 0; i < 2; i++) sn[i] = I18n.t("ui.answers." + sk[i]);
+      VASSAL.configure.StringEnumConfigurer sc = new VASSAL.configure.StringEnumConfigurer("ccaue.ANSWERS_SIDE", I18n.t("ui.answers.pref"), sn);
+      sc.setValue(sn[0]); gm.getPrefs().addOption(PREFS_TAB, sc); restorable(sc, sn[0], null);
+      Runnable ap = () -> ccaue.ui.GamePanel.setAnswersLeft(java.util.Arrays.asList(sn).indexOf(sc.getValueString()) == 1);
+      ap.run(); sc.addPropertyChangeListener(e -> ap.run());
+    }
     // ---- Graphics (core v0.97.0 GraphicsPower; standard "Light graphics on slow computers"; Mark, 17 Dec 2026: "not just
     // allow - actually turn off and grey out the option to switch it on"): Automatic (light on a computer measured as
     // slow) / Full / Light; the heavy options greyed with the reason while light, the saved choices kept
@@ -1006,6 +1015,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
         @Override public void menuCanceled(javax.swing.event.MenuEvent e) { }
       });
+      // Window: every open window by name, to bring one back from behind the board (core WindowMenu, v0.140.0, from CCN)
+      { String help = null; try { help = VASSAL.i18n.Resources.getString("General.help"); } catch (RuntimeException e) { }
+        ccue.vassal.WindowMenu.install(mb, I18n.t("ui.window.menu"), I18n.t("ui.window.none"), help); }
     } catch (RuntimeException e) { /* the More… menu has it too */ }
   }
   /** Tools › Import a v4.3 game log… (Mark, 27 Nov 2026: "CCA module needs to be able to import a CCA log file and send

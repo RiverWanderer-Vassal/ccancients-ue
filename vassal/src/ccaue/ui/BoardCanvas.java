@@ -1927,7 +1927,7 @@ public final class BoardCanvas extends JComponent {
         if (shelfHover(e.getPoint())) return;
         { String et = edgeTipAt(e.getPoint()); if (et != null) { setToolTipText(et); if (hover != null) { hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); } return; } }   // a Victory Banner along the edge
         Hex h = hexAt(e.getPoint());
-        setToolTipText(ruleNoteAt(h));   // a picked unit over a hex the rules refuse it: why not (core RulesNote)
+        { String rn = ruleNoteAt(h); setToolTipText(rn != null ? rn : objectiveTipAt(h)); }   // a picked unit over a hex the rules refuse it: why not (core RulesNote); else an objective's hover
         if (!Objects.equals(h, hover)) { hover = h; Magnifier.hide(); hoverTimer.setInitialDelay(ViewOptions.hoverDelay()); hoverTimer.restart(); repaint(); }
       }
       @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
@@ -2773,13 +2773,15 @@ public final class BoardCanvas extends JComponent {
     }
     sg.dispose();
   }
+  /** Run after each paint (the choice bubble follows a zoom or a pan). */
+  Runnable afterPaint;
   @Override protected void paintComponent(Graphics g0) {
     // light graphics (core v0.97.0 GraphicsPower): real frames while something moves, never in the 3D view, and only frames
     // that reused the board picture: a frame that drew the whole board again (a zoom step of the close-up, a board too big
     // for the picture) is not a sign of a slow computer (Mark, 18 Dec 2026: his 8-core iMac had been judged slow in CCN)
     boolean timed = !film && panel != null && busy() && !tilting();
     long t0 = timed ? System.nanoTime() : 0; int full0 = boardLayer.fullDrawings();
-    try { paintComponent0(g0); } finally { if (timed && boardLayer.fullDrawings() == full0) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
+    try { paintComponent0(g0); if (afterPaint != null) afterPaint.run(); } finally { if (timed && boardLayer.fullDrawings() == full0) ccue.ui.GraphicsPower.frame(System.nanoTime() - t0); }
   }
   void paintComponent0(Graphics g0) {
     refreshHoverCard();
@@ -3133,6 +3135,29 @@ public final class BoardCanvas extends JComponent {
     int i = ccue.ui.EdgeBanners.at(edgeRects, b.getX(), b.getY());
     if (i < 0 || i >= edgeSides.size()) return false;
     Magnifier.hide(); BannerTrack.toggle(this, panel, edgeSides.get(i)); return true;
+  }
+  /** An objective hex's hover (option OBJECTIVE_HOVER; core standard "Hover: Full, Summary or None, and objective
+   *  hovers"): for each side it scores for, what it gives and how many of its hexes count now; null for none. */
+  String objectiveTipAt(Hex h) {
+    Game gm = g(); if (h == null || gm == null || panel == null || !ViewOptions.on(Opt.HOVER_OBJ)) return null;
+    StringBuilder b = new StringBuilder();
+    for (Side sd : Side.values()) {
+      Set<Hex> mine = new HashSet<>();
+      for (Scenario.Hold x : gm.scenario.holds) if (x.side == sd) mine.addAll(GamePanel.holdHexes(gm, x));
+      for (Scenario.CampRaid x : gm.scenario.campRaids) if (x.side == sd) mine.addAll(x.hexes);
+      for (Scenario.Exit x : gm.scenario.exits) if (x.side == sd) mine.addAll(x.hexes);
+      if (!mine.contains(h)) continue;
+      for (Object[] o : GamePanel.objectives(gm, sd)) {
+        String tip = (String) o[4];
+        if (b.indexOf(tip) >= 0) continue;
+        boolean here = false;
+        for (Scenario.Hold x : gm.scenario.holds) { Set<Hex> hx = GamePanel.holdHexes(gm, x); if (x.side == sd && hx.contains(h) && tip.startsWith("<b>" + BattleNotes.esc(I18n.cap(I18n.describe(gm, hx.iterator().next()))))) here = true; }
+        for (Scenario.CampRaid x : gm.scenario.campRaids) if (x.side == sd && x.hexes.contains(h) && tip.startsWith("<b>" + BattleNotes.esc(I18n.cap(I18n.describe(gm, x.hexes.iterator().next()))))) here = true;
+        for (Scenario.Exit x : gm.scenario.exits) if (x.side == sd && x.hexes.contains(h) && tip.startsWith("<b>" + BattleNotes.esc(I18n.cap(I18n.describe(gm, x.hexes.iterator().next()))))) here = true;
+        if (here) b.append(b.length() == 0 ? "" : "<br>").append(BattleNotes.esc(I18n.side(gm, sd))).append(" \u2014 ").append(tip);
+      }
+    }
+    return b.length() == 0 ? null : "<html>" + b + "</html>";
   }
   /** The hover of a banner along the edge under the pointer, or null. */
   String edgeTipAt(Point pt) {

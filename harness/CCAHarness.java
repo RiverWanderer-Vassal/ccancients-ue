@@ -101,6 +101,8 @@ public class CCAHarness {
     int computerSteps = 0, waited = 0;
     if (Boolean.getBoolean("edgeBanners")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.EDGE_BANNERS, true); });   // Victory Banners along the edge (core EdgeBanners)
     if (Boolean.getBoolean("v4num")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, true); ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_NUMBER, true); });   // v4 counters with the strength as a number (core PieceLook.faceNumber)
+    if (Boolean.getBoolean("bubble")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccaue.ui.GamePanel.setAnswersLeft(Boolean.getBoolean("answersLeft")); });   // choices beside the unit (core ChoiceBubble)
+    int bubbleShots = 0;
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
       if (vsComputer && m.game().decision() != null && m.game().decision().side != me) {   // the computer's decision: wait for it
         int h0 = m.game().historySize(); long tw = System.currentTimeMillis();
@@ -115,6 +117,11 @@ public class CCAHarness {
       done++;
       if (Boolean.getBoolean("reportTest") && done == 12) SwingUtilities.invokeAndWait(() -> gm.getChatter().send("<Harness Player> - #comment rules on \"a test action\": a comment from the harness  [t1.2.11]"));
       Game g = m.game();
+      if (Boolean.getBoolean("bubble") && bubbleShots < 3 && g.decision() != null && ccaue.ui.GamePanel.BUBBLE_KINDS.contains(g.decision().kind)) {
+        idle(); Thread.sleep(2500); idle();
+        final boolean[] shown = new boolean[1]; SwingUtilities.invokeAndWait(() -> { for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.BoardCanvas) for (Component k : ((ccaue.ui.BoardCanvas) c).getComponents()) if (k.isShowing() && ((JComponent) k).getComponentCount() > 0) shown[0] = true; });
+        snap(gm, out + "/bubble" + bubbleShots + ".png"); log.println("BUBBLE " + g.decision().kind + " shown " + shown[0]); bubbleShots++;
+      }
       if (Boolean.getBoolean("stateShots") && g.turn() >= 3) {   // the board's state outlines (standards, "Unit states as outlines")
         Decision dd = g.decision();
         boolean movedOne = false; Piece mover = null;

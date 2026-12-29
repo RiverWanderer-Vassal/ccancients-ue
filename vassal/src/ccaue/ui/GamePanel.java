@@ -48,6 +48,25 @@ public final class GamePanel extends JPanel {
   ccue.ui.BotStepBar botBar;
   final JLabel promptText = new JLabel();
   final JPanel promptButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, ccue.ui.PromptKit.GAP, 0));
+  final JPanel promptRow = new JPanel(new FlowLayout(FlowLayout.LEFT, ccue.ui.PromptKit.GAP, 0));
+  /** Answer buttons on the left (core standard "Answer buttons on the left or right", v0.140.0; CCN, Mark 22 Dec 2026: "a
+   *  left hand mode that reverses the order to put the buttons from the left"): the answers first, the way on first, then
+   *  the tag and the question. A module setting; right by default. */
+  static volatile boolean answersLeft;
+  static final java.util.Set<GamePanel> LIVE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+  public static void setAnswersLeft(boolean left) {
+    if (answersLeft == left) return;
+    answersLeft = left;
+    SwingUtilities.invokeLater(() -> { for (GamePanel p : new ArrayList<>(LIVE)) { p.placeAnswers(); if (p.c.game() != null) p.refresh(); } });
+  }
+  /** The strip's order for the side chosen: tag, card, question, answers; or answers, tag, card, question. */
+  void placeAnswers() {
+    promptRow.removeAll();
+    if (answersLeft) promptRow.add(promptButtons);
+    promptRow.add(promptTag); promptRow.add(promptCard); promptRow.add(promptText);
+    if (!answersLeft) promptRow.add(promptButtons);
+    promptRow.revalidate(); promptRow.repaint();
+  }
   /** YOUR MOVE / YOUR CHOICE / WAITING, or the side's name when one screen holds both sides (core standard "The step tag"). */
   final ccue.ui.PromptKit.Tag promptTag = new ccue.ui.PromptKit.Tag();
   /** The card activated, shown small ahead of the guidance (core standard "Card activation"). */
@@ -126,9 +145,11 @@ public final class GamePanel extends JPanel {
     prompt.setBackground(PARCH); promptButtons.setOpaque(false);
     prompt.setBorder(new CompoundBorder(new MatteBorder(0, 0, 2, 0, new Color(0x8c7a52)), new EmptyBorder(5, 12, 5, 8)));
     // the buttons follow the sentence (core standard "Prompt buttons"): tag, sentence, then the buttons on the same line
-    JPanel promptRow = new JPanel(new FlowLayout(FlowLayout.LEFT, ccue.ui.PromptKit.GAP, 0)); promptRow.setOpaque(false);
-    promptRow.add(promptTag); promptRow.add(promptCard); promptRow.add(promptText); promptRow.add(promptButtons);
+    promptRow.setOpaque(false);
+    placeAnswers();
     prompt.add(promptRow, BorderLayout.CENTER);
+    board.afterPaint = this::positionBubble;
+    LIVE.add(this);
     if (c.botSteps() != null) { botBar = new ccue.ui.BotStepBar(ccue.seat.BotSteps.SHARED, c.botSteps()); prompt.add(botBar, BorderLayout.SOUTH); }   // Pause, Next move, Auto (core v0.82.0)
     prompt.addComponentListener(new ComponentAdapter() {   // re-wrap when the window width changes
       int w = -1;
@@ -1081,7 +1102,39 @@ public final class GamePanel extends JPanel {
       w = Math.max(220, w - over - 4);
     }
   }
-  void donePrompt() { stepTag(); manualBadge(); wrapPrompt(); prompt.revalidate(); prompt.repaint(); }
+  void donePrompt() { stepTag(); manualBadge(); bubbleUpdate(); wrapPrompt(); prompt.revalidate(); prompt.repaint(); }
+  // ------------------------------------------------------------------ choices beside the unit (core ChoiceBubble)
+  /** Decisions about one unit whose buttons go beside it on the battlefield (core standard "Choices beside the unit"); the
+   *  bar keeps the line of text. */
+  public static final java.util.EnumSet<Kind> BUBBLE_KINDS = java.util.EnumSet.of(Kind.RESPOND, Kind.BATTLE_BACK, Kind.IGNORE_FLAGS, Kind.BONUS_ATTACK, Kind.ADVANCE, Kind.LEADER_CHECK, Kind.FIRE_OR_CLOSE);
+  final JPanel bubble = ccue.ui.ChoiceBubble.panel();
+  Board.Hex bubbleHex;
+  /** Moves this decision's buttons from the bar into the bubble beside its unit, or puts the bubble away. */
+  void bubbleUpdate() {
+    ccue.ui.ChoiceBubble.hide(bubble); bubbleHex = null;
+    Game g = c.game(); Decision d = g == null ? null : g.decision();
+    if (!ViewOptions.on(ViewOptions.Opt.CHOICE_BUBBLE) || d == null || d.side == null || !c.canAct(d.side) || c.isObserver() || !BUBBLE_KINDS.contains(d.kind) || tourStep >= 0 || flashText != null) return;
+    Board.Hex h = null;
+    Piece sp = d.subject != 0 ? g.piece(d.subject) : null;
+    if (sp != null && !sp.gone && sp.hex != null) h = sp.hex;
+    for (Integer id : d.pieces) { if (h != null) break; Piece p = g.piece(id); if (p != null && !p.gone && p.hex != null) h = p.hex; }
+    if (h == null || !ccue.ui.ChoiceBubble.show(promptButtons, bubble, board)) return;
+    bubbleHex = h;
+    positionBubble();
+  }
+  /** Beside the unit, clear of it and of the hexes the choice is about, inside the battlefield's window; after each paint,
+   *  so it follows a zoom or a pan. */
+  void positionBubble() {
+    if (bubbleHex == null || bubble.getParent() != board) return;
+    Dimension ps = bubble.getPreferredSize();
+    java.awt.geom.Point2D cc = board.centre(bubbleHex);
+    java.awt.geom.Point2D sc0 = board.toScreen(cc.getX(), cc.getY()); double sx = sc0.getX(), sy = sc0.getY(), rr = BoardCanvas.R * board.scaleAt(cc);
+    List<java.awt.geom.Point2D> keep = new ArrayList<>(); keep.add(sc0);
+    Game g = c.game(); Decision d = g == null ? null : g.decision();
+    if (d != null) for (Board.Hex hx : d.hexes) { java.awt.geom.Point2D q = board.centre(hx); keep.add(board.toScreen(q.getX(), q.getY())); }
+    Rectangle r = ccue.ui.ChoiceBubble.place(ps, sx, sy, rr, keep, board.getWidth(), board.getHeight());
+    if (!r.equals(bubble.getBounds())) { bubble.setBounds(r); bubble.validate(); }
+  }
   /** #32: the prompt starts with "[Army: Manual]" for each army playing in Manual. */
   void manualBadge() {
     Game g = c.game(); if (g == null || !g.anyManual() || flashText != null) return;
@@ -1899,7 +1952,7 @@ public final class GamePanel extends JPanel {
   void stepTag() {
     java.util.List<JButton> bs = new ArrayList<>(); java.util.List<Component> rest = new ArrayList<>();
     for (Component x : promptButtons.getComponents()) if (x instanceof JButton && ccue.ui.PromptKit.role((JButton) x) != null) bs.add((JButton) x); else rest.add(x);
-    if (!bs.isEmpty()) { promptButtons.removeAll(); for (JButton b : ccue.ui.PromptKit.ordered(bs)) promptButtons.add(b); for (Component x : rest) promptButtons.add(x); }
+    if (!bs.isEmpty()) { promptButtons.removeAll(); for (JButton b : ccue.ui.ChoiceBubble.answerOrder(ccue.ui.PromptKit.ordered(bs), answersLeft)) promptButtons.add(b); for (Component x : rest) promptButtons.add(x); }
     Game g = c.game(); Decision d = g == null ? null : g.decision();
     if (g == null || d == null || g.historySize() == 0 || tourStep >= 0 || d.kind == Kind.GAME_OVER || flashText != null || c.isObserver()) { promptTag.set(null, null, null); attention.waiting(null); return; }
     ccue.ui.PromptAttention.gameStarted("CCA", Integer.toHexString(g.firstAction().hashCode()));
@@ -2119,6 +2172,22 @@ public final class GamePanel extends JPanel {
         if (i < vbShown && emb != null) gr.drawImage(emb, px, by, iw, ih, null);
         else { gr.setColor(new Color(255, 255, 255, 80)); gr.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 1, new float[] { 3, 3 }, 0)); gr.drawRect(px, by, Math.min(iw - 1, step - 3), ih - 1); }
       }
+      // the side's objectives beside its banners (core ObjectiveIcons, v0.139.0, standard "Objective icons on the side bars",
+      // from CCN): a hex in the army's tint with the objective's terrain, the hourglass for a banner held only while the
+      // hexes are, the count of hexes on its tag; grey while it scores nothing now; a hover for each
+      objRects.clear(); objTips.clear();
+      {
+        List<Object[]> objs = objectives(g, s);   // {tile, temporary, tag, now, tip}
+        int os = ih, oStep = os + 5, used = Math.max(gr.getFontMetrics().stringWidth(bl), slots * step), room = avail - used - 8;
+        List<Object[]> fitted = ccue.ui.ObjectiveIcons.fit(objs, o -> oStep, o -> (Integer) o[3] > 0, Math.max(0, room));
+        int ox0 = mirror ? bx - 8 - fitted.size() * oStep : bx + used + 8;
+        for (int i = 0; i < fitted.size(); i++) {
+          Object[] o = fitted.get(i); int ox = ox0 + i * oStep;
+          Color oBack = (Integer) o[3] > 0 || !(Boolean) o[1] ? ccue.ui.ObjectiveIcons.tint(board.sideColor(s)) : new Color(150, 150, 150);
+          ccue.ui.ObjectiveIcons.paint(gr, ox, by, os, (BufferedImage) o[0], oBack, (Boolean) o[1], (String) o[2], 1f);
+          objRects.add(new Rectangle(ox, by, os, os)); objTips.add((String) o[4]);
+        }
+      }
       if (bigNum != null) {   // the new count over everything else in the bar, the banners included (Mark, 27 Nov 2026)
         String num = (String) bigNum[0];
         double t = (Long) bigNum[4] / (double) FLASH_MS, vbGrow = t < 0.15 ? t / 0.15 : t > 0.8 ? (1 - t) / 0.2 : 1; vbGrow = vbGrow * vbGrow * (3 - 2 * vbGrow);
@@ -2142,11 +2211,52 @@ public final class GamePanel extends JPanel {
       setToolTipText(tip.append("<br><i>").append(I18n.t("ui.panel.clickArmy")).append(" ").append(I18n.t("ui.track.click")).append("</i></html>").toString());
       gr.dispose();
     }
+    /** The objectives' icons as painted, and their hovers. */
+    final List<Rectangle> objRects = new ArrayList<>(); final List<String> objTips = new ArrayList<>();
+    @Override public String getToolTipText(MouseEvent e) {
+      for (int i = 0; i < objRects.size() && i < objTips.size(); i++) if (objRects.get(i).contains(e.getPoint())) return "<html>" + objTips.get(i) + "</html>";
+      return super.getToolTipText(e);
+    }
     Font fit(Graphics2D gr, Font f, String t, int w, float min) {
       while (gr.getFontMetrics(f).stringWidth(t) > w && f.getSize2D() > min) f = f.deriveFont(f.getSize2D() - 0.5f);
       return f;
     }
   }
+  /** A side's objectives for the bar: {tile, temporary, tag, now, hover} each, in the scenario's order. Held hexes
+   *  (hold:) give a banner only while held (temporary), camp raids and exits for good. */
+  static List<Object[]> objectives(Game g, Side s) {
+    List<Object[]> out = new ArrayList<>(); Scenario sc = g.scenario;
+    java.util.function.Function<String, String> t = I18n::t;
+    for (Scenario.Hold h : sc.holds) {
+      Set<Board.Hex> hx = holdHexes(g, h);
+      if (h.side != s || hx.isEmpty()) continue;
+      int now = 0; for (Board.Hex x : hx) { Piece u = g.unitAt(x); if (u != null && (h.any || (h.foe ? u.side != s : u.side == s))) now++; }
+      Board.Hex first = hx.iterator().next();
+      String tag = ccue.ui.ObjectiveIcons.tag(false, hx.size() > 1 && h.min <= 1, h.min > 1 && h.min >= hx.size(), hx.size());
+      String place = BattleNotes.esc(I18n.cap(I18n.describe(g, first)));
+      out.add(new Object[] { objTile(g, first), true, tag, now, ccue.ui.ObjectiveIcons.tip(place, false, true, now, t, n -> I18n.t("ui.panel.objNow", n)) });
+    }
+    for (Scenario.CampRaid c : sc.campRaids) {
+      if (c.side != s || c.hexes.isEmpty()) continue;
+      int now = 0; for (Board.Hex x : c.hexes) { Piece u = g.unitAt(x); if (u != null && u.side == s) now++; }
+      Board.Hex first = c.hexes.iterator().next();
+      String place = BattleNotes.esc(I18n.cap(I18n.describe(g, first)));
+      out.add(new Object[] { objTile(g, first), false, ccue.ui.ObjectiveIcons.tag(false, c.hexes.size() > 1 && c.min <= 1, c.min > 1, c.hexes.size()), now, "<b>" + place + "</b>: " + I18n.t("ui.panel.objTipPerm") });
+    }
+    for (Scenario.Exit e : sc.exits) {
+      if (e.side != s || e.hexes.isEmpty()) continue;
+      Board.Hex first = e.hexes.iterator().next();
+      String place = BattleNotes.esc(I18n.cap(I18n.describe(g, first)));
+      out.add(new Object[] { objTile(g, first), false, null, 1, "<b>" + place + "</b>: " + I18n.t("ui.panel.objTipPerm") });
+    }
+    return out;
+  }
+  /** A hold's hexes: its own, or every hex of its terrain (hold: SIDE CAMP). */
+  static Set<Board.Hex> holdHexes(Game g, Scenario.Hold h) {
+    if (!h.hexes.isEmpty() || h.terrain == null) return h.hexes;
+    Set<Board.Hex> out = new LinkedHashSet<>(); for (Board.Hex x : g.board.allHexes()) if (g.board.terrain(x) == h.terrain) out.add(x); return out;
+  }
+  static BufferedImage objTile(Game g, Board.Hex h) { String f = BoardCanvas.tileFor(g.board.terrain(h)); return f == null ? null : Art.get(f); }
   static String phaseText(Game g) {
     switch (g.phase()) { case CARD: case ORDER: case MOVE: case COMBAT: case MOVE2: case END: return I18n.t("ui.panel.phase." + g.phase().name()); default: return ""; }
   }
