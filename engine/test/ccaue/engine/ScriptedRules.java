@@ -21,6 +21,7 @@ public final class ScriptedRules {
     leaderHelmets();
     elephantReroll();
     retreatAndBlocked();
+    retreatOntoLoneLeader();
     retreatRoutes();
     battleBack();
     evade();
@@ -216,6 +217,42 @@ public final class ScriptedRules {
     eq("still in place", "6,5", li.hex.toString());
   }
 
+
+  /** A retreat that reaches a lone friendly leader ends there, losing nothing for the hexes left (Mark, 29 Dec 2026: "one
+   *  final way of preventing loss of blocks"): the leader's hex is an end hex, and the flags counted for the automatic
+   *  ignore see that route (no block lost when no flag is ignored). */
+  static void retreatOntoLoneLeader() {
+    Game g = game("unit: BOTTOM HI 6,6", "unit: TOP MI 6,5", "unit: TOP MI 5,4", "leader: TOP Hanno 6,4");
+    Piece hi = at(g, "6,6"), li = at(g, "6,5");
+    play(g, Card.ORDER_2_CENTER); order(g, hi); movesDone(g);
+    attack(g, hi, "6,5", "FFLL");
+    eq("supported: may ignore a flag", Decision.Kind.IGNORE_FLAGS, dk(g));
+    int before = li.blocks;
+    // what the automatic ignore sees (CCAUEModule.autoFlags): each answer played out on a copy along its first route
+    for (int k = 0; k <= g.decision().max; k++) {
+      Game c = g.copyOrReplay();
+      c.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
+      for (int i = 0; i < 30 && c.decision() != null && c.decision().kind == Decision.Kind.RETREAT && !c.decision().hexes.isEmpty(); i++)
+        c.apply(new Action(Action.Type.RETREAT, c.decision().hexes.get(0).toString()));
+      eq("ignoring " + k + " flag(s) loses no block: the lone leader ends the retreat", before, c.piece(li.id).blocks);
+    }
+    act(g, "IGNORE_FLAGS|0");
+    eq("the only full retreat is onto the leader: made at once", "6,4", li.hex.toString());
+    eq("no block lost for the hex left", before, li.blocks);
+    yes("the leader joins the unit", g.attachedLeader(li) != null);
+    // two lone leaders: both hexes are offered as end hexes
+    Game g2 = game("unit: BOTTOM HI 6,6", "unit: TOP MI 6,5", "leader: TOP Hanno 5,4", "leader: TOP Mago 6,4");
+    Piece hi2 = at(g2, "6,6"), mi2 = at(g2, "6,5");
+    play(g2, Card.ORDER_2_CENTER); order(g2, hi2); movesDone(g2);
+    attack(g2, hi2, "6,5", "FFLL");
+    int b2 = mi2.blocks;
+    if (dk(g2) == Decision.Kind.IGNORE_FLAGS) act(g2, "IGNORE_FLAGS|0");
+    eq("retreat asked", Decision.Kind.RETREAT, dk(g2));
+    yes("each lone leader's hex is an end hex", Combat.retreatEnds(g2).keySet().containsAll(java.util.List.of(Board.parse("5,4"), Board.parse("6,4"))));
+    act(g2, "RETREAT|5,4");
+    eq("ends on the leader chosen", "5,4", mi2.hex.toString());
+    eq("no block lost", b2, mi2.blocks);
+  }
 
   /** The defender battles back when it does not retreat; heavy chariots battle back with 3 dice. */
   static void battleBack() {
