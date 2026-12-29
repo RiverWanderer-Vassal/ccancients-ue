@@ -5235,7 +5235,7 @@ public final class BoardCanvas extends JComponent {
     int n = gm.diceByRules(a, d), dist = Board.distance(a.hex, h);
     boolean close = dist <= 1;
     ccue.ui.RollPreview.Spec s = new ccue.ui.RollPreview.Spec(close ? I18n.t("ui.roll.preview.close", I18n.piece(gm, a), I18n.piece(gm, d)) : I18n.t("ui.roll.preview.ranged", I18n.piece(gm, a), I18n.piece(gm, d), dist), n);
-    for (Face f : gm.hitFaces(a, d)) s.hit(new ImageIcon(face(f).getScaledInstance(22, 22, Image.SCALE_SMOOTH)), I18n.t("face." + f.name()));
+    for (Face f : gm.hitFaces(a, d)) s.hit(ccue.ui.SharpIcon.of(face(f), 22, 22), I18n.t("face." + f.name()));
     if (d.isLeader()) s.why(I18n.t("ui.roll.preview.leader"));
     else if (d.kind != null) s.flags(I18n.t("ui.roll.preview.flags", I18n.piece(gm, d), d.kind.retreat));
     previewAt = gm.historySize();

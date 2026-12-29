@@ -106,7 +106,7 @@ final class AutoLog {
       if (fs != null) for (File f : fs) if (f.getName().startsWith(have)) f.renameTo(new File(newDir, to + f.getName().substring(have.length())));
       String cn = cur.getName();
       File moved = new File(newDir, cn.startsWith(have) ? to + cn.substring(have.length()) : cn);
-      current = moved;
+      current = moved; ccue.vassal.ChatLog.moveTo(chatFile(moved).toPath());
       if (bl != null) set(bl, "outputFile", moved);
       if (gm != null) gm.setGameFile(moved.getName(), GameModule.GameFileMode.LOGGING_GAME);
       if (recorder != null) recorder = new ccaue.results.TimelineRecorder(moved.toPath());
@@ -118,6 +118,8 @@ final class AutoLog {
   static ccaue.results.TimelineRecorder recorder;
   /** Called when a log file begins (results recording). */
   static Runnable onBegin;
+  /** "&lt;log name&gt; chat.txt" beside the log (core ChatLog; as CCN UE). */
+  static File chatFile(File log) { String n = log.getName(); int dot = n.lastIndexOf('.'); return new File(log.getParentFile(), (dot > 0 ? n.substring(0, dot) : n) + " chat.txt"); }
   static void begin(String scenario) {
     if (Boolean.getBoolean("ccaue.debugLog")) System.err.println("AUTOLOG begin on=" + on() + " scen=" + scenario);
     if (!on()) return;
@@ -150,6 +152,7 @@ final class AutoLog {
       set(bl, "metadata", new VASSAL.build.module.metadata.SaveMetaData());
       try { if (prompt != null) gm.getPrefs().setValue("promptLogComment", prompt); } catch (RuntimeException ignored) { }
       current = f;
+      ccue.vassal.ChatLog.saveTo(chatFile(f).toPath());   // the chat, each line with its game position, beside the log (core ChatLog)
       recorder = new ccaue.results.TimelineRecorder(f.toPath());
       if (onBegin != null) try { onBegin.run(); } catch (RuntimeException ignored) { }
       tellMoved(gm);
@@ -176,7 +179,7 @@ final class AutoLog {
         action(bl, "newLogAction", true);
       }
     } catch (Exception ignored) { }
-    current = null; startState = null; recorder = null;
+    current = null; startState = null; recorder = null; ccue.vassal.ChatLog.saveTo(null);
   }
 
   /**

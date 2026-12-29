@@ -1444,7 +1444,7 @@ public final class GamePanel extends JPanel {
     for (int i = 0; i < dice.size(); i++) {
       Face f = dice.get(i); gc.gridy = i + 1; gc.gridx = 0;
       BufferedImage im = BoardCanvas.face(f);
-      p.add(im == null ? new JLabel(f.name()) : new JLabel(new ImageIcon(im.getScaledInstance(28, 28, Image.SCALE_SMOOTH))), gc);
+      p.add(im == null ? new JLabel(f.name()) : new JLabel(ccue.ui.SharpIcon.of(im, 28, 28)), gc);
       int k = f.weight() != null ? f.weight().ordinal() : f == Face.LEADER ? 3 : -1, best = 1;
       if (k >= 0) for (int s = 0; s < 3; s++) if (units[s][k] > units[best][k]) best = s;
       ButtonGroup bg = new ButtonGroup(); JRadioButton[] rs = new JRadioButton[3];
@@ -1831,7 +1831,7 @@ public final class GamePanel extends JPanel {
   void cardAhead(Card cd) {
     BufferedImage im = cd == null ? null : CardFaces.image(cd); if (im == null) return;
     int hh = 40, ww = Math.max(1, im.getWidth() * hh / Math.max(1, im.getHeight()));
-    promptCard.setIcon(new ImageIcon(im.getScaledInstance(ww, hh, Image.SCALE_SMOOTH)));
+    promptCard.setIcon(ccue.ui.SharpIcon.of(im, ww, hh));
     promptCard.setToolTipText(I18n.card(cd));
   }
   /** How many steps back the card was played, while every one of them can still be undone here (nothing revealed: no

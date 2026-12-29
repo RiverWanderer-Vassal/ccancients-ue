@@ -96,7 +96,7 @@ public final class UnitStudy {
     BufferedImage art = u != null ? BoardCanvas.markedArt(u) : leader != null ? BoardCanvas.art(leader) : null;
     if (art != null) {
       int s = u != null ? 2 : 3;
-      JLabel il = new JLabel(new ImageIcon(art.getScaledInstance(art.getWidth() * s / (u != null ? 1 : 2), art.getHeight() * s / (u != null ? 1 : 2), Image.SCALE_SMOOTH)));
+      JLabel il = new JLabel(ccue.ui.SharpIcon.of(art, art.getWidth() * s / (u != null ? 1 : 2), art.getHeight() * s / (u != null ? 1 : 2)));
       il.setVerticalAlignment(SwingConstants.TOP); p.add(il, BorderLayout.WEST);
     }
     JLabel t = new JLabel(h.toString()); t.setFont(new Font("SansSerif", Font.PLAIN, 13)); t.setVerticalAlignment(SwingConstants.TOP);
@@ -116,7 +116,7 @@ public final class UnitStudy {
         JPanel grid = new JPanel(new GridLayout(0, cols, 6, 4)); grid.setOpaque(false);
         for (String[] v : vs) {
           BufferedImage im = Art.get(v[0] + ".png"); int ih = 56, iw = Math.max(1, im.getWidth() * ih / Math.max(1, im.getHeight()));
-          JLabel c = new JLabel(v[1], new ImageIcon(im.getScaledInstance(iw, ih, Image.SCALE_SMOOTH)), SwingConstants.CENTER);
+          JLabel c = new JLabel(v[1], ccue.ui.SharpIcon.of(im, iw, ih), SwingConstants.CENTER);
           c.setFont(new Font("SansSerif", Font.PLAIN, 10));
           c.setHorizontalTextPosition(SwingConstants.CENTER); c.setVerticalTextPosition(SwingConstants.BOTTOM);
           grid.add(c);
