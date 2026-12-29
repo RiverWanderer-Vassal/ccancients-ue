@@ -12,6 +12,9 @@ public final class ViewOptions {
     FIGURES(false),
     /** One counter for each unit, its strength as block icons, as in the v4 module (Mark, 24 Nov 2026). */
     V4_COUNTERS(false),
+    /** Labels: the strength on the one counter as a number on its face, not the row of block icons (core PieceLook.faceNumber,
+     *  v0.137.0, standard "Strength on a single block"; Mark, 29 Dec 2026). */
+    V4_NUMBER(false),
     /** Battle close-up: each attack zoomed in on, with figures and animation (Mark, 17 Nov 2026, as CCN UE). Off by default
      *  and never switched on by the Quick setup: by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand"). */
     BATTLE_CLOSEUP(false),
@@ -214,6 +217,7 @@ public final class ViewOptions {
   public static final Object[][] CHOICES = {
     { Opt.DICE_ON_BOARD, "ui.diceAnim", "ui.diceAnim.TABLE", "ui.diceAnim.TRAY" },
     { Opt.PLACE_LABELS, "ui.placeNames", "ui.placeNames.SHOW", "ui.placeNames.HIDE" },
+    { Opt.V4_NUMBER, "ui.singleStrength", "ui.singleStrength.NUMBER", "ui.singleStrength.ICONS" },
   };
   /** The choice row for an option, or null when it is a tick. */
   public static Object[] choice(Opt o) { for (Object[] c : CHOICES) if (c[0] == o) return c; return null; }
