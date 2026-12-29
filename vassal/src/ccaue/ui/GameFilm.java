@@ -2012,6 +2012,8 @@ public final class GameFilm {
   /** The intro's sound file: -Dmusic=<a style> for that piece, none (0) for none, else (auto, random) one picked at random
    *  among the pieces that suit the battle's armies (Mark, 30 Nov 2026: "give an option to choose randomly based on
    *  suitable options for the battle itself"): Raphia's Successors 08, Carthage against Rome 09, 10 or 01. */
+  /** The most moves one wave of a highlights film walks out together. */
+  static final int WAVE_MAX = 12;
   static String music(Scenario sc) {
     String m = System.getProperty("music", "auto").trim().toLowerCase(Locale.ROOT);
     if (m.equals("none") || m.equals("0") || m.equals("off")) return null;
@@ -2461,7 +2463,9 @@ public final class GameFilm {
               if (silent.contains(applied)) { g.applyRecorded(nx); applied++; i++; done++; continue; }
               if (nx.type != Action.Type.MOVE) break;
               Point2D[] st = moveStep(f[0], g, nx); Board.Hex from = g.piece(nx.intArg(0)).hex;
-              if (st == null || st[0].distance(step[0]) > 2 || !nextTo(g, from, starts)) break;
+              // highlights films: a run of moves is one wave, walked out together in one hold, up to WAVE_MAX (as CCN, Mark
+              // 17 Dec 2026: "the overview needs to be more aggressive in summarising the longer movement sequences")
+              if (st == null || group + 1 >= WAVE_MAX || !"highlights".equals(System.getProperty("mode")) && (st[0].distance(step[0]) > 2 || !nextTo(g, from, starts))) break;
               starts.add(from); g.applyRecorded(nx); applied++; i++; done++; group++;
             }
             // a retreat or evade of several hexes, one movement through each hex (Mark, 24 Nov 2026: "do retreat & evade
