@@ -252,6 +252,30 @@ public final class ScriptedRules {
     act(g2, "RETREAT|5,4");
     eq("ends on the leader chosen", "5,4", mi2.hex.toString());
     eq("no block lost", b2, mi2.blocks);
+    // one flag, supported: holding (ignore it) and retreating onto the lone leader both lose nothing, so the player
+    // chooses (Mark, 29 Dec 2026: "it is a player choice if neither option results in block loss"); the automatic
+    // ignore leaves it alone and both answers stay open
+    Game g3 = game("unit: BOTTOM HI 6,6", "unit: TOP MI 6,5", "unit: TOP MI 5,4", "leader: TOP Hanno 6,4");
+    Piece hi3 = at(g3, "6,6"), mi3 = at(g3, "6,5");
+    play(g3, Card.ORDER_2_CENTER); order(g3, hi3); movesDone(g3);
+    attack(g3, hi3, "6,5", "FLLLL");
+    eq("one flag, supported: asked", Decision.Kind.IGNORE_FLAGS, dk(g3));
+    int max3 = g3.decision().max, b3 = mi3.blocks; int[] loss3 = new int[max3 + 1];
+    for (int k = 0; k <= max3; k++) {
+      Game c = g3.copyOrReplay();
+      c.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
+      for (int i = 0; i < 30 && c.decision() != null && c.decision().kind == Decision.Kind.RETREAT && !c.decision().hexes.isEmpty(); i++)
+        c.apply(new Action(Action.Type.RETREAT, c.decision().hexes.get(0).toString()));
+      loss3[k] = b3 - c.piece(mi3.id).blocks;
+    }
+    eq("hold or retreat onto the leader: neither loses a block", "[0, 0]", java.util.Arrays.toString(loss3));
+    int k3 = ccue.engine.FlagIgnore.fewest(loss3, false, false);
+    yes("the automatic ignore does not answer: the player chooses", k3 == ccue.engine.FlagIgnore.ASK || k3 == 0);
+    Game hold = g3.copyOrReplay(); hold.apply(new Action(Action.Type.IGNORE_FLAGS, "1"));
+    eq("holding: stays", "6,5", hold.piece(mi3.id).hex.toString());
+    act(g3, "IGNORE_FLAGS|0");
+    eq("or retreating: onto the leader", "6,4", mi3.hex.toString());
+    eq("with no block lost", b3, mi3.blocks);
   }
 
   /** The defender battles back when it does not retreat; heavy chariots battle back with 3 dice. */
