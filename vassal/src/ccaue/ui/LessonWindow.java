@@ -127,7 +127,7 @@ public final class LessonWindow implements Controller {
     if (im == null) im = Art.get(CardFaces.file(c));
     if (im == null) { cardFace.setIcon(null); cardFace.setVisible(false); return; }
     int h = 260, w = Math.max(1, im.getWidth() * h / Math.max(1, im.getHeight()));
-    cardFace.setIcon(new ImageIcon(im.getScaledInstance(w, h, Image.SCALE_SMOOTH))); cardFace.setVisible(true);
+    cardFace.setIcon(ccue.ui.SharpIcon.of(im, w, h)); cardFace.setVisible(true);
   }
   /** "{unit x,y}" and "{terrain x,y}" in a step's text: that hex's hover card (MiniAid), as the battlefield shows it. */
   String expand(String s) {

@@ -183,7 +183,7 @@ public final class ReferencePage {
     String sp = UnitStudy.specialRule(u);
     if (sp != null) h.append("<p style='margin-top:4px'><font size=2>").append(sp).append("</font></p>");
     BufferedImage art = BoardCanvas.markedArt(u);
-    JLabel il = art == null ? null : new JLabel(new ImageIcon(art.getScaledInstance(art.getWidth() * 3 / 2, art.getHeight() * 3 / 2, Image.SCALE_SMOOTH)));
+    JLabel il = art == null ? null : new JLabel(ccue.ui.SharpIcon.of(art, art.getWidth() * 3 / 2, art.getHeight() * 3 / 2));
     JComponent f = frame(il, text(h.toString(), MiniAid.WIDTH + 4));
     List<String[]> vs = UnitStudy.versions(u);
     if (!vs.isEmpty()) {
@@ -191,7 +191,7 @@ public final class ReferencePage {
       JLabel head = new JLabel(I18n.t("lesson.ref.versions") + ":"); head.setFont(new Font("SansSerif", Font.BOLD, 11)); row.add(head);
       for (String[] v : vs) {
         BufferedImage im = Art.get(v[0] + ".png"); int ih = 34, iw = Math.max(1, im.getWidth() * ih / Math.max(1, im.getHeight()));
-        JLabel c = new JLabel(new ImageIcon(im.getScaledInstance(iw, ih, Image.SCALE_SMOOTH))); c.setToolTipText(v[1]); row.add(c);
+        JLabel c = new JLabel(ccue.ui.SharpIcon.of(im, iw, ih)); c.setToolTipText(v[1]); row.add(c);
       }
       ((JPanel) f.getComponent(0)).add(row, BorderLayout.SOUTH);
     }
@@ -209,7 +209,7 @@ public final class ReferencePage {
     h.append("</font>");
     if (I18n.has("ui.refpage.leaderFrom." + which)) h.append("<font size=2><i>").append(I18n.t("ui.refpage.leaderFrom." + which)).append("</i></font>");
     BufferedImage art = l == null ? null : BoardCanvas.art(l);
-    JLabel il = art == null ? null : new JLabel(new ImageIcon(art.getScaledInstance(art.getWidth() * 3 / 2, art.getHeight() * 3 / 2, Image.SCALE_SMOOTH)));
+    JLabel il = art == null ? null : new JLabel(ccue.ui.SharpIcon.of(art, art.getWidth() * 3 / 2, art.getHeight() * 3 / 2));
     return frame(il, text(h.toString(), MiniAid.WIDTH));
   }
 

@@ -54,7 +54,7 @@ public class LoadCheck {
       Object im = art.getMethod("get", String.class).invoke(null, "Card Back.gif");
       Object snd = art.getMethod("stream", String.class).invoke(null, "snd_arrows.wav");
       // no GMT rule book in the module: Help › Rules links to GMT's published copies (GMT's Fan Creation Policy, 12 Dec 2026)
-      boolean book = (Boolean) Class.forName("ccaue.ui.RuleBooks", true, cl).getMethod("has", String.class).invoke(null, "rules_base.pdf");
+      boolean book = (Boolean) Class.forName("ccue.vassal.RuleBooks", true, cl).getMethod("has", String.class).invoke(null, "rules_base.pdf");
       System.out.println(im != null && snd != null && !book ? "LOADCHECK ART OK" : "LOADCHECK ART MISSING image " + (im != null) + " sound " + (snd != null) + " (or a GMT rule book carried: " + book + ")");
       if (snd instanceof java.io.Closeable) ((java.io.Closeable) snd).close();
     } catch (Throwable e) { System.out.println("LOADCHECK ART FAILED " + e); }

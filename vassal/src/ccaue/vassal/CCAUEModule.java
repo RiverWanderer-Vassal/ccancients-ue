@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.321";
+  public static final String VERSION = "0.1.322";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -493,10 +493,19 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The module's tab in VASSAL's Preferences. */
   static String PREFS_TAB = "CCA Ultimate Edition";
 
+  /** The module's name in the Mac Dock (core DockName), on unless the player turns it off. */
+  static final String DOCK_NAME_PREF = "ccaue.DOCK_NAME";
   @Override public void addTo(Buildable parent) {
+    // the module's name in the Mac Dock, not "java" (core DockName, standard "The module's own Dock icon"; Mark, 8 Dec
+    // 2026; as CCN UE): on stock Vassal the Player restarts once through a link named after the module
+    if (ccue.vassal.DockName.restart(GameModule.getGameModule().getGameName(), DOCK_NAME_PREF)) return;
     instance = this;
     AutoLog.onBegin = this::timelineBegan;
     AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };
+    SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("chat log", () -> {   // the chat indexed by game position and saved beside the log (core ChatLog, standard "Chat log"; until 0.1.322 CCA had none)
+      ccue.vassal.ChatLog.position = () -> { CCAUEModule m = getInstance(); return m == null || m.game == null ? null : TestReports.index(m.game); };
+      ccue.vassal.ChatLog.install(GameModule.getGameModule().getChatter());
+    }));
     BugReports.install(); BugReports.installFeedback();   // + Feedback… in the tutorial and the scenario browser (core v0.41.0)   // errors in this module's code come to its own issue form first (VASSAL 3.8 bug handlers)
     ccue.ui.ClickLatency.install();   // every click and key timed to the screen's answer, by control (core v0.34.0; shown in test reports)
     ccue.ui.WindowRules.install();   // no window of the module ever stays above another program's (core v0.31.0; Mark, 21 Nov 2026)
@@ -687,6 +696,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // the Start Screen (core standards, "The Start Screen and About"; Mark, 26 Nov 2026): start at the browser instead,
     // and the check for a new version at start-up (core ModuleUpdate; on by default)
     if (!Edition.LITE) { startAtBrowserPref = new VASSAL.configure.BooleanConfigurer("ccaue.START_AT_BROWSER", st("start.startAtBrowser"), Boolean.FALSE); gm.getPrefs().addOption(PREFS_TAB, startAtBrowserPref); }
+    if (ccue.vassal.DockName.offered()) gm.getPrefs().addOption(PREFS_TAB, new VASSAL.configure.BooleanConfigurer(DOCK_NAME_PREF, I18n.t("ui.prefs.dockName"), Boolean.TRUE));   // from the next opening
     if (updatesPublished()) { updateCheckPref = new VASSAL.configure.BooleanConfigurer("ccaue.UPDATE_CHECK", st("update.checkPref"), Boolean.TRUE); gm.getPrefs().addOption(PREFS_TAB, updateCheckPref); }
     // no Start Screen button on the toolbar (Mark, 27 Nov 2026: "dump this button"; 29 Nov 2026) and nothing in File (core
     // standards, "Module utilities in Tools"): Tools › Start Screen opens it (addFileMenuVideo)
@@ -1065,21 +1075,32 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     String side = g.sideName(g.active());
     return I18n.t("ui.askNb.context", fmt, sc, side == null ? "" : side, g.turn(), I18n.t("ui.panel.phase." + g.phase()));
   }
+  /** GMT's published rule books (Living Rules; read 12 Dec 2026). */
+  static final ccue.vassal.RuleBooks RULE_BOOKS = new ccue.vassal.RuleBooks("ccaue", I18n::t)
+      .add("ui.rules.base", "", "https://www.gmtgames.com/living_rules/CC_Rules_2009.pdf")
+      .add("ui.rules.epic", "", "https://www.gmtgames.com/living_rules/CC-EPIC_Rules.pdf");
+  /** Help › Rules › Solo Rules (Mark, 29 Nov 2026): GMT's CDG Solo System Rules Summary and playsheets, Pack 1 (Ancients)
+   *  and Pack 2 (EPIC Ancients II). */
+  static final ccue.vassal.RuleBooks SOLO_BOOKS = new ccue.vassal.RuleBooks("ccaue", I18n::t)
+      .add("ui.rules.cdgSolo", "", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/CDG_Solo_System_Rules.pdf", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_SoloSystem/Playsheets_Pack_1.pdf")
+      .add("ui.rules.cdgSoloEpic", "", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_Solo_Pack2/CDG_Solo_Pack2_Final_Rules.pdf", "https://gmtwebsiteassets.s3.us-west-2.amazonaws.com/CDG_Solo_Pack2/CDG_Solo_System_Pack2_Playsheets.pdf");
   void addHelpMenu() {
     VASSAL.tools.menu.MenuManager mm = VASSAL.tools.menu.MenuManager.getInstance();
     if (!Edition.LITE) SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("Tools menu", this::addFileMenuVideo));
     mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t("ui.module.menuPlayerAids")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { PlayerAids.show(GameModule.getGameModule().getPlayerWindow()); }
     }));
-    VASSAL.tools.menu.MenuProxy rules = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.rules.menu"));   // GMT's rule books (both builds)
-    for (String[] b : ccaue.ui.RuleBooks.BOOKS) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b[0])) {   // GMT's published copies (GMT's Fan Creation Policy; Mark, 12 Dec 2026)
-      @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccaue.ui.RuleBooks.showBook(b); }
+    // Help › Rules (core RuleBooks, standard "Every module has its rule books"): GMT's published copies in the browser,
+    // as GMT's Fan Creation Policy asks (Mark, 12 Dec 2026); until 0.1.322 CCA's own copy of the class
+    VASSAL.tools.menu.MenuProxy rules = new VASSAL.tools.menu.MenuProxy(I18n.t("ui.rules.menu"));
+    for (ccue.vassal.RuleBooks.Book b : RULE_BOOKS.offered()) rules.add(new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(I18n.t(b.labelKey)) {
+      @Override public void actionPerformed(java.awt.event.ActionEvent e) { RULE_BOOKS.open(GameModule.getGameModule().getPlayerWindow(), b); }
     }));
-    for (String[] s : ccaue.ui.RuleBooks.SOLO) {   // the CDG Solo System's rules and playsheet: live with no game, or in a CDG game of their format
-      AbstractAction a = new AbstractAction(I18n.t(s[0])) {
-        @Override public void actionPerformed(java.awt.event.ActionEvent e) { ccaue.ui.RuleBooks.showSolo(GameModule.getGameModule().getPlayerWindow(), s); }
+    for (ccue.vassal.RuleBooks.Book b : SOLO_BOOKS.offered()) {   // the CDG Solo System's rules and playsheets: live with no game, or in a CDG game of their format
+      AbstractAction a = new AbstractAction(I18n.t(b.labelKey)) {
+        @Override public void actionPerformed(java.awt.event.ActionEvent e) { SOLO_BOOKS.open(GameModule.getGameModule().getPlayerWindow(), b); }
       };
-      a.putValue("epic", Boolean.valueOf(s[2])); soloRules.add(a); rules.add(new VASSAL.tools.menu.MenuItemProxy(a));
+      a.putValue("epic", b.labelKey.endsWith("Epic")); soloRules.add(a); rules.add(new VASSAL.tools.menu.MenuItemProxy(a));
     }
     refreshSoloRules();
     mm.addToSection("Documentation.Module", rules);

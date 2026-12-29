@@ -3230,3 +3230,11 @@ Next build - Solo Rules
   Nothing changes in play for now.
 - When they are on, they apply to two-player games with secure dice, not to games against Varrobot, solo or Epic games,
   or the 42 battles whose special rules look at the deck or at a hand's cards (such as a starting card given to an army).
+0.1.322 (29 Dec 2026) - Core parts in place of CCA's own (core features CCA was missing, part 6)
+- The chat is saved beside the game's log as "<log name> chat.txt", each line marked with the turn, phase and action
+  it was written at (shown small and grey in the chat window), so a comment can be matched to the moment in the game.
+- On a Mac, the Dock shows the module's name instead of "java" (the module restarts itself once as it opens; turn it
+  off in the module's Settings).
+- Pictures shown smaller than their art (unit studies, reference pages, the card in the prompt and the lessons, dice
+  faces) stay sharp on high-resolution screens.
+- Help › Rules opens GMT's published rule books through the shared rule book code the other modules use.
