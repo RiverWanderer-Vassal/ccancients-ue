@@ -2848,6 +2848,7 @@ public final class BoardCanvas extends JComponent {
     paintLabels(g);
     paintSiege(g);
     if (ViewOptions.on(Opt.EDGE_BANNERS)) paintEdgeBanners(g);
+    paintStillToMove(g);
     paintForced(g);
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
     for (CombatAnim a : anims) a.paint(g, R);
@@ -2942,6 +2943,7 @@ public final class BoardCanvas extends JComponent {
       paintLabels(pg);
       paintSiege(pg);
       if (ViewOptions.on(Opt.EDGE_BANNERS)) paintEdgeBanners(pg);
+      paintStillToMove(pg);
     } finally { pg.dispose(); }
     paintPieces(g);   // each hex upright (see paintPieces)
     ProjectingGraphics ug = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.UPRIGHT);
@@ -5193,6 +5195,7 @@ public final class BoardCanvas extends JComponent {
           else return;
         }
         if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return; }
+        if (fullOrdersClick(gm, d, p)) return;   // every order given: on to movement, this unit picked up (CLICK_THROUGH)
         if ((p.ordered || p.detached) && e.getClickCount() == 1 && !"NONE".equals(ViewOptions.doubleClick()) && c.canFinish(d)) {
           final int id = p.id, step = gm.historySize();
           pendingUnorderRun = () -> { Game now = g(); Piece q = now.piece(id); if (now.historySize() == step && q != null && (q.ordered || q.detached)) toggleOrder(q); };
@@ -5212,6 +5215,7 @@ public final class BoardCanvas extends JComponent {
           repaint(); return;
         }
         if (Epic.sim(gm) && spareClick(gm, d, u, l, leaderClick, e)) return;   // EPIC_SIM: a spare order
+        if (enemyClick(gm, d, h, e)) return;   // an enemy an ordered unit can battle: on to combat (CLICK_THROUGH)
         if (selected != null && u == null && l == null) {   // a picked unit, an empty hex it may not reach: why not (core RulesNote)
           String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, gm.piece(selected), ccue.engine.RulesNote.Kind.MOVE, h);
           if (rn != null) { panel.flash(rn); repaint(); return; }
@@ -5441,6 +5445,74 @@ public final class BoardCanvas extends JComponent {
   void toggleOrder(Piece p) {
     act(new Action(p.ordered || p.detached ? Action.Type.UNORDER : Action.Type.ORDER, String.valueOf(p.id)));
     if (p.detached) panel.note(I18n.t("ui.panel.detached", I18n.piece(g(), p)));   // make a detach order unmistakable
+  }
+  // ------------------------------------------------------------------ clicks move on to the next step (core PlayFlow)
+  /** The ordered units that have not moved and could not battle from where they stand, outlined after an enemy was
+   *  clicked in movement (a second click on that enemy battles anyway); when, and the enemy's hex. */
+  List<Integer> stillToMove = new ArrayList<>(); long stillAt; Hex stillEnemy;
+  static final long STILL_MS = 6000;
+  final javax.swing.Timer stillTimer = new javax.swing.Timer(120, ev -> { if (System.currentTimeMillis() - stillAt > STILL_MS) { stillToMove.clear(); ((javax.swing.Timer) ev.getSource()).stop(); } repaint(); });
+  boolean clickThrough() { return ViewOptions.on(Opt.CLICK_THROUGH) && !film; }
+  /** Every order given: a click on an ordered unit ends the ordering and picks it up to move, when ending the orders
+   *  reveals nothing (no dice, no card) and the unit can then move. */
+  boolean fullOrdersClick(Game gm, Decision d, Piece p) {
+    if (!clickThrough() || p == null || !p.ordered || p.side != d.side || !d.pieces.isEmpty() || !c.canFinish(d) || Epic.sim(gm)) return false;
+    Game t;
+    try { t = gm.copyOrReplay(); t.apply(new Action(Action.Type.ORDERS_DONE)); } catch (RuntimeException ex) { return false; }
+    Decision td = t.decision();
+    if (t.lastStepRevealed() || td == null || td.kind != Kind.MOVE || !td.pieces.contains(p.id)) return false;
+    act(new Action(Action.Type.ORDERS_DONE));
+    Game ng = g(); Decision nd = ng == null ? null : ng.decision();
+    if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(p.id)) selected = p.id;
+    repaint(); if (panel != null) panel.refresh(); return true;
+  }
+  /** Movement, an enemy clicked: when an ordered unit could battle it once movement ends, movement ends and that attack
+   *  is made as the same click would in the combat phase. The units that have not moved and could not battle from where
+   *  they stand are outlined first; a second click on the enemy goes on anyway (core PlayFlow.enemyClick). */
+  boolean enemyClick(Game gm, Decision d, Hex h, MouseEvent e) {
+    if (!clickThrough() || e == null || !c.canAct(d.side) || !c.canFinish(d)) return false;
+    Piece en = gm.unitAt(h); if (en == null) en = gm.leaderAt(h);
+    if (en == null || en.side == d.side) return false;
+    Game t;
+    try { t = gm.copyOrReplay(); t.apply(new Action(Action.Type.MOVES_DONE)); } catch (RuntimeException ex) { return false; }
+    Decision td = t.decision();
+    if (td == null || td.kind != Kind.COMBAT || !c.canAct(td.side)) return false;
+    List<Integer> att = new ArrayList<>();
+    for (int id : td.pieces) { Piece a = t.piece(id); if (a != null && !a.isLeader() && t.targets(a).contains(h)) att.add(id); }
+    if (att.isEmpty()) { if (panel != null) panel.flash(I18n.t("ui.board.noneCanBattle", I18n.piece(gm, en))); return true; }
+    List<Integer> still = new ArrayList<>();
+    for (int id : d.pieces) {
+      Piece q = gm.piece(id), tq = t.piece(id);
+      if (q == null || q.isLeader() || q.moved > 0 || tq == null || !t.targets(tq).isEmpty()) continue;
+      still.add(id);
+    }
+    boolean again = h.equals(stillEnemy) && System.currentTimeMillis() - stillAt < STILL_MS;
+    if (ccue.engine.PlayFlow.enemyClick(still.size(), again) == ccue.engine.PlayFlow.OUTLINE) {
+      stillToMove = still; stillAt = System.currentTimeMillis(); stillEnemy = h; stillTimer.restart();
+      List<String> names = new ArrayList<>(); for (int id : still) names.add(I18n.piece(gm, gm.piece(id)));
+      if (panel != null) panel.flash(I18n.t("ui.board.stillToMove", String.join(", ", names), I18n.t(still.size() == 1 ? "ui.board.stillHas" : "ui.board.stillHave"), I18n.piece(gm, en)));
+      repaint(); return true;
+    }
+    stillToMove = new ArrayList<>(); stillEnemy = null; stillTimer.stop();
+    selected = null;
+    act(new Action(Action.Type.MOVES_DONE));
+    Game ng = g(); Decision nd = ng == null ? null : ng.decision();
+    if (nd == null || nd.kind != Kind.COMBAT) { repaint(); return true; }
+    if (att.size() == 1 && nd.pieces.contains(att.get(0)) && ng.targets(ng.piece(att.get(0))).contains(h)) { attack(att.get(0), h); return true; }
+    stillToMove = new ArrayList<>(att); stillAt = System.currentTimeMillis(); stillEnemy = null; stillTimer.restart();   // the units that could: outlined
+    Piece en2 = ng.unitAt(h) != null ? ng.unitAt(h) : ng.leaderAt(h);
+    if (panel != null) panel.flash(I18n.t("ui.board.pickWhich", I18n.piece(ng, en2 != null ? en2 : en)));
+    repaint(); return true;
+  }
+  /** The units outlined by a click-through (still to move, or able to battle the enemy clicked). */
+  void paintStillToMove(Graphics2D g) {
+    if (stillToMove.isEmpty()) return;
+    Game gm = g(); if (gm == null) return;
+    Stroke s0 = g.getStroke(); Color c0 = g.getColor();
+    g.setStroke(new BasicStroke(3.2f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1f, new float[] { 9f, 6f }, 0f));
+    g.setColor(new Color(0xff9a1f));
+    for (int id : stillToMove) { Piece q = gm.piece(id); if (q != null && !q.gone && q.hex != null) g.draw(hexPath(centre(q.hex), R * 0.92)); }
+    g.setStroke(s0); g.setColor(c0);
   }
   void attack(int att, Hex h) {
     selected = null;

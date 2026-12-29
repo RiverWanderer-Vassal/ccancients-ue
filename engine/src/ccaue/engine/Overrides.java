@@ -119,6 +119,15 @@ final class Overrides {
         } else g.log("log.manualRoll", n, Msg.dice(faces));
         break;
       }
+      case "DRAW": {   // a hand correction (core standard "Hand corrections", PlayFlow.correction): a hand short by mistake draws a card
+        Side s = a.side(1); g.need(!g.hiddenHands() && g.solo == null && g.epic == null, "err.override");
+        g.hands.get(s).add(g.drawCard(s)); g.log("log.handFixDraw", s); break;
+      }
+      case "DISCARD": {   // ... or a hand long by mistake discards one at random, face up and named
+        Side s = a.side(1); java.util.List<Card> h = g.hands.get(s);
+        g.need(!g.hiddenHands() && g.solo == null && g.epic == null && !h.isEmpty(), "err.override");
+        Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.handFixDiscard", s, c); break;
+      }
       case "DRAWC": { Side s = a.side(1); g.hands.get(s).add(g.drawCard(s)); g.log("log.manualDraw", s); break; }
       case "TAKEDISC": { Side s = a.side(1); Card c = a.card(2); g.need(g.discard.remove(c), "err.override"); g.hands.get(s).add(c); g.log("log.manualTake", s, c); break; }
       case "DISCARDC": { Side s = a.side(1); Card c = a.card(2); g.need(g.hands.get(s).remove(c), "err.override"); g.discard.add(c); g.log("log.manualDiscard", s, c); break; }

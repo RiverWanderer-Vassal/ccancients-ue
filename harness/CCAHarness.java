@@ -102,7 +102,7 @@ public class CCAHarness {
     if (Boolean.getBoolean("edgeBanners")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.EDGE_BANNERS, true); });   // Victory Banners along the edge (core EdgeBanners)
     if (Boolean.getBoolean("v4num")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, true); ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_NUMBER, true); });   // v4 counters with the strength as a number (core PieceLook.faceNumber)
     if (Boolean.getBoolean("bubble")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccaue.ui.GamePanel.setAnswersLeft(Boolean.getBoolean("answersLeft")); });   // choices beside the unit (core ChoiceBubble)
-    int bubbleShots = 0;
+    int bubbleShots = 0; boolean shotEndTurn = false;
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
       if (vsComputer && m.game().decision() != null && m.game().decision().side != me) {   // the computer's decision: wait for it
         int h0 = m.game().historySize(); long tw = System.currentTimeMillis();
@@ -117,6 +117,9 @@ public class CCAHarness {
       done++;
       if (Boolean.getBoolean("reportTest") && done == 12) SwingUtilities.invokeAndWait(() -> gm.getChatter().send("<Harness Player> - #comment rules on \"a test action\": a comment from the harness  [t1.2.11]"));
       Game g = m.game();
+      if (Boolean.getBoolean("endTurnShot") && !shotEndTurn && g.decision() != null && g.decision().options.contains("END_TURN")) {   // End turn before the draw (core PlayFlow)
+        idle(); Thread.sleep(5600); idle(); snap(gm, out + "/endturn.png"); shotEndTurn = true; log.println("END TURN ASKED " + g.decision().side + " hand " + g.hand(g.decision().side).size());
+      }
       if (Boolean.getBoolean("bubble") && bubbleShots < 3 && g.decision() != null && ccaue.ui.GamePanel.BUBBLE_KINDS.contains(g.decision().kind)) {
         idle(); Thread.sleep(2500); idle();
         final boolean[] shown = new boolean[1]; SwingUtilities.invokeAndWait(() -> { for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.BoardCanvas) for (Component k : ((ccaue.ui.BoardCanvas) c).getComponents()) if (k.isShowing() && ((JComponent) k).getComponentCount() > 0) shown[0] = true; });

@@ -39,6 +39,10 @@ public final class ViewOptions {
     /** Choices beside the unit (core ChoiceBubble, v0.140.0, from CCN): a reaction, battle back, flags to ignore, a bonus
      *  attack, taking ground or a Leader check puts its buttons in a bubble beside the unit; off by default, as CCN. */
     CHOICE_BUBBLE(false),
+    /** Clicks move on to the next step (core PlayFlow.enemyClick, standard "Clicks move on to the next step"; CCN, Mark,
+     *  26 Nov 2026): with every order given, a click on an ordered unit ends ordering and picks it up; in movement a click
+     *  on an enemy ends movement and battles it, once the units still to move are shown. On by default. */
+    CLICK_THROUGH(true),
     DICE_PREVIEW(true),
     COMBAT_WINDOW(true),
     /** Dice to the table by default (Mark, 19 Nov 2026: "the CCN style of combat … is a little smoother"; core standards). */

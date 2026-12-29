@@ -3330,3 +3330,15 @@ Next build - Solo Rules
 0.1.330 (29 Dec 2026) - Dice seen once; graphics card in reports
 - Dice already shown are not thrown again when the game is copied or brought up to date from the other player.
 - Reports now name the computer's graphics card, which helps with drawing faults on some computers.
+
+0.1.331 (29 Dec 2026) - End turn before the draw; Touch move; Random side; clicks move on; hand corrections
+- Every new game: when a turn's play is over, its player presses End turn (draw) before the card is drawn, so Back can
+  still take back the last step. The computer ends its own turns at once. Games saved before play on as they were.
+- New game against a person: a Touch move tick. Nothing can be taken back, Command card play included; the battle log
+  says so at the start.
+- New game: Random side, drawn when you press Start from the armies still free.
+- Clicks move on to the next step (Display option, on): with every order given, a click on an ordered unit ends the
+  orders and picks it up to move; in movement a click on an enemy ends movement and battles it. If some ordered units
+  have not moved and could not battle from where they stand, they are outlined first and a second click goes on anyway.
+- More › Hand corrections: when a hand is short or long by mistake, draw a card or discard one at random, logged as an
+  umpire override. In a game with online dice against a person elsewhere, the opponent agrees to each one first.

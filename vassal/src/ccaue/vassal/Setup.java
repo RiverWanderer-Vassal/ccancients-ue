@@ -42,7 +42,8 @@ final class Setup implements CCAUEModule.SetupHook {
     m.startManual = o.remove(ScenarioBrowser.PLAY_MANUAL);   // #32: set out by the rules, then this player's armies in Manual
     Side me = m.mySide();
     if (me != null) o.add(Starter.byOption(me, ScenarioBrowser.seatOf(CCAUEModule.toChoice(PlayerRoster.getMySide())), m.myName()));   // the log says who pressed it
-    if (game.board.isEpic()) o.add(ccaue.engine.Epic.SEQ);   // Epic: all the cards first, then the orders (Mark, 16 Nov 2026)
+    if (game.board.isEpic()) o.add(ccaue.engine.Epic.SEQ);
+    o.add(Game.END_CONFIRM);   // End turn before the draw (core PlayFlow, standard "End turn before the draw"): every game started here from 0.1.331   // Epic: all the cards first, then the orders (Mark, 16 Nov 2026)
     if (game.board.isEpic()) o.add(ccaue.engine.Epic.SIM);   // Epic: the generals order at the same time (Mark, 22 Nov 2026)
     beginGame(game, o);
   }
