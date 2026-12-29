@@ -3446,3 +3446,13 @@ Next build - Solo Rules
   the games where the loser played worst.
 - The computer opponent is "Varrobot" in every text, in every language (one line of the table window's log still said
   "VarRobot").
+
+0.1.346 (29 Dec 2026) - Player aids as whole, sharp sheets
+- Each player aid opens as its whole sheet in the new viewer that all the UE modules share: the mouse wheel zooms where
+  the pointer is, drag moves the sheet, double-click shows the whole sheet again, and the buttons zoom out, zoom in,
+  show the whole sheet or fit its width (keys + - 0).
+- The Reference sheet (all four pages of GMT's 2018 card) and the Terrain chart are now sharp at any zoom, made from
+  GMT's high-resolution sheets instead of the old 800-pixel scans.
+- New tab: Army sheets (Community), Tony Langston's quick reference sheets, one per army (Carthaginians, Romans,
+  Greeks, Eastern, Barbarians, later Romans, Imperial Romans), and his two terrain charts. Where they differ from the
+  rule book, the module follows the rule book.

@@ -4,6 +4,8 @@ resolution, easily zoomed in"). Replaces the 800-pixel scans of the v4 module fo
 
   aid_ref_1.jpg .. aid_ref_4.jpg  the CCA Reference card (2018 HiRes, 4 pages), trimmed to the 8.5 x 11 in page
   aid_terrain.jpg                 the Terrain chart (CCA_terrain_V1.1)
+  aid_qrs_1.jpg .. aid_qrs_9.jpg  Tony Langston's Community army quick reference and terrain sheets (CCA_Base_QRS7,
+                                  2019; author named in the PDF, no terms printed on it), at 250 dpi
 
 at 300 dpi (2550 px wide). The PDFs are in the private art-gmt repo, cc-ancients/sources/rules.
 
@@ -21,4 +23,7 @@ for i, p in enumerate(ref):   # printer's marks outside the 8.5 x 11 in page, ce
     p.get_pixmap(dpi=DPI, clip=clip).save(os.path.join(out, "aid_ref_%d.jpg" % (i + 1)), jpg_quality=90)
 ter = pymupdf.open(os.path.join(src, "CCA_terrain_V1.1.pdf"))
 ter[0].get_pixmap(dpi=DPI).save(os.path.join(out, "aid_terrain.jpg"), jpg_quality=90)
+qrs = pymupdf.open(os.path.join(src, "CCA_Base_QRS7.pdf"))
+for i, p in enumerate(qrs):
+    p.get_pixmap(dpi=250).save(os.path.join(out, "aid_qrs_%d.jpg" % (i + 1)), jpg_quality=90)
 print("made aid_ref_1..%d.jpg and aid_terrain.jpg in %s" % (len(ref), out))

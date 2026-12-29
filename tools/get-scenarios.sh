@@ -14,9 +14,9 @@ CLONE="$CACHE/art-gmt"; export GIT_TERMINAL_PROMPT=0
 if [ ! -d "$CLONE/.git" ]; then
   mkdir -p "$CACHE"
   git clone -q --depth 1 --filter=blob:none --sparse "https://github.com/$REPO.git" "$CLONE"
-  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256"
+  git -C "$CLONE" sparse-checkout set --no-cone "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/rules/CCA Reference card-2018 HiRes.pdf" "/$GAME/sources/rules/CCA_terrain_V1.1.pdf" "/$GAME/sources/rules/CCA_Base_QRS7.pdf"
 else
-  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256"
+  git -C "$CLONE" sparse-checkout add "/$SUB/" "/$GAME/ui/" "/$GAME/i18n/" "/$GAME/MANIFEST.sha256" "/$GAME/sources/rules/CCA Reference card-2018 HiRes.pdf" "/$GAME/sources/rules/CCA_terrain_V1.1.pdf" "/$GAME/sources/rules/CCA_Base_QRS7.pdf"
   git -C "$CLONE" fetch -q --depth 1 origin HEAD
   git -C "$CLONE" reset -q --hard FETCH_HEAD
 fi
@@ -40,6 +40,11 @@ cp "$CLONE/$SUB"/* engine/src/ccaue/scenarios/
 mkdir -p vassal/src/ccaue/ui
 cp "$CLONE/$GAME/ui"/* vassal/src/ccaue/ui/
 echo "scenarios: $(ls engine/src/ccaue/scenarios | wc -l) files from $SUB"
+# the sharp player aids (GMT's 2018 sheets, Tony Langston's army sheets) rendered into art/ (needs PyMuPDF: pip3 install
+# pymupdf); without them the module shows the v4 scans
+if [ -d art ]; then
+  python3 -I tools/make_ref_aids.py "$CLONE/$GAME/sources/rules" art || echo "WARNING: player aid sheets not rendered (pip3 install pymupdf), the v4 scans stay"
+fi
 # The scenarios' text in the module's languages (art-gmt cc-ancients/i18n): built into git-ignored bundles.
 rm -rf tools/i18n/scen; mkdir -p tools/i18n/scen
 if [ -d "$CLONE/$GAME/i18n" ]; then cp "$CLONE/$GAME/i18n"/*.scen.json tools/i18n/scen/ 2>/dev/null || true; fi
