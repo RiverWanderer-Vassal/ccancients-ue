@@ -78,7 +78,7 @@ public final class Tour {
     if (sc.specialRules.isEmpty()) l.add(step("", I18n.t("ui.tour.noRules")));
     for (int i = 0; i < sc.specialRules.size(); i++) {
       String en = sc.specialRules.get(i).toLowerCase(Locale.ROOT);
-      l.add(step(GamePanel.ruleTerrain(en), I18n.t("ui.tour.rule", i + 1, I18n.text().scenarioPart(sc, "rule." + (i + 1)))));
+      l.add(step((GamePanel.ruleTerrain(en) + " RULE:" + i).trim(), I18n.t("ui.tour.rule", i + 1, I18n.text().scenarioPart(sc, "rule." + (i + 1)))));   // RULE:i: the browser lights its words in turn (TourBeats)
     }
     return l;
   }

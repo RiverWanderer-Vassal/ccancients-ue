@@ -3432,3 +3432,9 @@ Next build - Solo Rules
 - The game's files (saves and the log) now carry the time of every move, as Napoleonics does, so one file holds the
   whole game with its times for posting. Days between turns of a game by email count as a break, not as play. Older
   modules skip the times; nothing in play changes (core v0.154.0 GameTimes).
+
+0.1.344 (29 Dec 2026) - A river's fords and bridges after the river, in the tours
+- A special rule about a river that is crossable only in places (its fordable bends, its bridges) now shows the river
+  first, then its crossing places flash in gold with the river still lit, as Napoleonics' tour does; in the game's tour
+  and now in the scenario chooser's tours too, where a rule's terrain is lit in step with its words. Crimissos (002):
+  the river, then its five bends.

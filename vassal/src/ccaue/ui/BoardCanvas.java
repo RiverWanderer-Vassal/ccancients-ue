@@ -3350,6 +3350,8 @@ public final class BoardCanvas extends JComponent {
         Path2D hp = hexPath(centre(h), R - 3);
         ccue.ui.TourHighlight.light(g, hp);   // medium blue (core v0.39.5: tour and tutorial highlights; Mark, 22 Nov 2026)
       }
+      double pl = panel.tourFlashPulse();
+      for (Hex h : panel.tourFlash()) TourBeats.paintFlash(g, hexPath(centre(h), R - 3), pl);   // a river's exceptions, in gold over it
       return;
     }
     if (panel != null) for (Hex h : panel.lessonHexes()) {   // a lesson step's light, under the play's own highlights

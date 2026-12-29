@@ -18,12 +18,15 @@ import java.util.regex.*;
  */
 final class TourBeats {
   static final int BEAT_MS = 1800, PAUSE_MS = 900;
-  /** A feature the rule names: where its word starts in the English text, the word, and its hexes. */
-  static final class Beat { final int at; final String word; final List<Hex> hexes; Beat(int at, String word, List<Hex> hexes) { this.at = at; this.word = word; this.hexes = hexes; } }
+  /** A feature the rule names: where its word starts in the English text, the word, and its hexes. A river's exceptions
+   *  (its fordable bends, its bridges) are a beat of their own after the river's: the river stays lit and the exceptions,
+   *  {@link #flash}, flash in gold (CCN UE's two-phase watercourse step, core TourPhases v0.154.0; Mark, 10 Nov 2026). */
+  static final class Beat { final int at; final String word; final List<Hex> hexes; List<Hex> flash = Collections.emptyList();
+    Beat(int at, String word, List<Hex> hexes) { this.at = at; this.word = word; this.hexes = hexes; } }
 
   /** Words for each kind of terrain (English rule text). */
   static final Object[][] WORDS = {
-    { "fordable rivers?|fords?", EnumSet.of(Terrain.FORDABLE_RIVER) },
+    { "fordable rivers?|fords?|bends?(?: in the river)?|crossings?", EnumSet.of(Terrain.FORDABLE_RIVER) },
     { "bridges?", EnumSet.of(Terrain.BRIDGE) },
     { "rivers?|streams?", EnumSet.of(Terrain.RIVER, Terrain.FORDABLE_RIVER, Terrain.BRIDGE) },
     { "city walls?|walls?|gates?|cit(?:y|ies)|towns?", EnumSet.of(Terrain.CITY_WALL, Terrain.CITY_GATE, Terrain.BUILDINGS) },
@@ -69,6 +72,30 @@ final class TourBeats {
     l.sort(Comparator.comparingInt(b -> b.at));
     List<Beat> out = new ArrayList<>();
     for (Beat b : l) if (out.isEmpty() || !out.get(out.size() - 1).hexes.equals(b.hexes)) out.add(b);   // the same feature named again straight after
+    return exceptions(g, english, out);
+  }
+  /**
+   * A river's exceptions as the river's second phase: a beat for its fordable hexes or bridges after a beat for the
+   * river keeps the river lit and flashes the exceptions. A rule that names the river and says it is passable only
+   * somewhere, or impassable except somewhere, without naming the place ("fordable only at ..."), gets that beat too.
+   */
+  static List<Beat> exceptions(Game g, String english, List<Beat> in) {
+    List<Beat> out = new ArrayList<>(); Beat river = null;
+    for (Beat b : in) {
+      boolean riverBeat = !b.hexes.isEmpty(); for (Hex h : b.hexes) riverBeat &= isRiver(g.board.terrain(h));
+      boolean exc = !b.hexes.isEmpty(); for (Hex h : b.hexes) { Terrain t = g.board.terrain(h); exc &= t == Terrain.FORDABLE_RIVER || t == Terrain.BRIDGE; }
+      if (exc && river != null && river.hexes.containsAll(b.hexes) && !river.hexes.equals(b.hexes)) {
+        Beat x = new Beat(b.at, b.word, river.hexes); x.flash = b.hexes; out.add(x); continue;
+      }
+      out.add(b);
+      if (riverBeat && b.flash.isEmpty()) river = b;
+    }
+    boolean hasExc = false; for (Beat b : out) hasExc |= !b.flash.isEmpty();
+    if (!hasExc && river != null && english.matches("(?is).*\\b(only|except|but)\\b.*")) {
+      List<Hex> f = new ArrayList<>(); boolean plain = false;
+      for (Hex h : river.hexes) { Terrain t = g.board.terrain(h); if (t == Terrain.FORDABLE_RIVER || t == Terrain.BRIDGE) f.add(h); else if (t == Terrain.RIVER) plain = true; }
+      if (plain && !f.isEmpty()) { Beat x = new Beat(river.at + 1, null, river.hexes); x.flash = f; out.add(out.indexOf(river) + 1, x); }
+    }
     return out;
   }
   static boolean isRiver(Terrain t) { return t == Terrain.RIVER || t == Terrain.FORDABLE_RIVER || t == Terrain.BRIDGE; }
@@ -105,8 +132,25 @@ final class TourBeats {
   /** Without animation: Next shows the step's next feature first; false when there is none left. */
   boolean nextBeat() { if (animated() || manual >= beats.size() - 1) return false; manual++; repaint.run(); return true; }
   List<Hex> hexes() { int i = current(); return i < 0 ? Collections.emptyList() : beats.get(i).hexes; }
+  /** The exceptions flashing now (a river's fordable bends or bridges), lit in gold over the river. */
+  List<Hex> flash() { int i = current(); return i < 0 ? Collections.emptyList() : beats.get(i).flash; }
+  /** How strongly they flash, 0 to 1: three pulses as their beat begins (core TourPhases' timing), then steady. */
+  double pulse() {
+    int i = current(); if (i < 0 || beats.get(i).flash.isEmpty() || !animated() || beats.size() < 2) return 0;
+    long t = (ccue.show.Clock.now() - at) % ((long) BEAT_MS * beats.size() + PAUSE_MS) - (long) BEAT_MS * i;
+    return t < 0 || t >= ccue.ui.TourPhases.FLASH_MS ? 0 : Math.pow(Math.sin(Math.PI * t * 3.0 / ccue.ui.TourPhases.FLASH_MS), 2);
+  }
+  /** Gold rings round the exceptions (and a halo while they pulse), over the river's blue. */
+  static void paintFlash(java.awt.Graphics2D g, java.awt.Shape hex, double pulse) {
+    java.awt.Graphics2D g2 = (java.awt.Graphics2D) g.create();
+    g2.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+    if (pulse > 0) { g2.setColor(new java.awt.Color(255, 215, 60, (int) (140 * pulse))); g2.setStroke(new java.awt.BasicStroke(12f)); g2.draw(hex); }
+    g2.setColor(new java.awt.Color(255, 215, 60, 70 + (int) (60 * pulse))); g2.fill(hex);
+    g2.setColor(new java.awt.Color(240, 185, 20)); g2.setStroke(new java.awt.BasicStroke(4f)); g2.draw(hex);
+    g2.dispose();
+  }
   /** The word being lit, for the text's emphasis (null: none). */
   String word() { int i = current(); return i < 0 || beats.size() < 2 ? null : beats.get(i).word; }
   private int last = -2;
-  private void tick() { int c = current(); if (c != last) { last = c; repaint.run(); } }
+  private void tick() { int c = current(); if (c != last || pulse() > 0) { last = c; repaint.run(); } }
 }
