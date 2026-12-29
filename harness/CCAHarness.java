@@ -200,6 +200,18 @@ public class CCAHarness {
         BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getContentPane().paint(g2); g2.dispose();
         try { ImageIO.write(im, "png", new File(out + "/track.png")); } catch (Exception e) { } } });
     }
+    if (Boolean.getBoolean("trayShot")) {   // the dice tray window (core DiceTrayWindow): opened from the battlefield's dice button
+      SwingUtilities.invokeAndWait(() -> { try {
+        ccaue.ui.GamePanel gp = null; for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel && c.isShowing()) gp = (ccaue.ui.GamePanel) c;
+        log.println("DICE TRAY panel showing " + (gp != null));
+        java.lang.reflect.Field f = ccaue.ui.GamePanel.class.getDeclaredField("diceTray"); f.setAccessible(true);
+        ccue.ui.DiceTrayWindow<?> dt = (ccue.ui.DiceTrayWindow<?>) f.get(gp); dt.toggle();
+        log.println("DICE TRAY open " + dt.isOpen() + " rolls shown " + dt.shown().size() + " of " + m.game().rolls.size());
+        JComponent tc = dt.content(); java.awt.Dimension ps = tc.getPreferredSize(); tc.setSize(ps); tc.doLayout();
+        BufferedImage im = new BufferedImage(Math.max(1, ps.width), Math.max(1, ps.height), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); tc.paint(g2); g2.dispose();
+        ImageIO.write(im, "png", new File(out + "/dicetray.png"));
+      } catch (Exception e) { e.printStackTrace(log); } });
+    }
     if (Boolean.getBoolean("report")) reportTest(gm, out);
     if (Boolean.getBoolean("bugTest")) bugTest(gm);
     if (Boolean.getBoolean("film")) filmTest(m, out);

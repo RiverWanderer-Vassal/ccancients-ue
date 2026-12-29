@@ -3266,7 +3266,20 @@ Next build - Solo Rules
 - Online dice: the cards shown at the end of a game with hidden hands are only taken once the game is over (hidden hands
   are still switched off in this module).
 
-Next build - Browser tick boxes wrap
-- The scenario browser's two tick boxes (Community scenarios, scenarios not yet rules-complete) wrap onto a second
-  line instead of being cut off (German showed "...noch nicht regelvollstä...").
-- The scenario browser's GMT box headings (Base Game, Expansion 1 ...) appear in the chosen language.
+0.1.325 (29 Dec 2026) - Dice tray window; played cards and the Victory Banner track from the shared code; box names in your language
+- A Command card played still lands over the sections it orders and waits for your click or a drag onto the card table,
+  but now through the code all the UE modules share: dragged over the card table, the table lights up and shows where it
+  will go, and a card put away flies there over the whole window. In Epic it still goes to the played row under the
+  battlefield, and one click sends the turn's cards down.
+- The Victory Banner track (click a banner count) now comes from the shared code too: blocks on their army colour, the
+  leader's name on hover, the turn under each banner, as before.
+- Varrobot's reasons are kept beside the log through the shared code (no change to the file).
+- New: the dice tray in a window of its own (the two-dice button among the battlefield's buttons): the last roll, or
+  every roll of the last step that rolled several times, as the combat window shows them, kept until the next roll. It
+  never takes the keys from the game and opens where you last put it.
+- In a game played online, saving or writing the log no longer shows the opponent's waiting steps all at once: they
+  still play out one after another on the battlefield, and the save holds them all as before.
+- Which dice are ringed as having taken effect is now worked out by the shared code (same result).
+- The game-over window no longer shows "... wins the battle" twice on a plain banner win.
+- The scenario browser's GMT box headings (Base Game, Expansion 1 ...) appear in the chosen language, and its two tick
+  boxes wrap onto a second line instead of being cut off (German showed "...noch nicht regelvollstä...").
