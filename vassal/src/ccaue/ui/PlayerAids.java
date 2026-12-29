@@ -92,9 +92,9 @@ public final class PlayerAids {
     add(tabs, I18n.t("ui.aids.exp2"), pages("CCA Exp2 ref1.jpg", "CCA Exp2 ref2.jpg"));
     // GMT's expansion cards: the 2548-pixel scans where Mark has them (iCloud CCUE/CCA/src/exp-ref-cards, art-gmt
     // cc-ancients/sources/aids; 29 Dec 2026), else the v4 module's 800-pixel sheets
-    add(tabs, I18n.t("ui.aids.exp3"), noted(pages("exp3ref1.jpg", sharp("aid_exp3_mounted.jpg", "exp3ref2.jpg"), sharp("aid_exp3_cc.jpg", "exp3ref3.jpg")), I18n.t("ui.aids.exp3Note")));   // the card's misprint (commandsandcolors.net Units FAQ)
+    add(tabs, I18n.t("ui.aids.exp3"), pages("exp3ref1.jpg", sharp("aid_exp3_mounted.jpg", "exp3ref2.jpg"), sharp("aid_exp3_cc.jpg", "exp3ref3.jpg")));   // the Light Chariot's range reads 3, GMT's misprint corrected on the sheet (Mark, 29 Dec 2026)
     add(tabs, I18n.t("ui.aids.exp4"), pages("CCA Exp4 ref1.jpg", sharp("aid_exp4_mounted.jpg", "CCA Exp4 ref2.jpg")));
-    add(tabs, I18n.t("ui.aids.exp6"), noted(pages(sharp("aid_exp6_foot.jpg", "CCA_exp6_ref01.jpg"), "CCA_exp6_ref02.jpg"), I18n.t("ui.aids.exp6Note")));
+    add(tabs, I18n.t("ui.aids.exp6"), pages(sharp("aid_exp6_foot.jpg", "CCA_exp6_ref01.jpg"), "CCA_exp6_ref02.jpg"));   // Heavy Chariot "1 Sword Hit" written on the Exp 4 and 6 sheets (rule book p.10; Mark, 29 Dec 2026)
     add(tabs, I18n.t("ui.aids.epicCards"), page("epic_cards.jpg"));   // GMT's sheet leaves out the Heavy Chariot's sword (Mark, 18 Nov 2026)
     if (tabs.getTabCount() == 0) tabs.addTab(I18n.t("ui.aids.tab"), new JLabel(I18n.t("ui.aids.missing"), SwingConstants.CENTER));
     int at = lastTab == null ? -1 : tabs.indexOfTab(lastTab);   // opens on the last page used (keyboard standard)

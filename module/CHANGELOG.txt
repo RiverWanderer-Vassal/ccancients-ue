@@ -3466,5 +3466,8 @@ Next build - Solo Rules
 - The tutorial's lessons now appear in the chosen language (all 11), the rules courses as well as the new one.
 - Player aids: new Expansion 3 tab, and the EPIC command card list; sharp 2548-pixel scans of GMT's cards replace the
   old 800-pixel sheets where they exist (Expansion 3 mounted units and close combat, Expansion 4 mounted units,
-  Expansion 6 foot units). A note on the Expansion 3 card: the Light Chariot fires up to 3 hexes, the card prints 2 by
-  mistake (commandsandcolors.net, Units FAQ); the module has always used 3.
+  Expansion 6 foot units).
+- Two printing errors on GMT's expansion cards corrected on the sheets themselves: the Expansion 3 card now gives the
+  Light Chariot its fire range of 3 (it printed 2), and the Expansion 4 and 6 cards now show the Heavy Chariot's
+  "1 Sword Hit" under May Ignore, as the rule book and the other cards have it. The notes that used to explain the
+  Heavy Chariot under the Expansion 6 sheet are gone. The game itself already played both correctly.
