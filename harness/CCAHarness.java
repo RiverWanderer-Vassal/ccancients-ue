@@ -212,6 +212,18 @@ public class CCAHarness {
         ImageIO.write(im, "png", new File(out + "/dicetray.png"));
       } catch (Exception e) { e.printStackTrace(log); } });
     }
+    if (Boolean.getBoolean("changedShot")) {   // What I've changed (core ChangedSettings): one display tick changed, then the window
+      SwingUtilities.invokeAndWait(() -> { try {
+        gm.getPrefs().setValue("ccaue.HEX_COORDS", Boolean.TRUE);
+        ccaue.ui.GamePanel.changedSettings.run();
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(800);
+      SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && ((JDialog) tw).getTitle().equals(ccaue.ui.I18n.t("ui.changed.title"))) {
+        log.println("CHANGED window " + tw.getSize() + " " + texts(((JDialog) tw).getContentPane()));
+        BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getContentPane().paint(g2); g2.dispose();
+        try { ImageIO.write(im, "png", new File(out + "/changed.png")); } catch (Exception e) { }
+        gm.getPrefs().setValue("ccaue.HEX_COORDS", Boolean.FALSE); tw.dispose(); } });
+    }
     if (Boolean.getBoolean("report")) reportTest(gm, out);
     if (Boolean.getBoolean("bugTest")) bugTest(gm);
     if (Boolean.getBoolean("film")) filmTest(m, out);

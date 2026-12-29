@@ -3053,10 +3053,10 @@ public final class BoardCanvas extends JComponent {
     for (Side sd : Side.values()) {   // side bands, named for the army whose baseline they border
       boolean top = (sd == Side.TOP) != flipped;
       double y = top ? 0 : boardH() - BAND;
-      g.setColor(sideColor(sd)); g.fill(new Rectangle2D.Double(0, y, boardW(), BAND));
-      // the band only marks the army's baseline in its colour: the top bar names the army and its commander, so the band
-      // does not repeat it (Mark, 23 Nov 2026: "naming its CIC when the HUD already does that"); the players' scrolls
-      // are drawn along it at screen size (paintSeatScrolls)
+      // the army's name on its baseline's band in its colour (core EdgeBands, v0.127.0: "Army names on the board's edges",
+      // from Medieval, for every module; it replaces "No side-name bands"); the commander stays on the top bar only (Mark,
+      // 23 Nov 2026); the players' scrolls are drawn along it at screen size (paintSeatScrolls)
+      ccue.ui.EdgeBands.band(g, new Rectangle2D.Double(0, y, boardW(), BAND), I18n.side(gm, sd), sideColor(sd));
     }
     BufferedImage art = boardArt();
     if (art != null) {
@@ -3402,16 +3402,16 @@ public final class BoardCanvas extends JComponent {
       long now = Clock.now();
       Object[] m0 = moving.get((Integer) hold[0]), m1 = moving.get((Integer) hold[2]);
       Hex ah = (Hex) hold[1], th = (Hex) hold[3];
-      if (m1 == null || now < (Long) m1[1]) { BoardColours.outline(g, in -> hexPath(centre(th), R - in), BoardColours.TARGET, true); drawn.add(th); }   // until it moves off
+      if (m1 == null || now < (Long) m1[1]) { unitState(g, th, ccue.ui.UnitStates.State.TARGET); drawn.add(th); }   // until it moves off
       if ((m0 == null || now < (Long) m0[1]) && !drawn.contains(ah)) {
         g.setColor(new Color(255, 226, 60, 120)); g.fill(hexPath(centre(ah), R - 1));
-        BoardColours.outline(g, in -> hexPath(centre(ah), R - in), BoardColours.ATTACKING_EDGE, false); drawn.add(ah);
+        unitState(g, ah, ccue.ui.UnitStates.State.ATTACKING); drawn.add(ah);
       }
       if (gm.piece((Integer) hold[0]).hex != null) drawn.add(gm.piece((Integer) hold[0]).hex);
       if (gm.piece((Integer) hold[2]).hex != null) drawn.add(gm.piece((Integer) hold[2]).hex);
     }
-    if (hold == null && tgt != null) { BoardColours.outline(g, in -> hexPath(centre(tgt), R - in), BoardColours.TARGET, true); drawn.add(tgt); }
-    else if (hold == null && def > 0 && gm.piece(def).hex != null) { Hex h = gm.piece(def).hex; BoardColours.outline(g, in -> hexPath(centre(h), R - in), BoardColours.TARGET, true); drawn.add(h); }
+    if (hold == null && tgt != null) { unitState(g, tgt, ccue.ui.UnitStates.State.TARGET); drawn.add(tgt); }
+    else if (hold == null && def > 0 && gm.piece(def).hex != null) { Hex h = gm.piece(def).hex; unitState(g, h, ccue.ui.UnitStates.State.TARGET); drawn.add(h); }
     for (Piece p : gm.pieces()) {
       if (p.gone || p.hex == null || p.side != gm.active() || drawn.contains(p.hex)) continue;
       if (p.isLeader() && gm.unitAt(p.hex) != null) continue;   // the unit's outline stands for both
@@ -3420,12 +3420,15 @@ public final class BoardCanvas extends JComponent {
       Hex h = p.hex; drawn.add(h);
       if (c == BoardColours.ATTACKING) {   // the attacker's whole hex shaded yellow, a deeper orange-yellow at its edge (Mark, Issus Game 011)
         g.setColor(new Color(255, 226, 60, 120)); g.fill(hexPath(centre(h), R - 1));
-        BoardColours.outline(g, in -> hexPath(centre(h), R - in), BoardColours.ATTACKING_EDGE, false);
+        unitState(g, h, ccue.ui.UnitStates.State.ATTACKING);
         continue;
       }
-      BoardColours.outline(g, in -> hexPath(centre(h), R - in), c, false);
+      unitState(g, h, c == BoardColours.FINISHED ? ccue.ui.UnitStates.State.DONE : c == BoardColours.MOVED ? ccue.ui.UnitStates.State.MOVED : ccue.ui.UnitStates.State.ORDERED);
     }
   }
+  /** One hex's state outline and inner glow, as core draws them (UnitStates, v0.129.0). A unit ordered this turn with no
+   *  move or battle left goes grey at once (stateColour), not at the turn's end. */
+  void unitState(Graphics2D g, Hex h, ccue.ui.UnitStates.State st) { ccue.ui.UnitStates.paint(g, hexPath(centre(h), R), st, false, false, R); }
   /** The outline colour of one of the active side's pieces, or null for none. */
   Color stateColour(Game gm, Piece p, Decision d, Game.Phase ph, int att, Integer aim) {
     if (p.id == att || (aim != null && aim == p.id)) return BoardColours.ATTACKING;
@@ -4948,6 +4951,21 @@ public final class BoardCanvas extends JComponent {
     String lbl = gm.board.placeName(hover);
     if (u == null && l == null && gm.board.terrain(hover) == Terrain.CLEAR && (lbl == null || lbl.isEmpty()) && !gm.board.hasRamparts(hover)) { Magnifier.hide(); return; }
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
+    if (ViewOptions.on(Opt.HOVER_MINIMAL) && !c.studyPieces()) {   // Hover over pieces: Summary (core PieceLook.Hover): the unit's name and blocks only
+      if (u == null && l == null) { Magnifier.hide(); return; }
+      if (u != null && gm.hidden(u) && !c.canAct(u.side)) u = null;
+      if (l != null && gm.hidden(l) && !c.canAct(l.side)) l = null;
+      if (u == null && l == null) { Magnifier.hide(); return; }
+      StringBuilder sb = new StringBuilder("<html>");
+      if (u != null) sb.append("<b>").append(BattleNotes.esc(I18n.piece(gm, u))).append("</b> &nbsp;").append(I18n.t("ui.board.hover.minBlocks", u.blocks));
+      if (l != null) sb.append(u != null ? "<br>" : "<b>").append(BattleNotes.esc(I18n.piece(gm, l))).append(u != null ? "" : "</b>");
+      JLabel lab = new JLabel(sb.append("</html>").toString());
+      lab.setOpaque(true); lab.setBackground(new Color(0xf6f0dc));
+      lab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(sideColor((u != null ? u : l).side), 2), BorderFactory.createEmptyBorder(3, 6, 3, 6)));
+      Magnifier.show(this, "min" + hover, lab, new Point(sp.x + 18, sp.y + 18), buttonsLeft());
+      hoverShown = hoverSig(gm, hover);
+      return;
+    }
     JComponent card = c.studyPieces() && (u != null || l != null) ? UnitStudy.card(gm, u, u == null ? l : null)
         : Magnifier.piece(u == null ? null : art(u), l == null ? null : art(l), hoverHtml(hover));
     // the card stays inside the module's window (Mark, 21 Nov 2026): placed so that it fits, else beside the pointer
