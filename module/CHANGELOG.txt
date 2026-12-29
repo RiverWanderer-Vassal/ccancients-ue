@@ -3265,3 +3265,7 @@ Next build - Solo Rules
   says so, or offers "Use my answers from ..."). The boxes you own and your experience are always asked here.
 - Online dice: the cards shown at the end of a game with hidden hands are only taken once the game is over (hidden hands
   are still switched off in this module).
+
+Next build - Browser tick boxes wrap
+- The scenario browser's two tick boxes (Community scenarios, scenarios not yet rules-complete) wrap onto a second
+  line instead of being cut off (German showed "...noch nicht regelvollstä...").
