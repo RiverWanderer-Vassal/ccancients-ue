@@ -216,7 +216,7 @@ final class XRules {
         d.cards.addAll(new LinkedHashSet<>(g.hands.get(g.active))); d.max = left;
         return d;
       }
-      for (int i = 0; i < 3; i++) g.hands.get(g.active).add(g.drawCard());
+      for (int i = 0; i < 3; i++) g.hands.get(g.active).add(g.drawCard(g.active, 3 - i));
       g.log("log.passDraws", g.active);
       g.played = null; g.effective = null;
       g.phase = Phase.END;
@@ -562,7 +562,7 @@ final class XRules {
         if (a.type != Action.Type.CHOOSE_CARD) return false;
         Card c; try { c = Card.valueOf(a.arg(0)); } catch (RuntimeException e) { return false; }
         if (c.group != Card.Group.LEADERSHIP || !g.hands.get(g.active).remove(c)) return false;
-        g.discard.add(c); g.hands.get(g.active).add(g.drawCard());
+        g.discard.add(c); g.hands.get(g.active).add(g.drawCard(g.active));
         g.log("log.singleCombatCard", g.active, c);
         stage = 1; return true;
       }
@@ -1010,7 +1010,7 @@ final class XRules {
       if (s == p.side && g.scored.add(key)) {
         g.log("log.seizes", Msg.p(p), p.hex);
         g.gainBanner(s, Msg.of("banner.seize", p.hex));
-        if (w.length > 1 && w[1].equals("card") && g.scored.add("seizecard:" + s) && g.phase != Phase.OVER) { g.commandGained.merge(s, 1, Integer::sum); g.hands.get(s).add(g.drawCard()); g.log("log.bannerCards", s, 1); }
+        if (w.length > 1 && w[1].equals("card") && g.scored.add("seizecard:" + s) && g.phase != Phase.OVER) { g.commandGained.merge(s, 1, Integer::sum); g.hands.get(s).add(g.drawCard(s)); g.log("log.bannerCards", s, 1); }
       } else if (s != p.side && !keep && g.scored.remove(key)) {
         g.loseBanner(s, "banner.seize");
         g.log("log.seizeLost", s, p.hex);
@@ -2015,7 +2015,7 @@ final class XRules {
     if (l.isLeader() && l.name != null && g.option("LEADER_LOSS_CARD:" + l.name.replace(' ', '_')) && g.phase != Phase.OVER) discard(g, l.side);
     if (l.isLeader() && l.name != null) for (String o : g.rules()) if (o.startsWith("LEADER_LOSS_CARD:" + l.name.replace(' ', '_') + "=")) for (int i = Integer.parseInt(o.substring(o.indexOf('=') + 1)); i > 0 && g.phase != Phase.OVER; i--) discard(g, l.side);   // MM00: Agamemnon, two cards
     if (l.isLeader() && l.name != null && g.option("LEADER_GAIN_CARD:" + l.name.replace(' ', '_')) && g.phase != Phase.OVER) {   // KR02: Claudius gone, the generals command 6 cards again
-      g.commandGained.merge(l.side, 1, Integer::sum); g.hands.get(l.side).add(g.drawCard()); g.log("log.handGrows", l.side, g.commandNow(l.side));
+      g.commandGained.merge(l.side, 1, Integer::sum); g.hands.get(l.side).add(g.drawCard(l.side)); g.log("log.handGrows", l.side, g.commandNow(l.side));
     }
     if (l.isLeader() && g.option("LEADER_LOSS_CARD:ALL") && !g.option("LEADER_LOSS_CARD:" + l.name.replace(' ', '_')) && !lossCards(g, l) && g.phase != Phase.OVER) discard(g, l.side);   // MM00: every hero lost costs a card
   }
@@ -2948,7 +2948,7 @@ final class XRules {
     for (Piece p : g.pieces) if (p.side == g.active && p.ordered) g.scored.add("ord2:" + g.turn + ":" + p.id);
     if (!g.scored.contains("freecard:" + g.turn)) g.discard.add(g.played);
     g.lastPlayed.put(g.active, g.effective != null ? g.effective : g.played);
-    if (g.played == Card.I_AM_SPARTACUS && !g.option("NO_SPARTACUS_SHUFFLE")) { g.deck.addAll(g.discard); g.discard.clear(); g.log("log.spartacusReshuffle"); }
+    if (g.played == Card.I_AM_SPARTACUS && !g.option("NO_SPARTACUS_SHUFFLE")) g.reshuffleDiscards("log.spartacusReshuffle");
     g.log("log.secondCard", g.active);
     g.secondCardPhase();
   }

@@ -659,7 +659,7 @@ final class Moves {
       if (c.from > 0) { int m = 1; while (!g.scored.add("capFrom:" + c.side + ":" + c.terrain + ":" + c.rampart + ":" + m)) m++; if (m < c.from) pay = false; }   // X64: a banner for each rampart after the first   // X14: the banner comes with the second camp hex; X29: with the n-th
       if (!pay && !c.loot) continue;
       if (pay) for (int i = 0; i < c.banners && g.phase != Game.Phase.OVER; i++) g.gainBanner(p.side, Msg.of("banner.capture", h));
-      if (pay && c.card && g.scored.add("capturecard:" + p.side)) { g.commandGained.merge(p.side, 1, Integer::sum); g.hands.get(p.side).add(g.drawCard()); g.log("log.bannerCards", p.side, 1); }   // X04: the first camp taken: a card and a bigger hand
+      if (pay && c.card && g.scored.add("capturecard:" + p.side)) { g.commandGained.merge(p.side, 1, Integer::sum); g.hands.get(p.side).add(g.drawCard(p.side)); g.log("log.bannerCards", p.side, 1); }   // X04: the first camp taken: a card and a bigger hand
       if (pay && c.discard && g.phase != Game.Phase.OVER) XRules.discard(g, p.side.other());   // X18: the Greek camp lost
       if (c.loot && g.phase != Game.Phase.OVER && !p.gone) { g.log("log.loot", Msg.p(p)); g.removeBlocks(p, 1, null); }   // X03: men split off to loot
       if (p.gone || g.phase == Game.Phase.OVER) return;

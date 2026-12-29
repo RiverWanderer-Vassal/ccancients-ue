@@ -3221,3 +3221,12 @@ Next build - Solo Rules
   Expansion 5 for an Epic battle. Otherwise the module says which boxes it needs, with Find a copy… and Change my boxes….
 - Playing others (online, by email, pass and play) every battle is open: the players' boxes together are enough.
 - If you set the module up before this version, nothing is locked for you, and you are asked only if you open Quick setup… again.
+0.1.321 (29 Dec 2026) - Hidden hands, built in (core features CCA was missing, part 5)
+- The rules engine can now play with hidden hands, as Commands & Colors: Napoleonics UE and Neptune UE do: the Command
+  cards are dealt online, so neither computer holds the other player's hand, and your opponent's cards are only backs
+  until they are played. A First Strike or an ambush is offered whenever the other player could be holding the card, so
+  a pause never gives a hand away. When the game is over, both hands are shown and recorded in the game.
+- Not offered yet: like Napoleonics, hidden hands stay switched off until a game has been played between two computers.
+  Nothing changes in play for now.
+- When they are on, they apply to two-player games with secure dice, not to games against Varrobot, solo or Epic games,
+  or the 42 battles whose special rules look at the deck or at a hand's cards (such as a starting card given to an army).

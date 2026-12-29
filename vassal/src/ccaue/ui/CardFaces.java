@@ -28,6 +28,7 @@ public final class CardFaces {
   }
   public static BufferedImage image(Card c) {
     if (c == null) return null;
+    if (c.isHidden()) return back();   // hidden hands: a card this computer may not see
     if (epic) { BufferedImage e = Art.get(epicFile(c)); if (e != null) return e; }
     return Art.get(file(c));
   }

@@ -159,5 +159,5 @@ public final class ReferenceLessons {
     return Lesson.parse(b.toString());
   }
   /** Every card's own-words summary key (the tests check each one is there). */
-  public static List<String> cardKeys() { List<String> l = new ArrayList<>(); for (Card c : Card.values()) l.add("lesson.card." + c.name()); return l; }
+  public static List<String> cardKeys() { List<String> l = new ArrayList<>(); for (Card c : Card.values()) if (!c.isHidden()) l.add("lesson.card." + c.name()); return l; }
 }
