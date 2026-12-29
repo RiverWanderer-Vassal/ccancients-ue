@@ -542,7 +542,12 @@ public final class BoardCanvas extends JComponent {
   static final int FORCED_MS = 1500;
   /** The forced-retreat notice: the unit ringed, its one way drawn, its end hex lit, and the words over it. */
   void paintForced(Graphics2D g) {
-    for (Map.Entry<Hex, String> e : retreatLabels.entrySet()) siegeTag(g, e.getKey(), e.getValue(), new Color(0x6b3a00), 0.58);   // core "Point-and-click retreats": each lit hex labelled, over the pieces
+    // core "Point-and-click retreats": each lit hex labelled, over the pieces, at the top of the hex in the dice labels'
+    // look (core v0.69.0 HexLabel), the flags ignored as the "May Ignore" mark and its count (core v0.68.0)
+    for (Map.Entry<Hex, String> e : retreatLabels.entrySet()) {
+      Point2D ct = centre(e.getKey());
+      ccue.ui.HexLabel.paint(g, ct.getX(), ct.getY() - R * 0.80, R * 0.40, retreatFlags.contains(e.getKey()) ? ignoreFlagImage() : null, e.getValue(), null);
+    }
     Object[] f = forced; if (f == null) return;
     long now = Clock.now(); if (now > (Long) f[3]) { forced = null; return; }
     if (now < (Long) f[2]) { repaint(); return; }
@@ -3214,7 +3219,7 @@ public final class BoardCanvas extends JComponent {
     }
     Decision d = g().decision(); if (d == null) return;
     boolean mine = c.canActOn(d) && !holdPrompt(d);   // nothing offered before the dice it follows have been shown
-    retreatLabels.clear();
+    retreatLabels.clear(); retreatFlags.clear();
     Color col = null;
     List<Hex> hs = new ArrayList<>();
     if ((d.kind == Kind.MOVE) && selected != null && mine) { hs.addAll(g().destinations(g().piece(selected)).keySet()); col = new Color(80, 200, 90, 110); }
@@ -3246,7 +3251,10 @@ public final class BoardCanvas extends JComponent {
       }
       for (Map.Entry<Hex, Object[]> e : ends.entrySet()) {   // each lit hex says what it is: Stay, or how far
         boolean st = fu != null && e.getKey().equals(fu.hex);
-        retreatLabels.put(e.getKey(), st ? I18n.t("ui.board.stay") : I18n.t("ui.board.retreatHexes", fu == null || fu.hex == null ? 0 : Board.distance(fu.hex, e.getKey())));
+        int k = e.getValue()[0] instanceof Integer ? (Integer) e.getValue()[0] : 0;
+        // the flags ignored to end there: the "May Ignore" mark and its count (Stay too); a retreat in full says how far
+        retreatLabels.put(e.getKey(), k > 0 ? "\u00d7" + k : st ? I18n.t("ui.board.stay") : I18n.t("ui.board.retreatHexes", fu == null || fu.hex == null ? 0 : Board.distance(fu.hex, e.getKey())));
+        if (k > 0) retreatFlags.add(e.getKey());
       }
       Object[] end = hover == null ? null : ends.get(hover);
       if (end != null && fu != null && fu.hex != null) {
@@ -5304,6 +5312,20 @@ public final class BoardCanvas extends JComponent {
   }
   /** The labels on lit retreat hexes this paint ("Stay", "2 hexes"). */
   final Map<Hex, String> retreatLabels = new LinkedHashMap<>();
+  /** The lit hexes reached by ignoring flags (their label leads with the "May Ignore" mark). */
+  final Set<Hex> retreatFlags = new HashSet<>();
+  private static BufferedImage ignoreFlagImage;
+  /** The "May Ignore" mark as a picture: the official art when the game has it, else core's drawn stand-in. */
+  static java.awt.Image ignoreFlagImage() {
+    if (ccue.ui.PromptKit.ignoreFlagArt() != null) return ccue.ui.PromptKit.ignoreFlagArt();
+    if (ignoreFlagImage == null) {
+      Icon ic = ccue.ui.PromptKit.ignoreFlag(); int sc = 3;
+      BufferedImage im = new BufferedImage(Math.max(1, ic.getIconWidth() * sc), Math.max(1, ic.getIconHeight() * sc), BufferedImage.TYPE_INT_ARGB);
+      Graphics2D g = im.createGraphics(); g.scale(sc, sc); ic.paintIcon(null, g, 0, 0); g.dispose();
+      ignoreFlagImage = im;
+    }
+    return ignoreFlagImage;
+  }
   /** The key of the flags decision whose hexes are known (tests wait for it). */
   volatile String flagReady;
   String flagKeyForTest() { return flagKey; }

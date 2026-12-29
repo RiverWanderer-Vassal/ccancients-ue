@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.316";
+  public static final String VERSION = "0.1.317";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -525,6 +525,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // VASSAL's chat (server play, PBEM messages) where the player chose: below the game, beside it, in its own window or
     // folded to the typing line (core v0.46.0 ChatPlace; Mark, 24 Nov 2026: "I think we need detach and/or placement options")
     gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccaue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
+    ScreenLayoutsCca.install(this, gm);   // a layout for each set of screens (core v0.49.0; Mark, 26 Nov 2026)
     ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Ancients · Issus (333 BC)" (core v0.50.0)
     ccaue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
     ccue.vassal.VassalHooks.guard("old settings", () -> migratePrefs(gm));   // the module's settings carried over from its old name (core v0.6.4 names)
@@ -1020,6 +1021,26 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    *  Report an issue, and About (which holds the credits, buying the game and the licence). Copy debug details is on
    *  More…. Rules › opens GMT's rule books (0.1.143). Not yet in CCA: Submit (GitHub) › (its forms are not on the shared
    *  tracker yet). */
+  /** Mark's CCA notebooks once he makes them public: none built in, so the links come only from ai/notebooks.json. */
+  static final ccue.vassal.AiNotebooks AI_NOTEBOOKS = new ccue.vassal.AiNotebooks("cca", java.util.Map.of()).refresh();
+  /** The game's format for Ask AI: "solo-cdg", "solo-po3", "epic", or null (a standard game, or none). */
+  String aiFormat() {
+    Game g = game;
+    if (g == null) return null;
+    if (g.solo != null) return g.solo.mode == Solo.Mode.CDG ? "solo-cdg" : "solo-po3";
+    return g.epic != null ? "epic" : null;
+  }
+  /** The line Ask AI copies: game, format, scenario, and whose turn and phase it is. */
+  String aiContext() {
+    Game g = game;
+    if (g == null || g.scenario == null) return I18n.t("ui.askNb.contextNone");
+    String f = aiFormat();
+    String fmt = f == null ? I18n.t("ui.askNb.fmt.base") : f.startsWith("solo") ? I18n.t("ui.askNb.fmt.solo") : I18n.t("ui.askNb.fmt.epic");
+    String sc = g.scenario.name + (g.scenario.date == null || g.scenario.date.isEmpty() ? "" : " (" + g.scenario.date + ")");
+    if (g.phase() == Game.Phase.OVER) return I18n.t("ui.askNb.contextOver", fmt, sc);
+    String side = g.sideName(g.active());
+    return I18n.t("ui.askNb.context", fmt, sc, side == null ? "" : side, g.turn(), I18n.t("ui.panel.phase." + g.phase()));
+  }
   void addHelpMenu() {
     VASSAL.tools.menu.MenuManager mm = VASSAL.tools.menu.MenuManager.getInstance();
     if (!Edition.LITE) SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("Tools menu", this::addFileMenuVideo));
@@ -1038,6 +1059,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     refreshSoloRules();
     mm.addToSection("Documentation.Module", rules);
+    // Help › Ask AI, just after Rules › (core v0.100.0 AiNotebooks, standard "Ask AI"; Mark, 18 Dec 2026): the AI notebook
+    // for the rules of the game being played (its format's own where there is one) and for using the module, with a line
+    // saying what is being played copied to paste. Links from vassal-module-issues ai/notebooks.json ("cca").
+    mm.addToSection("Documentation.Module", AI_NOTEBOOKS.menu(k -> I18n.t("ui." + k), this::aiFormat, this::aiContext));
     if (Edition.GUEST) mm.addToSection("Documentation.Module", new VASSAL.tools.menu.MenuItemProxy(new AbstractAction(ccue.ui.GuestIntro.t(words(), "intro.menu")) {
       @Override public void actionPerformed(java.awt.event.ActionEvent e) { showGuestWelcome(); }   // the Guest welcome again (core GuestIntro)
     }));
@@ -2867,25 +2892,28 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         "-Xmx2500m", "-Djava.awt.headless=true", "-Dccaue.vmod=" + vmod, "-Dsegments=" + spec, "-Dmode=" + (highlights ? "highlights" : "full"), "-Dccaue.opts=" + filmOptions(), "-Dfigures=" + (filmFigures ? 1 : 0), "-Dplayed=" + playedAt(deleteAfter && AutoLog.current != null ? AutoLog.current : gameFile), "-Dballoons=" + (filmBalloons ? 1 : 0), "-Dzoom=" + (filmZoomOn ? 1 : 0), "-Dpanel=" + (filmPanel ? 1 : 0), "-Dmusic=" + filmMusic, "-Dtour=" + (filmTour ? 1 : 0), "-Dpace=" + ccaue.ui.GameFilm.PACES[pace.getSelectedIndex()], "-Dlevel=" + (highlights ? "extended" : "full"),
         "-Dplayers=" + (deleteAfter && game != null ? "TOP=" + logPlayer(Side.TOP) + "|BOTTOM=" + logPlayer(Side.BOTTOM) : ""),   // the end credits (23 Nov 2026)
         "-cp", System.getProperty("java.class.path") + File.pathSeparator + vmod, "ccaue.ui.GameFilm", gameFile.getPath(), base.getPath()));
-    JProgressBar bar = new JProgressBar(0, Math.max(1, steps)); bar.setStringPainted(true); bar.setString(I18n.t("ui.film.making", 0, steps));
-    JButton stop = new ccue.ui.ReadableButton(I18n.t("ui.film.cancel"));
-    JDialog dlg = new JDialog(SwingUtilities.getWindowAncestor(owner), I18n.t("ui.film.title"), java.awt.Dialog.ModalityType.MODELESS); ccue.ui.OneWindow.track("cca.film", dlg); dlg.getRootPane().putClientProperty("ccaue.keep", true);
-    JPanel pp = new JPanel(new BorderLayout(8, 8)); pp.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
-    bar.setPreferredSize(new Dimension(360, 24)); pp.add(bar, BorderLayout.CENTER); pp.add(stop, BorderLayout.EAST);
-    // what is happening and where it goes (Mark, 21 Nov 2026: "advise the player what is happening")
+    // the film's progress window (core v0.100.0 FilmProgress, standard "The film's progress window"; Mark, 18 Dec 2026):
+    // "Making Video for Vassal: <battle>", the caption above the bar, Stop beside it; where the film goes below (Mark,
+    // 21 Nov 2026: "advise the player what is happening")
+    final Process[] proc = new Process[1];
+    ccue.film.FilmProgress prog = new ccue.film.FilmProgress(SwingUtilities.getWindowAncestor(owner), name, (k, a) -> I18n.has(k) ? I18n.t(k, a) : null,
+        () -> { if (proc[0] != null) proc[0].destroy(); });
+    JDialog dlg = prog.window(); ccue.ui.OneWindow.track("cca.film", dlg); dlg.getRootPane().putClientProperty("ccaue.keep", true);
     JLabel where = new JLabel("<html><div style='width:420px'>" + I18n.t("ui.film.where", dir.getPath()).replace("&", "&amp;").replace("<", "&lt;") + "</div></html>");
-    where.setFont(where.getFont().deriveFont(11.5f)); pp.add(where, BorderLayout.SOUTH);
-    dlg.setContentPane(pp); dlg.pack(); dlg.setLocationRelativeTo(owner); dlg.setVisible(true);
+    where.setFont(where.getFont().deriveFont(11.5f)); where.setBorder(BorderFactory.createEmptyBorder(0, 16, 12, 16));
+    dlg.getContentPane().add(where, BorderLayout.SOUTH); dlg.pack(); dlg.setLocationRelativeTo(owner); prog.show();
     Thread t = new Thread(() -> {
       String video = null, error = null, report = null;
       try {
         filming = new ProcessBuilder(GameFilm.niced(cmd)).redirectErrorStream(true).start();   // low priority: the game stays quick
-        stop.addActionListener(e -> filming.destroy());
+        proc[0] = filming;
         try (BufferedReader r = new BufferedReader(new InputStreamReader(filming.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
           String l;
           while ((l = r.readLine()) != null) {
-            if (l.startsWith("PROGRESS ")) { String[] p = l.split(" "); int d = Integer.parseInt(p[1]), n = Integer.parseInt(p[2]);
-              SwingUtilities.invokeLater(() -> { if (d >= n) { bar.setIndeterminate(true); bar.setString(I18n.t("ui.report.finishing")); return; } bar.setIndeterminate(false); bar.setMaximum(Math.max(1, n)); bar.setValue(d); bar.setString(I18n.t("ui.film.making", d, n)); }); }
+            if (prog.feed(l)) {   // the last step filmed: the titles, music and sound are still to come
+              String[] p = l.trim().split("\\s+");
+              try { if (p[0].equals("PROGRESS") && p.length >= 3 && Integer.parseInt(p[1]) >= Integer.parseInt(p[2])) prog.feed("STAGE sound"); } catch (NumberFormatException ignored) { }
+            }
             else if (l.startsWith("VIDEO ")) video = l.substring(6).replaceAll(" \\d+ s$", "");
             else if (l.startsWith("REPORT ")) report = l.substring(7);
             else if (l.startsWith("ERROR ")) error = l.substring(6);
@@ -2897,7 +2925,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       finally { if (deleteAfter) gameFile.delete(); }
       final String v = video, err = error, rep = report;
       SwingUtilities.invokeLater(() -> {
-        dlg.dispose();
+        prog.close();
         if (v == null) { if (err != null) JOptionPane.showMessageDialog(owner, I18n.t("ui.film.failed", err), I18n.t("ui.film.title"), JOptionPane.WARNING_MESSAGE); return; }
         File vf = new File(v); List<File> made = new ArrayList<>(); made.add(vf);
         String msg = I18n.t("ui.film.done", vf.getName());

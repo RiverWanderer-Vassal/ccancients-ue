@@ -369,6 +369,8 @@ public final class GamePanel extends JPanel {
   /** Lays the screen out for the hand's place. BAND: the hand across the top under the side bars, with the card table
    *  and the buttons at its right end; the battle log alone on the right, and when the log is in its own window the
    *  battlefield takes the whole width. COLUMN: the hand down the left (as before). WINDOW: no hand on the screen. */
+  /** The hand's layout put back for this set of screens (ScreenLayoutsCca): placed afresh. */
+  public void handLayoutRestored() { placed = null; placeHands(); }
   void placeHands() {
     String mode = handMode() + (logWin != null ? "+L" : "");
     if (mode.equals(placed)) return;
@@ -1343,7 +1345,9 @@ public final class GamePanel extends JPanel {
         for (Card cd : d.cards) button(I18n.t("ui.panel.po3Keep", I18n.card(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())), false);
         break;
       case IGNORE_FLAGS:
-        for (int i = 0; i <= d.max; i++) { final int n = i; button(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))), i == d.max); }
+        // the flags ignored with the reference cards' "May Ignore" mark (core v0.68.0 PromptKit.ignoreFlag; standard "Prompt buttons")
+        for (int i = 0; i <= d.max; i++) { final int n = i; String w = i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i);
+          button(w, () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))), i == d.max ? ccue.ui.PromptKit.Role.GO : ccue.ui.PromptKit.Role.OPTIONAL, i == 0 ? null : ccue.ui.PromptKit.ignoreFlag()); }
         break;
       case RETREAT:   // X07: horse may stop after 1 hex of a flag's 2
         if (d.canDecline) button(I18n.t("ui.panel.retreatStop"), () -> act(new Action(Action.Type.DECLINE)), false);
