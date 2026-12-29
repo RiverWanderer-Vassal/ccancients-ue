@@ -590,6 +590,8 @@ public class CCAHarness {
       idle();
       SwingUtilities.invokeAndWait(m::requestUndo);
       idle(); Thread.sleep(300);
+      // the log written now, so the Back is in at least one write before the last (the fault showed from the second on)
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method fl = Class.forName("ccaue.vassal.AutoLog").getDeclaredMethod("flush"); fl.setAccessible(true); fl.invoke(null); } catch (Exception e) { throw new RuntimeException(e); } });
     }
     java.lang.reflect.Field cf = Class.forName("ccaue.vassal.AutoLog").getDeclaredField("current"); cf.setAccessible(true);
     java.io.File f = (java.io.File) cf.get(null);
@@ -600,6 +602,10 @@ public class CCAHarness {
     java.util.List<String> h = m.game().encodedHistory();
     java.util.List<String> want = h;
     java.io.File u = new java.io.File(f.getParentFile(), f.getName().replace(".vlog", ".undo"));
+    // the Back itself reaches the file: each Back logs the game as it now stands (version, then the state), and from the
+    // second write on VASSAL's log kept only the first part of a compound, so the state went missing (CCSB 0.0.45)
+    int states = loggedParts(f, "LOG\tCCAUES\t");
+    log.println("UNDO BACKLOGGED states in the log " + states + " for 2 Backs " + (states >= 2 ? "OK" : "FAIL"));
     log.println("UNDO log steps " + logged.size() + ", history " + want.size() + (logged.equals(want) ? " OK" : " FAIL") + "; undo file " + (u.exists() ? u.length() + " bytes OK" : "missing FAIL"));
   }
 
@@ -620,6 +626,20 @@ public class CCAHarness {
   }
 
   /** The game steps in an automatic log, as written to disk. */
+  /** How many parts of the log file's saved game start with {@code head}. */
+  static int loggedParts(java.io.File f, String head) throws Exception {
+    int n = 0; for (String part : savedText(f).split("\u001b")) if (part.startsWith(head)) n++;
+    return n;
+  }
+  static String savedText(java.io.File f) throws Exception {
+    try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(f)) {
+      byte[] raw = z.getInputStream(z.getEntry("savedGame")).readAllBytes();
+      String t = new String(raw, java.nio.charset.StandardCharsets.ISO_8859_1);
+      if (!t.startsWith("!VCSK") && !t.startsWith("begin_save")) { try { t = new String(new org.tukaani.xz.XZInputStream(new java.io.ByteArrayInputStream(raw)).readAllBytes(), java.nio.charset.StandardCharsets.ISO_8859_1); } catch (Throwable e) { } }
+      if (t.startsWith("!VCSK")) { int key = Integer.parseInt(t.substring(5, 7), 16); StringBuilder sb = new StringBuilder(); for (int i = 7; i + 1 < t.length(); i += 2) sb.append((char) (Integer.parseInt(t.substring(i, i + 2), 16) ^ key)); t = sb.toString(); }
+      return t;
+    }
+  }
   static java.util.List<String> loggedSteps(java.io.File f) throws Exception {
     java.util.List<String> logged = new java.util.ArrayList<>();
     try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(f)) {

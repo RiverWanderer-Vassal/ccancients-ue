@@ -3239,10 +3239,16 @@ Next build - Solo Rules
   faces) stay sharp on high-resolution screens.
 - Help › Rules opens GMT's published rule books through the shared rule book code the other modules use.
 
-Next build - Movement trails hex by hex
+0.1.323 (29 Dec 2026) - Ten more languages; movement trails hex by hex
+- The module now speaks Danish, Dutch, French, German, Italian, Japanese, Korean, Polish, Simplified Chinese and
+  Spanish (it follows Vassal's language setting). These are first translations, open to players' corrections.
 - The "came from" trail shown when you point at a unit that has moved (a dotted line from the hex it started the turn
   on) now follows the way the unit actually went, hex by hex, the same legal route its move was walked along, then on
   along any retreat. Until now it was one straight line from start to end, so a unit that went round another looked as
   if it had gone straight through it (found in Napoleonics, vassal-module-issues #206).
 - A move or retreat animated without a recorded route (an elephant's retreat through a crowd) now also goes hex by hex
   instead of jumping straight across when every free way is blocked.
+- A seat change, and the game as it stands after a Back, now reach the game's log file in full. Until now only the first
+  part of each was kept from the second save of the log on (found in Samurai Battles).
+- Plain words: the dice made online are called "online dice" everywhere ("secure dice", "service" and "server" are gone
+  from the dice texts, the game browser and the Start Screen).
