@@ -728,6 +728,11 @@ public final class GamePanel extends JPanel {
   public void classicManifest() { CardManifest.toggle(this, c::game, c::canSeeHand); }
   /** Classic Vassal's Charts: the player aids (F1). */
   public void classicCharts() { PlayerAids.toggle(this); }
+  /** Classic Vassal's Lost Blocks button: the game's figures (blocks, units and Leaders lost), in the player aids. */
+  public void classicLost() { PlayerAids.showStats(this); }
+  /** Classic Vassal's game clocks button: hold both clocks or start them again (as F8 and a click on the army bar's
+   *  time); only a game that keeps clocks has them. */
+  public void classicClocks() { if (c.game() == null || c.clockText(Side.TOP) == null) { flash(I18n.t("ui.v4tb.clocksNone")); return; } c.toggleClocks(); leftBar.repaint(); rightBar.repaint(); }
   /** Classic Vassal's Notes: the battle's notes. */
   public void classicNotes() { BattleNotes.show(this, c.game()); }
 

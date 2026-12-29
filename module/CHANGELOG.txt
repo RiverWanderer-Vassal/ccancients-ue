@@ -3410,3 +3410,12 @@ Next build - Solo Rules
 - Card Manifest: every Command card the battle plays with, its copies, how many are discarded, in play, in your hand
   and still to come, kept up to date as the game goes.
 - Core v0.152.0 (the retreat flags rule as Mark settled it; Ancients already played it).
+
+0.1.341 (29 Dec 2026) - Classic Vassal look, part 2; game over figures
+- Classic Vassal look: Settings show only the v4.3 module's Game Options (cards zoom, solitaire hands, Click-o-Matic,
+  drag and drop, sound, unit blocks as number or icons, leader names, hover zoom, automatic logs), plus the look itself;
+  every other setting keeps its value. The list follows a change of look when the module next opens.
+- Classic Vassal toolbar: a Lost Blocks button (the game's figures: blocks, units and Leaders lost) and the game clocks
+  button (hold both clocks or start them again, in a game that keeps clocks), as in v4.3.
+- Game over window: the dice each side rolled and the orders used (units and Leaders ordered that then moved or
+  battled), as in Napoleonics.

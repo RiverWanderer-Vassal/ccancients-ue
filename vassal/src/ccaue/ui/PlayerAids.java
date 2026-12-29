@@ -50,6 +50,8 @@ public final class PlayerAids {
   private static Object shownFor;
   /** The page last shown (its tab's title), opened first next time. */
   private static String lastTab;
+  /** Opens the player aids on the game's figures (Classic Vassal's Lost Blocks button). */
+  public static void showStats(Component near) { lastTab = I18n.t("ui.aids.tabStats"); show(near); }
   /** F1: the aids, or closed again when they are open and in front. */
   public static void toggle(Component near) {
     if (frame != null && frame.isDisplayable() && frame.isVisible() && frame.isActive()) { frame.setVisible(false); return; }
