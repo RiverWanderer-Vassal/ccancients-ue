@@ -72,8 +72,11 @@ public final class PlayerAids {
     if (cur != null) { JScrollPane sp = new JScrollPane(BattleNotes.pane(cur.scenario, cur)); sp.getVerticalScrollBar().setUnitIncrement(20); tabs.addTab(I18n.t("ui.panel.battleNotes"), sp); }
     if (cur != null) tabs.addTab(I18n.t("ui.aids.tabStats"), new GameStats(game));   // the game's figures, live (Mark, 22 Nov 2026; CCN UE's page)
     add(tabs, I18n.t("ui.aids.units"), named(new String[] { "CCA Foot.png", "CCA Mounted.png" }, new String[] { I18n.t("ui.aids.foot"), I18n.t("ui.aids.mounted") }));   // every unit type, foot and mounted (the v4 module's sheets; Mark, 16 Nov 2026)
-    add(tabs, I18n.t("ui.aids.reference"), pages("cca_refsheet1.jpg", "cca_refsheet2.jpg"));
-    add(tabs, I18n.t("ui.aids.terrain"), noted(page("Terrain Chart.jpg"), I18n.t("ui.aids.terrainNote")));   // the module's ford ruling (Mark, 18 Nov 2026)
+    // GMT's 2018 sheets at 300 dpi where the module has them (tools/make_ref_aids.py; Mark, 29 Dec 2026: "tip-top
+    // resolution"), else the v4 module's 800-pixel scans
+    Component ref = Art.get("aid_ref_1.jpg") != null ? pages("aid_ref_1.jpg", "aid_ref_2.jpg", "aid_ref_3.jpg", "aid_ref_4.jpg") : pages("cca_refsheet1.jpg", "cca_refsheet2.jpg");
+    add(tabs, I18n.t("ui.aids.reference"), ref);
+    add(tabs, I18n.t("ui.aids.terrain"), noted(Art.get("aid_terrain.jpg") != null ? page("aid_terrain.jpg") : page("Terrain Chart.jpg"), I18n.t("ui.aids.terrainNote")));   // the module's ford ruling (Mark, 18 Nov 2026)
     add(tabs, I18n.t("ui.aids.exp1"), pages("exp1ref1.jpg", "exp1ref2.jpg", "exp1ref3.jpg"));
     add(tabs, I18n.t("ui.aids.exp2"), pages("CCA Exp2 ref1.jpg", "CCA Exp2 ref2.jpg"));
     add(tabs, I18n.t("ui.aids.exp4"), pages("CCA Exp4 ref1.jpg", "CCA Exp4 ref2.jpg"));
