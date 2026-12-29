@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.317";
+  public static final String VERSION = "0.1.318";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -458,6 +458,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     List<String> back = new ArrayList<>(h.subList(0, at));
     loadState(scenarioName, back);
     GameModule.getGameModule().sendAndLog(state(back));
+    server.undone(back.size());
     try {
       actLocal(new Action(Action.Type.NOTE, "DICE", mySide().name(), "REDONE", asker, diceWhat(roll), why, String.valueOf(game.turn())));
       act(Action.decode(core));
@@ -934,7 +935,17 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       // Tools › Sign in with Discord… (Mark, 13 Dec 2026: "add discord sign in to all"; core FairPlaySignIn, v0.95.0)
       JMenuItem signIn = new JMenuItem(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menu")); signIn.setToolTipText(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menuTip"));
       signIn.addActionListener(e -> ccue.vassal.FairPlaySignIn.window(GameModule.getGameModule().getPlayerWindow(), I18n::t, null));
-      tools.insert(front, at); tools.insert(signIn, at + 1); tools.insert(it, at + 2);
+      // Turn-based games held online, the claim when the opponent is out of time, and Discord notes (from CCN UE)
+      JMenuItem turns = new JMenuItem(I18n.t("ui.server.menu")); turns.setToolTipText(I18n.t("ui.server.menuTip"));
+      turns.addActionListener(e -> server.choose(GameModule.getGameModule().getPlayerWindow()));
+      JMenuItem claim = new JMenuItem(I18n.t("ui.server.claim")); claim.addActionListener(e -> server.claim(GameModule.getGameModule().getPlayerWindow()));
+      JMenuItem notes = new JMenuItem(I18n.t("ui.discord.notesMenu")); notes.setToolTipText(I18n.t("ui.discord.menuTip"));
+      notes.addActionListener(e -> server.discordNotes(GameModule.getGameModule().getPlayerWindow()));
+      tools.addMenuListener(new javax.swing.event.MenuListener() {
+        @Override public void menuSelected(javax.swing.event.MenuEvent e) { claim.setEnabled(server.mayClaim()); }
+        @Override public void menuDeselected(javax.swing.event.MenuEvent e) { }
+        @Override public void menuCanceled(javax.swing.event.MenuEvent e) { } });
+      tools.insert(front, at); tools.insert(signIn, at + 1); tools.insert(notes, at + 2); tools.insert(turns, at + 3); tools.insert(claim, at + 4); tools.insert(it, at + 5);
       if (!Edition.LITE) {   // a v4.3 log into UE, straight to its video, and kept as a UE save (Mark, 27 Nov 2026)
         JMenuItem v4 = new JMenuItem(I18n.t("ui.v4.menu")); v4.setToolTipText(I18n.t("ui.v4.menuTip"));
         v4.addActionListener(e -> importV4());
@@ -1180,6 +1191,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (newerRelease != null) { s.updateText = st("start.updateLine", newerRelease.version); s.updateLink = st("start.updateLink"); s.onUpdate = this::showUpdate; }
     s.busy = busy; s.busyTip = I18n.t("ui.front.startBusy");
     if (busy) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.backToGame"), st("start.backToGameTip"), () -> show("game")).always());
+    // turn-based games waiting for this player (from CCN UE): first, and the default, when there are any
+    java.util.List<String> waitingGames = Edition.LITE ? null : ServerPlay.waiting;
+    frontWaiting = waitingGames == null ? 0 : waitingGames.size();
+    if (frontWaiting > 0 && !busy) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t(frontWaiting == 1 ? "ui.server.waiting1" : "ui.server.waiting", frontWaiting),
+        "<html>" + I18n.t("ui.server.waitingTip") + "<br>" + ServerPlay.waitingList() + "</html>", () -> server.chooseWaiting(holder)).always());
     if (Edition.LITE) {   // the Guest (Mark, 20 and 21 Nov 2026): Join, Open and the Tutorial
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), this::guestJoin));
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), this::guestOpen));
@@ -1251,12 +1267,35 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     try (java.io.InputStream in = GameModule.getGameModule().getDataArchive().getInputStream("CHANGELOG.txt")) { return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8); }
     catch (IOException | RuntimeException ex) { return null; }
   }
+  /** Turn-based games waiting for this player: asked when the Start Screen shows (at most every two minutes) and every
+   *  five minutes while Vassal runs; the Start Screen is redrawn with them, the Dock icon shows the count, and the first
+   *  time a session the chat says so too (from CCN UE). */
+  boolean waitingAnnounced; javax.swing.Timer waitingTimer;
+  /** The count the Start Screen's "Your move" button shows. */
+  int frontWaiting;
+  void checkServerGames() {
+    if (GraphicsEnvironment.isHeadless()) return;
+    if (waitingTimer == null) {
+      waitingTimer = new javax.swing.Timer(300_000, e -> { ServerPlay.checkedAt = 0; checkServerGames(); });
+      waitingTimer.start();
+    }
+    if (System.currentTimeMillis() - ServerPlay.checkedAt < 120_000) return;
+    ServerPlay.checkedAt = System.currentTimeMillis();
+    ServerPlay.checkWaiting(() -> {
+      java.util.List<String> w = ServerPlay.waiting;
+      ServerPlay.badge(GameModule.getGameModule().getPlayerWindow());
+      if (frontCard != null && frontCard.isShowing() && frontWaiting != (w == null ? 0 : w.size())) showFrontCard();
+      if (w == null || w.isEmpty()) return;
+      if (!waitingAnnounced) { waitingAnnounced = true; GameModule.getGameModule().warn(I18n.t(w.size() == 1 ? "ui.server.waitingChat1" : "ui.server.waitingChat", w.size())); }
+    });
+  }
   /** The front door in the module's own window: the About page centred, the default verb on Enter. */
   void showFrontCard() {
     if (frontCard != null) holder.remove(frontCard);
     frontCard = ccue.ui.FrontDoor.card(frontSpec(), null); if (!Edition.LITE) linkBoxes(frontCard);
     holder.add(frontCard, "front");
     show("front");
+    if (!Edition.LITE) checkServerGames();   // turn-based games waiting for this player
     maximiseOnce();
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
     if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
@@ -1412,6 +1451,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       // the game or the module itself"); modal: Vassal waits for it, quitting too
       try { if (game != null) TestReports.closed(this, AutoLog.current); } catch (RuntimeException | LinkageError e) { e.printStackTrace(); }
       if (panel != null) panel.closeWindows();   // the game closed: its windows close with it (the log's place is remembered)
+      server.close();   // a turn-based game: stop listening to its room
       game = null; scenarioName = null; scenarioText = null; carried.clear(); refusedGame = false;
       SwingUtilities.invokeLater(() -> { if (game == null) showFront(); });   // the game closed: back to the front page
       return;
@@ -1905,6 +1945,40 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** Scenario texts carried by the game being received or loaded (TextCmd), by code. */
   final Map<String, String> carried = new HashMap<>();
   /** The text for a scenario: the one the game carries, else this module's library (none in the Guest Module). */
+  // ---------------------------------------------------------------- Turn-based games held online (ServerPlay, from CCN UE)
+  /** New game › By email: the game is held online once it starts (Turn-based games…; Discord notes and game channels). */
+  final ServerPlay server = new ServerPlay(this);
+  /** Why the last action received was refused by this computer's rules check, or null; and why the last loadState could
+   *  not rebuild its history. A turn-based game reports another seat's refused move to the room (ServerPlay.flag). */
+  volatile String refusedWhy, rebuildWhy;
+  /** A turn-based game is being opened from its room: the seat is the room's, so no seat question follows. */
+  boolean serverOpening;
+  static final String MODULE_NAME = "Commands & Colors: Ancients UE";
+  /** A game against Varrobot (a "here" game: never held online). */
+  boolean computerGame() {
+    if (game != null) return ccue.seat.SeatPlayers.choice(game.options()) != null;
+    return pendingOptions != null && ccue.seat.SeatPlayers.choice(pendingOptions) != null;
+  }
+  /** A room's label: the scenario's code (to find its text), then the battle's name for the game lists and Discord. */
+  String serviceLabel() { return scenarioName + " " + battleName(); }
+  /** The scenario text for a room's label (or a bare code), or null. */
+  String scenarioText(String label) { return textFor(ServerPlay.code(label)); }
+  /** The name opponents see: the Discord account's player name when signed in, else the Quick setup's name. */
+  static String localName() {
+    try { String an = ccue.vassal.AccountIdentity.get().name(); if (an != null && !an.isEmpty()) return an; } catch (RuntimeException e) { /* not yet */ }
+    return shownName();
+  }
+  /** "0.1.279" against "0.1.280": negative when a is older. */
+  static int compareVersions(String a, String b) {
+    String[] x = a.split("\\."), y = b.split("\\.");
+    for (int i = 0; i < Math.max(x.length, y.length); i++) {
+      int p = i < x.length ? verNum(x[i]) : 0, q = i < y.length ? verNum(y[i]) : 0;
+      if (p != q) return Integer.compare(p, q);
+    }
+    return 0;
+  }
+  private static int verNum(String s) { try { return Integer.parseInt(s.replaceAll("[^0-9].*$", "")); } catch (NumberFormatException e) { return 0; } }
+
   String textFor(String code) {
     String t = carried.get(code);
     if (t == null && code != null && code.equals(scenarioName)) t = scenarioText;
@@ -2005,6 +2079,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
 
   void loadState(String scen, List<String> history) {
     if (!versionOk()) return;   // #47: a game this module is too old for
+    rebuildWhy = null;
     replayLive = null;   // the whole state comes again
     String text = textFor(scen);
     if (text == null) { GameModule.getGameModule().warn(I18n.t(Edition.GUEST ? "ui.guest.noText" : "ui.module.unknownScenario", scen)); return; }
@@ -2027,10 +2102,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (game.historySize() > 0) pendingOptions = null;   // started (perhaps by another seat): nothing left to start
       if (computer != null) computer.cancel();   // a choice being made for the old state is dropped
     } catch (RuntimeException ex) {
-      GameModule.getGameModule().warn(I18n.t("ui.module.rebuildFailed", I18n.err(game, ex)));
+      rebuildWhy = I18n.err(game, ex);
+      GameModule.getGameModule().warn(I18n.t("ui.module.rebuildFailed", rebuildWhy));
       return;
     }
-    final boolean opened = another;
+    final boolean opened = another && !serverOpening;   // a turn-based game's seat is its room's: no seat question
     SwingUtilities.invokeLater(() -> {
       showGame(); if (game != null && game.historySize() > 0) { AutoLog.begin(logName()); AutoLog.flushSoon(); }
       if (seatOffer) { seatOffer = false; SwingUtilities.invokeLater(() -> { if (liveTable() == null && !checkSeatOnJoin()) changeSide(); restoreVassalSidePrompt(); }); }   // at a Table: its window seats him   // joined a game: take a seat
@@ -2040,6 +2116,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   void receive(ActionCmd c) {
+    refusedWhy = null;
     if (refusedGame) return;
     if (game == null) { GameModule.getGameModule().warn(I18n.t("ui.module.actionBeforeSetup")); return; }
     replayCatchUp();   // stepped back through the log: VASSAL's next step goes on from where the log is
@@ -2056,7 +2133,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       noticeUnanswered(a);
       recordPrint();
     } catch (RuntimeException ex) {
-      receiveFailed = I18n.err(game, ex);   // judged when the sender's fingerprints arrive (#51): crossed, lost, or an older module here
+      receiveFailed = I18n.err(game, ex); refusedWhy = receiveFailed;   // judged when the sender's fingerprints arrive (#51): crossed, lost, or an older module here
       final String why = receiveFailed;   // no fingerprints within 4 s (a sender without them): out of step, with Get the game (#50)
       javax.swing.Timer t = new javax.swing.Timer(4000, e -> { if (why.equals(receiveFailed)) { receiveFailed = null; outOfStep(why); } });
       t.setRepeats(false); t.start();
@@ -2180,6 +2257,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     String ln = logName();
     SwingUtilities.invokeLater(() -> AutoLog.begin(ln));   // every game is logged (Documents/C&C Ultimate Edition for Vassal/Ancients)
     if (emailNext) { emailNext = false; SwingUtilities.invokeLater(this::saveForEmail); }
+    server.afterStart();   // New game › By email: held online from here (or, against Varrobot, saved as before)
   }
 
   // ---------------------------------------------------------------- starting up (ccnapoleonics-ue #352; built first in CCA)
@@ -3290,6 +3368,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     } else {
       GameModule.getGameModule().sendAndLog(new ActionCmd(d == null || d.side == null ? "" : d.side.name(), a.encode()));
       recordPrint(); sendCheck();
+      server.sent(d == null || d.side == null ? "" : d.side.name());   // a turn-based game: its room gets it too
     }
     AutoLog.flushSoon();
     TestReports.acted(this);   // played here: its report is offered at its close or after a crash (Mark, 6 Dec 2026)
@@ -3356,6 +3435,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     redo.undone(h.get(h.size() - 1), h.size()); redoGame = h.get(0);
     loadState(scenarioName, back);
     GameModule.getGameModule().sendAndLog(state(back));
+    server.undone(back.size());   // a turn-based game: its room takes back the same step
     GameModule.getGameModule().warn(I18n.t("ui.module.undone"));
   }
   // ---------------------------------------------------------------- back and forward through a log being read
@@ -3422,6 +3502,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     timelineAction(true);
     GameModule.getGameModule().sendAndLog(new ActionCmd(d == null || d.side == null ? "" : d.side.name(), step));
     recordPrint(); sendCheck();
+    server.sent(d == null || d.side == null ? "" : d.side.name());
     GameModule.getGameModule().warn(I18n.t("ui.module.redone"));
     AutoLog.flushSoon();
     if (panel != null) panel.refresh();

@@ -223,8 +223,13 @@ public final class Sounds {
   }
 
   /** How long after a step the First Strike card shows on the battlefield (BoardCanvas: after the melee's balloon opens). */
+  /** When the last sound already scheduled starts (ms clock): moves from a turn-based game's room wait for it, so a
+   *  turn's bell never rings before the hits of the fight before it (as CCN, Turn-based play back). */
+  static volatile long pendingUntil;
+  public static boolean pending() { return System.currentTimeMillis() < pendingUntil; }
   public static volatile java.util.function.IntSupplier firstStrikeLead = () -> 0;
   public static void play(String name, int delayMs) {
+    if (heardInFilm == null) pendingUntil = Math.max(pendingUntil, System.currentTimeMillis() + Math.max(0, delayMs) + 150);
     if (delayMs <= 0) { start(name); return; }
     Clock.later(delayMs, () -> start(name));
   }

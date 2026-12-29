@@ -3193,3 +3193,17 @@ Next build - Solo Rules
   window are kept for each arrangement of screens and put back when you use it again, also when a monitor is plugged in
   or out. Quick setup asks "Where do you usually play?" (laptop or desk), which sets the starting layout (core v0.49.0).
 - Player text no longer points to "Vassal's Preferences": it names the module's own Settings.
+
+0.1.318 (29 Dec 2026) - Turn-based games online, with Discord (core features CCA was missing, part 2)
+- New game › By email is now a turn-based game kept online for you both: no files to swap. Each move reaches your
+  opponent as you make it; they open the game with Tools › Turn-based games… (or Your move on the Start Screen) by its
+  code, or from the invitation. Moves made since you last had the game are played back one by one, as if live.
+- Who are you playing? Signed in with Discord, invite your opponent by name; they get a Discord note and see the
+  invitation on their Start Screen. Not signed in, give them the game's code.
+- A move timer (1, 3, 7 or 30 days a move): half way, the player to move gets a Discord reminder; when it runs out the
+  opponent may claim the game (Tools › Claim the game).
+- Your move: the Start Screen and the Dock icon show how many turn-based games wait for you.
+- Tools › Discord notes…: notes by direct message, or none, for new games and for this game. Each game opens its own
+  channel on the Vassal Integration Services Discord server once that is switched on for Ancients.
+- Each computer checks the moves it receives; a move that breaks the rules is recorded on the game's record.
+- Games against Varrobot are never kept online: By email still saves the game to send, as before.

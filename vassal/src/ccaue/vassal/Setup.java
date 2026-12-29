@@ -90,7 +90,7 @@ final class Setup implements CCAUEModule.SetupHook {
         else Lobby.waiting(m.holder, m::seatsText, () -> m.game == null || m.game.historySize() > 0);
       });
     } else if (ScenarioBrowser.EMAIL.equals(where)) {
-      m.emailNext = true; startGame();
+      m.server.wanted = true; startGame();   // held online once it starts (Turn-based games…; ServerPlay, from CCN UE)
     }
   }
 
