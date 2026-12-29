@@ -683,6 +683,17 @@ public final class GamePanel extends JPanel {
   /** The game's own windows: the main one, the battlefield's, and any window it owns that is not a modal dialog (the hand's, the log's). */
   static boolean gameWindow(Window active, Window main) { return ccue.ui.BattlefieldWindow.isActive() || ccue.ui.KeyRouter.ownedBy(active, main); }
   /** F12: the phase's finish button (Done ordering, Finish movement, Finish combat), as if clicked; nothing when there is none. */
+  // ---------------------------------------------------------------- the least flags to ignore (core v0.153.0)
+  /** The flags a unit must ignore at the least to keep its blocks, when it may ignore more (Mark, 29 Dec 2026: "beyond
+   *  that, any ignoring is voluntary"; core FlagIgnore.askForMore): the module answers no lower; set by the module for the
+   *  decision at one step of one game. */
+  static String flagsLeastKey; static int flagsLeastN;
+  public static void setFlagsLeast(Game g, Decision d, int k) { flagsLeastKey = g.encodedHistory().get(0) + "#" + g.historySize() + "#" + d.subject; flagsLeastN = k; }
+  public static int flagsLeast(Game g, Decision d) {
+    if (g == null || d == null || d.kind != Kind.IGNORE_FLAGS || flagsLeastKey == null || g.historySize() == 0) return 0;
+    return flagsLeastKey.equals(g.encodedHistory().get(0) + "#" + g.historySize() + "#" + d.subject) ? Math.min(flagsLeastN, d.max) : 0;
+  }
+
   // ---------------------------------------------------------------- Classic Vassal toolbar (ccaue.vassal.ClassicToolbar)
   /** The tool strip's More… button, and where its menu opens when a toolbar button asks for it (null: above More…). */
   JButton moreButton; Component moreAt;
@@ -1508,7 +1519,7 @@ public final class GamePanel extends JPanel {
         break;
       case IGNORE_FLAGS:
         // the flags ignored with the reference cards' "May Ignore" mark (core v0.68.0 PromptKit.ignoreFlag; standard "Prompt buttons")
-        for (int i = 0; i <= d.max; i++) { final int n = i; String w = i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i);
+        for (int i = flagsLeast(g, d); i <= d.max; i++) { final int n = i; String w = i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i);
           button(w, () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))), i == d.max ? ccue.ui.PromptKit.Role.GO : ccue.ui.PromptKit.Role.OPTIONAL, i == 0 ? null : ccue.ui.PromptKit.ignoreFlag()); }
         break;
       case RETREAT:   // X07: horse may stop after 1 hex of a flag's 2

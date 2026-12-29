@@ -108,10 +108,12 @@ final class CcaQuickSetup implements QuickSetupGame {
     // where the player usually plays (core v0.49.0): the starting layout when the answer changes; kept per set of screens after
     Profile was = stored.get();
     if (CCAUEModule.getInstance() != null && (was == null || p.screen != was.screen)) ScreenLayoutsCca.start(CCAUEModule.getInstance(), p.screen);
-    // came from the v4.3 module: the Classic Vassal look (its toolbar), as Napoleonics' v4 style; the answer changed: the look follows
-    boolean v4 = p.experience == Profile.Experience.VASSAL && p.earlier == Profile.Earlier.RULES_FREE;
-    boolean wasV4 = was != null && was.experience == Profile.Experience.VASSAL && was.earlier == Profile.Earlier.RULES_FREE;
-    if (!guest && CCAUEModule.getInstance() != null && (was == null ? v4 : v4 != wasV4)) CCAUEModule.getInstance().lookFromQuickSetup(v4);
+    // the look chosen (core Quick setup, "Like the v4 module"): the Classic Vassal look (v4.3's toolbar and Game Options), as
+    // Napoleonics' v4 style; a change of look moves it, Custom leaves it as it is
+    if (!guest && CCAUEModule.getInstance() != null && p.look != Profile.Look.CUSTOM) {
+      Profile.Look wasLook = was == null ? null : was.lookOf(ccue.ui.GraphicsPower.light(), this::offers);
+      if (p.look != wasLook) CCAUEModule.getInstance().lookFromQuickSetup(p.look == Profile.Look.V4);
+    }
   }
   @Override public boolean offersScreen() { return true; }
   /** The boxes question (core v0.114.0; GMT asks that at least one player in each game owns its boxes): CCA's six boxes.
@@ -124,5 +126,11 @@ final class CcaQuickSetup implements QuickSetupGame {
   /** The earlier VASSAL module (core v0.44.0; Mark, 24 Nov 2026): CCA's v4 module, which plays without rules checks. CCA
    *  has no module that works results out before this one, so ASSISTED is not named. */
   @Override public String earlierModule(Profile.Earlier e) { return e == Profile.Earlier.RULES_FREE ? "the v4 module" : null; }
-  @Override public boolean offers(Profile.SoloMode m) { return true; }   // open hands, Power of Three and the CDG Solo System
+  @Override public boolean offers(Profile.SoloMode m) { return true; }
+  /** "Like the v4 module" preselected when the classic CCA v4 module is on this computer and the Quick setup has never been
+   *  answered here (as Napoleonics; Mark, 19 Dec 2026: "keep the recommendation on UE"). */
+  @Override public boolean prefersV4Look() {
+    CCAUEModule m = CCAUEModule.getInstance();
+    return !guest && m != null && (m.quickSetup == null || !m.quickSetup.answered()) && EarlierModules.found(1500);
+  }   // open hands, Power of Three and the CDG Solo System
 }

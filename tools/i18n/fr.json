@@ -2367,6 +2367,7 @@
  "ui.first.suggested": "conseillé pour vous",
  "ui.first.title": "Votre première bataille",
  "ui.flags.auto": "{0} ignore {1|one:# drapeau|other:# drapeaux} : reculer aurait coûté des blocs.",
+ "ui.flags.least": "{0} doit ignorer au moins {1|one:# drapeau|other:# drapeaux} pour garder ses blocs. En ignorer davantage est votre choix.",
  "ui.flow.askMatch": "{0} demande à jouer la revanche d'un match : la bataille de nouveau en changeant de camp, gagnée aux bannières sur les deux parties. D'accord ?",
  "ui.flow.askRestart": "{0} demande à recommencer la bataille, avec les mêmes camps. D'accord ?",
  "ui.flow.askSwap": "{0} demande à recommencer la bataille en changeant de camp : vous jouerez l'autre camp. D'accord ?",
