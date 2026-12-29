@@ -2842,6 +2842,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   void show(String card) {
     SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed);   // the Start Screen, the browser or the battle: the Discord status follows
     ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint();
+    ccue.ui.ChatPlace.offBoard = !"game".equals(card);   // no chat on the Start Screen or in the browser: Window › Chat greyed there (core v0.158.0)
     if (!"front".equals(card)) { JRootPane r = SwingUtilities.getRootPane(holder); if (r != null) r.setDefaultButton(null); }   // Enter belongs to the Start Screen only there
   }
 
