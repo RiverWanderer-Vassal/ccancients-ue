@@ -123,6 +123,15 @@ final class LegacyRooms {
     seat.setSelectedIndex(1);
     JButton play = new ccue.ui.ReadableButton(I18n.t("ui.v4room.play")), host = new ccue.ui.ReadableButton(I18n.t("ui.v4room.host")), close = new ccue.ui.ReadableButton(I18n.t("ui.module.close"));
     play.setToolTipText(I18n.t("ui.v4room.playTip")); host.setToolTipText(I18n.t("ui.v4room.hostTip"));
+    JButton watch = new ccue.ui.ReadableButton(I18n.t("ui.v4watch.button")); watch.setToolTipText(I18n.t("ui.v4watch.buttonTip"));
+    watch.addActionListener(e -> {   // as an observer: its turns read as they are played (V4Watch, as CCN)
+      String room = typed.getText().trim();
+      if (room.isEmpty() && list.getSelectedValue() != null) room = list.getSelectedValue().name;
+      if (room.isEmpty()) return;
+      File v4 = v43ModuleOrAsk(d); if (v4 == null) return;
+      d.dispose();
+      new V4Watch.Run(near, v4, room).start();
+    });
     play.addActionListener(e -> {
       String room = typed.getText().trim();
       if (room.isEmpty() && list.getSelectedValue() != null) room = list.getSelectedValue().name;
@@ -164,7 +173,7 @@ final class LegacyRooms {
     JPanel south = new JPanel(new BorderLayout(0, 6));
     JPanel ask = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
     ask.add(new JLabel(I18n.t("ui.v4room.other"))); ask.add(typed); ask.add(new JLabel(I18n.t("ui.v4room.seat"))); ask.add(seat);
-    JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT)); b.add(host); b.add(play); b.add(close);
+    JPanel b = new JPanel(new FlowLayout(FlowLayout.RIGHT)); b.add(host); b.add(watch); b.add(play); b.add(close);
     south.add(ask, BorderLayout.NORTH); south.add(b, BorderLayout.SOUTH);
     p.add(south, BorderLayout.SOUTH);
     d.setContentPane(p); d.pack(); d.setLocationRelativeTo(near);

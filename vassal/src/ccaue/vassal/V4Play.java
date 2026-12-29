@@ -68,6 +68,8 @@ public class V4Play extends ccue.legacy.V4Driver {
   VASSAL.build.GameModule module() { return gm; }
   void secret(String pw) { secret = pw; }
   void seatWanted(Side s) { wizardSide = seat(s); }
+  /** Watching a room: the side wizard's observer seat (no army taken). */
+  void wizardWatch() { wizardSide = "<observer>"; }
   /** The bridge: what a v4.3 player does for the other's play, done for the v4.3 player's: their played card discarded
    *  (First Strike too), and this side's own hits from their dice taken. */
   final Set<String> ownPlayed = new HashSet<>();
