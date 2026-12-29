@@ -36,6 +36,9 @@ public final class ViewOptions {
     CLOSEUP_PAIR(true),
     STRENGTH(true),
     ORDER_HINTS(true),
+    /** Choices beside the unit (core ChoiceBubble, v0.140.0, from CCN): a reaction, battle back, flags to ignore, a bonus
+     *  attack, taking ground or a Leader check puts its buttons in a bubble beside the unit; off by default, as CCN. */
+    CHOICE_BUBBLE(false),
     DICE_PREVIEW(true),
     COMBAT_WINDOW(true),
     /** Dice to the table by default (Mark, 19 Nov 2026: "the CCN style of combat … is a little smoother"; core standards). */

@@ -3318,3 +3318,11 @@ Next build - Solo Rules
   the row of block icons.
 - Victory Banners along the board edge: a click on one opens that army's Victory Banner track.
 - Flags ignored by themselves: the shared rule now used is CCA's own (the fewest flags that save the blocks).
+
+0.1.329 (29 Dec 2026) - Objectives beside the banners; choices beside the unit; answers on the left; Window menu
+- Each army's objectives now show as small icons beside its Victory Banners at the top, with the number held now; a hover
+  says what each scores. A hover over an objective hex on the battlefield says the same (a new Display option, on).
+- Choices beside the unit (Display option, off at first): a reaction, battle back, flags to ignore, a bonus attack,
+  taking ground or a Leader check puts its buttons in a bubble beside the unit, clear of the fight.
+- Settings: Answer buttons in the question strip, on the right (as before) or on the left for left-handed players.
+- A Window menu before Help lists every open window, to bring one back from behind the battlefield.

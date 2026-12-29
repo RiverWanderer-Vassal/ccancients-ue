@@ -48,6 +48,25 @@ public final class GamePanel extends JPanel {
   ccue.ui.BotStepBar botBar;
   final JLabel promptText = new JLabel();
   final JPanel promptButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, ccue.ui.PromptKit.GAP, 0));
+  final JPanel promptRow = new JPanel(new FlowLayout(FlowLayout.LEFT, ccue.ui.PromptKit.GAP, 0));
+  /** Answer buttons on the left (core standard "Answer buttons on the left or right", v0.140.0; CCN, Mark 22 Dec 2026: "a
+   *  left hand mode that reverses the order to put the buttons from the left"): the answers first, the way on first, then
+   *  the tag and the question. A module setting; right by default. */
+  static volatile boolean answersLeft;
+  static final java.util.Set<GamePanel> LIVE = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+  public static void setAnswersLeft(boolean left) {
+    if (answersLeft == left) return;
+    answersLeft = left;
+    SwingUtilities.invokeLater(() -> { for (GamePanel p : new ArrayList<>(LIVE)) { p.placeAnswers(); if (p.c.game() != null) p.refresh(); } });
+  }
+  /** The strip's order for the side chosen: tag, card, question, answers; or answers, tag, card, question. */
+  void placeAnswers() {
+    promptRow.removeAll();
+    if (answersLeft) promptRow.add(promptButtons);
+    promptRow.add(promptTag); promptRow.add(promptCard); promptRow.add(promptText);
+    if (!answersLeft) promptRow.add(promptButtons);
+    promptRow.revalidate(); promptRow.repaint();
+  }
   /** YOUR MOVE / YOUR CHOICE / WAITING, or the side's name when one screen holds both sides (core standard "The step tag"). */
   final ccue.ui.PromptKit.Tag promptTag = new ccue.ui.PromptKit.Tag();
   /** The card activated, shown small ahead of the guidance (core standard "Card activation"). */
@@ -126,9 +145,11 @@ public final class GamePanel extends JPanel {
     prompt.setBackground(PARCH); promptButtons.setOpaque(false);
     prompt.setBorder(new CompoundBorder(new MatteBorder(0, 0, 2, 0, new Color(0x8c7a52)), new EmptyBorder(5, 12, 5, 8)));
     // the buttons follow the sentence (core standard "Prompt buttons"): tag, sentence, then the buttons on the same line
-    JPanel promptRow = new JPanel(new FlowLayout(FlowLayout.LEFT, ccue.ui.PromptKit.GAP, 0)); promptRow.setOpaque(false);
-    promptRow.add(promptTag); promptRow.add(promptCard); promptRow.add(promptText); promptRow.add(promptButtons);
+    promptRow.setOpaque(false);
+    placeAnswers();
     prompt.add(promptRow, BorderLayout.CENTER);
+    board.afterPaint = this::positionBubble;
+    LIVE.add(this);
     if (c.botSteps() != null) { botBar = new ccue.ui.BotStepBar(ccue.seat.BotSteps.SHARED, c.botSteps()); prompt.add(botBar, BorderLayout.SOUTH); }   // Pause, Next move, Auto (core v0.82.0)
     prompt.addComponentListener(new ComponentAdapter() {   // re-wrap when the window width changes
       int w = -1;
@@ -1081,7 +1102,39 @@ public final class GamePanel extends JPanel {
       w = Math.max(220, w - over - 4);
     }
   }
-  void donePrompt() { stepTag(); manualBadge(); wrapPrompt(); prompt.revalidate(); prompt.repaint(); }
+  void donePrompt() { stepTag(); manualBadge(); bubbleUpdate(); wrapPrompt(); prompt.revalidate(); prompt.repaint(); }
+  // ------------------------------------------------------------------ choices beside the unit (core ChoiceBubble)
+  /** Decisions about one unit whose buttons go beside it on the battlefield (core standard "Choices beside the unit"); the
+   *  bar keeps the line of text. */
+  public static final java.util.EnumSet<Kind> BUBBLE_KINDS = java.util.EnumSet.of(Kind.RESPOND, Kind.BATTLE_BACK, Kind.IGNORE_FLAGS, Kind.BONUS_ATTACK, Kind.ADVANCE, Kind.LEADER_CHECK, Kind.FIRE_OR_CLOSE);
+  final JPanel bubble = ccue.ui.ChoiceBubble.panel();
+  Board.Hex bubbleHex;
+  /** Moves this decision's buttons from the bar into the bubble beside its unit, or puts the bubble away. */
+  void bubbleUpdate() {
+    ccue.ui.ChoiceBubble.hide(bubble); bubbleHex = null;
+    Game g = c.game(); Decision d = g == null ? null : g.decision();
+    if (!ViewOptions.on(ViewOptions.Opt.CHOICE_BUBBLE) || d == null || d.side == null || !c.canAct(d.side) || c.isObserver() || !BUBBLE_KINDS.contains(d.kind) || tourStep >= 0 || flashText != null) return;
+    Board.Hex h = null;
+    Piece sp = d.subject != 0 ? g.piece(d.subject) : null;
+    if (sp != null && !sp.gone && sp.hex != null) h = sp.hex;
+    for (Integer id : d.pieces) { if (h != null) break; Piece p = g.piece(id); if (p != null && !p.gone && p.hex != null) h = p.hex; }
+    if (h == null || !ccue.ui.ChoiceBubble.show(promptButtons, bubble, board)) return;
+    bubbleHex = h;
+    positionBubble();
+  }
+  /** Beside the unit, clear of it and of the hexes the choice is about, inside the battlefield's window; after each paint,
+   *  so it follows a zoom or a pan. */
+  void positionBubble() {
+    if (bubbleHex == null || bubble.getParent() != board) return;
+    Dimension ps = bubble.getPreferredSize();
+    java.awt.geom.Point2D cc = board.centre(bubbleHex);
+    java.awt.geom.Point2D sc0 = board.toScreen(cc.getX(), cc.getY()); double sx = sc0.getX(), sy = sc0.getY(), rr = BoardCanvas.R * board.scaleAt(cc);
+    List<java.awt.geom.Point2D> keep = new ArrayList<>(); keep.add(sc0);
+    Game g = c.game(); Decision d = g == null ? null : g.decision();
+    if (d != null) for (Board.Hex hx : d.hexes) { java.awt.geom.Point2D q = board.centre(hx); keep.add(board.toScreen(q.getX(), q.getY())); }
+    Rectangle r = ccue.ui.ChoiceBubble.place(ps, sx, sy, rr, keep, board.getWidth(), board.getHeight());
+    if (!r.equals(bubble.getBounds())) { bubble.setBounds(r); bubble.validate(); }
+  }
   /** #32: the prompt starts with "[Army: Manual]" for each army playing in Manual. */
   void manualBadge() {
     Game g = c.game(); if (g == null || !g.anyManual() || flashText != null) return;
@@ -1899,7 +1952,7 @@ public final class GamePanel extends JPanel {
   void stepTag() {
     java.util.List<JButton> bs = new ArrayList<>(); java.util.List<Component> rest = new ArrayList<>();
     for (Component x : promptButtons.getComponents()) if (x instanceof JButton && ccue.ui.PromptKit.role((JButton) x) != null) bs.add((JButton) x); else rest.add(x);
-    if (!bs.isEmpty()) { promptButtons.removeAll(); for (JButton b : ccue.ui.PromptKit.ordered(bs)) promptButtons.add(b); for (Component x : rest) promptButtons.add(x); }
+    if (!bs.isEmpty()) { promptButtons.removeAll(); for (JButton b : ccue.ui.ChoiceBubble.answerOrder(ccue.ui.PromptKit.ordered(bs), answersLeft)) promptButtons.add(b); for (Component x : rest) promptButtons.add(x); }
     Game g = c.game(); Decision d = g == null ? null : g.decision();
     if (g == null || d == null || g.historySize() == 0 || tourStep >= 0 || d.kind == Kind.GAME_OVER || flashText != null || c.isObserver()) { promptTag.set(null, null, null); attention.waiting(null); return; }
     ccue.ui.PromptAttention.gameStarted("CCA", Integer.toHexString(g.firstAction().hashCode()));
