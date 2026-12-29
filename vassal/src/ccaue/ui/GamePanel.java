@@ -666,6 +666,8 @@ public final class GamePanel extends JPanel {
   /** Debug details: what the module and the game are, the decision in hand, the last log lines and every action. */
   /** The comment window (F8, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
   public static Runnable comment;
+  /** Opens What I've changed (set by the module). */
+  public static Runnable changedSettings;
   public static String debugText(Game g) {
     Decision d = g.decision();
     String dec = d == null ? null : d.kind + " for " + d.side + (d.msg != null ? " (" + d.msg.key + ")" : "") + "\n  options: " + d.options;
@@ -738,6 +740,11 @@ public final class GamePanel extends JPanel {
       }
       opts.add(optionItem(o, false));
       for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) if (e.getValue() == o) opts.add(optionItem(e.getKey(), true));
+    }
+    if (changedSettings != null) {   // every saved setting away from its default, with Reset (core ChangedSettings, v0.128.0)
+      opts.addSeparator();
+      JMenuItem ch = new JMenuItem(I18n.t("ui.changed.menu")); ch.setToolTipText(I18n.t("ui.changed.menuTip"));
+      ch.addActionListener(e -> changedSettings.run()); opts.add(ch);
     }
     return opts;
   }

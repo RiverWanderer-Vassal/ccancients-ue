@@ -49,6 +49,8 @@ public final class ViewOptions {
     PLACE_LABELS(true),
     HEX_COORDS(false),
     TOOLTIPS(true),
+    /** Hover over pieces, Summary: the unit's name and blocks only (core PieceLook.Hover, v0.130.0, from CCN). */
+    HOVER_MINIMAL(false),
     CARD_ZOOM(true),
     /** The "Click or drag to the In Play area, or drag it aside" note under a card landed on the battlefield (Mark, 20 Nov 2026). */
     CARD_HINT(true),
@@ -138,7 +140,9 @@ public final class ViewOptions {
     PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS }, "BLOCKS", "FIGURES", "LABELS"),
     FIGHTS("ui.fights", new Opt[] { Opt.BATTLE_CLOSEUP, Opt.COMBAT_BALLOONS }, "MAP", "CLOSEUP", "BALLOONS"),
     CLOSEUP_STYLE("ui.closeUpStyle", new Opt[] { Opt.CLOSEUP_PAIR, Opt.CLOSEUP_DUEL, Opt.CLOSEUP_VIGNETTE }, "PAIR", "DUEL", "VIGNETTE", "ZOOM"),
-    SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF");
+    SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF"),
+    /** Hover over pieces: Full, Summary or None (core PieceLook.Hover, v0.130.0; the standard piece display options). */
+    HOVER_PIECES("ui.prefs.hoverPieces", new Opt[] { Opt.TOOLTIPS, Opt.HOVER_MINIMAL }, "FULL", "SUMMARY", "NONE");
     public final String label; public final Opt[] members; public final String[] modes;
     Several(String label, Opt[] members, String... modes) { this.label = label; this.members = members; this.modes = modes; }
     /** The label of one of its choices in the UI language. */
@@ -153,6 +157,7 @@ public final class ViewOptions {
         case PIECES: return v.test(Opt.FIGURES) ? "FIGURES" : v.test(Opt.V4_COUNTERS) ? "LABELS" : "BLOCKS";
         case FIGHTS: return v.test(Opt.COMBAT_BALLOONS) ? "BALLOONS" : v.test(Opt.BATTLE_CLOSEUP) ? "CLOSEUP" : "MAP";
         case CLOSEUP_STYLE: return v.test(Opt.CLOSEUP_PAIR) ? "PAIR" : v.test(Opt.CLOSEUP_DUEL) ? "DUEL" : v.test(Opt.CLOSEUP_VIGNETTE) ? "VIGNETTE" : "ZOOM";
+        case HOVER_PIECES: return !v.test(Opt.TOOLTIPS) ? "NONE" : v.test(Opt.HOVER_MINIMAL) ? "SUMMARY" : "FULL";
         default: return !v.test(Opt.SOUND) ? "OFF" : v.test(Opt.SOUND_KEY_ONLY) ? "KEY" : "ON";
       }
     }
@@ -163,6 +168,7 @@ public final class ViewOptions {
         case PIECES: put.accept(Opt.FIGURES, "FIGURES".equals(m)); put.accept(Opt.V4_COUNTERS, "LABELS".equals(m)); break;
         case FIGHTS: put.accept(Opt.BATTLE_CLOSEUP, "CLOSEUP".equals(m)); put.accept(Opt.COMBAT_BALLOONS, "BALLOONS".equals(m)); break;
         case CLOSEUP_STYLE: put.accept(Opt.CLOSEUP_PAIR, "PAIR".equals(m)); put.accept(Opt.CLOSEUP_DUEL, "DUEL".equals(m)); put.accept(Opt.CLOSEUP_VIGNETTE, "VIGNETTE".equals(m)); break;
+        case HOVER_PIECES: put.accept(Opt.TOOLTIPS, !"NONE".equals(m)); put.accept(Opt.HOVER_MINIMAL, "SUMMARY".equals(m)); break;
         default: put.accept(Opt.SOUND, !"OFF".equals(m)); put.accept(Opt.SOUND_KEY_ONLY, "KEY".equals(m)); break;
       }
     }

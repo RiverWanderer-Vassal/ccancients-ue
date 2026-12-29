@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.325";
+  public static final String VERSION = "0.1.326";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -551,7 +551,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (sv != null) {   // ticks that contradicted each other, now one choice of several (core standard of 14 Dec 2026); each
         // option keeps its own stored key, not shown
         VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), null, o.def);
-        gm.getPrefs().addOption(null, stored);
+        gm.getPrefs().addOption(null, stored); restorable(stored, o.def, I18n.t(sv.label) + ": " + o.text());
         ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue()));
         stored.addPropertyChangeListener(e -> { ViewOptions.setQuiet(o, Boolean.TRUE.equals(stored.booleanValue())); syncSeveral(severalCfgs); });
         if (sv.listedAt(o) && !sv.sub()) { severalPref(gm, sv, severalCfgs); if (sv == ViewOptions.Several.FIGHTS) severalPref(gm, ViewOptions.Several.CLOSEUP_STYLE, severalCfgs); }
@@ -562,6 +562,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         VASSAL.configure.BooleanConfigurer stored = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), null, o.def);
         gm.getPrefs().addOption(null, stored);   // kept, not shown
         String onT = I18n.t((String) ch[2]), offT = I18n.t((String) ch[3]);
+        restorable(stored, o.def, I18n.t((String) ch[1]));
         VASSAL.configure.StringEnumConfigurer pick = new VASSAL.configure.StringEnumConfigurer("ccaue." + o.name() + ".choice", (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + I18n.t((String) ch[1]), new String[] { onT, offT });
         gm.getPrefs().addOption(PREFS_TAB, pick);
         pick.setValue(Boolean.TRUE.equals(stored.booleanValue()) ? onT : offT);   // the stored setting decides (the shown words may change with the language)
@@ -573,7 +574,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       }
       // a sub-option under its parent with the branch mark (core standard of 14 Dec 2026)
       VASSAL.configure.BooleanConfigurer cfg = new VASSAL.configure.BooleanConfigurer("ccaue." + o.name(), (ViewOptions.PARENT.containsKey(o) ? PREF_SUB_MARK : "") + o.text(), o.def);
-      gm.getPrefs().addOption(PREFS_TAB, cfg);
+      gm.getPrefs().addOption(PREFS_TAB, cfg); restorable(cfg, o.def, o.text());
       ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue()));
       cfg.addPropertyChangeListener(e -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
       optCfgs.put(o, cfg);
@@ -594,7 +595,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     { final String[] ak = { "FIRST_GAMES", "ALWAYS", "NEVER" }; final String[] an = new String[3];
       for (int i = 0; i < 3; i++) an[i] = I18n.t("ui.attention." + ak[i]);
       VASSAL.configure.StringEnumConfigurer ac = new VASSAL.configure.StringEnumConfigurer("ccaue.PROMPT_ATTENTION", I18n.t("ui.attention.pref"), an);
-      ac.setValue(an[0]); gm.getPrefs().addOption(PREFS_TAB, ac);
+      ac.setValue(an[0]); gm.getPrefs().addOption(PREFS_TAB, ac); restorable(ac, an[0], null);
       Runnable ap = () -> ccue.ui.PromptAttention.setMode(ccue.ui.PromptAttention.Mode.valueOf(ak[Math.max(0, java.util.Arrays.asList(an).indexOf(ac.getValueString()))]));
       ap.run(); ac.addPropertyChangeListener(e -> ap.run());
     }
@@ -604,7 +605,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     { final String[] gk = { "AUTO", "FULL", "LIGHT" }; final String[] gn = new String[3];
       for (int i = 0; i < 3; i++) gn[i] = I18n.t("ui.light." + gk[i]);
       VASSAL.configure.StringEnumConfigurer gc = new VASSAL.configure.StringEnumConfigurer("ccaue.GRAPHICS", I18n.t("ui.light.pref"), gn);
-      gc.setValue(gn[0]); gm.getPrefs().addOption(PREFS_TAB, gc);
+      gc.setValue(gn[0]); gm.getPrefs().addOption(PREFS_TAB, gc); restorable(gc, gn[0], null);
       Runnable ap = () -> ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.valueOf(gk[Math.max(0, java.util.Arrays.asList(gn).indexOf(gc.getValueString()))]));
       ap.run(); gc.addPropertyChangeListener(e -> ap.run());
       // hidden: the real frames found this computer too slow in an earlier session (cleared by choosing Full)
@@ -640,7 +641,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
       if (System.getProperty("ccaue.diceUrl") != null) DiceService.url = System.getProperty("ccaue.diceUrl");   // the module's own test setting (core reads -Dccue.diceUrl)
       VASSAL.configure.StringConfigurer du = new VASSAL.configure.StringConfigurer("ccaue.DICE_URL", I18n.t("ui.module.diceUrl"), DiceService.HOME);
-      gm.getPrefs().addOption(PREFS_TAB, du);
+      gm.getPrefs().addOption(PREFS_TAB, du); restorable(du, DiceService.HOME, null);
       if (System.getProperty("ccaue.diceUrl") == null && du.getValueString() != null && !du.getValueString().trim().isEmpty()) DiceService.url = du.getValueString().trim();
       du.addPropertyChangeListener(e -> { String v = du.getValueString(); if (v != null && !v.trim().isEmpty()) DiceService.url = v.trim(); });
       ccue.vassal.FairPlaySignIn.checkAtStart();   // signed in with Discord? new games then tell Fair Play who started them (core v0.95.0)
@@ -659,7 +660,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.dblclick." + modes[i]);
       VASSAL.configure.StringEnumConfigurer dc = new VASSAL.configure.StringEnumConfigurer("ccaue.DOUBLE_CLICK", I18n.t("ui.dblclick"), labels);
       dc.setValue(labels[2]);
-      gm.getPrefs().addOption(PREFS_TAB, dc);
+      gm.getPrefs().addOption(PREFS_TAB, dc); restorable(dc, labels[2], null);
       java.util.function.Consumer<String> apply = v -> { for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) ViewOptions.setDoubleClick(modes[i], false); };
       apply.accept(dc.getValueString());
       dc.addPropertyChangeListener(ev -> apply.accept(dc.getValueString()));
@@ -695,9 +696,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     // the Start Screen (core standards, "The Start Screen and About"; Mark, 26 Nov 2026): start at the browser instead,
     // and the check for a new version at start-up (core ModuleUpdate; on by default)
-    if (!Edition.LITE) { startAtBrowserPref = new VASSAL.configure.BooleanConfigurer("ccaue.START_AT_BROWSER", st("start.startAtBrowser"), Boolean.FALSE); gm.getPrefs().addOption(PREFS_TAB, startAtBrowserPref); }
+    if (!Edition.LITE) { startAtBrowserPref = new VASSAL.configure.BooleanConfigurer("ccaue.START_AT_BROWSER", st("start.startAtBrowser"), Boolean.FALSE); gm.getPrefs().addOption(PREFS_TAB, startAtBrowserPref); restorable(startAtBrowserPref, Boolean.FALSE, null); }
     if (ccue.vassal.DockName.offered()) gm.getPrefs().addOption(PREFS_TAB, new VASSAL.configure.BooleanConfigurer(DOCK_NAME_PREF, I18n.t("ui.prefs.dockName"), Boolean.TRUE));   // from the next opening
-    if (updatesPublished()) { updateCheckPref = new VASSAL.configure.BooleanConfigurer("ccaue.UPDATE_CHECK", st("update.checkPref"), Boolean.TRUE); gm.getPrefs().addOption(PREFS_TAB, updateCheckPref); }
+    if (updatesPublished()) { updateCheckPref = new VASSAL.configure.BooleanConfigurer("ccaue.UPDATE_CHECK", st("update.checkPref"), Boolean.TRUE); gm.getPrefs().addOption(PREFS_TAB, updateCheckPref); restorable(updateCheckPref, Boolean.TRUE, null); }
+    // What I've changed (core ChangedSettings, v0.128.0, from CCN): every saved setting above away from its default, with
+    // Reset and Reset all; from the Display menu and at the foot of this module's settings tab
+    gm.getPrefs().addOption(PREFS_TAB, new ccue.vassal.ChangedSettings.Row(gm, CHANGED_HOST, restorable, prefsApply));
+    ccaue.ui.GamePanel.changedSettings = () -> ccue.vassal.ChangedSettings.show(gm, CHANGED_HOST, restorable, prefsApply, gm.getPlayerWindow());
     // no Start Screen button on the toolbar (Mark, 27 Nov 2026: "dump this button"; 29 Nov 2026) and nothing in File (core
     // standards, "Module utilities in Tools"): Tools › Start Screen opens it (addFileMenuVideo)
     if (!Edition.LITE) MapCache.dir = new File(AutoLog.folder("x").getParentFile(), "cache");   // the Guest's maps from commandsandcolors.net   // #51: a quiet table still compares its copies
@@ -723,6 +728,23 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // and Join; Get the game from… and Join a game… are on the More… menu during a game.
   }
 
+  /** The saved settings and their defaults, for What I've changed (core ChangedSettings): (configurer, default) pairs. */
+  final List<Object[]> restorable = new ArrayList<>();
+  /** Shown names for settings Vassal knows only by key (the stored ticks behind a choice). */
+  final java.util.Map<VASSAL.configure.Configurer, String> restorableNames = new java.util.IdentityHashMap<>();
+  /** After a reset: each setting's own listener has applied it; the battlefield is redrawn. */
+  final List<Runnable> prefsApply = new ArrayList<>(java.util.Collections.singletonList(() -> { if (panel != null) panel.refresh(); }));
+  void restorable(VASSAL.configure.Configurer c, Object def, String name) {
+    if (c == null) return;
+    restorable.add(new Object[] { c, def instanceof Boolean ? String.valueOf(def) : def });
+    if (name != null) restorableNames.put(c, name.trim());
+  }
+  final ccue.vassal.ChangedSettings.Host CHANGED_HOST = new ccue.vassal.ChangedSettings.Host() {
+    public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+    public String where(String key) { return PREFS_TAB; }
+    public String name(VASSAL.configure.Configurer c) { String n = restorableNames.get(c); return n != null ? n : c.getName() == null ? null : c.getName().replace(PREF_SUB_MARK, "").trim(); }
+    public String prefix() { return "ccaue."; }
+  };
   /** The branch mark of a sub-option in Preferences (core standard of 14 Dec 2026). */
   static final String PREF_SUB_MARK = "    \u2514 ";
   /** Preferences: one choice of several in place of the ticks that contradicted each other; each option keeps its key. */

@@ -3283,3 +3283,15 @@ Next build - Solo Rules
 - The game-over window no longer shows "... wins the battle" twice on a plain banner win.
 - The scenario browser's GMT box headings (Base Game, Expansion 1 ...) appear in the chosen language, and its two tick
   boxes wrap onto a second line instead of being cut off (German showed "...noch nicht regelvollstä...").
+
+0.1.326 (29 Dec 2026) - Army names on the board's edges; What I've changed; Hover over pieces Full, Summary or None
+- Each army's name is written on the coloured band along its own edge of the battlefield (the shared standard, from
+  Medieval). The commander stays on the bar at the top.
+- What I've changed: every setting you have changed from the module's defaults, each with Reset, and Reset all. From the
+  Display menu and in the module's settings.
+- Hover over pieces is now one choice of three: Full (the enlarged piece and its details, as before), Summary (just the
+  unit's name and blocks) or None.
+- The outlines of ordered, moved, attacking and finished units are drawn as in the other modules (the same colours, a
+  soft glow inside the hex). A unit with nothing left to do this turn still goes grey at once.
+- Eleven empty translation files left in 0.1.325 by mistake are gone.
+
