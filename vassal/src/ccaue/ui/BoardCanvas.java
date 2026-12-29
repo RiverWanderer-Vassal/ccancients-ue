@@ -241,7 +241,7 @@ public final class BoardCanvas extends JComponent {
   Point lastMouse = new Point();
   final List<CombatAnim> anims = new ArrayList<>();
   final javax.swing.Timer animTimer = new javax.swing.Timer(33, e -> { anims.removeIf(CombatAnim::done); if (anims.isEmpty()) ((javax.swing.Timer) e.getSource()).stop(); repaint(); });
-  private int rollsSeen = -1; private Game rollsGame;
+  private int rollsSeen = -1; private Game rollsGame; private String rollsFirst;
 
   // ---------------------------------------------------------------- move animation (hex by hex)
 
@@ -893,8 +893,15 @@ public final class BoardCanvas extends JComponent {
     Game gm = g(); if (gm == null) return;
     int n = gm.rolls.size();
     rollShownAt.clear(); rollsFrom = n; stepRolled = false; Sounds.strikeAt.clear();
+    // dice already seen are not thrown again (core DiceSeen, v0.142.0): a game rebuilt with the same first action and the
+    // same rolls (the table's copy, a resync) is the same table, and the tray goes on as it was
+    String first = gm.firstAction();
+    boolean sameGame = gm == rollsGame || ccue.ui.DiceSeen.sameTable(rollsFirst, first, rollsSeen, n);
+    if (sameGame && gm != rollsGame) { if (thrownGame == rollsGame) thrownGame = gm; rollsGame = gm; }
+    rollsFirst = first;
     if (gm != rollsGame || gm.historySize() < combatHoldStep) combatHold = null;   // taken back, or another game
-    if (gm != rollsGame || rollsSeen < 0 || n < rollsSeen || n - rollsSeen > 6 || !(ViewOptions.on(Opt.ANIMATION) || ViewOptions.on(Opt.BATTLE_CLOSEUP) || balloonsHere())) { rollsGame = gm; rollsSeen = n; return; }
+    int seenNow = ccue.ui.DiceSeen.decide(sameGame, rollsSeen, n, false);
+    if (seenNow == ccue.ui.DiceSeen.RESET || !(ViewOptions.on(Opt.ANIMATION) || ViewOptions.on(Opt.BATTLE_CLOSEUP) || balloonsHere())) { rollsGame = gm; rollsSeen = n; return; }
     // the step's key area: every unit that fires or is struck in it, a Rampage's and a trampling's too (Mark, 30 Nov 2026:
     // "put the key area well into the displayed board ... and DON'T put dice over that area")
     keys.clear();
