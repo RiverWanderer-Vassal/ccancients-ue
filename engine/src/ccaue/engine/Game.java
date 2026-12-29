@@ -153,7 +153,7 @@ public final class Game {
     procs.clear(); active = s;
     for (Piece p : pieces) p.resetTurn();
     for (Piece p : wagons) p.resetTurn();
-    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false;
+    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false; endHeld = false;
     log("log.resumeTurn", s);
     turnCards();
   }
@@ -2321,6 +2321,7 @@ public final class Game {
     if (scenario.date.isEmpty()) log("log.scenarioName", Msg.k("@scen.name")); else log("log.scenario", Msg.k("@scen.name"), Msg.k("@scen.date"));
     for (int i = 0; i < scenario.specialRules.size(); i++) log("log.specialRule", Msg.k("@scen.rule." + (i + 1)));
     if (!scenario.optionals.isEmpty() && options.contains(OPTIONAL_RULES)) log("log.optionalRulesOn");
+    if (option(TOUCH_MOVE)) log("log.optTouchMove");
     if (Seats.players(this) > 2) { log("log.teamGuide", Seats.players(this)); if (option("HISTORICAL_COMMAND")) log("log.teamHistorical"); }
     for (String o : options) if (o.startsWith(Starter.BY)) {   // who pressed Start (games from 0.1.27; #30)
       String[] b = o.substring(Starter.BY.length()).split(":", 3);
@@ -2587,7 +2588,7 @@ public final class Game {
     ordersTally();
     for (Piece p : pieces) p.resetTurn();
     for (Piece p : wagons) p.resetTurn();
-    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false;
+    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false; endHeld = false;
     log("log.turn", active, turnLabel());
     campRaids(); startHolds(); acrossWin(); embolden(); wakeBehind(); wakeAfter(); reserveDeadline();
     if (defectsPending > 0 && phase != Phase.OVER) { push(new Defect()); return; }   // RV1: the defection is settled before the card (turnCards follows)
@@ -2616,7 +2617,7 @@ public final class Game {
     ordersTally();
     for (Piece p : pieces) p.resetTurn();
     for (Piece p : wagons) p.resetTurn();
-    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false;
+    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false; endHeld = false;
     turnCards();
     if (decision != null && decision.kind == Kind.PLAY_CARD) decision.options.add("SKIP_CARD");
   }
@@ -3017,8 +3018,20 @@ public final class Game {
     else if (phase == Phase.ORDER) Orders.orderDecisionOrEnd(this);
   }
 
+  /** End turn before the draw (core PlayFlow.askEndTurn, standard "End turn before the draw", v0.143.0; CCN 0.1.476,
+   *  Mark, 21 Dec 2026: "the step prior to end turn (card draws) should not automatically proceed to the card draw, but
+   *  needs button confirmation ... so that undo is possible"): in every game started from the module from 0.1.331, the
+   *  turn's player ends it (RESPOND END_TURN) before anything is drawn. The computer answers at once; games saved before
+   *  play on as they were. */
+  public static final String END_CONFIRM = "END_CONFIRM";
+  /** Touch move (core PlayFlow.undoAllowed, standard "Touch move"; CCN, Mark, 3 Nov 2026): nothing can be taken back,
+   *  Command card play included; said in the log at the start. A tick in the browser for a game against a person. */
+  public static final String TOUCH_MOVE = "TOUCH_MOVE";
+  /** END_CONFIRM: this turn's player has ended it. */
+  boolean endHeld;
   void endTurn() {
     if (XRules.secondCardDue(this)) { XRules.secondCard(this); return; }   // X50: the surprise turn's second card
+    if (!endHeld && phase != Phase.OVER && ccue.engine.PlayFlow.askEndTurn(false, false, !option(END_CONFIRM))) { procs.clear(); push(new HoldEndProc()); return; }
     phase = Phase.END; procs.clear();
     XRules.digDone(this);   // X68: the dug works are in place
     if (XRules.refugeDue(this)) { push(new XRules.Refuge()); return; }   // X72: units take refuge, before the draw
@@ -3192,6 +3205,20 @@ public final class Game {
     boolean accept(Game g, Action a);
   }
   void push(Proc p) { procs.push(p); }
+  /** END_CONFIRM: the turn's play is over; its player ends it (RESPOND END_TURN), and only then is the card drawn. */
+  static final class HoldEndProc implements Proc {
+    @Override public Decision run(Game g) {
+      Decision d = g.dec(Kind.RESPOND, g.active, "prompt.endTurnConfirm", g.active);
+      d.options.add("END_TURN");
+      return d;
+    }
+    @Override public boolean accept(Game g, Action a) {
+      if (a.type != Action.Type.RESPOND || !"END_TURN".equals(a.arg(0))) return false;
+      g.procs.pop(); g.endHeld = true;
+      g.endTurn();
+      return true;
+    }
+  }
   /** The battle being fought now (the innermost), as { attacker id, defender id (0 until it is known), target hex }, or
    *  null. For the board's outlines only (standards, "Unit states as outlines"). */
   public Object[] battleNow() {

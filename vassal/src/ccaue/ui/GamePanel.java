@@ -324,6 +324,18 @@ public final class GamePanel extends JPanel {
       else if (gm != null && c.canSaveScenario()) {   // set out, not started (no Manual yet): Save scenario on its own sub-menu
         JMenu man = new JMenu(I18n.t("ui.manual.menu")); man.add(saveScenarioItem(gm)); m.add(man);
       }
+      if (gm != null && gm.historySize() > 0 && gm.phase() != Game.Phase.OVER && gm.epic == null && gm.solo == null && !gm.hiddenHands() && (c.canAct(Side.TOP) || c.canAct(Side.BOTTOM)) && !c.isObserver()) {
+        // hand corrections (core standard "Hand corrections", PlayFlow.correction; CCN #167): a hand short or long by
+        // mistake draws a card, or discards one at random; logged; in a competitive game online, once the opponent agrees
+        JMenu fix = new JMenu(I18n.t("ui.panel.handFix")); fix.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.panel.handFixTipCca")));
+        for (Side s : Side.values()) {
+          String name = I18n.side(gm, s), sn = s.name();
+          fix.add(item(I18n.t("ui.panel.fixDraw", name), () -> handFix("DRAW", sn)));
+          JMenuItem di = item(I18n.t("ui.panel.fixDiscard", name), () -> handFix("DISCARD", sn)); di.setEnabled(!gm.hand(s).isEmpty()); fix.add(di);
+          if (s == Side.TOP) fix.addSeparator();
+        }
+        m.add(fix);
+      }
       { // online (#50): Get the game from… (a pull, replacing only this copy) and Join a game…
         JMenuItem gg = new JMenuItem(I18n.t("ui.module.getGame")); gg.setToolTipText(I18n.t("ui.module.getGameTip")); gg.setEnabled(c.online()); gg.addActionListener(ev -> c.getGame()); m.add(gg);
         JMenuItem jg = new JMenuItem(I18n.t("ui.module.joinGame")); jg.setToolTipText(I18n.t("ui.module.joinGameTip")); jg.addActionListener(ev -> c.joinGame()); m.add(jg);
@@ -675,7 +687,7 @@ public final class GamePanel extends JPanel {
     for (Component x : promptButtons.getComponents()) {
       if (!(x instanceof JButton) || !x.isVisible()) continue;
       String t = ccue.ui.PromptKit.text((JButton) x);
-      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || !done.isEmpty() && t.startsWith(done)) { ((JButton) x).doClick(); return; }
+      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || t.equals(I18n.t("ui.panel.respond.END_TURN")) || !done.isEmpty() && t.startsWith(done)) { ((JButton) x).doClick(); return; }
     }
   }
   @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(undoKeys); }
@@ -1203,7 +1215,9 @@ public final class GamePanel extends JPanel {
     boolean mine = c.canActOn(d);
     if (!(mine && (d.kind == Kind.EPIC_KEEP || d.kind == Kind.EPIC_PLAY && counterChoosing))) ccue.ui.CardChooser.close();
     if (!(mine && d.kind == Kind.EPIC_PLAY)) { counterChoosing = false; counterPick = null; staged.clear(); }   // the card chooser is for this player's choice only
-    String dp = d.msg != null ? I18n.r(g, d.msg) : d.prompt;
+    ccue.engine.Msg pm = d.msg;
+    if (pm != null && "prompt.endTurnConfirm".equals(pm.key) && !c.canUndo()) pm = new ccue.engine.Msg("prompt.endTurnConfirmNoBack", pm.args);   // nothing to take back: no word of Back
+    String dp = pm != null ? I18n.r(g, pm) : d.prompt;
     String text = dp;
     if (flashText != null) text = "⚠ " + flashText;
     else if (!mine && d.kind != Kind.GAME_OVER) {
@@ -1392,6 +1406,10 @@ public final class GamePanel extends JPanel {
         break;
       }
       case RESPOND: {
+        if (d.options.contains("END_TURN")) {   // End turn before the draw (core PlayFlow): the turn's player ends it, then the card is drawn
+          button(I18n.t("ui.panel.respond.END_TURN"), () -> act(new Action(Action.Type.RESPOND, "END_TURN")), ccue.ui.PromptKit.Role.GO, null);
+          break;
+        }
         // solo: the side not on turn plays a First Strike it holds by chance (one roll per decision), if chosen
         boolean solo = c.canAct(Side.TOP) && c.canAct(Side.BOTTOM);
         boolean hideFs = false;
@@ -1988,6 +2006,17 @@ public final class GamePanel extends JPanel {
     List<String> a = new ArrayList<>(); a.add(op); a.addAll(Arrays.asList(args)); a.add(reason.trim());
     try { c.requestOverride(new Action(Action.Type.OVERRIDE, a.toArray(new String[0]))); } catch (IllegalArgumentException ex) { flash(I18n.err(c.game(), ex)); }
     refresh();
+  }
+  /** A hand correction: at once, or (a competitive game online against a person) put to the opponent first. */
+  void handFix(String op, String side) {
+    Game g = c.game(); if (g == null) return;
+    boolean elsewhere = c.online() && !(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM));
+    ccue.engine.PlayFlow.Correction k = ccue.engine.PlayFlow.correction(g.option("SECURE_DICE"), elsewhere);
+    if (k == ccue.engine.PlayFlow.Correction.OPPONENT_APPROVES) { overrideWithReason(op, side); return; }   // the connected opponent agrees first
+    if (g.option("SECURE_DICE") && !elsewhere && !(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))) { flash(I18n.t("ui.module.competitiveHandFix")); return; }   // competitive, opponent away: not alone
+    String reason = JOptionPane.showInputDialog(this, I18n.t("ui.panel.overrideReason"), I18n.t("ui.panel.overrideTitle"), JOptionPane.QUESTION_MESSAGE);
+    if (reason == null || reason.trim().isEmpty()) return;
+    act(new Action(Action.Type.OVERRIDE, op, side, reason.trim()));
   }
   void bannerOverride() {
     Game g = c.game(); if (g == null || g.historySize() == 0) return;
