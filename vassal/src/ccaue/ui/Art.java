@@ -30,6 +30,22 @@ public final class Art {
     } catch (Exception e) { return null; }
   }
 
+  /** A big picture read afresh, never cached (player aid sheets: a 300 dpi page is about 25 MB decoded; core
+   *  AidViewer holds it softly), or null. */
+  public static BufferedImage fresh(String name) {
+    try (InputStream in = loader.apply(name)) { return in == null ? null : ImageIO.read(in); } catch (Exception e) { return null; }
+  }
+  /** A picture's size without decoding it, or null when it is not there. */
+  public static java.awt.Dimension size(String name) {
+    try (InputStream in = loader.apply(name); javax.imageio.stream.ImageInputStream ii = in == null ? null : ImageIO.createImageInputStream(in)) {
+      if (ii == null) return null;
+      java.util.Iterator<javax.imageio.ImageReader> rs = ImageIO.getImageReaders(ii);
+      if (!rs.hasNext()) return null;
+      javax.imageio.ImageReader r = rs.next();
+      try { r.setInput(ii); return new java.awt.Dimension(r.getWidth(0), r.getHeight(0)); } finally { r.dispose(); }
+    } catch (Exception e) { return null; }
+  }
+
   public static BufferedImage get(String name) {
     BufferedImage b = cache.get(name);
     if (b != null) return b == MISSING ? null : b;
