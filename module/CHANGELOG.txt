@@ -3382,3 +3382,11 @@ Next build - Solo Rules
 - Highlights videos: a run of moves made one after another plays as one wave.
 - Varrobot's badge beside its army's name on the army bar.
 - In all 11 languages.
+
+0.1.337 (29 Dec 2026) - Watch a classic v4.3 room; Privacy in every language
+- Join › Legacy (v4.3) › Watch: follow a game in a room of the classic Commands & Colors Ancients v4.3 module without
+  taking a seat, as in Napoleonics. Its turns are read as they are played, and the window lists, turn by turn, anything
+  the rules don't allow (a move, a roll with no attack the rules allow, a roll not used, too few dice, no Command card).
+  Stop watching keeps the room's game as a v4.3 log in the module's log folder (Show log folder opens it).
+- The Privacy window's summary, Back and Full details, and the parts on what is kept with your Discord sign-in and on
+  teaching the computer opponent, were in English in every language: now in all 11.

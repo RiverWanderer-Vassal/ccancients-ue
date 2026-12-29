@@ -36,7 +36,24 @@ public final class V4Room {
   static final V4Restore.Reveals REVEALS = V4Restore.patterns(Pattern.compile("rolls \\d+ dic?e?:"),
       Pattern.compile(" draws a Command Card| reshuffles | deals starting hands"), Pattern.compile(" draws a Command Card| deals starting hands"), null);
 
+  /** Watching a room (-Dv4room.watch, as CCN's V4Watch): in as an observer, no seat taken; the room's log kept, and
+   *  "log n" said each time it moves on, for UE's turn reader. Nothing is done in the room. */
+  static void watch(Path v4mod, String name, String roomName, Path out, Path stop) throws Exception {
+    V4Play p = new V4Play(v4mod, out, System.out);
+    String pw = V4Rooms.readSecret("v4room.secretFile");
+    if (pw != null) p.secret(pw);
+    p.wizardWatch();
+    p.start();
+    ChatServerConnection server = V4Rooms.connect(p, name, System.getProperty("v4room.server"));
+    V4Rooms.join(p, server, roomName, p::boardCount);
+    V4Rooms.say("synched");
+    V4Live live = new V4Live(p.module(), out);
+    live.begin(); live.snapshot(); V4Rooms.say("log 0");
+    V4RoomLoop.run(p, server, live, stop, null);
+  }
+
   static void run(Path v4mod, String name, String roomName, Path out, Path stop) throws Exception {
+    if (Boolean.getBoolean("v4room.watch")) { watch(v4mod, name, roomName, out, stop); return; }
     Side ue = Side.valueOf(System.getProperty("v4room.side", "BOTTOM"));
     String host = System.getProperty("v4room.host");
     V4Play p = new V4Play(v4mod, out, System.out);

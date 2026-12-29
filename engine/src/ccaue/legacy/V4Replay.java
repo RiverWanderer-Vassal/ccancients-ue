@@ -44,6 +44,12 @@ public final class V4Replay {
     public String waiting; public int queueUsed;
     /** Live reading: the turn the log ends in is still being played (its End Turn not yet in the log). */
     public boolean open;
+    /** The log's last turn while it is still being played (its End Turn not yet in the log), as the notes name it
+     *  ("T5 TOP"), else null: watching a room leaves its notes out until the turn is over. */
+    public String lastOpen;
+    /** The log's first turn when the log began after the battle did ("T4 TOP": a room watched from part-way through, its
+     *  first turn seen only in part), else null. */
+    public String firstPartial;
     /** The log has dealt both opening hands in full (live: the deal may still be going on). */
     public boolean dealt;
     public String summary() {
@@ -409,6 +415,8 @@ public final class V4Replay {
     res.dealt = dealTop.size() >= g.hand(Side.TOP).size() && dealBottom.size() >= g.hand(Side.BOTTOM).size() && !g.hand(Side.TOP).isEmpty();
     wantCards.clear();
     startCorrections();
+    if (!turns.isEmpty() && turns.get(0).number > 1) { Turn f = turns.get(0); res.firstPartial = "T" + f.number + " " + f.side; }
+    if (!turns.isEmpty() && !turns.get(turns.size() - 1).ended) { Turn l = turns.get(turns.size() - 1); res.lastOpen = "T" + l.number + " " + l.side; }
     for (Turn t : turns) {
       if (g.phase() == Game.Phase.OVER || stopped) break;
       cur = t; res.turns++; untookBack.clear(); movesDone = false;
