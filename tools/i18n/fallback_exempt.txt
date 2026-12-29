@@ -1,0 +1,6 @@
+# Keys that look like { "key", "English" } pairs in the game Java but are not player text (one per line; * = prefix).
+ccaue.vmod                 # a system property name
+commandsandcolors.net      # a site name in the scenario browser
+river.png                  # an image file name (ReferencePage)
+ui.story.bridge            # a key prefix in StoryReader.TURN_ARGS (the real keys are ui.story.bridge.*)
+ui.story.rep.bigTurn       # a key in StoryReader.TURN_ARGS (the real keys are ui.story.rep.bigTurn and ...Same)
