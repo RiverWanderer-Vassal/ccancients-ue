@@ -103,11 +103,11 @@ public class CCAHarness {
         java.lang.reflect.Method st = ccaue.ui.GamePanel.class.getDeclaredMethod("tourSteps", Game.class); st.setAccessible(true);
         int n = ((java.util.List<?>) st.invoke(gp, m.game())).size();
         ts.setInt(gp, Integer.getInteger("tourStep", n - 1)); gp.refresh();
-        log.println("TOUR step " + n + " hexes " + gp.tourHexes());
+        log.println("TOUR step " + n + " hexes " + gp.tourHexes() + " flash " + gp.tourFlash());
       } catch (Exception e) { e.printStackTrace(log); } });
       Thread.sleep(500); snap(gm, out + "/tour_a.png");
       Thread.sleep(1800); snap(gm, out + "/tour_b.png");
-      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Field pf = CCAUEModule.class.getDeclaredField("panel"); pf.setAccessible(true); log.println("TOUR later hexes " + ((ccaue.ui.GamePanel) pf.get(m)).tourHexes()); } catch (Exception e) { e.printStackTrace(log); } });
+      SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Field pf = CCAUEModule.class.getDeclaredField("panel"); pf.setAccessible(true); log.println("TOUR later hexes " + ((ccaue.ui.GamePanel) pf.get(m)).tourHexes() + " flash " + ((ccaue.ui.GamePanel) pf.get(m)).tourFlash()); } catch (Exception e) { e.printStackTrace(log); } });
     }
     SwingUtilities.invokeAndWait(() -> m.startGame());
     idle(); Thread.sleep(800); idle();

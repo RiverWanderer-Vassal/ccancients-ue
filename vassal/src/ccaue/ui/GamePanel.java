@@ -1158,6 +1158,9 @@ public final class GamePanel extends JPanel {
     }
     return l;
   }
+  /** A river's exceptions flashing in the current tour step (TourBeats), and how strongly. */
+  public List<Board.Hex> tourFlash() { return tourStep < 0 ? Collections.emptyList() : tourBeats.flash(); }
+  public double tourFlashPulse() { return tourBeats.pulse(); }
   /** Hexes highlighted by the current tour step. */
   public List<Board.Hex> tourHexes() {
     List<Board.Hex> l = new ArrayList<>();

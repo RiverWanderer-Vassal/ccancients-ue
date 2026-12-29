@@ -232,7 +232,7 @@ public final class ScenarioBrowser extends JPanel {
   static final class FitImage extends JComponent {
     BufferedImage im; double zoom = 1, cx = 0.5, cy = 0.5;
     /** The tours (as CCN UE): where the hexes lie on the picture, the hexes the step lights, and its card. */
-    BoardCanvas probe; Game game; List<Board.Hex> lit = Collections.emptyList(); String litSpec; boolean litOutlined; int litKind; BufferedImage card;
+    BoardCanvas probe; Game game; List<Board.Hex> lit = Collections.emptyList(); TourBeats beats; String litSpec; boolean litOutlined; int litKind; BufferedImage card;
     /** The picture is GMT's setup sheet (its own counters: a tour outlines their hexes). */
     boolean sheet;
     /** Team play: the hexes outside the chosen seat's sections, shaded. */
@@ -404,6 +404,11 @@ public final class ScenarioBrowser extends JPanel {
           g2.setColor(new Color(k.getRed(), k.getGreen(), k.getBlue(), allLit ? 70 : 60)); g2.fill(o);
           if (!allLit) { g2.setColor(k); g2.setStroke(new BasicStroke(5f)); g2.draw(o); }
         }
+        g2.dispose();
+      }
+      if (probe != null && game != null && beats != null && !lit.isEmpty() && !beats.flash().isEmpty()) {   // a river's exceptions: gold over it
+        Graphics2D g2 = (Graphics2D) g.create(); g2.transform(tf);
+        double pl = beats.pulse(); for (Board.Hex hx : beats.flash()) TourBeats.paintFlash(g2, probe.hexOutline(hx), pl);
         g2.dispose();
       }
       if (flash) litFlash.start(); else litFlash.stop();
@@ -1331,6 +1336,12 @@ public final class ScenarioBrowser extends JPanel {
     SwingUtilities.invokeLater(() -> { if (tourNext.isShowing()) tourNext.requestFocusInWindow(); });
   }
   List<String[]> tourSteps() { return previewGame == null ? Collections.emptyList() : Tour.steps(previewGame, tourMode); }
+  /** The rule step's features in turn (as the game's tour): the lit hexes follow the beat on show. */
+  final TourBeats tourBeats = new TourBeats(() -> {
+    TourBeats tb = ScenarioBrowser.this.tourBeats;
+    if (tourStep < 0 || previewGame == null || tb == null || !tb.active()) return;
+    preview.lit = tb.hexes(); preview.repaint();
+  });
   /** Show tour step i (-1, or past the last step: the tour ends): its text under the battlefield, its hexes lit on it. */
   void tour(int i) {
     List<String[]> steps = tourSteps();
@@ -1339,7 +1350,7 @@ public final class ScenarioBrowser extends JPanel {
     for (JButton b : new JButton[] { tutorialButton, objectivesTour, unitsTour, terrainTour }) b.setVisible(!on && !Edition.GUEST);
     leadersTour.setVisible(!on && !Edition.GUEST && hasLeaders());
     tourBack.setVisible(on); tourNext.setVisible(on); tourClose.setVisible(on); tourBar.setVisible(on); toursOffTick.setSelected(toursOff.getAsBoolean());
-    if (!on) { preview.lit = Collections.emptyList(); preview.litSpec = null; preview.litOutlined = false; preview.card = null; preview.reserveW = 0; preview.cardMove = null; preview.repaint(); cardLayer.repaint(); revalidate(); return; }
+    if (!on) { tourBeats.stop(); preview.beats = null; preview.lit = Collections.emptyList(); preview.litSpec = null; preview.litOutlined = false; preview.card = null; preview.reserveW = 0; preview.cardMove = null; preview.repaint(); cardLayer.repaint(); revalidate(); return; }
     String[] st = steps.get(tourStep);
     preview.card = Tour.card(previewGame, st);
     String body = preview.card != null ? st[3] : st[1];
@@ -1347,6 +1358,15 @@ public final class ScenarioBrowser extends JPanel {
     tourText.setText("<html><div style='width:" + w + "px'>" + I18n.t("ui.browser.tours.step", tourName(), tourStep + 1, steps.size(), body) + "</div></html>");
     ccue.ui.FrontDoor.available(tourBack, tourStep > 0, null);   // on the last step, Next ends the tour
     preview.lit = Tour.hexes(previewGame, st[0]); preview.litSpec = st[0]; preview.litOutlined = !Tour.litStep(st); preview.litKind = Tour.pieceStep(st, tourMode);
+    // a special rule's terrain lit in step with its words, a river's exceptions after it, as in the game (TourBeats)
+    java.util.regex.Matcher rm = java.util.regex.Pattern.compile("\\bRULE:(\\d+)").matcher(st[0]);
+    if (rm.find()) {
+      int ri = Integer.parseInt(rm.group(1));
+      List<TourBeats.Beat> b = ri < previewGame.scenario.specialRules.size() ? TourBeats.beats(previewGame, previewGame.scenario.specialRules.get(ri)) : Collections.<TourBeats.Beat>emptyList();
+      tourBeats.show(System.identityHashCode(previewGame) + ":" + tourMode + ":" + tourStep, b);
+      if (tourBeats.active()) preview.lit = tourBeats.hexes();
+      preview.beats = tourBeats;
+    } else { tourBeats.stop(); preview.beats = null; }
     preview.repaint(); cardLayer.repaint(); revalidate(); repaint();
   }
   /** A scenario with no Leaders has no Leaders tour (as CCN UE). */
