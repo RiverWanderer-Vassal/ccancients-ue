@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.318";
+  public static final String VERSION = "0.1.319";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -309,6 +309,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   /** The opponent's client asks for our answer: check it, make the seed, apply the action and send it to everyone. */
   void answerRoll(RequestCmd r) {
+    showAll();   // the opponent's earlier steps first, in order
     String[] p = r.payload.split("\u0001");
     if (p.length != 3 || myCommit == null || !p[2].equals(myCommit)) { GameModule.getGameModule().getServer().sendToOthers(new ReplyCmd(r.id, false)); sendCommit(); return; }
     Action x;
@@ -444,6 +445,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     panelFlash(I18n.t("ui.dice.redoAsked", securerName(roller)));
   }
   void doRedo(String core, String kind, String why, String asker) {
+    showAll();
     if (game == null) return;
     List<String> h = game.encodedHistory();
     int at = -1;
@@ -526,6 +528,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // VASSAL's chat (server play, PBEM messages) where the player chose: below the game, beside it, in its own window or
     // folded to the typing line (core v0.46.0 ChatPlace; Mark, 24 Nov 2026: "I think we need detach and/or placement options")
     gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccaue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
+    ccaue.ui.BoardCanvas.stepsWaiting = this::stepsWaiting;   // the board is busy while received steps wait their turn (cause before effect)
     ScreenLayoutsCca.install(this, gm);   // a layout for each set of screens (core v0.49.0; Mark, 26 Nov 2026)
     ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Ancients · Issus (333 BC)" (core v0.50.0)
     ccaue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
@@ -1472,6 +1475,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     return new VersionCmd(VERSION, minVersion(judged)).append(c);   // #47: checked before the game is opened
   }
   @Override public Command getRestoreCommand() {
+    showAll();   // a save holds every step received, shown or not
     if (game == null) return new NullCommand();
     Command c = state(game.encodedHistory());
     if (game.historySize() == 0 && pendingOptions != null) c = c.append(new SetupCmd(scenarioName, pendingOptions));   // set out, not started: its options travel too (#30)
@@ -1842,6 +1846,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   javax.swing.Timer behindTimer;
   void onCheck(CheckCmd k) {
     if (game == null || testNoCheck || refusedGame) return;
+    if (showQueue.waiting()) { afterShowQueue(() -> onCheck(k)); return; }   // steps waiting their turn are not missing, only not yet shown
     replayCatchUp();   // stepped back through a log: judged against the game as far as the log has been read
     noteVersion(k.from, k.name, k.version);
     TableCheck.Result r = check.compare(game.encodedHistory(), k.n, k.list, k.state);
@@ -2080,6 +2085,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   void loadState(String scen, List<String> history) {
     if (!versionOk()) return;   // #47: a game this module is too old for
     rebuildWhy = null;
+    showQueue.clear();   // the whole game comes with the state: steps still waiting are in it or replaced
     replayLive = null;   // the whole state comes again
     String text = textFor(scen);
     if (text == null) { GameModule.getGameModule().warn(I18n.t(Edition.GUEST ? "ui.guest.noText" : "ui.module.unknownScenario", scen)); return; }
@@ -2115,10 +2121,46 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     });
   }
 
+  // ---------------------------------------------------------------- steps shown in turn (cause before effect)
+  /**
+   * Steps from the other player and from a log being stepped through, waiting their turn: each is applied only once the
+   * board has taken in and shown the one before (its dice landed, hits fallen, moves made, sounds heard). Applied on
+   * arrival, a step replaced the dice of the one still being shown, and several at once showed their hits and moves
+   * before their dice (Mark: "a viewer always sees a cause before its effect"; CCN UE 14 Dec 2026). The rules are core's
+   * ccue.show.StepQueue (v0.96.0) with this board's gate, ccaue.ui.ShowSteps. On the event thread.
+   */
+  final ccue.show.StepQueue<ActionCmd> showQueue = ccaue.ui.ShowSteps.queue(
+      () -> panel == null || game == null || panel.board().caughtUp(),
+      () -> panel != null && game != null && (panel.board().animating() || ccaue.ui.Sounds.pending()),
+      c -> { if (game != null) applyReceived(c); }, System::currentTimeMillis);
+  /** Steps are waiting their turn (the board counts as busy meanwhile: BoardCanvas.stepsWaiting). */
+  boolean stepsWaiting() { return showQueue.waiting(); }
+  /** Every step waiting applied now, in order (before a save, an undo, this player's own step, a fingerprint check). */
+  void showAll() { showQueue.flush(); }
+  /** Runs {@code r} once no received step waits its turn (at once if none; all applied after a minute at most). */
+  void afterShowQueue(Runnable r) {
+    if (!showQueue.waiting()) { r.run(); return; }
+    long t0 = System.currentTimeMillis();
+    javax.swing.Timer t = new javax.swing.Timer(100, null);
+    t.addActionListener(e -> {
+      if (showQueue.waiting() && System.currentTimeMillis() - t0 < 60000) return;
+      ((javax.swing.Timer) e.getSource()).stop(); showAll(); r.run();
+    });
+    t.start();
+  }
+
   void receive(ActionCmd c) {
     refusedWhy = null;
     if (refusedGame) return;
     if (game == null) { GameModule.getGameModule().warn(I18n.t("ui.module.actionBeforeSetup")); return; }
+    if (panel != null && SwingUtilities.isEventDispatchThread() && ViewOptions.on(ViewOptions.Opt.ANIMATION) && !GraphicsEnvironment.isHeadless()) { showQueue.offer(c); return; }
+    showAll();
+    applyReceived(c);
+  }
+  /** One step from the other player or a log, applied here. */
+  void applyReceived(ActionCmd c) {
+    refusedWhy = null;
+    if (refusedGame || game == null) return;
     replayCatchUp();   // stepped back through the log: VASSAL's next step goes on from where the log is
     if (testDrop > 0 && game.historySize() + 1 == testDrop) { testDrop = 0; return; }   // test: a message lost on the way (#51)
     try {
@@ -3227,6 +3269,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   @Override public void act(Action a) {
+    showAll();   // never on a position missing a step already received
     Decision d = game.decision();
     boolean concede = a.type == Action.Type.CONCEDE && canAct(Side.valueOf(a.arg(0))) && canSeeHand(Side.valueOf(a.arg(0)));
     boolean note = a.type == Action.Type.NOTE && a.args.size() > 1 && canAct(Side.valueOf(a.arg(1))) && (!"VISIT".equals(a.arg(0)) || canSeeHand(Side.valueOf(a.arg(1))));
@@ -3420,6 +3463,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   @Override public boolean canUndo() { return undoRefusal() == null; }
   @Override public String undoWhyNot() { return undoRefusal(); }
   @Override public void requestUndo() {
+    showAll();   // Back takes back the last step received too, never one still waiting its turn
     if (replayingLog()) { replayBack(); return; }
     String why = undoRefusal();
     if (why != null) { if (!why.isEmpty()) panelFlash(why); return; }
@@ -3490,6 +3534,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   @Override public int redoSteps() { return !canRedo() ? 0 : replayingLog() ? replayLive.size() - game.historySize() : redo.size(); }
   /** Redo: the next undone step put back as it was played, with its recorded results (nothing new is rolled or drawn). */
   @Override public void requestRedo() {
+    showAll();
     if (!canRedo()) return;
     if (replayingLog()) { replayForward(); return; }
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
