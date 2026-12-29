@@ -6,7 +6,7 @@ import ccue.engine.Msg;
 import ccaue.engine.*;
 import ccaue.engine.Types.*;
 import ccaue.results.GameFigures;
-import ccaue.results.MatchScore;
+import ccue.results.MatchScore;
 import java.awt.*;
 import java.util.*;
 import java.util.List;

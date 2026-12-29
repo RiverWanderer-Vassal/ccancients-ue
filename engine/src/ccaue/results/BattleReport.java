@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-Fan-Module-1.0 (see LICENSE): Commands & Colors: Ancients game code, not LGPL.
 package ccaue.results;
 
+import ccue.results.MatchScore;
 import ccue.engine.Msg;
 import ccue.engine.Side;
 import ccaue.engine.*;
@@ -58,7 +59,7 @@ public final class BattleReport {
   static void row(StringBuilder b, String label, String a, String c) { b.append("| ").append(label).append(" | ").append(a).append(" | ").append(c).append(" |\n"); }
   static String luck(MatchScore.Figures f, int s) {
     if (f.expected[s] <= 0) return "–";
-    return MatchScore.round(f.hits[s]) + " / " + MatchScore.round(f.expected[s]) + " (" + Math.round(100 * f.hits[s] / f.expected[s]) + "%)";
+    return round(f.hits[s]) + " / " + round(f.expected[s]) + " (" + Math.round(100 * f.hits[s] / f.expected[s]) + "%)";
   }
   static void flush(StringBuilder b, String turn, List<String> items) {
     if (turn == null && items.isEmpty()) return;
@@ -66,5 +67,20 @@ public final class BattleReport {
     if (items.isEmpty()) { b.append(": no cards played or banners won.\n"); return; }
     b.append('\n');
     for (String s : items) b.append("  - ").append(s).append('\n');
+  }
+  /** Two decimals, as MatchScore writes them (core keeps its own private). */
+  static String round(double v) { return String.valueOf(Math.round(v * 100) / 100.0); }
+  /** The battle log in English, each line with the index of the action that wrote it ("...  [t3.57]" at its end; the set-up
+   *  lines "t0.-"): "&lt;name&gt; battle.txt" beside the game's log (core GameFiles; as CCN). Any use of Manual heads it. */
+  public static String logText(Game g) {
+    StringBuilder sb = new StringBuilder(); String nl = System.lineSeparator();
+    List<int[]> spans = g.manualSpans();
+    if (!spans.isEmpty()) { List<String> l = new ArrayList<>(); for (int[] x : spans) l.add(x[0] + "-" + x[1]); sb.append("Manual at actions ").append(String.join(", ", l)).append(nl).append(nl); }
+    List<String> l = g.log(); String idx = "";
+    for (int i = 0; i < l.size(); i++) {
+      String x = g.stepIndex(g.logStep(i)); if (x != null) idx = x;
+      sb.append(l.get(i)).append("  [").append(idx.isEmpty() ? "t0.-" : idx).append("]").append(nl);
+    }
+    return sb.toString();
   }
 }

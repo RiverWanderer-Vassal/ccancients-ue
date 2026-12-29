@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.323";
+  public static final String VERSION = "0.1.324";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1525,6 +1525,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     SwingUtilities.invokeLater(this::refreshSoloRules);
     if (!gameStarting) {
       AutoLog.flush();   // a write still waiting for a pause in play is made now
+      AutoLog.battleLog(AutoLog.current);   // the battle log beside it, as it stands at the close (core GameFiles)
       // its test report offered, over or not, when actions were taken in it here (Mark, 6 Dec 2026: "Wait for the close of
       // the game or the module itself"); modal: Vassal waits for it, quitting too
       try { if (game != null) TestReports.closed(this, AutoLog.current); } catch (RuntimeException | LinkageError e) { e.printStackTrace(); }
@@ -3782,7 +3783,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       ap.run(); pc.addPropertyChangeListener(e -> ap.run());
       VASSAL.configure.BooleanConfigurer why = new VASSAL.configure.BooleanConfigurer("ccaue.AI_WHY", I18n.t("ui.prefs.aiWhy"), Boolean.FALSE);
       gm.getPrefs().addOption(PREFS_TAB, why);
-      ccue.seat.SeatPlayers.sayWhy = () -> Boolean.TRUE.equals(why.booleanValue());
+      aiWhyPref = () -> Boolean.TRUE.equals(why.booleanValue());
+      ccue.seat.SeatPlayers.sayWhy = () -> true;   // every reason reaches said(): kept beside the log (core GameFiles .why), told in the chat only when asked
     }
     ccue.ui.ComputerSeatTimer<Game, Action> t = new ccue.ui.ComputerSeatTimer<>(new ccue.seat.ComputerSeat.Host<Game, Action>() {
       public Game game() { return game; }
@@ -3798,16 +3800,27 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         if (p != null && pristineOf == g && p.historySize() == h.size()) { Game c = p.copy(); if (c != null) return c; }
         return Game.replay(g.scenario, h);
       }
-      public void apply(Action a) { computerAct(a); }
+      public void apply(Action a) {
+        Decision d = game == null ? null : game.decision();
+        whyAt = game == null ? -1 : game.historySize(); whyAct = a.encode(); whySide = d == null || d.side == null ? "" : d.side.name();
+        computerAct(a);
+      }
       public boolean busy() { return panel != null && panel.board().busy(); }
       public boolean revealed(Game g, Action a) { return g.lastStepRevealed() || a.type == Action.Type.PLAY_CARD; }
       public void changed() { if (panel != null) panel.refresh(); }
-      public void said(String reason) { GameModule.getGameModule().warn(I18n.t("ui.ai.why", BOT_NAME, reason)); }
+      public void said(String reason) {
+        try { if (game != null && whyAt >= 0) ccue.vassal.GameFiles.why(gameKey(game), whyAt, whySide, whyAct, reason); } catch (RuntimeException ignored) { }
+        if (aiWhyPref.getAsBoolean()) GameModule.getGameModule().warn(I18n.t("ui.ai.why", BOT_NAME, reason));
+      }
       public void failed(Throwable x) { panelFlash(I18n.t("ui.ai.failed", String.valueOf(x))); }
     }, "ccaue-ai");
     computer = new ComputerSeatTimerRef(t);
     t.start();
   }
+  /** Whether the player asked for the computer's reasons in the chat (Settings); they are always kept in the .why file. */
+  java.util.function.BooleanSupplier aiWhyPref = () -> false;
+  /** The computer's step being applied: where, by which side, as encoded (for its reason in the .why file). */
+  int whyAt = -1; String whyAct = "", whySide = "";
   /** The computer's seat when the decision in hand is its to answer here, else null. It plays only the side named in the
    *  game's start option, only on the computer of the person playing the other side, never while a person holds that
    *  side, and never while a start, roll or request is still being settled. */

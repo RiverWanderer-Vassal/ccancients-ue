@@ -3252,3 +3252,16 @@ Next build - Solo Rules
   part of each was kept from the second save of the log on (found in Samurai Battles).
 - Plain words: the dice made online are called "online dice" everywhere ("secure dice", "service" and "server" are gone
   from the dice texts, the game browser and the Start Screen).
+
+0.1.324 (29 Dec 2026) - Battles in your language; the shared game-over window; three diagnostic files beside every log
+- Battle names, dates, map labels, army names and GMT battles' special rules now appear in the chosen language. The
+  community battles' special rules are still in English.
+- The game-over and Match windows now come from the code all the UE modules share (they began in this module, so they
+  look and work as before).
+- Three files are now written beside every game's log, for test reports: "<log> battle.txt" (the battle log, each line
+  with its action number, written when the game ends or is closed), "<log>.why" (Varrobot's reason for each of its
+  steps, whether or not you have the reasons shown in the chat) and "<log>.undo" (every Back, as before).
+- Quick setup can start from your answers in another UE module, where they mean the same in this game (the Welcome page
+  says so, or offers "Use my answers from ..."). The boxes you own and your experience are always asked here.
+- Online dice: the cards shown at the end of a game with hidden hands are only taken once the game is over (hidden hands
+  are still switched off in this module).

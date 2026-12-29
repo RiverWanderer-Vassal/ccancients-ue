@@ -147,6 +147,12 @@ public class CCAHarness {
       }
     }
     idle(); Thread.sleep(1500); idle();
+    if (vsComputer) {   // the computer's reasons beside the log (core GameFiles .why), whether or not the chat shows them
+      java.lang.reflect.Field cf = Class.forName("ccaue.vassal.AutoLog").getDeclaredField("current"); cf.setAccessible(true);
+      java.io.File f = (java.io.File) cf.get(null), why = f == null ? null : ccue.vassal.LogNames.beside(f, ".why");
+      int lines = why != null && why.isFile() ? java.nio.file.Files.readAllLines(why.toPath()).size() : 0;
+      log.println("GAMEFILES why " + lines + " lines for " + computerSteps + " computer steps " + (lines > 0 ? "OK" : "FAIL"));
+    }
     snap(gm, out + "/5_after_play.png");
     if (Boolean.getBoolean("dockTest")) dockTest(gm, out);
     if (Boolean.getBoolean("undoTest")) undoTest(m, out);
@@ -166,6 +172,8 @@ public class CCAHarness {
         String pw = GameModule.getUserId();
         String st = f != null && f.exists() ? savedText(f) : "";
         boolean has = st.contains(pw), roster = st.contains("PLAYER\t");
+        java.io.File bt = f == null ? null : ccue.vassal.LogNames.beside(f, " battle.txt");
+        log.println("GAMEFILES battle log " + (bt != null && bt.isFile() && bt.length() > 0 ? bt.length() + " bytes OK" : "missing FAIL"));
         log.println("SCRUB finished log " + (f == null ? "missing" : f.getName()) + ": roster line " + (roster ? "there" : "missing FAIL") + ", password " + (has ? "still there FAIL" : "gone OK"));
       } catch (Exception e) { e.printStackTrace(log); }
       try {

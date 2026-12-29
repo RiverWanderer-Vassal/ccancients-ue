@@ -118,6 +118,13 @@ final class AutoLog {
   static ccaue.results.TimelineRecorder recorder;
   /** Called when a log file begins (results recording). */
   static Runnable onBegin;
+  static { ccue.vassal.GameFiles.log = () -> current; }   // core GameFiles: battle.txt, .why and .undo beside this log
+  /** "&lt;log&gt; battle.txt" beside the log (core GameFiles): the English battle log, each line with its action index. */
+  static void battleLog(File f) {
+    CCAUEModule m = CCAUEModule.getInstance();
+    if (f == null || m == null || m.game == null) return;
+    try { ccue.vassal.GameFiles.battleLog(f, ccaue.results.BattleReport.logText(m.game)); } catch (RuntimeException ignored) { }
+  }
   /** "&lt;log name&gt; chat.txt" beside the log (core ChatLog; as CCN UE). */
   static File chatFile(File log) { String n = log.getName(); int dot = n.lastIndexOf('.'); return new File(log.getParentFile(), (dot > 0 ? n.substring(0, dot) : n) + " chat.txt"); }
   static void begin(String scenario) {
@@ -152,6 +159,7 @@ final class AutoLog {
       set(bl, "metadata", new VASSAL.build.module.metadata.SaveMetaData());
       try { if (prompt != null) gm.getPrefs().setValue("promptLogComment", prompt); } catch (RuntimeException ignored) { }
       current = f;
+      ccue.vassal.GameFiles.newGame();
       ccue.vassal.ChatLog.saveTo(chatFile(f).toPath());   // the chat, each line with its game position, beside the log (core ChatLog)
       recorder = new ccaue.results.TimelineRecorder(f.toPath());
       if (onBegin != null) try { onBegin.run(); } catch (RuntimeException ignored) { }
@@ -170,6 +178,7 @@ final class AutoLog {
     File f = current;
     if (f == null) return;
     flush();
+    battleLog(f);
     GameModule gm = GameModule.getGameModule();
     BasicLogger bl = gm == null ? null : gm.getBasicLogger();
     try {
@@ -216,7 +225,7 @@ final class AutoLog {
       final File f = current;
       Runnable scrub = () -> {
         CCAUEModule m = CCAUEModule.getInstance();
-        try { if (m != null && m.game != null && m.game.phase() == ccaue.engine.Game.Phase.OVER) ccue.vassal.RosterScrub.scrubFile(f); } catch (java.io.IOException ignored) { }
+        try { if (m != null && m.game != null && m.game.phase() == ccaue.engine.Game.Phase.OVER) { ccue.vassal.RosterScrub.scrubFile(f); battleLog(f); } } catch (java.io.IOException ignored) { }
       };
       if (background) ccue.vassal.LogSaver.write(bl, scrub, e -> { if (Boolean.getBoolean("ccaue.debugLog")) e.printStackTrace(); });
       else { ccue.vassal.LogSaver.writeNow(bl); scrub.run(); }
@@ -237,14 +246,7 @@ final class AutoLog {
    *  undone steps stayed in the log and a replay of it went wrong). */
   static void undone(int at, List<String> actions) {
     if (actions.isEmpty()) return;
-    StringBuilder sb = new StringBuilder(java.time.LocalDateTime.now().withNano(0).toString()).append("\tundo from step ").append(at)
-        .append(" (").append(actions.size()).append(actions.size() == 1 ? " step)" : " steps)").append('\n');
-    for (String a : actions) sb.append('\t').append(a).append('\n');
-    File f = current;
-    if (f != null) {
-      String n = f.getName(); File u = new File(f.getParentFile(), (n.endsWith(".vlog") ? n.substring(0, n.length() - 5) : n) + ".undo");
-      try { java.nio.file.Files.write(u.toPath(), sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND); } catch (Exception ignored) { }
-    }
+    ccue.vassal.GameFiles.undone(at, actions, null);   // core GameFiles: "<log>.undo", and the computer's reasons for those steps marked undone
     dropFromLog(actions.size());
   }
   /** Take the last n game steps out of the VASSAL log being written (other entries, e.g. chat, stay). */
