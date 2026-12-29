@@ -99,6 +99,7 @@ public class CCAHarness {
     boolean vsComputer = Boolean.getBoolean("computer");
     Side me = Side.valueOf(System.getProperty("side", "Bottom").toUpperCase());
     int computerSteps = 0, waited = 0;
+    if (Boolean.getBoolean("edgeBanners")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.EDGE_BANNERS, true); });   // Victory Banners along the edge (core EdgeBanners)
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
       if (vsComputer && m.game().decision() != null && m.game().decision().side != me) {   // the computer's decision: wait for it
         int h0 = m.game().historySize(); long tw = System.currentTimeMillis();
@@ -211,6 +212,35 @@ public class CCAHarness {
         BufferedImage im = new BufferedImage(Math.max(1, ps.width), Math.max(1, ps.height), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); tc.paint(g2); g2.dispose();
         ImageIO.write(im, "png", new File(out + "/dicetray.png"));
       } catch (Exception e) { e.printStackTrace(log); } });
+    }
+    if (Boolean.getBoolean("offBoardShot")) {   // Rules OFF's palette (core OffBoardPalette): the table in Manual, the palette, a piece dropped back
+      SwingUtilities.invokeAndWait(() -> { try {
+        m.act(new ccaue.engine.Action(ccaue.engine.Action.Type.OVERRIDE, "MANUAL", "ALL", "1", "harness"));
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(600); idle();
+      SwingUtilities.invokeAndWait(() -> { try {
+        ccaue.ui.BoardCanvas bc = null; for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.BoardCanvas && c.isShowing()) bc = (ccaue.ui.BoardCanvas) c;
+        java.lang.reflect.Field f = ccaue.ui.BoardCanvas.class.getDeclaredField("offBoard"); f.setAccessible(true);
+        ccue.ui.OffBoardPalette pal = (ccue.ui.OffBoardPalette) f.get(bc);
+        JPanel pc = pal.content(); pc.setBackground(new Color(0x2b, 0x30, 0x2a)); pc.setOpaque(true); java.awt.Dimension ps = pc.getPreferredSize(); ps.width = Math.max(ps.width, 380); pc.setSize(ps); pc.validate(); layoutAll(pc);
+        BufferedImage im = new BufferedImage(ps.width, Math.max(1, ps.height), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); pc.paint(g2); g2.dispose();
+        ImageIO.write(im, "png", new File(out + "/offboard.png"));
+        Game g = m.game(); Piece gone = null; for (Piece p : g.pieces()) if (p.gone && !p.isLeader()) { gone = p; break; }
+        log.println("OFFBOARD manual " + g.anyManual() + " gone " + (gone == null ? "none" : gone.id));
+        if (gone != null) {
+          java.lang.reflect.Method hexAt = ccaue.ui.BoardCanvas.class.getDeclaredMethod("hexAt", Point.class); hexAt.setAccessible(true);
+          java.lang.reflect.Method drop = ccaue.ui.BoardCanvas.class.getDeclaredMethod("offBoardDrop", String.class, Point.class); drop.setAccessible(true);
+          Point at = null;
+          for (int y = 40; y < bc.getHeight() - 40 && at == null; y += 9) for (int x = 40; x < bc.getWidth() - 40 && at == null; x += 9) {
+            Object hx = hexAt.invoke(bc, new Point(x, y)); if (hx != null && g.board.onBoard((ccaue.engine.Board.Hex) hx) && g.unitAt((ccaue.engine.Board.Hex) hx) == null && g.leaderAt((ccaue.engine.Board.Hex) hx) == null && !g.board.impassable((ccaue.engine.Board.Hex) hx)) at = new Point(x, y);
+          }
+          int before = g.historySize();
+          Object ok = drop.invoke(bc, "ccaue-offboard:" + gone.id, at);
+          Piece back = m.game().piece(gone.id);
+          log.println("OFFBOARD drop " + ok + " back " + !back.gone + " at " + back.hex + " blocks " + back.blocks + " steps " + before + "->" + m.game().historySize());
+        }
+      } catch (Exception e) { e.printStackTrace(log); } });
+      Thread.sleep(800); idle(); snap(gm, out + "/offboard_board.png");
     }
     if (Boolean.getBoolean("changedShot")) {   // What I've changed (core ChangedSettings): one display tick changed, then the window
       SwingUtilities.invokeAndWait(() -> { try {
@@ -462,6 +492,7 @@ public class CCAHarness {
   static boolean browserShown(GameModule gm) { final boolean[] b = { false }; try { SwingUtilities.invokeAndWait(() -> b[0] = find(gm.getPlayerWindow(), "ScenarioBrowser")); } catch (Exception e) { } return b[0]; }
   static boolean find(Container c, String cls) { for (Component k : c.getComponents()) { if (k.getClass().getSimpleName().equals(cls) && k.isShowing()) return true; if (k instanceof Container && find((Container) k, cls)) return true; } return false; }
   static void idle() throws Exception { for (int i = 0; i < 6; i++) { SwingUtilities.invokeAndWait(() -> { }); Thread.sleep(150); } }
+  static void layoutAll(Container c) { c.doLayout(); for (Component k : c.getComponents()) if (k instanceof Container) layoutAll((Container) k); }
   static void snap(GameModule gm, String f) throws Exception {
     SwingUtilities.invokeAndWait(() -> {
       try {

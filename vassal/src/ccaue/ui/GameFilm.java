@@ -696,7 +696,14 @@ public final class GameFilm {
     // 29 Nov 2026: "put the leader under the army name"); each line keeps the side panels' rule: the type shrinks to a
     // stated size, then the text ends in an ellipsis, never wraps ("i do not want wrapping")
     String line1 = army;
-    int textW = colW - 2 * pad - icon - pad, fullW = colW - 2 * pad;
+    // the army's Command cards as on the side bar: a card back and its number, at the panel's top right (core CountIcons.film,
+    // v0.133.0, standard "Side bar counts as icons": the same in films); Epic and growing hands with their maximum
+    Integer grow = g.scenario.handGrow.get(s);
+    String cnt = g.armyCommand(s) + (g.board.isEpic() || grow != null ? "/" + (g.board.isEpic() || grow == null ? g.commandNow(s) : Math.max(grow, g.commandNow(s))) : "");
+    int cih = (int) Math.round(44 * u), ciw = (int) Math.round(cih / 1.4);
+    Font cntF = new Font(Font.SANS_SERIF, Font.BOLD, (int) Math.round(24 * u)); FontMetrics cfm = gr.getFontMetrics(cntF);
+    int cntW = ccue.ui.CountIcons.film(gr, null, cnt, 0, 0, cih, ciw, cih, (int) Math.round(5 * u), Color.WHITE, null, cfm, true);
+    int textW = colW - 2 * pad - icon - pad - cntW - pad, fullW = colW - 2 * pad;
     if (who != null) who = who.replaceAll("\\s*/\\s*", " / ").trim();
     Font fw = who == null ? null : fitFont(gr, new Font(Font.SANS_SERIF, Font.BOLD, subF.getSize()), who, textW, (int) Math.round(17 * u));
     FontMetrics mw = fw == null ? null : gr.getFontMetrics(fw);
@@ -728,6 +735,9 @@ public final class GameFilm {
     int tx = x + pad + icon + pad, ty = headY + (top1 - m1.getHeight() - whoH) / 2;
     gr.setFont(f1); gr.setColor(Color.WHITE); gr.drawString(line1, tx, ty + m1.getAscent());
     if (who != null) { gr.setFont(fw); gr.setColor(new Color(255, 226, 140)); gr.drawString(who, tx, ty + m1.getHeight() + mw.getAscent()); }
+    { BufferedImage back = CardFaces.back(), sc2 = null;
+      if (back != null) { sc2 = new BufferedImage(ciw, cih, BufferedImage.TYPE_INT_ARGB); Graphics2D bg = sc2.createGraphics(); bg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC); bg.drawImage(back, 0, 0, ciw, cih, null); bg.dispose(); }
+      ccue.ui.CountIcons.film(gr, sc2, cnt, x + colW - pad - cntW, headY + (top1 - cih) / 2, cih, ciw, cih, (int) Math.round(5 * u), Color.WHITE, new Color(0x7a2a1a), cfm, false); }
     int wy = headY + top1 + lg;
     if (plLine != null) { gr.setFont(f2); gr.setColor(new Color(255, 255, 255, 220)); gr.drawString(plLine, x + pad, wy + mp.getAscent()); }
     // the Victory Banners: the count, then the slots in two rows, a banner in each one won (one still flying is not counted)

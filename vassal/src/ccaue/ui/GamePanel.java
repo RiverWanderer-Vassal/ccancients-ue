@@ -592,6 +592,7 @@ public final class GamePanel extends JPanel {
     c.beforeRefresh();
     Game g = c.game();
     if (g == null) return;
+    board.offBoard.refresh();
     {   // a step taken: a hand card's enlargement goes, as the card may have left the hand under a pointer that has not
         // moved (core standard "A card's enlargement goes with the card"; CCN UE #310); moving the pointer brings it back
       int st = g.historySize();
@@ -1524,6 +1525,9 @@ public final class GamePanel extends JPanel {
     Side ms = null; for (Side s : Side.values()) if (g.manual(s) && c.canAct(s) && c.canSeeHand(s)) { ms = s; break; }
     final Side tool = ms;
     mm.addSeparator();
+    // the pieces off the battlefield, as a palette: dragged onto a hex to bring them back (core OffBoardPalette, v0.131.0)
+    JCheckBoxMenuItem ob = new JCheckBoxMenuItem(I18n.t("ui.rulesOff.offBoard"), board.offBoard.isOpen());
+    ob.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.rulesOff.offBoardTip"))); ob.setEnabled(anyOn); ob.addActionListener(ev -> board.offBoard.toggle(this)); mm.add(ob);
     JMenuItem roll = item(I18n.t("ui.manual.rollDice"), () -> { Integer n = askDice(null, null); if (n != null) act(manualAction("ROLL", String.valueOf(n))); });
     JMenuItem draw = item(I18n.t("ui.manual.draw"), () -> act(manualAction("DRAWC", tool.name())));
     JMenuItem take = item(I18n.t("ui.manual.takeDiscard"), () -> {
