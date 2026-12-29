@@ -3419,3 +3419,11 @@ Next build - Solo Rules
   button (hold both clocks or start them again, in a game that keeps clocks), as in v4.3.
 - Game over window: the dice each side rolled and the orders used (units and Leaders ordered that then moved or
   battled), as in Napoleonics.
+
+0.1.342 (29 Dec 2026) - The v4 look from the Quick setup; flags beyond the least are your choice
+- The Quick setup's "Like the v4 module" now sets the Classic Vassal look (and the Ultimate Edition look sets it back).
+  On a computer that has the classic Commands & Colors Ancients v4 module, and has never answered the Quick setup,
+  "Like the v4 module" starts chosen, as in Napoleonics (the recommendation stays on the Ultimate Edition).
+- Retreat flags (Mark's rule, core v0.153.0): when a unit must ignore some flags to keep its blocks but may ignore
+  more, the module no longer decides for it. It asks at once, offering only the least needed or more, on the usual
+  retreat hexes and ignore marks. When nothing more can be ignored, it still ignores them by itself.

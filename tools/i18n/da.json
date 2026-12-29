@@ -2367,6 +2367,7 @@
  "ui.first.suggested": "foreslået til dig",
  "ui.first.title": "Dit første slag",
  "ui.flags.auto": "{0} ignorerer {1|one:# flag|other:# flag}: tilbagetog ville have kostet klodser.",
+ "ui.flags.least": "{0} skal mindst ignorere {1|one:# flag|other:# flag} for at beholde sine klodser. Om den ignorerer flere, er dit valg.",
  "ui.flow.askMatch": "{0} beder om at spille returspillet i en match: slaget igen med byttede sider, afgjort på bannere over begge spil. Enig?",
  "ui.flow.askRestart": "{0} beder om at starte slaget forfra med samme sider. Enig?",
  "ui.flow.askSwap": "{0} beder om at starte slaget forfra med byttede sider: du spiller den anden side. Enig?",

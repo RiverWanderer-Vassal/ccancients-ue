@@ -2367,6 +2367,7 @@
  "ui.first.suggested": "polecane dla ciebie",
  "ui.first.title": "Twoja pierwsza bitwa",
  "ui.flags.auto": "{0} ignoruje {1|one:# flagę|few:# flagi|many:# flag|other:# flagi}: odwrót kosztowałby bloki.",
+ "ui.flags.least": "{0} musi zignorować co najmniej {1|one:# flagę|few:# flagi|many:# flag|other:# flagi}, by zachować bloki. Ignorowanie kolejnych to twój wybór.",
  "ui.flow.askMatch": "{0} prosi o rewanż w meczu: bitwa jeszcze raz z zamienionymi stronami, rozstrzygana Sztandarami z obu gier. Zgoda?",
  "ui.flow.askRestart": "{0} prosi o rozpoczęcie bitwy od nowa, z tymi samymi stronami. Zgoda?",
  "ui.flow.askSwap": "{0} prosi o rozpoczęcie bitwy od nowa z zamienionymi stronami: zagrasz drugą stroną. Zgoda?",

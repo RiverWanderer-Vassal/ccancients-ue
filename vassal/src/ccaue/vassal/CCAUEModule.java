@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.341";
+  public static final String VERSION = "0.1.342";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -237,6 +237,16 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     int k = ccue.engine.FlagIgnore.fewest(loss, false, false);
     if (k == ccue.engine.FlagIgnore.ASK || k == 0) return;   // ignoring saves nothing: the player chooses
     final int n = k;
+    if (ccue.engine.FlagIgnore.askForMore(k, max)) {   // more may be ignored: voluntary, so asked at once, with k as the least (core v0.153.0; Mark, 29 Dec 2026)
+      SwingUtilities.invokeLater(() -> {
+        Decision now = game == null ? null : game.decision();
+        if (now == null || now.kind != Decision.Kind.IGNORE_FLAGS || game.historySize() != g.historySize()) return;
+        ccaue.ui.GamePanel.setFlagsLeast(game, now, n);
+        if (panel != null) panel.refresh();
+        panelFlash(I18n.t("ui.flags.least", I18n.piece(game, game.piece(unit)), n));
+      });
+      return;
+    }
     SwingUtilities.invokeLater(() -> {
       Decision now = game == null ? null : game.decision();
       if (now == null || now.kind != Decision.Kind.IGNORE_FLAGS || game.historySize() != g.historySize()) return;
@@ -735,6 +745,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       new javax.swing.Timer(4000, e -> announceGuest()).start();
     } else computerSeatSetUp(gm);   // play against the computer (core v0.7.0 computer seat), when a computer player is here
     AutoLog.quietPrompts();   // games are logged automatically: no "Start new logfile?" question
+    if (quickSetup != null && !quickSetup.answered() && !Edition.GUEST && !GraphicsEnvironment.isHeadless()) EarlierModules.start();   // the classic module looked for while the module opens (Quick setup's v4 look)
     ccue.vassal.VassalHooks.guard("quick start", () -> quickStart(gm));
     SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("server hooks", () -> {
       VASSAL.build.module.ServerConnection sv = gm.getServer();
@@ -791,9 +802,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   VASSAL.configure.StringEnumConfigurer lookPref;
   VASSAL.configure.BooleanConfigurer ueFeaturesPref;
   VASSAL.configure.StringConfigurer lookCode;
-  /** Whether the Quick setup's answers say the player came from the v4.3 module ("I've played it on Vassal: the v4 module"). */
+  /** Whether the Quick setup's answers are the v4 look ("Like the v4 module"). */
   boolean cameFromV4() {
-    try { ccue.setup.Profile p = quickSetup == null ? null : quickSetup.stored(); return p != null && p.experience == ccue.setup.Profile.Experience.VASSAL && p.earlier == ccue.setup.Profile.Earlier.RULES_FREE; }
+    try { ccue.setup.Profile p = quickSetup == null || !quickSetup.answered() ? null : quickSetup.stored(); return p != null && p.look == ccue.setup.Profile.Look.V4; }
     catch (RuntimeException e) { return false; }
   }
   /** Settings: Look (Ultimate Edition, or Classic Vassal as the v4.3 module) and, under Classic Vassal, the master option

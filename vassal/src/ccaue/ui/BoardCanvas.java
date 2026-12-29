@@ -5342,7 +5342,7 @@ public final class BoardCanvas extends JComponent {
   /** The unit's menu when it must decide on flags: retreat in full, or ignore 1 or more (as the prompt's buttons). */
   void ignoreMenu(Decision d, MouseEvent e) {
     JPopupMenu m = new JPopupMenu();
-    for (int i = 0; i <= d.max; i++) { final int n = i; m.add(item(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))))); }
+    for (int i = GamePanel.flagsLeast(g(), d); i <= d.max; i++) { final int n = i; m.add(item(i == 0 ? I18n.t("ui.panel.retreatInFull") : I18n.t("ui.panel.ignoreFlags", i), () -> act(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(n))))); }
     m.show(this, e.getX(), e.getY());
   }
 
@@ -5617,7 +5617,8 @@ public final class BoardCanvas extends JComponent {
   Map<Hex, Object[]> flagEnds() {
     Game gm = g(); Decision d = gm == null ? null : gm.decision();
     if (d == null || d.kind != Kind.IGNORE_FLAGS || !c.canActOn(d) || panel == null || film) return Collections.emptyMap();
-    String key = gameKey + "#" + gm.historySize() + "#" + d.subject;
+    final int least = GamePanel.flagsLeast(gm, d);   // the least the unit must ignore (core v0.153.0): no end hex below it
+    String key = gameKey + "#" + gm.historySize() + "#" + d.subject + "#" + least;
     if (key.equals(flagKey)) return flagMap;
     flagKey = key; flagMap = Collections.emptyMap();
     // tried on copies off the event thread (a long game's copy takes a moment); the hexes light up when they are known
@@ -5626,7 +5627,7 @@ public final class BoardCanvas extends JComponent {
     Thread t = new Thread(() -> {
       Map<Hex, Object[]> m = new LinkedHashMap<>();
       try {
-        for (int k = 0; k <= max; k++) {
+        for (int k = least; k <= max; k++) {
           Game cp = snap == null ? null : snap.copy(); if (cp == null) cp = Game.replay(sc, h, new Random(0));
           cp.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
           Decision x = cp.decision();
