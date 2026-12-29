@@ -100,6 +100,7 @@ public class CCAHarness {
     Side me = Side.valueOf(System.getProperty("side", "Bottom").toUpperCase());
     int computerSteps = 0, waited = 0;
     if (Boolean.getBoolean("edgeBanners")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.EDGE_BANNERS, true); });   // Victory Banners along the edge (core EdgeBanners)
+    if (Boolean.getBoolean("v4num")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_COUNTERS, true); ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.V4_NUMBER, true); });   // v4 counters with the strength as a number (core PieceLook.faceNumber)
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
       if (vsComputer && m.game().decision() != null && m.game().decision().side != me) {   // the computer's decision: wait for it
         int h0 = m.game().historySize(); long tw = System.currentTimeMillis();

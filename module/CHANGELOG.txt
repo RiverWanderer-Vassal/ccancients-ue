@@ -3309,3 +3309,12 @@ Next build - Solo Rules
 - Films: each army's panel shows its Command cards as a card back with the number, as on the bar above the battlefield.
 - Flags a retreat would cost blocks for are still ignored by themselves; the rule is now the shared one used by every
   module.
+
+0.1.328 (29 Dec 2026) - Dice kept clear of the fight and the card; v4 counters' strength as a number
+- Dice in play now land the way every module places them: never on a hex in the fight, never two on one hex, inside the
+  view, and clear of the roll before, the card laid on the battlefield, the balloons and the First Strike card. When no
+  single place is clear they split into two groups.
+- v4 counters: a new choice, Strength on a v4 counter, shows the unit's strength as a number on the counter instead of
+  the row of block icons.
+- Victory Banners along the board edge: a click on one opens that army's Victory Banner track.
+- Flags ignored by themselves: the shared rule now used is CCA's own (the fewest flags that save the blocks).
