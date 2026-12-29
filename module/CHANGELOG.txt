@@ -3207,3 +3207,8 @@ Next build - Solo Rules
   channel on the Vassal Integration Services Discord server once that is switched on for Ancients.
 - Each computer checks the moves it receives; a move that breaks the rules is recorded on the game's record.
 - Games against Varrobot are never kept online: By email still saves the game to send, as before.
+
+0.1.319 (29 Dec 2026) - Cause before effect (core features CCA was missing, part 3)
+- Your opponent's steps, online, in a turn-based game or in a log being stepped through, are shown one at a time: each
+  waits until the board has shown the one before (its dice landed, hits fallen, moves made, sounds heard). Several
+  arriving at once no longer show their hits and moves before their dice (core v0.96.0, as CCN UE).

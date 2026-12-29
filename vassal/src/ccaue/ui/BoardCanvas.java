@@ -740,7 +740,13 @@ public final class BoardCanvas extends JComponent {
   /** Delayed combat animations still to start. */
   int pendingAnims;
   /** Something is still being animated (moves, combat volleys, lost blocks): the battlefield must not be turned yet. */
-  public boolean busy() { return !anims.isEmpty() || !moving.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || Clock.now() < resultsAt || closeUp() && !battleOpen() && !(keepZoom && camera.closing()); }
+  public boolean busy() { return stepsWaiting.getAsBoolean() || animating(); }
+  /** Steps received and waiting their turn (the module's ShowSteps queue): the board counts as busy meanwhile. */
+  public static volatile java.util.function.BooleanSupplier stepsWaiting = () -> false;
+  /** The board itself is still showing a step: {@link #busy()} without the steps waiting to be applied. */
+  public boolean animating() { return !anims.isEmpty() || !moving.isEmpty() || !losses.isEmpty() || pendingAnims > 0 || Clock.now() < resultsAt || closeUp() && !battleOpen() && !(keepZoom && camera.closing()); }
+  /** The board has taken in every step of the game (its last refresh saw the game's history as it stands). */
+  public boolean caughtUp() { Game gm = g(); return gm == null || lastPosHistory == gm.historySize(); }
   /** A film's close-up kept for the next fight, which is in view: the map pans to it instead of zooming out and in again
    *  (Mark, 29 Nov 2026: "don't zoom out again if the next combat action fits within - even partially - the current frame -
    *  centre on the action instead") */
