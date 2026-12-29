@@ -611,7 +611,7 @@ final class Combat {
           if (o.equals("EVADE")) { evaded = true; g.log("log.evades", Msg.p(d)); strike = new Strike(seq, at, d, Strike.Type.EVADE); stage = 3; g.push(strike); return true; }
           if (o.equals("AMBUSH")) {   // C3i21: the hidden light infantry springs out beside the cavalry and strikes first
             Piece amb = g.ambusher(d.side); Hex ah = g.ambushHexes(at, d).get(0);
-            g.hands.get(d.side).remove(Card.ORDER_LIGHT); g.discard.add(Card.ORDER_LIGHT); g.firstStrikeDraws.add(d.side);
+            g.need(g.hands.get(d.side).contains(Card.ORDER_LIGHT), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.ORDER_LIGHT); g.discard.add(Card.ORDER_LIGHT); g.firstStrikeDraws.add(d.side);
             amb.hex = ah; amb.reserve = null; g.shown();   // the hidden ambushers are seen: no undo past here
             g.log("log.ambush", d.side, Msg.p(amb), amb.hex);
             firstStrike = new Strike(seq, amb, at, Strike.Type.FIRST_STRIKE); firstStrike.ambush = true;
@@ -620,7 +620,7 @@ final class Combat {
           if (o.equals("FIRST_STRIKE_TRY") && !g.solo.tryFs(g, d.side)) { fogTried = true; stage = 11; return true; }
           if (o.equals("FIRST_STRIKE") || o.equals("FIRST_STRIKE_TRY")) {
             if (g.solo != null) { g.solo.removeFs(g, d.side); g.discard.add(Card.FIRST_STRIKE); if (g.solo.mode == Solo.Mode.PO3) g.firstStrikeDraws.add(d.side); }
-            else { g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); }
+            else { g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); }
             g.log("log.firstStrike", d.side, Msg.p(d));
             XRules.assassinCard(g, d.side);   // X80: the centurion tries after the strike
             firstStrike = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
@@ -684,7 +684,7 @@ final class Combat {
       if (canEvade(g, d, a)) o.add("EVADE");
       if (g.surprise(d.side)) { }   // JD41: surprised, no First Strike
       else if (g.solo != null) { if (!fogTried) o.addAll(g.solo.fsResponses(g, d.side)); }
-      else if (g.hands.get(d.side).contains(Card.FIRST_STRIKE)) o.add("FIRST_STRIKE");
+      else if (g.mayHold(d.side, Card.FIRST_STRIKE)) o.add("FIRST_STRIKE");   // (hidden hands: while a hidden card may be one)
       if (g.solo == null && !g.ambushHexes(a, d).isEmpty()) o.add("AMBUSH");
       return o;
     }

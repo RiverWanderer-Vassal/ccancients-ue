@@ -119,16 +119,17 @@ final class Overrides {
         } else g.log("log.manualRoll", n, Msg.dice(faces));
         break;
       }
-      case "DRAWC": { Side s = a.side(1); g.hands.get(s).add(g.drawCard()); g.log("log.manualDraw", s); break; }
+      case "DRAWC": { Side s = a.side(1); g.hands.get(s).add(g.drawCard(s)); g.log("log.manualDraw", s); break; }
       case "TAKEDISC": { Side s = a.side(1); Card c = a.card(2); g.need(g.discard.remove(c), "err.override"); g.hands.get(s).add(c); g.log("log.manualTake", s, c); break; }
       case "DISCARDC": { Side s = a.side(1); Card c = a.card(2); g.need(g.hands.get(s).remove(c), "err.override"); g.discard.add(c); g.log("log.manualDiscard", s, c); break; }
       case "SWAPC": {   // a card a v4.3 log played that the hand does not hold (ccaue.legacy.V4Replay): a hand card goes back to the deck for it
         Side s = a.side(1); Card give = a.card(2), take = a.card(3);
+        g.need(!g.hiddenHands(), "err.override");   // hidden hands: the deck here only counts its cards
         g.need(g.hands.get(s).contains(give) && (g.deck.contains(take) || g.discard.contains(take)), "err.override");   // checked first: a refused swap changes nothing
         g.hands.get(s).remove(give); if (!g.deck.remove(take)) g.discard.remove(take);
         g.deck.add(give); g.hands.get(s).add(take); g.log("log.manualSwap", s, give, take); break;
       }
-      case "DISCARDR": { Side s = a.side(1); java.util.List<Card> h = g.hands.get(s); g.need(!h.isEmpty(), "err.override"); Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.manualDiscardRandom", s, c); break; }
+      case "DISCARDR": { Side s = a.side(1); java.util.List<Card> h = g.hands.get(s); g.need(!h.isEmpty() && !g.hiddenHands(), "err.override");   /* hidden hands: a correction never has a hidden card shown */ Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.manualDiscardRandom", s, c); break; }
       default: throw g.err("err.override");
     }
   }

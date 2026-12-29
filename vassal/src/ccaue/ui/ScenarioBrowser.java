@@ -451,6 +451,11 @@ public final class ScenarioBrowser extends JPanel {
   /** Offered since core v0.2.0: the module uses core's Fair Play client (ccue.vassal.DiceService), which matches the
    *  live service (hidden from 0.1.4 until then; Mark, 4 and 6 Nov 2026). */
   static final boolean SERVICE_DICE_OFFERED = true;
+  /** Hidden hands (Mark, 22 Nov 2026; cc-ue-core docs/fair-play.md rule 13; as CCN UE and Neptune UE): with the service's
+   *  dice, the service deals the Command cards, so neither computer holds the other's hand. On by default when offered;
+   *  untick for a casual game. Offered once the module can use it (the host sets this: HiddenPlay.OFFERED). */
+  public static boolean hiddenHandsOffered;
+  final JCheckBox hiddenHands = new JCheckBox(I18n.t("ui.browser.hiddenHands"), true);
   /** Solo card system: open hands (hot-seat), the CDG Solo System, or Power of Three; with First Strike? fog of war. */
   final JComboBox<String> soloSystem = new JComboBox<>(new String[] { I18n.t("ui.browser.solo.open"), I18n.t("ui.browser.solo.cdg"), I18n.t("ui.browser.solo.po3") });
   final JCheckBox fsFog = new JCheckBox(I18n.t("ui.browser.solo.fog"), false);
@@ -527,6 +532,7 @@ public final class ScenarioBrowser extends JPanel {
   public Set<String> chosenOptions() {
     Set<String> o = new TreeSet<>();
     if (SERVICE_DICE_OFFERED && secureDice.isSelected() && secureDice.isEnabled()) o.add("SECURE_DICE");
+    if (hiddenHandsOffered && !hiddenHands.isSelected()) o.add("NO_HIDDEN_HANDS");
     if (soloSystem.isEnabled()) {
       int i = soloSystem.getSelectedIndex();
       boolean po3 = i == 2 && !epicSelected();   // Power of Three is for the standard game: an Epic battle plays open hands with it
@@ -743,9 +749,12 @@ public final class ScenarioBrowser extends JPanel {
     optionalRules.setOpaque(false);
     playManual.setOpaque(false); playManual.setToolTipText(tip(I18n.t("ui.browser.playManualTip")));
     secureDice.addActionListener(e -> { playManual.setEnabled(!secureDice.isSelected()); if (secureDice.isSelected()) playManual.setSelected(false); fairNoteView(); });
+    hiddenHands.setOpaque(false); hiddenHands.setToolTipText(tip(I18n.t("ui.browser.hiddenHandsTip")));
+    hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled());
+    secureDice.addActionListener(e -> hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled()));
     JPanel opts = new Tight(null); opts.setLayout(new BoxLayout(opts, BoxLayout.Y_AXIS)); opts.setOpaque(false);
     JPanel soloRow = row(soloLabel, soloSystem), fogRow = row(new JLabel("  "), fsFog);
-    for (JComponent r : new JComponent[] { SERVICE_DICE_OFFERED ? row(secureDice) : row(), soloRow, fogRow, row(optionalRules), row(playManual) }) { r.setAlignmentX(0f); opts.add(r); }
+    for (JComponent r : new JComponent[] { SERVICE_DICE_OFFERED ? (hiddenHandsOffered ? row(secureDice, hiddenHands) : row(secureDice)) : row(), soloRow, fogRow, row(optionalRules), row(playManual) }) { r.setAlignmentX(0f); opts.add(r); }
     JPanel teamRow = row(new JLabel(I18n.t("ui.browser.players")), players, new JLabel(I18n.t("ui.browser.seat")), seat);
     players.setToolTipText(tip(I18n.t("ui.browser.playersTip")));
     historical.setOpaque(false); historical.setToolTipText(tip(I18n.t("ui.browser.historicalTip")));
@@ -1197,7 +1206,7 @@ public final class ScenarioBrowser extends JPanel {
     opponent.setVisible(false); opponentLabel.setVisible(false);
     botRow.setVisible(m == Mode.COMPUTER);
     whereRow.setVisible(m == Mode.TWO);
-    secureDice.setVisible(m == Mode.TWO);
+    secureDice.setVisible(m == Mode.TWO); hiddenHands.setVisible(m == Mode.TWO && hiddenHandsOffered);
     boolean soloShown = m == Mode.SOLO;
     soloSystem.setVisible(soloShown); fsFog.setVisible(soloShown); soloLabel.setVisible(soloShown);
     // their rows too, so no empty line is left in Options

@@ -50,7 +50,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_CLOCKS = "CCAUEC\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.320";
+  public static final String VERSION = "0.1.321";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -625,6 +625,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       try { gm.getPrefs().save(); } catch (IOException ignored) { }
     });
     ccue.vassal.VassalHooks.guard("tours", () -> Tours.register(gm));
+    ScenarioBrowser.hiddenHandsOffered = HiddenPlay.OFFERED;   // hidden hands: built in, offered once switched on
     ScenarioBrowser.toursOff = Tours::off; ScenarioBrowser.setToursOff = Tours::setOff;
     ccaue.ui.GamePanel.debugHeader = () -> BugReports.environment();   // the debug details start with the module and computer
     { // the UE dice service's address (for testing another copy of the service; normally left as it is)
@@ -1751,6 +1752,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals("HISTORICAL_COMMAND")) v = max(v, "0.1.2");
         else if (o.equals("FS_PAUSE")) v = max(v, "0.1.3");
         else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
+        else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.321");   // hidden hands
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
         else if (o.equals(ccaue.engine.Epic.SEQ)) v = max(v, "0.1.56");
@@ -2313,7 +2315,17 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     setup.startGame();
   }
   boolean startManual;
-  void startWith(Action start) { game.applyRecorded(start); afterStart(); }
+  void startWith(Action start) {
+    if (start.args.contains(HiddenHands.OPTION)) {   // hidden hands: the opening deal from the service
+      try { game.applyRecorded(start); }
+      catch (HiddenHands.Need n) {
+        String gid = null; for (String o : start.args) if (o.startsWith("DICE:")) gid = o.substring(5);
+        hidden.resolve(game, gid, start, n, () -> { try { startWith(start); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, ex -> panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage()))));
+        return;
+      }
+    } else game.applyRecorded(start);
+    afterStart();
+  }
   // ---------------------------------------------------------------- results recording (cc-ue-core docs/results.md)
   /** The next log to begin is for a game started on this computer (its START was made here), not a loaded one. */
   boolean startedHere;
@@ -3136,6 +3148,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   // ---------------------------------------------------------------- Controller
 
   @Override public Game game() { return game; }
+  /** Hidden hands: this computer's seat, key and own cards (HiddenPlay). */
+  final HiddenPlay hidden = new HiddenPlay(HiddenPlay.of(this));
+  @Override public void beforeRefresh() { if (game != null && game.hiddenHands()) hidden.attach(game, mySide()); }
 
   /** The engine side this client plays, or null for solo/hot-seat (both) or observer. */
   Side mySide() {
@@ -3369,6 +3384,24 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // draws is found on a copy of the game, a whole-game replay, on a worker (core standards "Use every core; nothing
     // slow on the event thread"; Mark, 22 Nov 2026: "the local player needs near-instant feedback that their action is
     // accepted (or not)"). The click is acknowledged at once and nothing else can be done until the answer is back.
+    if (game.hiddenHands()) {   // hidden hands: checked as this computer sees it (own cards named shown), on a worker; a roll, a draw or a reshuffle goes to the service
+      hidden.attach(game, mySide());
+      final Game at = game; final List<String> h = at.encodedHistory(); final String core = a.core(); final Side me = mySide();
+      checking = true; if (panel != null) panel.note(I18n.t("ui.module.checking"));
+      ccue.engine.Workers.run(() -> {
+        Game r = Game.replayHidden(at.scenario, h, hidden::opener, me, false); Action t = Action.decode(core); HiddenHands.prepare(r, t);
+        try { r.applyRecorded(t); return t.random(); }
+        catch (HiddenHands.NeedDeal | HiddenHands.NeedBack n) { return true; }
+        catch (HiddenHands.NeedReveal n) { return t.random(); }
+      }, SwingUtilities::invokeLater, rolls -> {
+        checking = false;
+        if (panel != null) panel.note(null);
+        if (game != at || game.historySize() != h.size()) { queued.addFirst(a); drainQueued(); return; }
+        try { if (rolls) serviceRoll(Action.decode(core), null); else actLocal(a); } catch (IllegalArgumentException ex) { refused(ex); }
+        drainQueued();
+      }, ex -> { checking = false; if (panel != null) panel.note(null); refused(ex); drainQueued(); });
+      return;
+    }
     boolean dice = game.diceGame() != null, secure = !dice && securePlay();
     if (dice || secure) {
       final Game at = game; final List<String> h = at.encodedHistory(); final String core = a.core();
@@ -3455,6 +3488,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** Apply here and send to everyone (randomness, if any, made by this client: unsecured). */
   void actLocal(Action a) {
     Decision d = game.decision();
+    if (game.hiddenHands()) {   // hidden hands: own cards named are shown; what the service must do first is asked, then the action is made again
+      hidden.attach(game, mySide());
+      HiddenHands.prepare(game, a);
+      try { game.applyRecorded(a); }
+      catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, ex -> panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage())))); return; }
+    } else
     game.apply(a);
     redo.clear();   // a new step: nothing to put back   // throws if illegal; on success a carries its recorded dice and draws
     madeHere.add(a.encode());

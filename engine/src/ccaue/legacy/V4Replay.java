@@ -82,8 +82,8 @@ public final class V4Replay {
   /** A v4 card name as a UE card ("Order 2 Center" ORDER_2_CENTER, "Order Mounted" ORDER_MOUNTED...), or null. */
   public static Card card(String v4) {
     String k = norm(v4);
-    for (Card c : Card.values()) if (norm(c.title).equals(k)) return c;
-    for (Card c : Card.values()) if (norm(c.title).startsWith(k) || k.startsWith(norm(c.title))) return c;
+    for (Card c : Card.values()) if (!c.isHidden() && norm(c.title).equals(k)) return c;
+    for (Card c : Card.values()) if (!c.isHidden() && norm(c.title).startsWith(k) || k.startsWith(norm(c.title))) return c;
     return null;
   }
   static String norm(String s) {

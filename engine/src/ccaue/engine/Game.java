@@ -524,7 +524,7 @@ public final class Game {
       for (Piece l : pieces) if (l.side == active && l.isLeader() && n.equals(l.name) && !l.gone && l.moved > 0) {
         scored.add("leaderMovedCards:" + active);
         commandGained.merge(active, 1, Integer::sum);
-        if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard());
+        if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard(active));
         log("log.bannerCards", active, 1);
         XRules.discard(this, active.other());
       }
@@ -589,7 +589,7 @@ public final class Game {
     leaderMovedCards();   // JD18
     for (Piece q : pieces) if (q.side == active && q.ordered && q.special != null && option("SAFE_UNTIL_ORDERED:" + active + "=" + q.special)) scored.add("safeOrdered:" + active + ":" + q.special);   // JD45: Hanno's force shows itself
     endUnitRows(); if (phase == Phase.OVER) return;   // JD44
-    if (scored.remove("devotioTurn:" + active + ":" + sideTurns(active))) { commandGained.merge(active, 1, Integer::sum); if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard()); log("log.bannerCards", active, 1); }   // JD19: the Devotio turn ends, a card more
+    if (scored.remove("devotioTurn:" + active + ":" + sideTurns(active))) { commandGained.merge(active, 1, Integer::sum); if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard(active)); log("log.bannerCards", active, 1); }   // JD19: the Devotio turn ends, a card more
     for (Piece q : pieces) if (q.side == active && q.ordered && q.special != null && option("FOREST_BAR:" + active.other() + "=" + q.special)) scored.add("wasOrdered:" + q.id);   // JD17
     XRules.attackImperative(this);   // X41
   }
@@ -599,7 +599,7 @@ public final class Game {
     String k = "HAND_GROW:" + active + "=";
     for (String o : rules()) if (o.startsWith(k)) for (String x : o.substring(k.length()).split("/")) if (Integer.parseInt(x) == sideTurns(active) + 1) {
       commandGained.merge(active, 1, Integer::sum);
-      if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard());   // (solo: the playsheet hand grows)
+      if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard(active));   // (solo: the playsheet hand grows)
       log("log.bannerCards", active, 1);
     }
   }
@@ -1299,7 +1299,7 @@ public final class Game {
    *  Combat (with Order Light Troops in hand): empty hexes next to both. Empty when it may not. */
   public List<Board.Hex> ambushHexes(Piece a, Piece d) {
     List<Board.Hex> l = new ArrayList<>();
-    if (d.isLeader() || a.isLeader() || d.kind != Types.Kind.LC || !a.kind.mounted() || !option("AMBUSH:" + d.side) || ambusher(d.side) == null || !hands.get(d.side).contains(Card.ORDER_LIGHT)) return l;
+    if (d.isLeader() || a.isLeader() || d.kind != Types.Kind.LC || !a.kind.mounted() || !option("AMBUSH:" + d.side) || ambusher(d.side) == null || !mayHold(d.side, Card.ORDER_LIGHT)) return l;   // (hidden hands: while a hidden card may be one)
     for (Board.Hex h : board.neighbours(d.hex)) if (board.adjacent(h, a.hex) && unitAt(h) == null && leaderAt(h) == null && Moves.enterable(this, ambusher(d.side), h)) l.add(h);
     return l;
   }
@@ -1344,7 +1344,7 @@ public final class Game {
     if (r.rolled && reinforceFlankA == null && epic != null && epic.current(this) != null) { reinforceFlankA = epic.current(this).secs.iterator().next(); reinforceTurnA = turn; }
     if (r.command > 0 && scored.add("command:" + group)) {
       commandGained.merge(r.side, r.command, Integer::sum);
-      for (int i = 0; i < r.command; i++) hands.get(r.side).add(drawCard());
+      for (int i = 0; i < r.command; i++) hands.get(r.side).add(drawCard(r.side, r.command - i));
       log("log.bannerCards", r.side, r.command);
     }
   }
@@ -1665,6 +1665,59 @@ public final class Game {
     return l;
   }
   public Set<String> options() { return Collections.unmodifiableSet(options); }
+  // ------------------------------------------------------------------ hidden hands (HiddenHands; as CCN UE and Neptune UE)
+  /** Hidden hands (option HiddenHands.OPTION with service dice), or null. */
+  HiddenHands hh;
+  /** The hidden-hands view a replay into this game starts with (restore, replayHidden). */
+  transient HiddenHands hhBefore;
+  /** Hidden hands are in use: cards nobody has shown are held as stand-ins (HiddenHands). */
+  public boolean hiddenHands() { return hh != null; }
+  /** Hidden hands: this computer's own cards (k to {card, salt}, or null) and its side, so its own hand shows the cards
+   *  they are; omniscient once the game's cards are published. */
+  public void hiddenView(java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
+    HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.viewer = viewer; v.omniscient = omniscient; hhBefore = v;
+    if (hh != null) hh.keep(v);
+  }
+  public List<ccue.engine.Hands.Slot> hiddenHeld(Side s) { return hh == null ? Collections.emptyList() : hh.held(s); }
+  public ccue.engine.Hands.Slot hiddenSlot(int k) { return hh == null ? null : hh.slots.get(k); }
+  public Side hiddenOwner(int k) { return hh == null ? null : hh.owner.get(k); }
+  /** Hidden hands: whether the deals are signed with their place in the game (every CCA game with hidden hands), and that place. */
+  public boolean hiddenProof() { return hh != null && hh.proof; }
+  public String hiddenPlace() { return hh == null ? ccue.engine.Hands.OPENING : hh.place; }
+  /** Whether the game has shown card k (played, discarded), or published every card. */
+  public boolean hiddenWasShown(int k) { return hh != null && (hh.published || hh.shown.containsKey(k)); }
+  public int hiddenLastDeal() { return hh == null ? 0 : hh.lastDeal; }
+  public int hiddenK(Card standIn) { return hh == null ? -1 : hh.kOf(standIn); }
+  public Map<Integer, String[]> hiddenShown() { return hh == null ? Collections.emptyMap() : hh.shownCards(); }
+  public String hiddenGame() { return hh == null ? null : hh.gameId; }
+  public String hiddenModule() { return hh == null ? null : hh.module; }
+  public static String hiddenSeat(Side s) { return HiddenHands.seat(s); }
+  /** Hidden hands: the card a stand-in is, as this computer knows it (its own cards), else the card as given. */
+  public Card seen(Card c) { return hh == null ? c : hh.seen(c); }
+  /** Whether side s may hold card c as every computer sees it: in hand, or (hidden hands) among its hidden cards while
+   *  not every copy has been seen. The rules ask on this, never on a hidden card itself. */
+  boolean mayHold(Side s, Card c) {
+    List<Card> h = hands.get(s);
+    if (h.contains(c)) return true;
+    if (hh == null) return false;
+    boolean hidden = false; for (Card x : h) if (x.isHidden()) { hidden = true; break; }
+    if (!hidden) return false;
+    int seen = Collections.frequency(discard, c) + (played == c ? 1 : 0);
+    for (Side sd : Side.values()) seen += Collections.frequency(hands.get(sd), c);
+    return seen < c.count;
+  }
+  /** Hidden hands: a stand-in is turned into the card it is wherever it lies (every computer, as the action reveals it). */
+  void swapCard(Card ph, Card c) {
+    for (Side sd : Side.values()) Collections.replaceAll(hands.get(sd), ph, c);
+    if (decision != null) Collections.replaceAll(decision.cards, ph, c);
+  }
+  /** Replays a history with hidden hands seen by this computer (opener: its own cards, or every card once published). */
+  public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
+    HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.viewer = viewer; v.omniscient = omniscient;
+    return replay(s, encoded, new SecureRandom(), v);
+  }
+  /** Hidden hands: the game's cards have been published into it (the game is over). */
+  public boolean hiddenPublished() { return hh != null && hh.published; }
   public String diceGame() { for (String o : options) if (o.startsWith("DICE:")) return o.substring(5); return null; }
   public int nextServiceSeq() { return lastServiceN() + 1; }
   /** The highest dice-service number used so far in this game's history (numbers taken by undone actions are not
@@ -1683,7 +1736,13 @@ public final class Game {
    *  changed (the event thread), then hand the copy to a worker. */
   public Game copyOrReplay() { Game c = copy(); return c != null ? c : replay(scenario, encodedHistory()); }
   public static Game replay(Scenario s, List<String> encoded, Random rng) {
-    Game g = new Game(s, rng);
+    java.util.function.IntFunction<String[]> pub = HiddenHands.publishedIn(encoded);   // hidden hands, published: every card shown
+    if (pub == null) return replay(s, encoded, rng, null);
+    HiddenHands v = new HiddenHands("", "", true); v.opener = pub; v.omniscient = true;
+    return replay(s, encoded, rng, v);
+  }
+  static Game replay(Scenario s, List<String> encoded, Random rng, HiddenHands view) {
+    Game g = new Game(s, rng); g.hhBefore = view;
     for (String e : encoded) g.applyRecorded(Action.decode(e));
     return g;
   }
@@ -1692,7 +1751,22 @@ public final class Game {
 
   // ------------------------------------------------------------------ public queries
 
-  public Decision decision() { return decision; }
+  public Decision decision() {
+    if (hh != null && decision != null && decision.kind == Kind.RESPOND && hh.viewer == decision.side && hh.viewer != null) {   // hidden hands: a reply only with the card in the seen hand
+      List<Card> mine = hh.seen(hands.get(decision.side));
+      Decision d = decision.copyWithCards(decision.cards);
+      if (!mine.contains(Card.FIRST_STRIKE)) d.options.remove("FIRST_STRIKE");
+      if (!mine.contains(Card.ORDER_LIGHT)) d.options.remove("AMBUSH");
+      return d;
+    }
+    if (hh == null || decision == null || hh.seen(decision.cards) == decision.cards) return decision;
+    Decision d = decision.copyWithCards(hh.seen(decision.cards));   // hidden hands: this computer's own cards as they are
+    if (d.kind == Kind.PLAY_CARD && d.side != null) {   // First Strike is offered only when the seen hand has nothing else
+      boolean other = false; for (Card c : d.cards) if (!c.isHidden() && c != Card.FIRST_STRIKE) other = true;
+      if (other) d.cards.removeIf(c -> c == Card.FIRST_STRIKE);
+    }
+    return d;
+  }
   /** The decision the last step answered (Undo's "whose step was it", without a replay to the step before; 0.1.137). */
   public Decision decisionBeforeLast() { return history.isEmpty() ? null : beforeLast; }
   private Decision beforeLast;
@@ -1742,7 +1816,7 @@ public final class Game {
     if (epic != null) return decision != null && decision.kind == Decision.Kind.EPIC_KEEP ? n : n + epic.playedCards.size();
     return solo == null && played != null ? n + 1 : n;
   }
-  public List<Card> hand(Side s) { return Collections.unmodifiableList(hands.get(s)); }
+  public List<Card> hand(Side s) { return Collections.unmodifiableList(hh == null ? hands.get(s) : hh.seen(hands.get(s))); }   // (hidden hands: this computer's own cards as they are)
   public int deckSize() { return deck.size(); }
   public int discardSize() { return discard.size(); }
   public List<Card> discardPile() { return Collections.unmodifiableList(discard); }
@@ -1789,7 +1863,7 @@ public final class Game {
   /** Step i rolled dice or drew cards (hidden information revealed): Undo stops there (core Undo). */
   /** A Manual step (an override: Manual on or off, or a correction): Undo stops at it (core v0.18.0, Mark, 19 Nov 2026). */
   public boolean stepCorrection(int i) { return i >= 1 && i < history.size() && history.get(i).type == Action.Type.OVERRIDE; }
-  public boolean stepRevealed(int i) { if (i < 0 || i >= history.size()) return false; Action a = history.get(i); return !a.rolls.isEmpty() || a.seed != null || stepShown.contains(i); }
+  public boolean stepRevealed(int i) { if (i < 0 || i >= history.size()) return false; Action a = history.get(i); return !a.rolls.isEmpty() || a.seed != null || a.hiddenParts() || stepShown.contains(i); }
   /** The smallest record length the player on side me may undo back to (core Undo.limit; null: solo and hot-seat). */
   public int undoLimit(Side me) { return ccue.engine.Undo.limit(history.size(), this::stepRevealed, this::stepActor, me); }
   /** The first action of the record (which game a redo list belongs to), or null. */
@@ -1952,9 +2026,11 @@ public final class Game {
         serviceReroll = n > last + 1;
       }
       Side actor = actorOf(a); int atTurn = turn; Phase atPhase = phase; Decision was = decision; shownNow = false;
+      if (hh != null) hh.begin(this, a);   // hidden hands: the service's deals checked, revealed cards turned up
       dispatch(a);
       pump();
       if (dynamicBanners() && phase != Phase.OVER) { checkVictory(); if (phase == Phase.OVER) pump(); }   // held objectives count at once
+      if (hh != null) { hh.end(this); if (hh.unusedNow > 0) log("log.handsUnused", hh.unusedNow); hh.moved(a); }   // hidden hands: every deal used, every card that left its owner's hand shown
       history.add(a); stepActor.add(actor); stepTurn.add(atTurn); stepPhase.add(atPhase); if (shownNow) stepShown.add(history.size() - 1); beforeLast = was;
     } catch (RuntimeException ex) {
       if (!noRestore) restore(before);   // a lesson (LessonGame) rebuilds itself: its hands are not the scenario's
@@ -1967,7 +2043,8 @@ public final class Game {
   public boolean noRestore;
   /** Put the game back as it was (after a rejected action): replay, then take every field of the replayed game. */
   private void restore(List<String> enc) {
-    Game g = replay(scenario, enc);
+    HiddenHands oldHh = hh != null ? hh : hhBefore;
+    Game g = replay(scenario, enc, new SecureRandom(), oldHh);
     try {
       for (Field f : Game.class.getDeclaredFields()) {
         int m = f.getModifiers();
@@ -1983,6 +2060,7 @@ public final class Game {
       }
     } catch (IllegalAccessException e) { throw new IllegalStateException(e); }
     board.copyTerrain(g.board);
+    if (hh != null) hh.keep(oldHh);   // hidden hands: this computer's key and side stay
   }
 
   /** Steering for a game rebuilt from another module's log (ccaue.legacy.V4Replay; null in play): the card the next draw
@@ -2181,6 +2259,10 @@ public final class Game {
     need(a.args.size() >= 3 && turn > 0, "err.notLegalNow");
     Side s = a.side(1);
     switch (a.arg(0)) {
+      case HiddenHands.PUBLISH:   // hidden hands: the game over, every card published (either computer may record it)
+        need(hh != null && phase == Phase.OVER, "err.notLegalNow");
+        if (!hh.published) { hh.publish(this, a.arg(2)); log("log.handsPublished"); }
+        break;
       case "READY": need(a.arg(2).length() == 1 && "OLCRF".contains(a.arg(2)), "err.notLegalNow"); log("log.seatReady", s, Msg.k("seat.pos." + a.arg(2))); break;
       case "VISIT": {   // the Overall Commander's one talk a turn (Epic Ancients II, section 3)
         need(s == active && a.arg(2).length() == 1 && "LCRF".contains(a.arg(2)) && !option("HISTORICAL_COMMAND") && visits.getOrDefault(s, -1) != turn, "err.notLegalNow");
@@ -2225,11 +2307,15 @@ public final class Game {
     need(turn == 0, "err.alreadyStarted");
     if (board.isEpic()) epic = new Epic();
     solo = Solo.of(this);
+    if (options.contains(HiddenHands.OPTION) && hh == null) {   // hidden hands: the service deals from here on
+      need(diceGame() != null && HiddenHands.supported(this), "err.notLegalNow");
+      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); hh.keep(hhBefore); hh.begin(this, current);
+    }
     if (solo != null) solo.deal(this);
     else for (Side s : Side.values()) {
       int n = baseCards(s);
       for (String o : rules()) if (o.startsWith("START_CARD:" + s + "=")) for (String cn : o.substring(o.indexOf('=') + 1).split(",")) { Card c = Card.valueOf(cn); if (deck.remove(c)) { hands.get(s).add(c); n--; } }   /* X12: =LINE_COMMAND,LINE_COMMAND */   // AC19: the Romans start with a Line Command card (one of their hand)
-      for (int i = 0; i < n; i++) hands.get(s).add(drawCard());
+      for (int i = 0; i < n; i++) hands.get(s).add(drawCard(s, n - i));
     }
     XRules.startHands(this);   // X02: no I Am Spartacus in a starting hand
     if (scenario.date.isEmpty()) log("log.scenarioName", Msg.k("@scen.name")); else log("log.scenario", Msg.k("@scen.name"), Msg.k("@scen.date"));
@@ -2464,9 +2550,24 @@ public final class Game {
     if (!placeLeaderNext()) { XRules.redeployDone(this); turnStart(); }
   }
 
+  /** A card drawn into side s's hand; want: how many this draw is the first of (hidden hands: one deal for them all). */
+  Card drawCard(Side s, int want) { return draw(s, want); }
+  Card drawCard(Side s) { return draw(s, 1); }
+  /** The discards go back into the Command deck (hidden hands: back to the service's deck first). */
+  void reshuffleDiscards(String logKey) { if (hh != null) hh.reshuffle(this); deck.addAll(discard); discard.clear(); if (logKey != null) log(logKey); }
+  /** A card drawn for no hand (a rule that looks at the deck): never with hidden hands (HiddenHands.supported). */
   Card drawCard() {
-    if (deck.isEmpty()) { deck.addAll(discard); discard.clear(); log("log.deckExhausted"); XRules.dayShuffle(this); }   // X26: a battle day ends at its second reshuffle
+    if (hh != null) throw new IllegalStateException("hidden hands: a draw without its seat");
+    return draw(null, 1);
+  }
+  private Card draw(Side s, int want) {
+    if (deck.isEmpty()) { reshuffleDiscards("log.deckExhausted"); XRules.dayShuffle(this); }   // X26: a battle day ends at its second reshuffle
     if (deck.isEmpty()) throw new IllegalStateException("No cards left");
+    if (hh != null) {   // the service picks the card: the deck here only counts
+      Card c = hh.draw(this, s, Math.min(want, deck.size()));
+      deck.remove(deck.size() - 1);
+      return c;
+    }
     return deck.remove(rand(deck.size(), () -> { Card c = steerCard == null ? null : steerCard.get(); return c == null ? -1 : deck.indexOf(c); }));
   }
 
@@ -2856,7 +2957,7 @@ public final class Game {
     if (XRules.firstCardBars(this, c)) return false;   // X12: the Roman battle plan
     { String[] fc = firstChoice(); if (fc != null && scored.contains("firstCharge") && sideTurns(active) == 0 && Side.valueOf(fc[0]) == active && c != Card.valueOf(fc[1])) return false; }   // JD31: the charge card first
     if (c != Card.FIRST_STRIKE) return true;
-    for (Card o : hands.get(active)) if (o != Card.FIRST_STRIKE) return false;
+    for (Card o : hands.get(active)) if (o != Card.FIRST_STRIKE && !o.isHidden()) return false;   // (hidden hands: a hidden card may be a First Strike too)
     return true;
   }
 
@@ -2934,7 +3035,7 @@ public final class Game {
       if (effective != Card.LEADERSHIP_ANY) lastLeadershipSections.remove(active);
       if ((played == Card.I_AM_SPARTACUS || (option(RV1) && effective == Card.I_AM_SPARTACUS && !option("CA_NO_SHUFFLE"))) && !option("NO_SPARTACUS_SHUFFLE")) {   // X28: a Counter Attack copying it does not reshuffle   // JD43: no reshuffle   // RV1: Counter Attack copying it reshuffles too (Mark, 18 Nov 2026)
         if (solo != null && solo.mode == Solo.Mode.CDG) solo.spartacusReshuffle(this);   // the playsheet: face-down cards go back too
-        else { deck.addAll(discard); discard.clear(); }
+        else reshuffleDiscards(null);
         log("log.spartacusReshuffle");
         XRules.dayShuffle(this);
       }
@@ -2948,7 +3049,7 @@ public final class Game {
       firstStrikeDraws.clear();
       if (grow != null && growNow && solo.level.get(active) < grow) { commandGained.merge(active, 1, Integer::sum); solo.levelChanged(this, active, solo.level.get(active) + 1); log("log.handGrows", active, solo.level.get(active)); }
     } else {
-      for (Side s : new ArrayList<>(firstStrikeDraws)) { hands.get(s).add(drawCard()); log("log.firstStrikeDraw", s); }
+      for (Side s : new ArrayList<>(firstStrikeDraws)) { hands.get(s).add(drawCard(s)); log("log.firstStrikeDraw", s); }
       firstStrikeDraws.clear();
       if (free) log("log.freeCardNoDraw", active);
       else if (noDrawTurn()) log("log.fatigueNoDraw", active, sideTurns(active) + 1);   // JD85: the Gauls tire
@@ -2956,9 +3057,9 @@ public final class Game {
       else if (option("DICE_ORDERS:" + active) || XRules.rollOrdersOn(this, active)) { finishEndTurn(); return; }   // 310: a side ordered by dice draws no card (X45 too)
       else if (XRules.noDraw(this)) log("log.marchNoDraw", active);   // X12: the march replaced the card
       else if (grow != null && hands.get(active).size() >= grow) log("log.handShrinks", active, hands.get(active).size());   // TT15: a hand above its size draws nothing until it comes down to it
-      else hands.get(active).add(drawCard());
-      if (grow != null && growNow && hands.get(active).size() < grow) { commandGained.merge(active, 1, Integer::sum); hands.get(active).add(drawCard()); log("log.handGrows", active, hands.get(active).size()); }
-      if (played != null && scored.contains("card2:" + turn)) { hands.get(active).add(drawCard()); log("log.secondDraw", active); }   // X50: two cards played, two drawn
+      else hands.get(active).add(drawCard(active));
+      if (grow != null && growNow && hands.get(active).size() < grow) { commandGained.merge(active, 1, Integer::sum); hands.get(active).add(drawCard(active)); log("log.handGrows", active, hands.get(active).size()); }
+      if (played != null && scored.contains("card2:" + turn)) { hands.get(active).add(drawCard(active)); log("log.secondDraw", active); }   // X50: two cards played, two drawn
     }
     log("log.draws", active);
     deckEnd(); if (phase == Phase.OVER) { decision = dec(Kind.GAME_OVER, null, "prompt.wins", winner); return; }   // JD43: the last card drawn
@@ -3000,7 +3101,7 @@ public final class Game {
     int[] bc = scenario.bannerCards.get(s);
     if (bc != null && banners.get(s) >= bc[0] && scored.add("cards:" + s)) {
       commandGained.merge(s, bc[1], Integer::sum);
-      if (solo != null) solo.levelChanged(this, s, solo.level.get(s) + bc[1]); else for (int i = 0; i < bc[1]; i++) hands.get(s).add(drawCard());
+      if (solo != null) solo.levelChanged(this, s, solo.level.get(s) + bc[1]); else for (int i = 0; i < bc[1]; i++) hands.get(s).add(drawCard(s, bc[1] - i));
       log("log.bannerCards", s, bc[1]);
     }
   }
