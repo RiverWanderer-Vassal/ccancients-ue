@@ -3295,3 +3295,17 @@ Next build - Solo Rules
   soft glow inside the hex). A unit with nothing left to do this turn still goes grey at once.
 - Eleven empty translation files left in 0.1.325 by mistake are gone.
 
+
+0.1.327 (29 Dec 2026) - Victory Banners along the board's edge; Off the battlefield palette in Manual; dice kept off the fight
+- New Display option: Victory Banners along the board edge. Each unit or Leader won lies as its own block along the
+  winning army's edge of the battlefield, with its strength on it (a sub-option) and its details on hover. Off by default.
+- Manual: More… › Manual tools › Off the battlefield… opens a small window with every unit and Leader that has left the
+  battlefield, by army. Drag one onto a hex to bring it back (a unit at full strength). Right-click › Bring back here
+  still works too.
+- The red RULES OFF strip at the top of the battlefield now wraps a long text instead of running off the edge.
+- Dice: no die lands on the middle of a hex in the fight, and never two in one, so a unit's strength is never covered
+  (until now only films kept to this). The caption under the dice moves above or beside them when it would cover the
+  fight. The rings round the dice that counted are drawn as in the other modules.
+- Films: each army's panel shows its Command cards as a card back with the number, as on the bar above the battlefield.
+- Flags a retreat would cost blocks for are still ignored by themselves; the rule is now the shared one used by every
+  module.

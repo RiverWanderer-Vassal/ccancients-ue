@@ -47,6 +47,10 @@ public final class ViewOptions {
     LEADER_NAMES(true),
     AUTO_LOG(true),
     PLACE_LABELS(true),
+    /** The Victory Banners won along each army's own edge of the battlefield, a block for each unit or Leader won (core
+     *  EdgeBanners, v0.134.0, standard "Victory Banners along the board's edge", from CCN); with its strength sub-option. */
+    EDGE_BANNERS(false),
+    EDGE_BANNER_STRENGTH(true),
     HEX_COORDS(false),
     TOOLTIPS(true),
     /** Hover over pieces, Summary: the unit's name and blocks only (core PieceLook.Hover, v0.130.0, from CCN). */
@@ -131,7 +135,7 @@ public final class ViewOptions {
   /** Sub-options and the option they hang under: shown under it with the └ mark, greyed while it is off. Where the dice
    *  go and their rings need the dice shown at all (the combat window). */
   public static final Map<Opt, Opt> PARENT = new EnumMap<>(Opt.class);
-  static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); }
+  static { PARENT.put(Opt.DICE_ON_BOARD, Opt.COMBAT_WINDOW); PARENT.put(Opt.RING_DICE, Opt.COMBAT_WINDOW); PARENT.put(Opt.EDGE_BANNER_STRENGTH, Opt.EDGE_BANNERS); }
   /** Ticks that contradicted each other, now one choice of several each (their options keep their own saved keys):
    *  how the units are drawn (blocks / figures / v4 counters: figures overrode the v4 counters' tick), how each fight is shown (on the battlefield / a close-up / a balloon: the balloons were "instead of the close-up"),
    *  the close-up's style (two pictures / duel panel / circle / map zoom: three ticks that overrode each other), and
