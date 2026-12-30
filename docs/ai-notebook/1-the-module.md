@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.381: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.382: module description and reuse guide
 
 Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.199.8 (dca13a7)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.381; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.382; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.199.8 (dca13a7))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,15 +20,13 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.381
+### What is new in 0.1.382
 
 ```
-0.1.381 (30 Dec 2026) - The game-over window says how the battle was won
-- The first line under the heading tells how the last banner came: a last turn with three or more banners, a Leader
-  lost, a unit that could not retreat, a unit down to its last block picked off, or an objective taken; with the attack
-  that decided it ("It fell to ranged combat from a Roman Light Infantry unit") and, when the odds were long or
-  overwhelming, how likely that was (as Napoleonics). Units are named by their formal type. In all 11 languages.
-- The closing line no longer repeats the heading when it says the same thing (core v0.199.8).
+0.1.382 (30 Dec 2026) - No shadows in the flat views
+- Blocks, Leaders and the special unit shield no longer cast a grey shadow in the flat views; the tilted view keeps
+  its shadows (Mark, 30 Dec 2026: "3d games - follow the CCN pattern for shadows. No shadows for flat (ie not 3d)
+  views").
 ```
 
 ### Materials in the module
