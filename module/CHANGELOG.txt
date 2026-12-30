@@ -3760,3 +3760,11 @@ Next build - Solo Rules
 - Blocks, Leaders and the special unit shield no longer cast a grey shadow in the flat views; the tilted view keeps
   its shadows (Mark, 30 Dec 2026: "3d games - follow the CCN pattern for shadows. No shadows for flat (ie not 3d)
   views").
+
+0.1.383 (30 Dec 2026) - "If you have none, order 1 unit" counts the whole battlefield
+- Cards that order a named kind of unit (Order Light, Medium, Heavy and Mounted Troops, Mounted Charge,
+  Move-Fire-Move, Darken the Sky, Double Time, Line Command, Leadership Any Section): "order 1 unit of your choice"
+  applies only when your side has none of those units anywhere on the battlefield. In Epic such a card can no longer be
+  issued to sections that hold none of them while your side has some elsewhere (Mark, 30 Dec 2026, all games). New
+  games only: games already under way keep the rules they started with. Inspired Leadership keeps its printed text
+  (a Leader in its own section).
