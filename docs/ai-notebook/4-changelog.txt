@@ -3569,3 +3569,70 @@ Next build - Solo Rules
   other modules.
 - Settings are in four tabs, as in every module: Game Display, Game Manual, Game Setup and Game System.
 - Help › Community: the scenario's page comes first.
+
+0.1.360 (30 Dec 2026) - Shared fixed buttons
+- The question strip's buttons are now kept in place by the same code as in the other modules, and so is the choice
+  bubble beside a unit: its buttons no longer shift when an answer comes or goes.
+- "Finish combat" keeps one width whether or not units can still battle, so nothing beside it moves.
+- Help › Privacy, full details: Your data now says you can complain through Help › Report an issue (choose "Request"),
+  that a complaint is acknowledged within 30 days and looked into, and that you can also complain to the UK Information
+  Commissioner's Office. In all 11 languages (Mark, 30 Dec 2026).
+
+0.1.361 (30 Dec 2026) - Cards at Napoleonics' sizes
+- The card in play is now always shown at full size (112 pixels wide), at the top of the side column, in every hand
+  layout. With the hand across the top (Epic battles, or More… › Hand › Band) it was drawn at about half that size
+  beside the buttons. The buttons stay at the right end of the band.
+- The hand column now starts wider on larger screens, as in Napoleonics: 9% of the window's height (the same as before
+  on a 13" laptop, about twice as wide on a 4K screen), and the cards grow with it. A width you drag it to is kept.
+
+0.1.362 (30 Dec 2026) - Cavalry spaced as in Napoleonics, the leader's standard tucked in
+- Tilted battlefield: in a cavalry, chariot or elephant unit each block behind now shows about twice as much of its
+  face beside the one in front, as Napoleonics' cavalry (Mark, 30 Dec 2026: "the spacing of the blocks is too mean").
+- Tilted battlefield: an attached leader's standard no longer takes a place on the ground. It is tucked in just in
+  front of the unit's second block, a little of its medal over it, lower in the hex than before (Mark: "tuck the
+  pennant in closer to the unit blocks it can overlap the second block a little").
+
+0.1.363 (30 Dec 2026) - Foot leaders' standards behind their unit again
+- Tilted battlefield: the tucked-in standard of 0.1.362 is for a single file of blocks (cavalry, chariots, elephants).
+  A leader with a foot unit (two files) again stands behind it with his medal above the blocks, as in 0.1.361; in
+  0.1.362 his standard stood in front of the unit.
+
+0.1.364 (30 Dec 2026) - Log result, and a bigger map in the browser
+- Game over: a "Log result…" button opens the scenario's page on commandsandcolors.net, ready to log the game. It is
+  greyed, with the reason, when the game is already in the page's list or the site can't be reached.
+- The two columns say which army is the "↑ Top Army" and which the "↓ Bottom Army", as commandsandcolors.net's results
+  list names them, so the result goes in the right way round.
+- New rows: "Luck better than this share of games" for each side, and Objective banners. A first line says how the
+  battle was won, with how the dice ran and how the scenario usually goes on commandsandcolors.net.
+- Match: objective banners can be chosen as a tie-break too (off unless you tick it; luck, Leaders lost and blocks
+  lost stay as they were).
+- Scenario browser: the map takes all the height its picture can use, keeping the army cards and the first lines of
+  the details; the map buttons stand beside the map, and the empty band under the tour buttons is gone.
+- Varrobot brings reserves onto the battlefield. Before, a unit it ordered from off the battlefield never came on, and it
+  almost never called a reserve at all (calling one was weighed as a single weak order, not by the units it brings), so in
+  scenarios with reserves they often sat out the whole battle, and in one (ML06) bot games could stall.
+
+0.1.365 (30 Dec 2026) - Back and Reset in the prompt strip; the hand window says whose hand it is
+- Reset and ◀ Back now stand in the prompt strip, just before the way on, while you order, move, battle or choose a card
+  (core Back and Reset, as Napoleonics). Back takes back your last step; Reset takes back this phase, or the previous one
+  when nothing has been done in this one yet. Neither goes past dice, a card drawn or the other side's answer: then the
+  button is greyed and its hover says why.
+- The "Un-order <unit>" buttons are gone. A second click on an ordered unit still takes its order back.
+- Ordering: before any order is given, Cancel still takes the card play back; once orders are given, Reset and Back.
+- The hand in a window of its own is titled with the army ("Carthaginian hand") and has a band of the army's colour
+  inside its edge; the panel with the army's name and card count beside the cards is gone, so the cards have the room.
+  When one player holds both hands, the title and band change as the hand shown switches.
+- Core v0.181.0 (no change: already in 0.1.364).
+
+0.1.366 (30 Dec 2026) - Done ordering, Finish movement and Finish combat keep a plain label; prompts name the real button
+- Done ordering, Finish movement and Finish combat always read just that. While units can still be ordered, move or battle the button is red
+  with its "!" and its hover says how many ("2 units can still battle: they are ringed on the battlefield"); when none
+  can, it is green with a tick (Mark, 30 Dec 2026).
+- The prompts name the button you press: "then Finish movement", "Finish combat to end the turn", "then Done ordering",
+  "or Done issuing cards" (they said "Done", which no button said). In all 11 languages.
+- Blocks are drawn at their real size against the hex (16, 21, 26 and 21x26 mm, as in the box); bigger units no longer
+  shrink.
+
+0.1.367 (30 Dec 2026) - Leaders as their standard in the GMT view
+- Leaders show as their standard in the GMT and figures views, flat or tilted; the v4 and one-block views keep the Leader
+  block.
