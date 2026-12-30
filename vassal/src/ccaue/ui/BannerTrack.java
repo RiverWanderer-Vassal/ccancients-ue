@@ -41,7 +41,7 @@ final class BannerTrack {
       public int count() { Game g = g(); return g == null ? 0 : g.banners(s); }
       public BufferedImage banner() { Game g = g(); return g == null ? null : BoardCanvas.bannerImage(g, s); }
       public void decorate(JDialog d) { d.getRootPane().putClientProperty("ccaue.keep", true); }
-      public boolean numeral() { return BoardCanvas.sharedView(); }   // Labels and One block: Medieval's numeral (core v0.197.1)
+      public boolean numeral() { return !ViewOptions.on(ViewOptions.Opt.FIGURES); }   // the numeral wherever the board shows it (core v0.199.0)
       public List<ccue.ui.BannerTrack.Slot> won() {
         List<ccue.ui.BannerTrack.Slot> out = new ArrayList<>();
         Game g = g(); if (g == null) return out;

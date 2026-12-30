@@ -805,7 +805,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       "ccaue.DRAG_MOVES",             // v4.3's drag and drop
       "ccaue.SOUND_MODE",             // Play sound when you move a piece
       "ccaue.PIECES", "ccaue.V4_NUMBER.choice",   // Show unit blocks as (Number or Icons)
-      "ccaue.LEADER_NAMES",           // Label special leaders & units
+      "ccaue.LEADER_NAME_PLATES",     // Label special leaders & units
       "ccaue.HOVER_PIECES",           // Mouseover zooms units / leaders
       "ccaue.AUTO_LOG"));
   /** Whether this opening shows only the v4.3 Game Options (the Classic Vassal look, without Ultimate Edition features). */

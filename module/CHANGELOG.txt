@@ -3715,3 +3715,14 @@ Next build - Solo Rules
   block's own colour, with no outline, as in Napoleonics (core v0.198.1; Mark, 30 Dec 2026: "do check the other games'
   multi block formats for consistency with CCN"). Before, the frame drawn into the art grew with the block (0.8 mm on
   foot, up to 1.6 mm on elephants). Block sizes and Leaders' standards are unchanged.
+
+0.1.377 (30 Dec 2026) - Leaders on their own blocks, one strength size, Leader names on a plate
+- Blocks view: a Leader stands on his own tall block (21 x 26 mm), his picture filling it less 1 mm of the block's
+  colour, on the left behind his unit, flat and tilted (core v0.199.0; Mark, 30 Dec 2026: "leaders with blocks
+  approved. The pennants are an optional leader display method through out"). The standard is now the setting
+  "Leaders as standards" (off). The Figures view keeps his standard: Ancients has no full-length Leader figures.
+- Strength: one numeral size (6.3 mm) in Labels, One block and Blocks, on the front block; the Victory Banners along
+  the edge and on the Banner track show it too. Figures keep the small disc.
+- Leader names: off by default in a game (setting "Leader names", a new setting as the old one was on), and when on,
+  on a cream plate just above his piece; a standard keeps his name beside it. The scenario browser's pictures name
+  every Leader on a plate in his army's colour.

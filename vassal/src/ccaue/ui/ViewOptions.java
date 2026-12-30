@@ -60,7 +60,12 @@ public final class ViewOptions {
     /** Pass and play (core HandOver; Mark, 6 Dec 2026): two people, both sides, one computer. Off: solo as before. */
     PASS_AND_PLAY(false),
     SOLO_RANDOM_FIRST_STRIKE(false),
-    LEADER_NAMES(true),
+    /** Leader names on a cream plate above his piece, in game (core LeaderName; Mark, 30 Dec 2026, 19:24: "Leader name
+     *  labels in game are off by default, with an option to have them on"; a new name, as the old LEADER_NAMES was on). */
+    LEADER_NAME_PLATES(false),
+    /** Leaders shown as their standard (core LeaderMark) in the multi-block view, in place of his own tall block (Mark,
+     *  30 Dec 2026, 19:39: "The pennants are an optional leader display method through out"). */
+    LEADER_STANDARD(false),
     /** Leaders on blocks the size of a unit's block (Mark, 29 Dec 2026: "leaders on full blocks is more immersive too",
      *  as CCN and Medieval); off: the smaller Leader blocks. */
     LEADER_BLOCKS(true),
