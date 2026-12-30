@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.376: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.377: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.198.1 (d6ef51d)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.199.0 (6661d1f)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.376; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.198.1 (d6ef51d))
+- **Version:** 0.1.377; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.199.0 (6661d1f))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,14 +20,19 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.376
+### What is new in 0.1.377
 
 ```
-0.1.376 (30 Dec 2026) - Blocks: the picture fills each block less 1 mm
-- Blocks (several blocks to a unit), flat and tilted: each picture fills its block's face less a 1 mm margin of the
-  block's own colour, with no outline, as in Napoleonics (core v0.198.1; Mark, 30 Dec 2026: "do check the other games'
-  multi block formats for consistency with CCN"). Before, the frame drawn into the art grew with the block (0.8 mm on
-  foot, up to 1.6 mm on elephants). Block sizes and Leaders' standards are unchanged.
+0.1.377 (30 Dec 2026) - Leaders on their own blocks, one strength size, Leader names on a plate
+- Blocks view: a Leader stands on his own tall block (21 x 26 mm), his picture filling it less 1 mm of the block's
+  colour, on the left behind his unit, flat and tilted (core v0.199.0; Mark, 30 Dec 2026: "leaders with blocks
+  approved. The pennants are an optional leader display method through out"). The standard is now the setting
+  "Leaders as standards" (off). The Figures view keeps his standard: Ancients has no full-length Leader figures.
+- Strength: one numeral size (6.3 mm) in Labels, One block and Blocks, on the front block; the Victory Banners along
+  the edge and on the Banner track show it too. Figures keep the small disc.
+- Leader names: off by default in a game (setting "Leader names", a new setting as the old one was on), and when on,
+  on a cream plate just above his piece; a standard keeps his name beside it. The scenario browser's pictures name
+  every Leader on a plate in his army's colour.
 ```
 
 ### Materials in the module
@@ -67,9 +72,9 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `film` | 18 | 27.43 | `film_end.wav`, `film_intro_carthage_pipes.wav`, `film_intro_carthage_war.wav` |
 | `snd` | 10 | 1.22 | `snd_banner_chime.wav`, `snd_collapse.wav`, `snd_elim_horn.wav` |
 
-**Data resources:** `ccaue/i18n (.properties)` 21; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1302
+**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1302
 
-**Translations (keys per language):** da 4099, de 4099, en 3700, es 4099, fr 4099, it 4099, ja 4099, ko 4099, nl 4099, pl 4099, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4099
+**Translations (keys per language):** da 4105, de 4105, en 4105, es 4105, fr 4105, it 4105, ja 4105, ko 4105, nl 4105, pl 4105, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4105
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 654 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
