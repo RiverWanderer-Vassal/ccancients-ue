@@ -1,1 +1,2 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
+browser.playModes  # core PlayModes (v0.188.0): the four tiles, thread "Compare battle set-up in Ancients and Napoleonics"

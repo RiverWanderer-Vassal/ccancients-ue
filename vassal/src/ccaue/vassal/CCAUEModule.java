@@ -515,7 +515,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final java.util.Set<String> MANUAL_KEYS = new java.util.HashSet<>(Arrays.asList("MANUAL_CLICKOMATIC", "MANUAL_HINTS", "MANUAL_HOVER"));
   static final java.util.Set<String> SETUP_KEYS = new java.util.HashSet<>(Arrays.asList("QUICK_START", "SOLO_SHOW_HANDS", "PASS_AND_PLAY",
       "SOLO_RANDOM_FIRST_STRIKE", "AUTO_END_PHASE", "ASK_BEFORE_WASTE", "TEST_REPORTS", "LOG_POINTERS", "LOG_POINTERS_EMAIL",
-      "MATCH_TB_LUCK", "MATCH_TB_OBJECTIVES", "MATCH_TB_LEADERS", "MATCH_TB_BLOCKS", "TOUR_MODE"));
+      "MATCH_BY_LUCK", "MATCH_BY_OBJECTIVES", "MATCH_BY_LEADERS", "MATCH_BY_BLOCKS", "TOUR_MODE"));
   static final java.util.Set<String> SYSTEM_KEYS = new java.util.HashSet<>(Arrays.asList("AUTO_LOG", "DICE_URL", "START_AT_BROWSER",
       "UPDATE_CHECK", "DOCK_NAME"));
   /** The tab a setting sits in (core SettingsTabs.Tab), by its key. */
