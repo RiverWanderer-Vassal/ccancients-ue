@@ -45,6 +45,11 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   double W_FOCUS = 0; boolean PILA_STAND = true;
   /** Number of stances {@link TurnPlanner} weighs for each card. */
   static final int STANCES = 3;
+  /** What coming onto the battlefield from off it is worth, before the hex it comes to (ai.enter; 0 keeps the old bot, which never entered). */
+  double W_ENTER = Double.parseDouble(System.getProperty("ai.enter", "3"));
+  /** What calling in a reserve is worth for each unit it brings (ai.call; a reserve that comes as a whole takes the card's
+   *  whole order, so it is weighed against the units on the battlefield by its size; 0 keeps the old flat 0.4). */
+  double W_CALL = Double.parseDouble(System.getProperty("ai.call", "0.5"));
   /** The bot in one of the turn's stances: 0 as the plain bot, 1 assault (close in, gang up, accept risk), 2 advance
    *  together (closer, supported). Found by the planner review of 9 Dec 2026 (bot-review/planner-prototype). */
   static HeuristicBot stance(int i) {
@@ -362,6 +367,14 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     return new Action(Action.Type.PLAY_CARD, best.name());
   }
 
+  /** A reserve called in: one unit's worth if it comes unit by unit, else its units' worth (it is the whole order). */
+  double reserveWorth(Game g, Piece p) {
+    if (W_CALL <= 0) return 0.4;
+    if (Orders.eachReserve(g, p)) return Math.max(0.4, W_CALL);
+    int n = 0; for (Piece q : g.reserves(p.side)) if (!q.isLeader() && p.reserve != null && p.reserve.equals(q.reserve)) n++;
+    return Math.max(0.4, W_CALL * n);
+  }
+
   Action order(Game g, Decision d) {
     boolean leadership = d.msg != null && "prompt.orderLeadership".equals(d.msg.key);
     boolean must = d.options.contains("MUST_ORDER");   // Epic dice: every die that can order must
@@ -371,7 +384,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       if (g.epic != null && p.hex != null && !g.epic.inSecs(g, p) && !must) continue;   // Epic: never widen a card by accident (the spans are chosen when it is played)
       if (p.ship) v = fleetExit(g, p.side) != null && shipGoal(g, p) > 0 ? 0.3 : -1;   // BR08: a ship sails to the marshes' shore
       else if (p.wagon) v = Wagons.exitRule(g, p) != null ? 0.3 : -1;   // Expansion 4: a wagon is worth an order only on its way off (406)
-      else if (p.hex == null) v = 0.4;   // a reserve called in
+      else if (p.hex == null) v = reserveWorth(g, p);   // a reserve called in
       else if (leadership && p.isLeader()) { v = 0; for (Piece u : g.units(p.side)) if (Board.distance(u.hex, p.hex) <= 2) v += unitPotential(g, u); }
       else if (p.isLeader()) v = g.isLoneLeader(p) && distEnemy(g, p.hex, p.side) > 1 ? 0.15 : -1;
       else v = unitPotential(g, p);
@@ -410,7 +423,13 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     Piece bp = null; Hex bh = null; double gain = 0.05;
     for (int id : d.pieces) {
       Piece p = g.piece(id);
-      if (p.hex == null) continue;
+      if (p.hex == null) {   // ordered to enter from off the battlefield (a reserve): coming on beats staying off
+        for (Hex h : g.destinations(p).keySet()) {
+          double v = W_ENTER + (p.isLeader() ? (g.unitAt(h) != null && g.unitAt(h).side == p.side ? 0.5 : 0) : hexValue(g, p, h, false));
+          if (v > gain) { gain = v; bp = p; bh = h; }
+        }
+        continue;
+      }
       Map<Hex, Integer> dests = g.destinations(p);
       if (p.ship) {   // BR08: nearer a free sea hex beside the fleet's exit hexes
         int now = shipGoal(g, p);
