@@ -3583,7 +3583,24 @@ Next build - Solo Rules
 - The hand column now starts wider on larger screens, as in Napoleonics: 9% of the window's height (the same as before
   on a 13" laptop, about twice as wide on a 4K screen), and the cards grow with it. A width you drag it to is kept.
 
-0.1.362 (30 Dec 2026) - Log result, and a bigger map in the browser
+0.1.362 (30 Dec 2026) - Cavalry spaced as in Napoleonics, the leader's standard tucked in
+- Tilted battlefield: in a cavalry, chariot or elephant unit each block behind now shows about twice as much of its
+  face beside the one in front, as Napoleonics' cavalry (Mark, 30 Dec 2026: "the spacing of the blocks is too mean").
+- Tilted battlefield: an attached leader's standard no longer takes a place on the ground. It is tucked in just in
+  front of the unit's second block, a little of its medal over it, lower in the hex than before (Mark: "tuck the
+  pennant in closer to the unit blocks it can overlap the second block a little").
+
+0.1.363 (30 Dec 2026) - Foot leaders' standards behind their unit again
+- Tilted battlefield: the tucked-in standard of 0.1.362 is for a single file of blocks (cavalry, chariots, elephants).
+  A leader with a foot unit (two files) again stands behind it with his medal above the blocks, as in 0.1.361; in
+  0.1.362 his standard stood in front of the unit.
+
+Next build - Varrobot calls in reserves
+- Varrobot brings reserves onto the battlefield. Before, a unit it ordered from off the battlefield never came on, and it
+  almost never called a reserve at all (calling one was weighed as a single weak order, not by the units it brings), so in
+  scenarios with reserves they often sat out the whole battle, and in one (ML06) bot games could stall.
+
+0.1.364 (30 Dec 2026) - Log result, and a bigger map in the browser
 - Game over: a "Log result…" button opens the scenario's page on commandsandcolors.net, ready to log the game. It is
   greyed, with the reason, when the game is already in the page's list or the site can't be reached.
 - The two columns say which army is the "↑ Top Army" and which the "↓ Bottom Army", as commandsandcolors.net's results

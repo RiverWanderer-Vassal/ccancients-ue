@@ -3977,8 +3977,13 @@ public final class BoardCanvas extends JComponent {
   static double[][] groundOf(Piece u, BufferedImage im, boolean leader) {
     ccue.ui.StandingBlocks sb = standing(im);
     double faceMm = sb.spec.faceWidth(im) * (single() ? SINGLE_SIZE : BLOCK) / UNITS_PER_MM;
+    // a mounted single file at the core spacing (core v0.181.0 StandingBlocks.mountedFile, Napoleonics' cavalry; Mark,
+    // 30 Dec 2026: "the spacing of the blocks is too mean. See CCN for an established standard"; "should be core")
+    if (mountedFile(u)) return sb.mountedFile(shown(u), faceMm, leader);
     return sb.ground(shown(u), twoUp(u), faceMm, leader, 0, 1);
   }
+  /** Mounted units (cavalry, chariots, elephants) in their single file of blocks. */
+  static boolean mountedFile(Piece u) { return !u.kind.foot && !twoUp(u) && !single() && !v4() && shown(u) >= 2; }
   /** Foot units stand two up (two files side by side); mounted units, chariots and elephants in one file. */
   static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4() && !single(); }
   /** The v4 counters (Mark, 24 Nov 2026: "the block icon option known from Vassal module v4.2"): one block for each unit,
@@ -4181,12 +4186,14 @@ public final class BoardCanvas extends JComponent {
       Piece wm = gm.stackedMachine(h);   // X11: a war machine sharing the hex, drawn behind the unit, up and to the left
       if (wm != null) paintUnit(g, wm, new Point2D.Double(p.getX() - R * 0.45, p.getY() - R * 0.45), d);
       if (gone != null) paintUnit(g, gone, centre(h), d);   // under a unit moving in once it has fallen
-      if (u != null && l != null && !figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
+      boolean standardAfter = tilted && standardOnGround(u);   // tilted, his standard stands on open ground in front of the rear blocks: drawn after them
+      if (u != null && l != null && !figures() && !standardAfter) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
       if (u != null) {
         Point2D pu = p;
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
-        paintUnit(g, u, pu, d);
+        if (l != null && standardAfter) { final Graphics2D gl = g; final Point2D ls = leaderSpot(p, u); final Piece fl = l; standardFootY = standardFootOf(u); standardHook = () -> paintLeader(gl, fl, ls, true, d); }
+        try { paintUnit(g, u, pu, d); } finally { if (standardHook != null) { Runnable r = standardHook; standardHook = null; r.run(); } }
         if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
       if (l != null) for (Piece l2 : gm.leadersAt(h)) if (l2 != l && !(gm.hidden(l2) && !c.canAct(l2.side))) { Point2D q = u != null ? leaderSpot(p, u) : p; paintLeader(g, l2, new Point2D.Double(q.getX() + R * 0.42, q.getY() + R * 0.14), u != null, d); }   // X45: a second leader on the hex
@@ -4263,10 +4270,11 @@ public final class BoardCanvas extends JComponent {
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
     boolean one = single(); double dep = iw * 0.12;
-    double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader) : null;
+    double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader && !standardOnGround(u)) : null;
     if (gr != null) {   // tilted: each block stands on its own place on the ground of its hex, with its shadow (core StandingBlocks, as CCN UE)
       ccue.ui.StandingBlocks sb = standing(im); double sc0 = one ? SINGLE_SIZE : BLOCK, fiw = iw, fih = ih;
       for (int k = 0; k < shown(u) && k < gr.length; k++) {   // (with a leader, his place is the last entry: not a block of the unit)
+        if (standardHook != null && gr[k][1] > standardFootY) { Runnable r = standardHook; standardHook = null; r.run(); }   // his standard, in its depth among the blocks
         double[] st = sb.standOn(tilt, uprightAt, p, gr[k], im, sc0);
         double w = im.getWidth() * st[2], h = im.getHeight() * st[2], x = st[0] - w / 2, y = st[1] - h / 2;
         sb.shadow(g, im, x, y, st[2]);
@@ -4274,6 +4282,7 @@ public final class BoardCanvas extends JComponent {
         noteBox(u.id, x, y, w, h);
         if (Double.isNaN(frontX) || st[1] > frontY + 1 || (Math.abs(st[1] - frontY) <= 1 && st[0] > frontX)) { frontX = st[0]; frontY = st[1]; fiw = w; fih = h; }
       }
+      if (standardHook != null) { Runnable r = standardHook; standardHook = null; r.run(); }
       iw = fiw; ih = fih; dep = iw * 0.12;
       double frontLX = frontX;
       if (one) {
@@ -4551,6 +4560,21 @@ public final class BoardCanvas extends JComponent {
   /** Leaders shown as blocks (core LeaderMark.Look.BLOCK; the standard in the figures view, LeaderMark.Look.STANDARD). */
   /** Tilted, an attached leader is shown as his standard (core LeaderMark) rising behind his unit, not his block hidden behind its blocks. */
   static boolean TILT_LEADER_STANDARD = !"block".equals(System.getProperty("ccaue.tiltLeader"));
+  /** Tilted, an attached leader's standard takes no block's place on the ground: the unit's blocks use the whole hex
+   *  and the standard stands in the open ground at their left (Mark, 30 Dec 2026). */
+  /** While a unit is drawn: its leader's standard, drawn just before the first block in front of its foot (mm). */
+  Runnable standardHook; double standardFootY;
+  boolean standardOnGround(Piece u) { return TILT_LEADER_STANDARD && leaderAsBlock() && groundStanding() && u != null && !twoUp(u); }   // a single file only: two files keep his place behind them
+  /** Where an attached leader's standard stands on the ground (mm from the hex's centre): its staff just left of the
+   *  unit's leftmost block, half a block deep behind the front row, moved right and then forward only as the hex needs
+   *  (its medal kept inside the hex's width). */
+  /** The foot's depth (mm) of the standard of the leader attached to u. */
+  static double standardFootOf(Piece u) {
+    BufferedImage ui = art(u); if (ui == null) return 1e9;
+    ccue.ui.StandingBlocks ub = standing(ui); double faceMm = ub.spec.faceWidth(ui) * (single() ? SINGLE_SIZE : BLOCK) / UNITS_PER_MM;
+    double[][] gr = groundOf(u, ui, false);
+    return ub.standardFoot(gr, Math.min(shown(u), gr.length), faceMm, ccue.ui.LeaderMark.medal(faceMm, true))[1];
+  }
   static boolean leaderAsBlock() { return ViewOptions.on(Opt.LEADER_BLOCKS) && !v4() && !ViewOptions.on(Opt.FIGURES); }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
@@ -4563,17 +4587,25 @@ public final class BoardCanvas extends JComponent {
       else foot = standing(im).ground(1, false, standing(im).spec.faceWidth(im) * sc / UNITS_PER_MM, false, 0, 1)[0];
       st = standing(im).standOn(tilt, uprightAt, leaderHex, foot, im, sc);
       p = new Point2D.Double(st[0], st[1]); sc = st[2];
-      if (attached && ui != null && TILT_LEADER_STANDARD) {   // his standard (core LeaderMark): beside the unit's blocks where the hex has room,
-        // else behind them with the whole medal above their tops; the name to the side (Mark, 30 Dec 2026: "needs to be in the
-        // background poking up above blocks (if there's too many to stand besides) icon fully above, name to the side")
-        double[][] gr = groundOf(leaderUnit, ui, true); int n = Math.min(shown(leaderUnit), gr.length - 1);
+      if (attached && ui != null && TILT_LEADER_STANDARD) {   // his standard (core LeaderMark), taking no place on the ground: tucked
+        // in just in front of the second block, a little of its medal over it, drawn among the blocks (core v0.181.0
+        // StandingBlocks.standardAt; Mark, 30 Dec 2026: "leader pennant could be lower into the hex ... make use of space
+        // available within the hex"; "tuck the pennant in closer to the unit blocks it can overlap the second block a
+        // little"; "go with a little")
         ccue.ui.StandingBlocks ub = standing(ui); double usc = single() ? SINGLE_SIZE : BLOCK;
         double faceMm = ub.spec.faceWidth(ui) * usc / UNITS_PER_MM;
-        double top = Double.NaN;
-        if (!ub.leaderBeside(gr, n, faceMm))
-          for (int k = 0; k < n; k++) { double[] bs = ub.standOn(tilt, uprightAt, leaderHex, gr[k], ui, usc); double t = bs[1] - ui.getHeight() * bs[2] / 2; if (Double.isNaN(top) || t < top) top = t; }
-        double bw = ub.spec.faceWidth(ui) * usc * st[2] / sc, dia = ccue.ui.LeaderMark.medal(bw, true);
-        double fx = st[0], fy = st[1] + im.getHeight() * st[2] / 2;
+        double fx, fy, dia, top = Double.NaN;
+        if (!twoUp(leaderUnit)) {
+          double[][] gr = groundOf(leaderUnit, ui, false); int n = Math.min(shown(leaderUnit), gr.length);
+          double[] sa = ub.standardAt(tilt, uprightAt, leaderHex, gr, n, faceMm, ui, usc);   // core v0.181.0
+          fx = sa[0]; fy = sa[1]; dia = sa[2]; top = sa[3];
+        } else {   // two files (foot): his place behind them, the medal whole above their tops unless he stands beside them
+          double[][] gr = groundOf(leaderUnit, ui, true); int n = Math.min(shown(leaderUnit), gr.length - 1);
+          if (!ub.leaderBeside(gr, n, faceMm))
+            for (int k = 0; k < n; k++) { double[] bs = ub.standOn(tilt, uprightAt, leaderHex, gr[k], ui, usc); double t = bs[1] - ui.getHeight() * bs[2] / 2; if (Double.isNaN(top) || t < top) top = t; }
+          dia = ccue.ui.LeaderMark.medal(ub.spec.faceWidth(ui) * usc * st[2] / sc, true);
+          fx = st[0]; fy = st[1] + im.getHeight() * st[2] / 2;
+        }
         double[] at = ccue.ui.LeaderMark.stand(fx, fy, dia, top);
         if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
         ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
