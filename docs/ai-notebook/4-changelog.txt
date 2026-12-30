@@ -3711,3 +3711,9 @@ Next build - Solo Rules
 - One block: each unit's and Leader's picture fills its block's face less a 1 mm margin of the block's own colour, with
   no outline round it (Mark, 30 Dec 2026: "labels should fill the block with a standard margin - there is no required
   for the label outline in this case, the margin should be real-scale 1mm around"). The Labels view is unchanged.
+
+0.1.376 (30 Dec 2026) - Blocks: the picture fills each block less 1 mm
+- Blocks (several blocks to a unit), flat and tilted: each picture fills its block's face less a 1 mm margin of the
+  block's own colour, with no outline, as in Napoleonics (core v0.198.1; Mark, 30 Dec 2026: "do check the other games'
+  multi block formats for consistency with CCN"). Before, the frame drawn into the art grew with the block (0.8 mm on
+  foot, up to 1.6 mm on elephants). Block sizes and Leaders' standards are unchanged.
