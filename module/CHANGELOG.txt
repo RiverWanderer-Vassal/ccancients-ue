@@ -3609,3 +3609,15 @@ Next build - Solo Rules
 - Varrobot brings reserves onto the battlefield. Before, a unit it ordered from off the battlefield never came on, and it
   almost never called a reserve at all (calling one was weighed as a single weak order, not by the units it brings), so in
   scenarios with reserves they often sat out the whole battle, and in one (ML06) bot games could stall.
+
+0.1.365 (30 Dec 2026) - Back and Reset in the prompt strip; the hand window says whose hand it is
+- Reset and ◀ Back now stand in the prompt strip, just before the way on, while you order, move, battle or choose a card
+  (core Back and Reset, as Napoleonics). Back takes back your last step; Reset takes back this phase, or the previous one
+  when nothing has been done in this one yet. Neither goes past dice, a card drawn or the other side's answer: then the
+  button is greyed and its hover says why.
+- The "Un-order <unit>" buttons are gone. A second click on an ordered unit still takes its order back.
+- Ordering: before any order is given, Cancel still takes the card play back; once orders are given, Reset and Back.
+- The hand in a window of its own is titled with the army ("Carthaginian hand") and has a band of the army's colour
+  inside its edge; the panel with the army's name and card count beside the cards is gone, so the cards have the room.
+  When one player holds both hands, the title and band change as the hand shown switches.
+- Core v0.181.0 (no change: already in 0.1.364).
