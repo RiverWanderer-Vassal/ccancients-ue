@@ -3649,3 +3649,33 @@ Next build - Solo Rules
 - Privacy notice: a section on commandsandcolors.net (the module reads its scenario pages for Log result).
 - The module is now called "Commands & Colors: Ancients - Ultimate Edition for Vassal", like the other Ultimate Edition
   modules. Your settings are carried over the first time it starts.
+
+0.1.369 (30 Dec 2026) - Settings carried over safely to the new module name
+- When your settings move to the new module name, a setting that is empty under the new name no longer wipes the one you
+  had (for example the password that keeps your seats in games under way).
+
+0.1.370 (30 Dec 2026) - Fix: starting a battle could fail; the chat only during a game, with a minimise button
+- Fix: starting a battle could stop with an error when your hand lay along the bottom of the main window instead of in its
+  own window (since 0.1.365).
+- The chat window shows only during a game, not on the Start Screen or in the scenario browser. Its – button minimises it;
+  Window › Chat brings it back (Mark, 30 Dec 2026).
+- Match tie-breaks: every option now says that it is one ("Match tie-break 1. Blocks lost: fewer wins"), in the module's
+  settings and in the Match window, in all 11 languages.
+- A Match (two games, changing sides) is won on total Victory Banners over both games; if level, by fewer blocks lost.
+  These two are the accepted way and the default. Dice luck, objective banners and Leaders lost are still offered, but start
+  unticked while they are under review (Mark, 30 Dec 2026). Your earlier ticks are not carried over: tick them again if
+  you both want them.
+- The "How do you want to play?" tiles are now the shared ones that Napoleonics also uses (made from Ancients' own).
+- The module's description in Vassal's library reads "Taking Ancients fun to another level!".
+
+0.1.371 (30 Dec 2026) - One block and Labels at the sizes shared by every UE module
+- One block and Labels (v4 counters) draw each piece at one size per type, the same in every Ultimate Edition module:
+  foot 21 mm, mounted 24 mm, elephants and chariots 27 mm, a Leader on a tall 18 x 22 mm block (on the printed 54 mm hex;
+  in One block, the block is a little larger round its sticker). Blocks and Figures stay at the rule book's sizes
+  (Mark, 30 Dec 2026: "go with medium").
+- A unit with its Leader: the unit stands to the right and low, the Leader's tall block in front of it at the upper left,
+  both inside the hex; his portrait fills the tall block. In these two views a Leader is a block, never a pennant.
+- Strength as a number: the bold black numeral with a white edge from Medieval, at the block's lower right.
+- Earlier today (no build of their own): blocks at the rule book's printed sizes in every view (small 16, medium 21,
+  large 26 mm, Leaders on the 21 x 26 mm block); in the flat Blocks view a Leader without a block of his own shows his
+  pennant (Mark, 30 Dec 2026).
