@@ -3575,3 +3575,10 @@ Next build - Solo Rules
 - Help › Privacy, full details: Your data now says you can complain through Help › Report an issue (choose "Request"),
   that a complaint is acknowledged within 30 days and looked into, and that you can also complain to the UK Information
   Commissioner's Office. In all 11 languages (Mark, 30 Dec 2026).
+
+0.1.361 (30 Dec 2026) - Cards at Napoleonics' sizes
+- The card in play is now always shown at full size (112 pixels wide), at the top of the side column, in every hand
+  layout. With the hand across the top (Epic battles, or More… › Hand › Band) it was drawn at about half that size
+  beside the buttons. The buttons stay at the right end of the band.
+- The hand column now starts wider on larger screens, as in Napoleonics: 9% of the window's height (the same as before
+  on a 13" laptop, about twice as wide on a 4K screen), and the cards grow with it. A width you drag it to is kept.

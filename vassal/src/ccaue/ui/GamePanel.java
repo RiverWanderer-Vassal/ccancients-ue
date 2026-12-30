@@ -257,6 +257,17 @@ public final class GamePanel extends JPanel {
     right.setResizeWeight(1.0); right.setOneTouchExpandable(true); right.setContinuousLayout(true); right.setBorder(null); right.setDividerSize(9);
     left = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
     left.setResizeWeight(0.0); left.setOneTouchExpandable(true); left.setContinuousLayout(true); left.setBorder(null); left.setDividerSize(9);
+    // the hand column's width as Napoleonics (core CardSizes, Mark 30 Dec 2026): the width last dragged to on this computer
+    // (kept with the screen layouts), else 9% of the window's height, never under one sideways card
+    left.addPropertyChangeListener(JSplitPane.DIVIDER_LOCATION_PROPERTY, e -> {
+      if (placingHand || hand.getParent() != left) return;
+      int w = left.getDividerLocation();
+      if (w >= 40) handLayoutPrefs().putInt("colW", Math.max(HandBar.W, w));
+    });
+    left.addComponentListener(new java.awt.event.ComponentAdapter() {   // first layout: the starting width from the window's height
+      boolean sized;
+      @Override public void componentResized(java.awt.event.ComponentEvent e) { if (!sized && left.getHeight() >= 300 && hand.getParent() == left) { sized = true; placeColumn(); } }
+    });
     right.addComponentListener(new ComponentAdapter() {   // the side panel at its natural width when it (re)appears
       @Override public void componentResized(ComponentEvent e) { if (!eastPlaced && right.getWidth() > 400) { eastPlaced = true; right.setDividerLocation(right.getWidth() - right.getDividerSize() - EAST_W); } }
     });
@@ -481,8 +492,10 @@ public final class GamePanel extends JPanel {
     boolean handOut = mode.startsWith("WINDOW"), bandMode = mode.startsWith("BAND") || (handOut && gm != null && gm.epic != null), logOut = logWin != null;
     boolean rowMode = !handOut && mode.startsWith("ROW");
     if (!handOut) hand.horizontal = bandMode || rowMode;
-    table.k = bandMode ? (BAND_H - 8) / (double) CardTable.H : 1;
-    table.setPreferredSize(new Dimension((int) Math.round(EAST_W * table.k), (int) Math.round(CardTable.H * table.k)));
+    // the card table at full size in every layout, at the top of the side column (core CardSizes, Mark 30 Dec 2026: "played
+    // card size is too small in CCA"; the band drew it at 58%, the In Play card 65 px wide against Napoleonics' 112)
+    table.k = 1;
+    table.setPreferredSize(new Dimension(EAST_W, CardTable.H));
     // the parts out of wherever they were
     for (JComponent k : new JComponent[] { table, tools, logDock, band }) if (k.getParent() != null) k.getParent().remove(k);
     if (!handOut && hand.getParent() != null) hand.getParent().remove(hand);
@@ -491,18 +504,19 @@ public final class GamePanel extends JPanel {
     band.setPreferredSize(new Dimension(800, BAND_H));
     if (bandMode) {
       if (!handOut) band.add(hand, BorderLayout.CENTER);
-      bandRight.add(table, BorderLayout.WEST); bandRight.add(tools, BorderLayout.EAST);
+      bandRight.add(tools, BorderLayout.EAST);
       band.add(bandRight, BorderLayout.EAST);
       north.remove(sidesPanel); sidesBand.removeAll(); sidesBand.add(sidesPanel, BorderLayout.NORTH); sidesBand.add(band, BorderLayout.CENTER); north.add(sidesBand, BorderLayout.CENTER);
-      if (logOut) add(centreSlot, BorderLayout.CENTER);
-      else { east.add(logDock, BorderLayout.CENTER); right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false; add(right, BorderLayout.CENTER); }
+      eastTop.add(table, BorderLayout.NORTH); east.add(eastTop, BorderLayout.NORTH);
+      if (!logOut) east.add(logDock, BorderLayout.CENTER);
+      right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false; add(right, BorderLayout.CENTER);
     } else {
       north.remove(sidesBand); sidesBand.removeAll(); north.add(sidesPanel, BorderLayout.CENTER);
       eastTop.add(table, BorderLayout.NORTH); east.add(eastTop, BorderLayout.NORTH);
       if (!logOut) east.add(logDock, BorderLayout.CENTER);
       east.add(tools, BorderLayout.SOUTH);
       right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false;
-      if (mode.startsWith("COLUMN")) { left.setLeftComponent(hand); left.setRightComponent(right); left.setDividerLocation(HandBar.W); add(left, BorderLayout.CENTER); }
+      if (mode.startsWith("COLUMN")) { left.setLeftComponent(hand); left.setRightComponent(right); placeColumn(); add(left, BorderLayout.CENTER); }
       else if (rowMode) {   // across the bottom, under the battlefield and the side column
         row.removeAll(); row.add(hand, BorderLayout.CENTER); row.setPreferredSize(new Dimension(800, BAND_H));
         add(right, BorderLayout.CENTER); add(row, BorderLayout.SOUTH);
@@ -585,6 +599,16 @@ public final class GamePanel extends JPanel {
     g.setColor(new Color(20, 30, 60, 200)); g.fillRoundRect(tx - 10, ty - fm.getAscent(), tw + 20, fm.getHeight() + 6, 10, 10);
     g.setColor(Color.WHITE); g.drawString(t, tx, ty + 2);
     g.dispose();
+  }
+  /** The hand layout's node (kept with the screen layouts, ScreenLayoutsCca). */
+  static java.util.prefs.Preferences handLayoutPrefs() { return java.util.prefs.Preferences.userRoot().node("ccaue/hand"); }
+  /** Set while the column's divider is placed by the layout, not dragged. */
+  boolean placingHand;
+  /** The hand column at its width: the last one dragged to, else core CardSizes.startHandWidth for the window's height. */
+  void placeColumn() {
+    int saved = handLayoutPrefs().getInt("colW", 0), h = left.getHeight() > 0 ? left.getHeight() : getHeight();
+    int w = saved > 0 ? saved : h >= 300 ? ccue.ui.CardSizes.startHandWidth(h) : HandBar.W;
+    placingHand = true; left.setDividerLocation(w); placingHand = false;
   }
   static java.util.prefs.Preferences handPrefs() { return java.util.prefs.Preferences.userRoot().node("ccaue/handWindow"); }
 
@@ -3042,7 +3066,8 @@ public final class GamePanel extends JPanel {
     int lw() { return (int) Math.round(getWidth() / k); }
     int lh() { return (int) Math.round(getHeight() / k); }
     Point at(MouseEvent e) { return new Point((int) (e.getX() / k), (int) (e.getY() / k)); }
-    final Rectangle play = new Rectangle(12, 24, 112, 164);
+    /** The In Play card at Napoleonics' size (core CardSizes): 112 x 164 for Ancients' cards. */
+    final Rectangle play = new Rectangle(12, 24, ccue.ui.CardSizes.IN_PLAY_W, ccue.ui.CardSizes.inPlayH(HandBar.CW, HandBar.CH));
     final int px = 140, mw = 36, mh = 53;
     Rectangle deckR() { return new Rectangle(px, 26, mw, mh); }
     Rectangle discR() { return new Rectangle(px + mw + 8, 26, mw, mh); }
