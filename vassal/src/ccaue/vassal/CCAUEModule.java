@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.357";
+  public static final String VERSION = "0.1.358";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -558,6 +558,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     ccaue.ui.BoardCanvas.stepsWaiting = this::stepsWaiting;   // the board is busy while received steps wait their turn (cause before effect)
     if (!GraphicsEnvironment.isHeadless()) ccaue.ui.TooltipStay.install();   // hover text stays while the pointer is on the control (core register tooltip.stays)
     ScreenLayoutsCca.install(this, gm);   // a layout for each set of screens (core v0.49.0; Mark, 26 Nov 2026)
+    if (!Edition.GUEST) {   // tournament schedules (core ccue.tournament, as Medieval): the approved ones fetched at most once a day, off the event thread
+      ccaue.ui.Tournaments.init(VERSION, new File(VASSAL.Info.getConfDir(), "ccaue/tournaments").toPath());
+      Thread tf = new Thread(ccaue.ui.Tournaments::refresh, "CCA tournaments"); tf.setDaemon(true); tf.start();
+      // who the player is in a tournament: their Discord sign-in, the commandsandcolors.net name found from it, and the
+      // secret their tournament codes come from (core TournamentSignIn)
+      ccue.vassal.TournamentSignIn.wire(ccaue.ui.Tournaments.P, holder, I18n::t);
+    }
     ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Ancients · Issus (333 BC)" (core v0.50.0)
     ccaue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)
     ccue.vassal.VassalHooks.guard("old settings", () -> migratePrefs(gm));   // the module's settings carried over from its old name (core v0.6.4 names)

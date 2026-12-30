@@ -2,6 +2,7 @@
 package ccaue.ui;
 import ccue.engine.Side;
 import ccue.engine.Fair;
+import ccue.tournament.Schedule;
 import ccue.ui.Magnifier;
 
 import ccaue.engine.*;
@@ -68,6 +69,64 @@ public final class ScenarioBrowser extends JPanel {
   final JTextField search = new JTextField();
   /** Group the list by game box / designer (GMT's scenarios under their box, the community's under their designer), armies or year. */
   final JComboBox<String> groupBy = new JComboBox<>(new String[] { I18n.t("ui.browser.by.collection"), I18n.t("ui.browser.by.army"), I18n.t("ui.browser.by.year") });
+  /** "🏆 Tournament" as Group by's 4th choice (core TournamentBar.groupChoice, v0.164.0), only while there are schedules. */
+  void tournamentChoice() {
+    boolean want = !Tournaments.schedules().isEmpty(), has = groupBy.getItemCount() > ccue.ui.ScenarioGroups.BY_TOURNAMENT;
+    if (want && !has) groupBy.addItem(ccue.ui.TournamentBar.groupChoice(I18n.t("ui.browser.by.tournament")));
+    else if (!want && has) { if (groupBy.getSelectedIndex() == ccue.ui.ScenarioGroups.BY_TOURNAMENT) groupBy.setSelectedIndex(0); groupBy.removeItemAt(ccue.ui.ScenarioGroups.BY_TOURNAMENT); }
+  }
+  /** Tournaments (core ccue.tournament and ccue.ui.TournamentBar, as Medieval): who this player is in the selected
+   *  tournament, the step they need, and which of a match's games; shown above the battlefield. */
+  final ccue.ui.TournamentBar tournBar = new ccue.ui.TournamentBar(Tournaments.P, new ccue.ui.TournamentBar.Host() {
+    public void changed() { tournamentsChanged(); }
+    public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
+  });
+  final JLabel lockNote = new JLabel();
+  /** The tournament round selected in the list, or null. */
+  Item tourItem;
+  /** Shows the tournament part again (after a sign-in, or a name entered). */
+  public void tournamentsChanged() { if (tourItem != null) select(tourItem.s); }
+  /** The game this player plays in the selected tournament round, or null (not a tournament round, not playing, no pairing). */
+  Schedule.Slot slot() { return tourItem == null ? null : tournBar.slot(); }
+  /** What the selected round presets for this player's game (core Schedule.locks), or null outside a tournament game. */
+  Schedule.Locks locks() { return tourItem == null ? null : tournBar.locks(); }
+  /** TRUE / FALSE when the tournament presets this setting for the player's game, null when it is theirs to choose. */
+  Boolean preset(String key) { Schedule.Locks l = locks(); return l == null ? null : l.value(key); }
+  /** Schedule key for hidden hands (the game option is NO_HIDDEN_HANDS when they are off). */
+  public static final String HIDDEN_HANDS = "HIDDEN_HANDS";
+  /** The settings a schedule may preset (core Schedule.Locks keys), as this browser's tick boxes. */
+  Map<String, JCheckBox> presettable() {
+    Map<String, JCheckBox> m = new LinkedHashMap<>();
+    m.put(Schedule.SECURE_DICE, secureDice); m.put(Game.TOUCH_MOVE, touchMove); m.put(Game.CONFIRM_ROLLS, confirmRolls);
+    m.put(PLAY_MANUAL, playManual); if (hiddenHandsOffered) m.put(HIDDEN_HANDS, hiddenHands);
+    return m;
+  }
+  final Set<JComponent> tourLocked = new HashSet<>();
+  /** The tournament's settings: the player's side and opponent fixed, exactly what the round presets ticked and locked
+   *  (padlock note); the rest stays the player's. Outside a tournament game, everything is free again. */
+  void applyLock() {
+    for (JComponent b : tourLocked) { b.setEnabled(true); b.setToolTipText(null); }
+    tourLocked.clear();
+    Schedule.Slot sl = slot();
+    if (sl == null) { if (lockNote.isVisible()) { lockNote.setVisible(false); revalidate(); } opponentEnable(); return; }
+    if (mode != Mode.TWO) setMode(Mode.TWO);
+    String want = sl.side == null ? null : Schedule.TOP.equals(sl.side) ? TOP : BOTTOM;
+    for (Map.Entry<String, JRadioButton> e : sideButtons.entrySet()) {
+      boolean ok = want == null ? TOP.equals(e.getKey()) || BOTTOM.equals(e.getKey()) : want.equals(e.getKey());
+      if (!ok && e.getValue().isEnabled()) { e.getValue().setEnabled(false); e.getValue().setToolTipText(tournBar.t("ui.tourn.lockedSide")); tourLocked.add(e.getValue()); }
+    }
+    JRadioButton w = want == null ? null : sideButtons.get(want);
+    if (w != null) w.setSelected(true);
+    if (opponent.getItemCount() > 0) { opponent.setSelectedIndex(0); if (opponent.isEnabled()) { opponent.setEnabled(false); tourLocked.add(opponent); } }
+    for (Map.Entry<String, JCheckBox> e : presettable().entrySet()) {
+      Boolean v = preset(e.getKey()); if (v == null) continue;
+      JCheckBox b = e.getValue(); b.setSelected(v);
+      if (b.isEnabled()) { b.setEnabled(false); b.setToolTipText(tournBar.t("ui.tourn.lockedSetting")); tourLocked.add(b); }
+    }
+    lockNote.setText("\uD83D\uDD12 " + tournBar.t(locks().all() ? "ui.tourn.lockedAll" : "ui.tourn.locked", tourItem.t.id, tourItem.round));
+    if (!lockNote.isVisible()) { lockNote.setVisible(true); revalidate(); }
+    if (Boolean.TRUE.equals(preset(Schedule.SECURE_DICE)) && !Fair.serviceAvailable()) ccue.ui.FrontDoor.available(start, false, tournBar.t("ui.tourn.needsDice"));
+  }
   /** Filters (as CCN UE): battlefield format (as segments) and game length by the banners needed to win. */
   final JComboBox<String> formatFilter = new JComboBox<>(new String[] { I18n.t("ui.browser.fmt.all"), I18n.t("ui.browser.fmt.standard"), I18n.t("ui.browser.fmt.epic") });
   /** How even a battle plays, by commandsandcolors.net's games (Ccnet; as CCN, Mark 13 Dec 2026). */
@@ -556,7 +615,7 @@ public final class ScenarioBrowser extends JPanel {
   /** Options ticked when Start was pressed. */
   public Set<String> chosenOptions() {
     Set<String> o = new TreeSet<>();
-    if (SERVICE_DICE_OFFERED && secureDice.isSelected() && secureDice.isEnabled()) o.add("SECURE_DICE");
+    if (SERVICE_DICE_OFFERED && secureDice.isSelected() && (secureDice.isEnabled() || tourLocked.contains(secureDice))) o.add("SECURE_DICE");
     if (touchMove.isVisible() && touchMove.isSelected() && mode == Mode.TWO) o.add(Game.TOUCH_MOVE);
     if (confirmRolls.isVisible() && confirmRolls.isSelected() && mode == Mode.TWO) o.add(Game.CONFIRM_ROLLS);
     if (hiddenHandsOffered && !hiddenHands.isSelected()) o.add("NO_HIDDEN_HANDS");
@@ -567,7 +626,13 @@ public final class ScenarioBrowser extends JPanel {
       if ((i == 1 || po3) && fsFog.isSelected()) o.add("FS_FOG");
     }
     if (playerCount() > 2) o.add("PLAYERS:" + playerCount());
-    if (playManual.isSelected() && playManual.isEnabled()) o.add(PLAY_MANUAL);
+    if (playManual.isSelected() && (playManual.isEnabled() || tourLocked.contains(playManual))) o.add(PLAY_MANUAL);
+    Schedule.Slot sl = slot();
+    if (sl != null) {   // a tournament game: which tournament, round, game and players (core ccue.tournament)
+      JRadioButton top = sideButtons.get(TOP);
+      o.add(tourItem.t.gameOption(sl, top != null && top.isSelected() ? Schedule.TOP : Schedule.BOTTOM));
+      return o;
+    }
     if (OFFER_HISTORICAL && playerCount() > 2 && historical.isSelected()) o.add("HISTORICAL_COMMAND");
     if (optionalRules.isEnabled() && optionalRules.isSelected()) o.add(Game.OPTIONAL_RULES);
     int oi = opponent.getSelectedIndex();
@@ -639,6 +704,7 @@ public final class ScenarioBrowser extends JPanel {
     balanceFilter.setToolTipText(tip(I18n.t("ui.browser.balTip", Ccnet.MIN_GAMES))); balanceFilter.addActionListener(e -> rebuild());
     bp.setVisible(Ccnet.present());   // only with the site's figures in the build
     formatFilter.setToolTipText(tip(I18n.t("ui.browser.fmtTip"))); lengthFilter.setToolTipText(tip(I18n.t("ui.browser.lenTip")));
+    tournamentChoice();
     groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild());
     lengthFilter.addActionListener(e -> { rebuild(); ccue.ui.Coach.signal(lengthFilter.getSelectedIndex() == 0 ? "browser.lengthAny" : "browser.length"); });
     // the module tutorial's anchors (core Coach), as CCN UE's
@@ -676,7 +742,7 @@ public final class ScenarioBrowser extends JPanel {
       Scenario sc = ((Item) u).s; int yr = Scenarios.year(sc);
       return new ccue.ui.BrowserLook.Row() {
         public String code() { return shortCode(sc.code); }
-        public String name() { return ScenarioBrowser.name(sc); }
+        public String name() { return ((Item) u).shown(); }
         public String year() { return yr == 0 ? "" : Scenarios.yearText(yr); }
         public boolean community() { return designer(sc) != null; }
         public boolean ready() { return sc.ready(); }
@@ -690,7 +756,7 @@ public final class ScenarioBrowser extends JPanel {
     tree.addTreeSelectionListener(e -> {
       Object o = e.getPath().getLastPathComponent();
       Object u = o instanceof DefaultMutableTreeNode ? ((DefaultMutableTreeNode) o).getUserObject() : null;
-      if (u instanceof Item) { select(((Item) u).s); ccue.ui.Coach.signal("browser.select"); }
+      if (u instanceof Item) { Item it = (Item) u; tourItem = it.t == null ? null : it; select(it.s); ccue.ui.Coach.signal("browser.select"); }
     });
     tree.addMouseListener(new java.awt.event.MouseAdapter() {
       @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2 && selected != null && !ccue.ui.FrontDoor.suppressed(start)) start.doClick(); }
@@ -734,8 +800,11 @@ public final class ScenarioBrowser extends JPanel {
     JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, ps, lower);
     split.setResizeWeight(0.65); split.setOneTouchExpandable(true); split.setBorder(null); split.setOpaque(false); split.setDividerSize(8);
     right.add(split, BorderLayout.CENTER);
-    heading.setVerticalAlignment(SwingConstants.TOP); right.add(heading, BorderLayout.NORTH);
-    online.addActionListener(e -> { String u = selected == null ? null : BattleNotes.scenarioUrl(selected); if (u != null) try { Desktop.getDesktop().browse(new java.net.URI(u)); } catch (Exception ex) { } });
+    heading.setVerticalAlignment(SwingConstants.TOP);
+    { JPanel north = new JPanel(new BorderLayout(0, 4)); north.setOpaque(false);   // the tournament bar above the battlefield (core TournamentBar), then the heading
+      JPanel tb = new JPanel(new BorderLayout()); tb.setOpaque(false); tb.add(tournBar, BorderLayout.NORTH); lockNote.setVisible(false); lockNote.setForeground(new Color(0x6b5a37)); tb.add(lockNote, BorderLayout.SOUTH);
+      north.add(tb, BorderLayout.NORTH); north.add(heading, BorderLayout.CENTER); right.add(north, BorderLayout.NORTH); }
+    online.addActionListener(e -> { String u = pageUrl(); if (u != null) try { Desktop.getDesktop().browse(new java.net.URI(u)); } catch (Exception ex) { } });
     // under the battlefield: the tours (Back / Next / End take their place while one runs), the battle notes, feedback and the page online
     JButton notes = new Flat(I18n.t("ui.panel.battleNotes"));
     notes.setToolTipText(tip(I18n.t("ui.browser.notesTip")));
@@ -1371,7 +1440,7 @@ public final class ScenarioBrowser extends JPanel {
     start.setToolTipText(lobby ? I18n.t("ui.browser.mainRoom") : selected != null && !ready ? I18n.t("ui.browser.notReadyStart") : null);
     if (lobbyNote.isVisible() != lobby) { lobbyNote.setVisible(lobby); revalidate(); repaint(); }
   }
-  { new javax.swing.Timer(700, e -> { if (isShowing()) updateStart(); }).start(); }   // joining or leaving a room, or the server
+  { new javax.swing.Timer(700, e -> { if (isShowing()) { updateStart(); tournamentChoice(); if (slot() != null) applyLock(); } }).start(); }   // the schedules fetched once a day may arrive while the browser is open   // joining or leaving a room, or the server
 
   /** Browse only (the Guest Module, #20, Mark 14 Nov 2026; core standard "The Guest Module"): every scenario, its notes
    *  and map can be read, with no Start at all; Back returns to the start page. */
@@ -1430,8 +1499,12 @@ public final class ScenarioBrowser extends JPanel {
   void refreshPreview() { if (selected != null) { preview.replaceImage(previewImage(selected)); if (listOn) pieces.show(previewGame); } }
 
   static final class Item {
-    final Scenario s; Item(Scenario s) { this.s = s; }
-    @Override public String toString() { return (s.code.isEmpty() ? "" : shortCode(s.code) + " – ") + name(s) + (s.date.isEmpty() ? "" : " (" + date(s) + ")") + (s.ready() ? "" : "  ⚠"); }
+    final Scenario s; final String round; final Schedule t; final Schedule.Round r;
+    Item(Scenario s) { this(s, null, null, null); }
+    /** A scenario listed under a tournament, with its round ("Round 1", "Final"…). */
+    Item(Scenario s, String round, Schedule t, Schedule.Round r) { this.s = s; this.round = round; this.t = t; this.r = r; }
+    String shown() { return round == null ? name(s) : round + " · " + name(s); }
+    @Override public String toString() { return (s.code.isEmpty() ? "" : shortCode(s.code) + " – ") + shown() + (s.date.isEmpty() ? "" : " (" + date(s) + ")") + (s.ready() ? "" : "  ⚠"); }
   }
 
   /** The sections open in this session ("grouping|label"): none at its start (Mark, 18 Nov 2026). */
@@ -1448,7 +1521,30 @@ public final class ScenarioBrowser extends JPanel {
     sorted.sort(Comparator.comparing((Scenario s) -> groupKey(s, by)).thenComparing(s -> by == 2 ? String.format("%06d", Scenarios.year(s) + 10000) : s.code));
     int shown = 0, ready = 0;
     for (Scenario s : all) if (s.ready()) ready++;
+    // By tournament (core standard, Mark 30 Dec 2026: "not to mix the categories. Have twisties."): each tournament a
+    // heading with a twisty, its rounds' battles in round order; opening at the player's current round
+    boolean byTour = by == ccue.ui.ScenarioGroups.BY_TOURNAMENT;
+    DefaultMutableTreeNode opening = null;
+    if (byTour) for (Schedule t : Tournaments.schedules()) {
+      DefaultMutableTreeNode tn = null;
+      Schedule.Round cr = tournBar.currentRound(t); String cur = cr == null ? null : cr.id;
+      for (Schedule.Round r : t.rounds) {
+        Scenario s = null; for (Scenario x : all) if (x.code.equals(r.scenario)) s = x;
+        if (s == null || (!s.ready() && !notReadyToo.isSelected())) continue;
+        String round = Tournaments.roundLabel(r.id);
+        String hay = (round + " " + s.code + " " + s.name + " " + name(s) + " " + t.name + " " + t.id + " " + s.collection).toLowerCase(Locale.ROOT);
+        if (!q.isEmpty() && !hay.contains(q)) continue;
+        if (tn == null) { tn = new DefaultMutableTreeNode(tournBar.heading(t)); root.add(tn); }
+        DefaultMutableTreeNode leaf = new DefaultMutableTreeNode(new Item(s, round, t, r));
+        tn.add(leaf); shown++;
+        if (first == null) first = leaf;
+        if (tourItem != null && keep == null && tourItem.t.id.equals(t.id) && tourItem.r.id.equals(r.id)) keep = leaf;
+        if (tourItem == null && opening == null && r.id.equals(cur)) opening = leaf;   // nothing chosen yet: open at the player's current round
+      }
+    }
+    if (!byTour) tourItem = null;
     for (Scenario s : sorted) {
+      if (byTour) break;
       if (!s.ready() && !notReadyToo.isSelected()) continue;
       if (!communityToo.isSelected() && designer(s) != null) continue;
       if (formatFilter.getSelectedIndex() > 0 && format(s) != formatFilter.getSelectedIndex()) continue;
@@ -1471,11 +1567,11 @@ public final class ScenarioBrowser extends JPanel {
     rebuilding = true;
     try {
       for (int i = 0; i < root.getChildCount(); i++) { DefaultMutableTreeNode gn = (DefaultMutableTreeNode) root.getChildAt(i); if (openAll || openSections.contains(by + "|" + gn.getUserObject())) tree.expandPath(new TreePath(gn.getPath())); }
-      DefaultMutableTreeNode pick = keep != null ? keep : first;
-      if (pick != null) { tree.setExpandsSelectedPaths(keep != null); tree.setSelectionPath(new TreePath(pick.getPath())); tree.setExpandsSelectedPaths(true); if (pick == first) tree.scrollRowToVisible(0); else tree.scrollPathToVisible(new TreePath(pick.getPath())); }
+      DefaultMutableTreeNode pick = keep != null ? keep : opening != null ? opening : first;
+      if (pick != null) { tree.setExpandsSelectedPaths(keep != null || opening != null); tree.setSelectionPath(new TreePath(pick.getPath())); tree.setExpandsSelectedPaths(true); if (pick == first) tree.scrollRowToVisible(0); else tree.scrollPathToVisible(new TreePath(pick.getPath())); }
     } finally { rebuilding = false; }
-    DefaultMutableTreeNode pick = keep != null ? keep : first;
-    if (pick != null) { Scenario s = ((Item) pick.getUserObject()).s; if (s != selected || previewGame == null) select(s); }
+    DefaultMutableTreeNode pick = keep != null ? keep : opening != null ? opening : first;
+    if (pick != null) { Item pi = (Item) pick.getUserObject(); Scenario s = pi.s; boolean tc = (pi.t == null ? null : pi) != tourItem; tourItem = pi.t == null ? null : pi; if (s != selected || previewGame == null || tc) select(s); }
     else { selected = null; previewGame = null; preview.setImage(null); heading.setText(""); sideCards.removeAll(); details.setText("<html><body>" + I18n.t("ui.browser.noMatch") + "</body></html>"); showBox(null); start.setEnabled(false); }
   }
 
@@ -1523,13 +1619,20 @@ public final class ScenarioBrowser extends JPanel {
   }
 
 
+  /** The scenario page button's address: a tournament round's own page, else the battle's page (core Round.page). */
+  String pageUrl() {
+    if (tourItem != null && tourItem.r.page != null) return tourItem.r.page;
+    return selected == null ? null : BattleNotes.scenarioUrl(selected);
+  }
   void select(Scenario s) {
     if (tourStep >= 0 && s != selected) tour(-1);
     boolean changed = s != selected;
     selected = s; soloEnable(); seatsEnable(); optionalEnable(); if (!whereButtons.isEmpty()) whereEnable();
     if (teamRow != null) { boolean t = mode == Mode.TWO && s.cols >= 20; if (teamRow.isVisible() != t) { teamRow.setVisible(t); revalidate(); } }
     updateStart(); fairNoteView();
-    ccue.ui.FrontDoor.available(online, BattleNotes.scenarioUrl(s) != null, null);
+    ccue.ui.FrontDoor.available(online, pageUrl() != null, null);
+    tournBar.show(tourItem == null ? null : tourItem.t, tourItem == null ? null : tourItem.r, s.code, tourItem == null ? null : tourItem.round);
+    applyLock();
     for (Map.Entry<String, JRadioButton> e : sideButtons.entrySet()) e.getValue().setText(sideText(e.getKey(), s));
     if (changed) swapView = false;   // each scenario opens on the chosen army's view
     preview.setImage(previewImage(s));
@@ -1542,6 +1645,7 @@ public final class ScenarioBrowser extends JPanel {
         + "<br><span style='color:#6b5a37'>" + BattleNotes.esc(d != null ? d : collectionName(s.collection)) + " · " + BattleNotes.esc(shortCode(s.code)) + " · " + I18n.t(d != null ? "ui.browser.community" : "ui.browser.official") + "</span></html>");
     showSides(s);
     StringBuilder sb = new StringBuilder();
+    if (tourItem != null && tourItem.s == s) sb.append(tournBar.panelHtml());   // This round: the player's step, game and opponent
     if (!s.ready()) {
       sb.append("<p style='color:#a01010'><b>").append(I18n.t("ui.notes.notReady")).append("</b></p><ul>");
       for (String p : s.problems) sb.append("<li>").append(BattleNotes.esc(p)).append("</li>");
