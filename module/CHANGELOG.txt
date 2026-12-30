@@ -3490,4 +3490,6 @@ Next build - Solo Rules
   leader on his own stands as his block. The flat view is unchanged.
 - The figures view's leader standard is now the one the UE modules share (same look).
 - The rule lessons now appear in the chosen language.
-- The Quick setup note no longer mentions voice recording, which no module does.
+- Quick setup's last page no longer ends with a note (it mentioned voice recording, which no module does). The Online
+  dice tick box's hover text now says only what it does; what is kept stays in the privacy notice, whose online dice
+  line is reworded (same facts).

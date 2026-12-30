@@ -772,7 +772,7 @@ public final class ScenarioBrowser extends JPanel {
     JPanel sides = row(playAsLabel); for (JRadioButton rb : sideButtons.values()) { sides.add(rb); rb.addActionListener(e -> ccue.ui.Coach.signal("browser.players")); }
     sides.setName("coach.browser.players");
     secureDice.setOpaque(false); secureDice.setEnabled(Fair.serviceAvailable());
-    secureDice.setToolTipText(tip(I18n.t(Fair.serviceAvailable() ? "ui.browser.secureDiceTip" : "ui.browser.secureDiceOff")));
+    secureDice.setToolTipText(tip(I18n.t(Fair.serviceAvailable() ? "ui.fairplay.onlineTip" : "ui.browser.secureDiceOff")));   // what the choice does; what is kept is in the privacy notice alone (core v0.159.1)
     soloSystem.setToolTipText(tip(I18n.t("ui.browser.solo.tip")));
     soloSystem.setRenderer(new DefaultListCellRenderer() {   // Power of Three greyed for an Epic battle (no Epic rules for it)
       @Override public Component getListCellRendererComponent(JList<?> l, Object v, int index, boolean sel, boolean focus) {
