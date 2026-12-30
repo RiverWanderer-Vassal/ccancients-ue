@@ -1210,6 +1210,7 @@ public final class ScenarioBrowser extends JPanel {
   public enum Mode { COMPUTER, TWO, SOLO, WATCH }
   public Mode mode = Mode.TWO;
   final Map<Mode, JToggleButton> modeButtons = new EnumMap<>(Mode.class);
+  ccue.ui.PlayModes playModes;
   final JLabel playAsLabel = new JLabel(I18n.t("ui.browser.playAs"));
   final JLabel opponentLabel = new JLabel("   " + I18n.t("ui.browser.opponent"));
   /** Varrobot's level, against the computer (one entry per computer level). */
@@ -1233,16 +1234,12 @@ public final class ScenarioBrowser extends JPanel {
   JPanel buildModes() {
     JPanel outer = new JPanel(new BorderLayout(0, 4)); outer.setOpaque(false);
     JLabel q = new JLabel(I18n.t("ui.browser.mode")); q.setFont(q.getFont().deriveFont(Font.BOLD, 14f));
-    JPanel row = new JPanel(new GridLayout(0, 2, 6, 6)); row.setOpaque(false);
-    ButtonGroup g = new ButtonGroup();
-    for (Mode m : Mode.values()) {
-      if (m == Mode.COMPUTER && opponentLevels.isEmpty()) continue;   // no computer player here (the Guest)
-      JToggleButton b = new ccue.ui.ReadableButton.Toggle("<html><b>" + I18n.t("ui.browser.mode." + m) + "</b><br><span style='font-size:90%'>" + I18n.t("ui.browser.mode." + m + ".tip") + "</span></html>");
-      b.setHorizontalAlignment(SwingConstants.LEFT); b.setFocusPainted(false);
-      b.addActionListener(e -> setMode(m));
-      g.add(b); modeButtons.put(m, b); row.add(b);
-    }
-    outer.add(row, BorderLayout.CENTER);
+    // the four tiles are core PlayModes (core v0.188.0, made from these: Mark, 30 Dec 2026, "I do prefer Ancients approach")
+    java.util.Set<ccue.ui.PlayModes.Mode> shown = EnumSet.allOf(ccue.ui.PlayModes.Mode.class);
+    if (opponentLevels.isEmpty()) shown.remove(ccue.ui.PlayModes.Mode.COMPUTER);   // no computer player here (the Guest)
+    playModes = new ccue.ui.PlayModes(k -> I18n.t("ui." + k), shown, pm -> setMode(Mode.valueOf(pm.name())));
+    for (Mode m : Mode.values()) { JToggleButton b = playModes.tile(ccue.ui.PlayModes.Mode.valueOf(m.name())); if (b != null) modeButtons.put(m, b); }
+    outer.add(playModes, BorderLayout.CENTER);
     botRow.setOpaque(false);
     botRow.add(new JLabel(I18n.t("ui.browser.botLevel")));
     for (String l : opponentLevels) botLevel.addItem(l.isEmpty() ? l : l.charAt(0) + l.substring(1).toLowerCase(java.util.Locale.ROOT));
@@ -1260,7 +1257,7 @@ public final class ScenarioBrowser extends JPanel {
   public void setMode(Mode m) {
     if (m == Mode.COMPUTER && opponentLevels.isEmpty()) m = Mode.TWO;
     mode = m;
-    JToggleButton mb = modeButtons.get(m); if (mb != null && !mb.isSelected()) mb.setSelected(true);
+    if (playModes != null) playModes.select(ccue.ui.PlayModes.Mode.valueOf(m.name()));
     boolean army = m == Mode.COMPUTER || m == Mode.TWO;
     syncOpponent();
     if (army) { if (!sideChosen()) { JRadioButton t = sideButtons.get(TOP); click(t != null && t.isEnabled() ? TOP : BOTTOM); } }

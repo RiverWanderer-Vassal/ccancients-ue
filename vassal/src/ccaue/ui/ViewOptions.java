@@ -114,14 +114,19 @@ public final class ViewOptions {
     LOG_POINTERS(false),   // live games' flashes: off unless chosen (Mark, 22 Nov 2026: "a means to not have pointers show in log files")
     LOG_POINTERS_EMAIL(true),   // email games' flashes: on (Mark, 22 Nov 2026: "on by default for PBEM logs")
     /** The Match tie-breaks used (Game set-up; core standards, "Game over and what next"), in the Match's order. */
-    MATCH_TB_LUCK(true),
-    MATCH_TB_OBJECTIVES(false),   // core's objective banners: offered, off unless chosen (CCA's three: Mark, 16 Nov 2026)
-    MATCH_TB_LEADERS(true),
-    MATCH_TB_BLOCKS(true);
+    // the order is core's (blocks first) and only blocks lost is on by default (core v0.189.0; Mark, 30 Dec 2026: "there are
+    // standard "accepted" tie break options - total banners in a paired game and block counts, these should be the default")
+    MATCH_TB_BLOCKS(ccue.results.MatchScore.Tie.BLOCKS.standard()),
+    MATCH_TB_LUCK(ccue.results.MatchScore.Tie.LUCK.standard()),
+    MATCH_TB_OBJECTIVES(ccue.results.MatchScore.Tie.OBJECTIVES.standard()),
+    MATCH_TB_LEADERS(ccue.results.MatchScore.Tie.LEADERS.standard());
     public final boolean def;
     Opt(boolean d) { def = d; }
-    /** The label in the UI language. */
-    public String text() { return I18n.t("ui.opt." + name()); }
+    /** The label in the UI language; a Match tie-break says it is one ("Match tie-break 1. Blocks lost: fewer wins", core GameOver.tieLabel). */
+    public String text() {
+      if (name().startsWith("MATCH_TB_")) return ccue.ui.GameOver.tieLabel(I18n::t, ccue.results.MatchScore.Tie.valueOf(name().substring(9)), false);
+      return I18n.t("ui.opt." + name());
+    }
   }
   private static final EnumMap<Opt, Boolean> vals = new EnumMap<>(Opt.class);
   private static BiConsumer<Opt, Boolean> saver;
