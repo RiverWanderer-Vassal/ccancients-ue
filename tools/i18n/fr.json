@@ -2332,7 +2332,7 @@
  "ui.film.segueTurns": "{0|one:Un tour|other:# tours} de {3} sauté(s), depuis {1} : maintenant {2}.",
  "ui.film.show": "Afficher dans le dossier",
  "ui.film.softwareTools": "Vassal (vassalengine.org) et FFmpeg (ffmpeg.org)",
- "ui.film.softwareUe": "Commands & Colors: Ancients Ultimate Edition pour Vassal, par Mark Benson",
+ "ui.film.softwareUe": "Commands & Colors: Ancients - Ultimate Edition pour Vassal, par Mark Benson",
  "ui.film.stands": "Après {0} : {1} {2} bannières, {3} {4}",
  "ui.film.started": "Enregistrement : chaque étape à partir de maintenant va dans la vidéo (Plus… › Enregistrer une vidéo pour arrêter).",
  "ui.film.statAsExpected": "comme prévu",

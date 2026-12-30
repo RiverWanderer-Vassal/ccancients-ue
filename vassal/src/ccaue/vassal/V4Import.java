@@ -93,7 +93,7 @@ public final class V4Import {
     String game = Seq.join(SavedGame.ESC, "begin_save", state, "end_save");
     if (moduledata == null) moduledata = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n<data version=\"1\">\n  <version>" + CCAUEModule.VERSION
         + "</version>\n  <extra1/>\n  <extra2/>\n  <VassalVersion>3.8.0</VassalVersion>\n  <dateSaved>" + System.currentTimeMillis()
-        + "</dateSaved>\n  <description>Ultimate Edition - taking Ancients fun to another level!</description>\n  <name>Commands &amp; Colors: Ancients Ultimate Edition</name>\n</data>\n";
+        + "</dateSaved>\n  <description>Ultimate Edition - taking Ancients fun to another level!</description>\n  <name>Commands &amp; Colors: Ancients - Ultimate Edition for Vassal</name>\n</data>\n";
     SavedGame.write(out, game, moduledata, "3.8.0");
   }
 

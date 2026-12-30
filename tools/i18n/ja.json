@@ -2332,7 +2332,7 @@
  "ui.film.segueTurns": "{1}から{3}の{0|other:#ターン}を省略：現在{2}。",
  "ui.film.show": "フォルダーで表示",
  "ui.film.softwareTools": "Vassal (vassalengine.org) と FFmpeg (ffmpeg.org)",
- "ui.film.softwareUe": "Commands & Colors: Ancients Ultimate Edition for Vassal（作：Mark Benson）",
+ "ui.film.softwareUe": "Commands & Colors: Ancients - Ultimate Edition for Vassal（作：Mark Benson）",
  "ui.film.stands": "{0}後：{1} バナー{2}、{3} {4}",
  "ui.film.started": "記録中：今後のステップはすべて動画に入ります（停止はその他… › 動画を記録）。",
  "ui.film.statAsExpected": "期待どおり",

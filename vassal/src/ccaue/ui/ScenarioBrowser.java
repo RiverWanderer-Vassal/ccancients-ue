@@ -788,7 +788,9 @@ public final class ScenarioBrowser extends JPanel {
     add(left, BorderLayout.WEST);
 
     // ---- the middle: heading, map (or pieces list) with its buttons, the armies and details, the tours
-    JPanel right = new JPanel(new BorderLayout(6, 6)); right.setOpaque(false);
+    // laid out by core BrowserColumn, Napoleonics' middle column (core v0.186.0; Mark, 30 Dec 2026: "I mean CCN does this,
+    // can't you make that core and use the same ?"): every height worked out at the column's real width
+    JPanel right = new JPanel(new ccue.ui.BrowserColumn()); right.setOpaque(false);
     JScrollPane piecesScroll = new JScrollPane(pieces);
     pieces.onChange = listZoom::repaint; piecesScroll.getViewport().addChangeListener(ev -> listZoom.repaint());
     piecesScroll.setBorder(new CompoundBorder(new EmptyBorder(0, 0, 0, ccue.ui.MapButtons.W + 10), new LineBorder(new Color(0x8c7a52), 1))); piecesScroll.getVerticalScrollBar().setUnitIncrement(20);
@@ -821,11 +823,11 @@ public final class ScenarioBrowser extends JPanel {
     mapSplit = split;
     ccue.ui.BrowserMapFit.install(split, ps, () -> preview.im, () -> sideCards.getPreferredSize().height,
         () -> details.getFontMetrics(details.getFont()).getHeight(), () -> factLines);
-    right.add(split, BorderLayout.CENTER);
+    right.add(split, ccue.ui.BrowserColumn.SPLIT);
     heading.setVerticalAlignment(SwingConstants.TOP);
     { JPanel north = new JPanel(new BorderLayout(0, 4)); north.setOpaque(false);   // the tournament bar above the battlefield (core TournamentBar), then the heading
       JPanel tb = new JPanel(new BorderLayout()); tb.setOpaque(false); tb.add(tournBar, BorderLayout.NORTH); lockNote.setVisible(false); lockNote.setForeground(new Color(0x6b5a37)); tb.add(lockNote, BorderLayout.SOUTH);
-      north.add(tb, BorderLayout.NORTH); north.add(heading, BorderLayout.CENTER); right.add(north, BorderLayout.NORTH); }
+      north.add(tb, BorderLayout.NORTH); north.add(heading, BorderLayout.CENTER); right.add(north, ccue.ui.BrowserColumn.HEAD); }
     online.addActionListener(e -> { String u = pageUrl(); if (u != null) try { Desktop.getDesktop().browse(new java.net.URI(u)); } catch (Exception ex) { } });
     // under the battlefield: the tours (Back / Next / End take their place while one runs), the battle notes, feedback and the page online
     JButton notes = new Flat(I18n.t("ui.panel.battleNotes"));
@@ -837,7 +839,7 @@ public final class ScenarioBrowser extends JPanel {
     unitsTour.setToolTipText(tip(I18n.t("ui.browser.tours.unitsTip"))); leadersTour.setToolTipText(tip(I18n.t("ui.browser.tours.leadersTip"))); terrainTour.setToolTipText(tip(I18n.t("ui.browser.tours.terrainTip")));
     tourBack.addActionListener(e -> tour(tourStep - 1)); tourNext.addActionListener(e -> tour(tourStep + 1)); tourClose.addActionListener(e -> tour(-1));
     String keys = I18n.t("ui.tour.keysTip"); for (JButton x : new JButton[] { tourBack, tourNext, tourClose }) x.setToolTipText(tip(keys));
-    JPanel ob = new JPanel(new WrapLayout(FlowLayout.LEFT, 4, 4)); ob.setOpaque(false);
+    JPanel ob = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4)); ob.setOpaque(false);   // BrowserColumn gives it the height its lines need
     for (JButton x : new JButton[] { tutorialButton, objectivesTour, unitsTour, leadersTour, terrainTour, notes, tourBack, tourNext, tourClose }) x.setBorder(new EmptyBorder(6, 9, 6, 9));
     for (JButton x : new JButton[] { tutorialButton, objectivesTour, unitsTour, leadersTour, terrainTour, tourBack, tourNext, tourClose, notes }) ob.add(x);
     tourBack.setVisible(false); tourNext.setVisible(false); tourClose.setVisible(false);
@@ -845,15 +847,13 @@ public final class ScenarioBrowser extends JPanel {
     tourText.setVerticalAlignment(SwingConstants.TOP);
     tourBar.setBackground(new Color(0xfff4c8)); tourBar.setBorder(new CompoundBorder(new LineBorder(new Color(0xc9a640), 2), new EmptyBorder(6, 8, 6, 8)));
     tourBar.add(tourText); tourBar.add(toursOffTick, BorderLayout.SOUTH); tourBar.setVisible(false);
-    JPanel obRow = new JPanel(new BorderLayout(6, 0)); obRow.setOpaque(false); obRow.add(ob, BorderLayout.CENTER);
     JPanel onlineAt = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 4)); onlineAt.setOpaque(false); onlineAt.setBorder(new EmptyBorder(0, 0, 0, 19));
     // Feedback… on the scenario, its map or the browser (cc-ue-core Feedback; Mark, 23 Nov 2026: "also on the maps catalogue")
     JButton feedback = new Flat(ccue.vassal.Feedback.t("ui.feedback.button")); feedback.setBorder(new EmptyBorder(6, 9, 6, 9));
     feedback.setToolTipText(tip(ccue.vassal.Feedback.t("ui.feedback.buttonTip")));
     feedback.addActionListener(e -> ccue.vassal.Feedback.open(SwingUtilities.getWindowAncestor(feedback), ccue.vassal.Feedback.CATALOGUE, feedbackWhere()));
-    onlineAt.add(feedback); onlineAt.add(Box.createHorizontalStrut(10)); onlineAt.add(online); obRow.add(onlineAt, BorderLayout.EAST);
-    JPanel south = new JPanel(new BorderLayout(0, 6)); south.setOpaque(false); south.add(tourBar, BorderLayout.NORTH); south.add(obRow, BorderLayout.SOUTH);
-    right.add(south, BorderLayout.SOUTH);
+    onlineAt.add(feedback); onlineAt.add(Box.createHorizontalStrut(10)); onlineAt.add(online);
+    right.add(tourBar, ccue.ui.BrowserColumn.BAR); right.add(ob, ccue.ui.BrowserColumn.TOURS); right.add(onlineAt, ccue.ui.BrowserColumn.ENDS);
     add(right, BorderLayout.CENTER);
 
     // ---- the right: your game (how to play, players, options), Start at the foot

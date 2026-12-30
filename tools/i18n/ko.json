@@ -2332,7 +2332,7 @@
  "ui.film.segueTurns": "{1}부터 {3}의 {0|other:#턴}을 건너뜀: 현재 {2}.",
  "ui.film.show": "폴더에서 보기",
  "ui.film.softwareTools": "Vassal (vassalengine.org) 및 FFmpeg (ffmpeg.org)",
- "ui.film.softwareUe": "Commands & Colors: Ancients Ultimate Edition for Vassal, 제작 Mark Benson",
+ "ui.film.softwareUe": "Commands & Colors: Ancients - Ultimate Edition for Vassal, 제작 Mark Benson",
  "ui.film.stands": "{0} 후: {1} 깃발 {2}, {3} {4}",
  "ui.film.started": "기록 중: 지금부터 모든 단계가 영상에 들어갑니다(멈추려면 더 보기… › 영상 기록).",
  "ui.film.statAsExpected": "기대값대로",

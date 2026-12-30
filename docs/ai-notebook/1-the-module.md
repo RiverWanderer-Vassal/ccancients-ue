@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients Ultimate Edition 0.1.367: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.368: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.181.0 (ddb26f2)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.186.0 (f3e8f28)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
-- **Name:** Commands & Colors: Ancients Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Ancients Ultimate Edition for Vassal")
-- **Version:** 0.1.367; **library description:** Ultimate Edition - taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.181.0 (ddb26f2))
+- **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
+- **Version:** 0.1.368; **library description:** Ultimate Edition - taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.186.0 (f3e8f28))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,12 +20,21 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.367
+### What is new in 0.1.368
 
 ```
-0.1.367 (30 Dec 2026) - Leaders as their standard in the GMT view
-- Leaders show as their standard in the GMT and figures views, flat or tilted; the v4 and one-block views keep the Leader
-  block.
+0.1.368 (30 Dec 2026) - The scenario browser's map fills its column on every screen; right-click for a unit's actions
+- Scenario browser: the middle column is now laid out the same way as Napoleonics' (core). On a MacBook the map could
+  shrink to a strip with an empty band under the Tutorial / Objectives buttons, because the buttons' row kept the height
+  it had been given while the window was still narrow. Every height is now worked out at the window's real width. The
+  set-up column on the right and the box picture stay as they were (Mark, 30 Dec 2026).
+- Double-click on one of your units ends the movement whenever your army can still battle, even if that unit has no
+  target (Mark, 30 Dec 2026: "End movement anyway"). Ending the orders by double-click always goes ahead.
+- Right-click on one of your units while moving or battling: the unit is selected and its actions (Exit, Dig in camp-works,
+  Form or break testudo, Rolling fire, Cancel a second round) are in the menu. Right-click, choose, release.
+- Privacy notice: a section on commandsandcolors.net (the module reads its scenario pages for Log result).
+- The module is now called "Commands & Colors: Ancients - Ultimate Edition for Vassal", like the other Ultimate Edition
+  modules. Your settings are carried over the first time it starts.
 ```
 
 ### Materials in the module
@@ -67,14 +76,14 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 21; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1302
 
-**Translations (keys per language):** da 4099, de 4099, en 3699, es 4099, fr 4099, it 4099, ja 4099, ko 4099, nl 4099, pl 4099, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4099
+**Translations (keys per language):** da 4101, de 4101, en 3701, es 4101, fr 4101, it 4101, ja 4101, ko 4101, nl 4101, pl 4101, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4101
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 654 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
 <details><summary>CREDITS.txt</summary>
 
 ```
-Commands & Colors: Ancients Ultimate Edition (CCA UE) - credits (licence terms: LICENSE.txt)
+Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE) - credits (licence terms: LICENSE.txt)
 
 Game
 - Commands & Colors: Ancients is designed by Richard Borg and published by GMT Games (c) GMT Games.

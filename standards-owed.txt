@@ -1,5 +1,2 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
-doubleClick.core
 browser.playModes  # core PlayModes (v0.188.0): the four tiles, thread "Compare battle set-up in Ancients and Napoleonics"
-unitMenu.core  # core UnitMenu (v0.183.0): next
-browser.column  # core BrowserColumn (v0.186.0): next
