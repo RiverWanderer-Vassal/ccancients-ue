@@ -3493,3 +3493,8 @@ Next build - Solo Rules
 - Quick setup's last page no longer ends with a note (it mentioned voice recording, which no module does). The Online
   dice tick box's hover text now says only what it does; what is kept stays in the privacy notice, whose online dice
   line is reworded (same facts).
+
+0.1.351 (30 Dec 2026) - Leader standards beside or behind; Community special rules translated
+- Tilted view: a leader's standard stands beside his unit's blocks where the hex has room, otherwise behind them with
+  his whole medal above their tops; his name is beside the medal, not above it.
+- Community scenario special rules now appear in the chosen language.
