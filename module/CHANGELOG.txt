@@ -3572,3 +3572,6 @@ Next build - Solo Rules
 - The question strip's buttons are now kept in place by the same code as in the other modules, and so is the choice
   bubble beside a unit: its buttons no longer shift when an answer comes or goes.
 - "Finish combat" keeps one width whether or not units can still battle, so nothing beside it moves.
+- Help › Privacy, full details: Your data now says you can complain through Help › Report an issue (choose "Request"),
+  that a complaint is acknowledged within 30 days and looked into, and that you can also complain to the UK Information
+  Commissioner's Office. In all 11 languages (Mark, 30 Dec 2026).
