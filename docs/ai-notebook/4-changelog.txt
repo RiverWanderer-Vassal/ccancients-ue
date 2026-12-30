@@ -3706,3 +3706,8 @@ Next build - Solo Rules
   label and block displays"). The edge banners and the Banner track follow the view in use.
 - A unit's marker stands the same small gap (2.5 mm) from the unit and from its Leader (Mark, 30 Dec 2026: "use the same
   relative spacing away from the other 2 in all cases").
+
+0.1.375 (30 Dec 2026) - One block: the picture fills the block less 1 mm
+- One block: each unit's and Leader's picture fills its block's face less a 1 mm margin of the block's own colour, with
+  no outline round it (Mark, 30 Dec 2026: "labels should fill the block with a standard margin - there is no required
+  for the label outline in this case, the margin should be real-scale 1mm around"). The Labels view is unchanged.
