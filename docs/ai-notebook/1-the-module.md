@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients Ultimate Edition 0.1.359: module description and reuse guide
+# Commands & Colors: Ancients Ultimate Edition 0.1.367: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.173.0 (23abf3f)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.181.0 (ddb26f2)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Ancients Ultimate Edition for Vassal")
-- **Version:** 0.1.359; **library description:** Ultimate Edition - taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.173.0 (23abf3f))
+- **Version:** 0.1.367; **library description:** Ultimate Edition - taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.181.0 (ddb26f2))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,18 +20,12 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.359
+### What is new in 0.1.367
 
 ```
-0.1.359 (30 Dec 2026) - Buttons that stay put, the question above the armies
-- The question strip now sits above the two army bars.
-- Its buttons stay in fixed places at the end of the strip. During a tour, Back, Next and Start game (or End tour) never
-  move between pages: Back is greyed on the first page, Next on the last. During a run of the same question each answer
-  keeps its place, and one that no longer applies stays greyed in it, so a quick second press never hits the wrong button.
-- The Start Screen's first choice is now "Browse scenarios", and the Tools item is "Make a Game Report…", as in the
-  other modules.
-- Settings are in four tabs, as in every module: Game Display, Game Manual, Game Setup and Game System.
-- Help › Community: the scenario's page comes first.
+0.1.367 (30 Dec 2026) - Leaders as their standard in the GMT view
+- Leaders show as their standard in the GMT and figures views, flat or tilted; the v4 and one-block views keep the Leader
+  block.
 ```
 
 ### Materials in the module
@@ -73,7 +67,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 21; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1302
 
-**Translations (keys per language):** da 4023, de 4023, en 3682, es 4023, fr 4023, it 4023, ja 4023, ko 4023, nl 4023, pl 4023, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4023
+**Translations (keys per language):** da 4099, de 4099, en 3699, es 4099, fr 4099, it 4099, ja 4099, ko 4099, nl 4099, pl 4099, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4099
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 654 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
