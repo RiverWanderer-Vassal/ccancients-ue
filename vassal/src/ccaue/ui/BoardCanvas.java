@@ -4582,6 +4582,14 @@ public final class BoardCanvas extends JComponent {
     for (int k = 0; k < n; k++) { left = Math.min(left, gr[k][0] - w / 2); frontY = Math.max(frontY, gr[k][1]); }
     double rr = (sp.hexR - sp.marginMm * sp.unitsPerMm / Math.cos(Math.PI / 6)) / sp.unitsPerMm, half = rr * Math.cos(Math.PI / 6);
     double x = Math.max(left - 1.5, -half + STANDARD_EDGE_MM);
+    if (n >= 2) {   // tucked in: just in front of the second block, its medal over that block's left edge a little (Mark, 30 Dec
+      // 2026: "tuck the pennant in closer to the unit blocks it can overlap the second block a little")
+      double[] sec = gr[n - 2];
+      x = Math.max(sec[0] - w / 2 - diaMm * (0.5 - STANDARD_OVERLAP), -half + STANDARD_EDGE_MM);
+      double y = sec[1] + 0.5;
+      while (Math.abs(x) / Math.sqrt(3) + Math.abs(y) > rr && y > -rr) y -= 0.5;
+      return new double[] { x, y };
+    }
     for (double y = frontY; y > -rr; y -= 0.5) {   // the frontmost open ground at x: not under any block, inside the hex
       if (Math.abs(x) / Math.sqrt(3) + Math.abs(y) > rr) continue;
       boolean under = false;
@@ -4590,6 +4598,8 @@ public final class BoardCanvas extends JComponent {
     }
     return new double[] { x, -rr * 0.5 };
   }
+  /** How much of the medal's width lies over the second block (tucked in). */
+  static double STANDARD_OVERLAP = Double.parseDouble(System.getProperty("ccaue.standardOverlap", "0.25"));
   /** The standard's staff stands at least this far inside the hex's side (mm). */
   static double STANDARD_EDGE_MM = Double.parseDouble(System.getProperty("ccaue.standardEdge", "2.5"));
   static boolean leaderAsBlock() { return ViewOptions.on(Opt.LEADER_BLOCKS) && !v4() && !ViewOptions.on(Opt.FIGURES); }
