@@ -483,9 +483,9 @@ public final class GamePanel extends JPanel {
     if (mode.equals(placed)) return;
     placed = mode;
     Game gm = c.game();
-    // the band also holds the card table and buttons when the hand is in its window in an Epic battle, so the battlefield
-    // keeps the whole width (the Epic board is limited by its width, not its height)
-    boolean handOut = mode.startsWith("WINDOW"), bandMode = mode.startsWith("BAND") || (handOut && gm != null && gm.epic != null), logOut = logWin != null;
+    // the band holds the hand alone: with the hand in its window there is no band, and the card table and buttons stay in
+    // the side column (the buttons under the battle log) in every layout
+    boolean handOut = mode.startsWith("WINDOW"), bandMode = mode.startsWith("BAND"), logOut = logWin != null;
     boolean rowMode = !handOut && mode.startsWith("ROW");
     if (!handOut) hand.horizontal = bandMode || rowMode;
     // the card table at full size in every layout, at the top of the side column (core CardSizes, Mark 30 Dec 2026: "played
@@ -500,11 +500,12 @@ public final class GamePanel extends JPanel {
     band.setPreferredSize(new Dimension(800, BAND_H));
     if (bandMode) {
       if (!handOut) band.add(hand, BorderLayout.CENTER);
-      bandRight.add(tools, BorderLayout.EAST);
-      band.add(bandRight, BorderLayout.EAST);
+      // the buttons stay in the bottom right corner, under the battle log, in every layout (Mark, 30 Dec 2026: "It was
+      // great in the bottom right corner below the combat log"): the band holds the hand alone
       north.remove(sidesPanel); sidesBand.removeAll(); sidesBand.add(sidesPanel, BorderLayout.NORTH); sidesBand.add(band, BorderLayout.CENTER); north.add(sidesBand, BorderLayout.CENTER);
       eastTop.add(table, BorderLayout.NORTH); east.add(eastTop, BorderLayout.NORTH);
       if (!logOut) east.add(logDock, BorderLayout.CENTER);
+      east.add(tools, BorderLayout.SOUTH);
       right.setLeftComponent(centreSlot); right.setRightComponent(east); eastPlaced = false; add(right, BorderLayout.CENTER);
     } else {
       north.remove(sidesBand); sidesBand.removeAll(); north.add(sidesPanel, BorderLayout.CENTER);
