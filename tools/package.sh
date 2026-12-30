@@ -76,7 +76,7 @@ find "$ROOT"/build/vmod -iname '*.pdf' -print -delete | sed 's|^|left out: |'
 sed "s/@VERSION@/$VER/" "$ROOT"/module/buildFile.xml > "$ROOT"/build/vmod/buildFile.xml
 sed "s/@VERSION@/$VER/; s/@DATE@/$(date +%s)000/" "$ROOT"/module/moduledata > "$ROOT"/build/vmod/moduledata
 if [ -n "$GUEST" ]; then   # Mark, 15 Nov 2026
-  D="Ultimate Edition - Guest"
+  D="Taking Ancients fun to another level! (Guest)"
   sed -i.bak "s|<description>[^<]*</description>|<description>$D</description>|" "$ROOT"/build/vmod/moduledata && rm -f "$ROOT"/build/vmod/moduledata.bak
   # the library lists it by its own name (core standards, "The Guest Module"; Mark, 21 Nov 2026): a localized <name> per
   # VASSAL language; the plain <name> and the buildFile's name stay the full module's, so saves match
