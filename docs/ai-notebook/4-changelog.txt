@@ -3736,3 +3736,12 @@ Next build - Solo Rules
 - Blocks view: units make room for their Leader's block at its own 21 mm width, flat and tilted (core v0.199.3). The
   tilted view shows his block, and his standard only with "Leaders as standards". (Ancients has no mounted unit of four
   blocks, so the new echelon for one does not arise.)
+
+0.1.379 (30 Dec 2026) - The buttons back under the battle log; the chosen way to play reads on a Mac
+- The buttons (Back, Forward, Reset, More..., Player Aids, Battle notes) sit at the foot of the side column under the
+  battle log in every hand layout (core v0.199.6, standard "The commands panel under the battle log"; Mark, 30 Dec
+  2026: "It was great in the bottom right corner below the combat log"). With the hand across the top, they had stood
+  at the right end of the hand's band, taking its height from the battlefield before the game began. With the hand in
+  its own window there is no band at all.
+- Scenario browser: the chosen "How do you want to play?" tile is drawn whole, so it reads on a Mac (core v0.199.4).
+- Mac build scripts from core v0.199.5.
