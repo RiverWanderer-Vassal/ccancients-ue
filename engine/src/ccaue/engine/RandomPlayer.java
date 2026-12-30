@@ -30,6 +30,7 @@ public final class RandomPlayer {
       }
       case EPIC_DICE: { String[] l = new String[d.max]; for (int i = 0; i < d.max; i++) l[i] = String.valueOf("LCR".charAt(r.nextInt(3))); return new Action(Action.Type.ALLOT, l); }
       case ORDER:
+        if (d.options.contains("ONE_UNIT") && r.nextInt(4) == 0) return new Action(Action.Type.CHOOSE_CARD, "ONE_UNIT");   // OB1: a Leadership card's other choice
         if (d.options.contains("FLANK") && r.nextInt(3) == 0) return new Action(Action.Type.CHOOSE_CARD, "FLANK");   // DC03
         if (d.pieces.isEmpty() || (r.nextInt(6) == 0 && !d.options.contains("MUST_ORDER"))) return new Action(Action.Type.ORDERS_DONE);
         return new Action(Action.Type.ORDER, String.valueOf(d.pieces.get(r.nextInt(d.pieces.size()))));

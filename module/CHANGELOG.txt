@@ -3768,3 +3768,9 @@ Next build - Solo Rules
   issued to sections that hold none of them while your side has some elsewhere (Mark, 30 Dec 2026, all games). New
   games only: games already under way keep the rules they started with. Inspired Leadership keeps its printed text
   (a Leader in its own section).
+
+0.1.384 (30 Dec 2026) - Leadership cards always offer "order one unit of your choice"
+- Leadership Any Section and the Inspired Leadership cards print "or order one unit of your choice" as a choice, so
+  it is now always offered: an "Order 1 unit of your choice" button beside choosing the Leader (Mark, 30 Dec 2026:
+  each card follows its printed wording). In Epic, Leadership Any Section may again be issued to any section.
+  New games only. In all 11 languages.

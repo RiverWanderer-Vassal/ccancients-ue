@@ -190,8 +190,8 @@ final class Orders {
     }
   }
   /** The units a card names ("if you have none of them, order 1 unit of your choice"), or null: the card names none, or
-   *  (Line Command) can order any 2 units here. Inspired Leadership is left out: its printed text gives the fallback for
-   *  no Leader in its own section. */
+   *  (Line Command) can order any 2 units here. The Leadership cards are left out: their printed "or order one unit of
+   *  your choice" is a plain choice, always offered (Mark, 30 Dec 2026: "only if printed on the card as an option"). */
   static java.util.function.Predicate<Piece> named(Game g, Card c) {
     switch (c) {
       case ORDER_LIGHT: case MOVE_FIRE_MOVE: return u -> !u.isLeader() && u.kind != null && u.kind.weight == Weight.LIGHT;
@@ -201,7 +201,6 @@ final class Orders {
       case DOUBLE_TIME: return u -> !u.isLeader() && u.kind != null && u.kind.foot && !XRules.noDoubleTime(g, u);
       case LINE_COMMAND: return XRules.lineAny2(g, g.active) ? null : u -> !u.isLeader() && u.kind != null && (u.kind.foot || XRules.cmdLed(g, u));
       case DARKEN_THE_SKY: return u -> !u.isLeader() && (u.missile() || XRules.fireNear(g, u));
-      case LEADERSHIP_ANY: return p -> p.isLeader() && !g.druid(p) && !g.asleep(p) && p.hex != null;
       default: return null;
     }
   }
@@ -269,6 +268,7 @@ final class Orders {
     g.decision.max = remaining(g);
     if (mustUseDice(g)) g.decision.options.add("MUST_ORDER");   // Done waits until every die that can order has
     if (flankUnit(g) != null) g.decision.options.add("FLANK");   // DC03: Coenus' flanking march
+    if (pickLeader && g.option(Game.OB1)) g.decision.options.add("ONE_UNIT");   // OB1: a Leadership card's printed "or order one unit of your choice"
     if (g.option(Game.EP3)) for (Piece p : g.own(g.active)) if (!p.ordered && !p.detached && !g.decision.pieces.contains(p.id) && p.hex != null && rebalance(g, p) != null) g.decision.pieces.add(p.id);
     if (g.epic != null && g.epic.switchable(g))   // cards first: units of the other cards' sections may be ordered too, in any order
       for (Piece p : g.own(g.active)) if (!p.ordered && !p.detached && !g.decision.pieces.contains(p.id) && p.hex != null && g.epic.otherFor(g, p, false) != null) g.decision.pieces.add(p.id);
@@ -698,6 +698,12 @@ final class Orders {
         break;
       }
       case CHOOSE_CARD: {
+        if ("ONE_UNIT".equals(a.arg(0))) {   // OB1: the Leadership card's other choice
+          g.need(g.decision != null && g.decision.options.contains("ONE_UNIT"), "err.notLegalNow");
+          g.oneUnitChoice = true; g.log("log.oneUnitChosen", g.active);
+          orderDecision(g);
+          break;
+        }
         g.need("FLANK".equals(a.arg(0)) && flankUnit(g) != null, "err.notLegalNow");
         g.push(new FlankMarch(flankUnit(g)));
         break;
