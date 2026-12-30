@@ -3529,3 +3529,9 @@ Next build - Solo Rules
 - Core v0.166.0: scenario codes are never cut off in the browser list, the set-up sheets' Leader names never cover a unit's code, and the tournament parts every module will
   share (no Ancients tournaments are published yet, so nothing shows).
 - Each build now checks the module against the core standards register; Confirmed rolls is the one still to come.
+
+0.1.355 (30 Dec 2026) - Help and Tools as in every module
+- Help now follows the standard order shared by all the modules: Rules first, then Ask AI, Player Aids, the Tutorial,
+  Board colours and Battle notes, Community (with this scenario's page), Submit, Report an issue, Privacy and About.
+- New: Help › Submit, to send a scenario, a variation or a feature request from the module.
+- Help and Tools are now built by the shared core, so they stay the same as the other modules'.
