@@ -50,6 +50,8 @@ public final class SharedSizesShot {
             ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, false); ViewOptions.setQuiet(ViewOptions.Opt.V4_COUNTERS, v[1].equals("LABELS"));
             ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_NUMBER, v[1].equals("BLOCK_NUMBER")); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_ICONS, v[1].equals("BLOCK_ICONS"));
             ViewOptions.setQuiet(ViewOptions.Opt.V4_NUMBER, true);
+            ViewOptions.setQuiet(ViewOptions.Opt.LEADER_NAME_PLATES, Boolean.getBoolean("names"));   // -Dnames=true: Leader names on their plates
+            ViewOptions.setQuiet(ViewOptions.Opt.LEADER_STANDARD, Boolean.getBoolean("standard"));   // -Dstandard=true: Leaders as standards
             ViewOptions.setQuiet(ViewOptions.Opt.TILT, tilt);
             b.userZoom = 1; b.panX = b.panY = 0; b.layoutView(); b.userZoom = 3.2; b.layoutView();
             for (int it = 0; it < 6; it++) {   // tilted, the projection moves with the pan: settle it

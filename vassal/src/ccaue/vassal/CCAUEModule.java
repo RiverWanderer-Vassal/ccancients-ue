@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.376";
+  public static final String VERSION = "0.1.377";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -805,7 +805,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       "ccaue.DRAG_MOVES",             // v4.3's drag and drop
       "ccaue.SOUND_MODE",             // Play sound when you move a piece
       "ccaue.PIECES", "ccaue.V4_NUMBER.choice",   // Show unit blocks as (Number or Icons)
-      "ccaue.LEADER_NAMES",           // Label special leaders & units
+      "ccaue.LEADER_NAME_PLATES",     // Label special leaders & units
       "ccaue.HOVER_PIECES",           // Mouseover zooms units / leaders
       "ccaue.AUTO_LOG"));
   /** Whether this opening shows only the v4.3 Game Options (the Classic Vassal look, without Ultimate Edition features). */

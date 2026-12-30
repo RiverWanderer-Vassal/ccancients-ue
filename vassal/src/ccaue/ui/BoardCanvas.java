@@ -3145,7 +3145,7 @@ public final class BoardCanvas extends JComponent {
           Graphics2D gi = (Graphics2D) g.create(); gi.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
           gi.drawImage(im, (int) Math.round(r.getCenterX() - w / 2), (int) Math.round(r.getCenterY() - h / 2), (int) Math.round(w), (int) Math.round(h), null);
           if (p != null && !p.isLeader() && in != null && in[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH))   // the strength it had, as the view in use shows it (core v0.197.0)
-            ccue.ui.BannerTrack.badge(gi, String.valueOf(in[1]), new Rectangle((int) Math.round(r.getCenterX() - w / 2), (int) Math.round(r.getCenterY() - h / 2), (int) Math.round(w), (int) Math.round(h)), bf, sharedView());
+            ccue.ui.BannerTrack.badge(gi, String.valueOf(in[1]), new Rectangle((int) Math.round(r.getCenterX() - w / 2), (int) Math.round(r.getCenterY() - h / 2), (int) Math.round(w), (int) Math.round(h)), bf, !ViewOptions.on(Opt.FIGURES));
           gi.dispose();
         }
         String under = in != null && in[0] > 0 ? " (" + I18n.t("ui.track.turn", (in[0] + 1) / 2) + ")" : "";
@@ -4059,6 +4059,7 @@ public final class BoardCanvas extends JComponent {
     if (sharedView() && im != null) return ccue.ui.PieceSizes.Kind.LEADER.wMm * UNITS_PER_MM / im.getWidth();   // his tall block's width
     if (!ViewOptions.on(Opt.LEADER_BLOCKS) || v4() || ViewOptions.on(Opt.FIGURES)) return attached ? LEADER_ATTACHED : LEADER_ALONE;
     // his rectangular block at its printed 21 mm, a little smaller when tucked in behind his unit
+    if (im != null && leaderTallBlock()) return ccue.ui.TrueSize.scale(LEADER_MM, tallBlockArt(l, im).getWidth() * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, LEADER_ALONE);   // his tall block, 21 mm across
     return ccue.ui.TrueSize.scale(LEADER_MM * (attached ? LEADER_ATTACHED_SHARE : 1.0), (im == null ? 57 : im.getWidth()) * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, LEADER_ALONE);
   }
   /** The leader himself on the battlefield (board units): a circle round his badge or block where it stands, for a
@@ -4298,7 +4299,7 @@ public final class BoardCanvas extends JComponent {
       double frontLX = frontX;
       if (one) {
         if (ViewOptions.on(Opt.SINGLE_ICONS)) ccue.ui.PieceLook.strengthIcons(g, n, frontX - iw / 2 + iw * 0.88, frontY - ih / 2 + ih * 0.12, ih * 0.88, ih * 0.88, dep);
-        else numeral(g, n, frontX, frontY, iw, ih);
+        else numeral(g, n, im, frontX, frontY, iw, ih);
       }
       paintUnitMarks(g, u, iw, ih, frontX, frontY, frontLX, n);
       paintSpecialOnBlock(g, u, iw, ih, frontLX, frontY);
@@ -4318,7 +4319,7 @@ public final class BoardCanvas extends JComponent {
     if (one && !Double.isNaN(frontX)) {   // the one block's strength, always shown (it is the only way to read it)
       // the block art's front face is its left 88% and lower 88%, its right side face the rest (as Medieval's stickers)
       if (ViewOptions.on(Opt.SINGLE_ICONS)) ccue.ui.PieceLook.strengthIcons(g, n, frontX - iw / 2 + iw * 0.88, frontY - ih / 2 + ih * 0.12, ih * 0.88, ih * 0.88, dep);
-      else numeral(g, n, frontX, frontY, iw, ih);
+      else numeral(g, n, im, frontX, frontY, iw, ih);
     }
     paintUnitMarks(g, u, iw, ih, frontX, frontY, frontLX, n);
     paintSpecialOnBlock(g, u, iw, ih, frontLX, frontY);
@@ -4343,7 +4344,7 @@ public final class BoardCanvas extends JComponent {
     Color ac = armyColour(u);
     int k = Math.max(0, Math.min(n, 6));
     if (ViewOptions.on(Opt.V4_NUMBER)) {   // the strength as a number on the counter's face (core PieceLook.faceNumber; CCA has no numeral art: the disc)
-      numeral(g, n, p.getX(), p.getY(), iw, ih);
+      numeral(g, n, art(u), p.getX(), p.getY(), iw, ih);
       k = 0;
     }
     double s = Math.min(iw * 0.17, R * 0.20), gap = s * 0.22, d = s * 0.22;   // face size, gap, the block's depth
@@ -4522,7 +4523,8 @@ public final class BoardCanvas extends JComponent {
       if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
     }
     if (ViewOptions.on(Opt.STRENGTH) && !v4() && !(single() && !figures()) && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right (a v4 counter has its block icons)
-      ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, UNITS_PER_MM);   // the standard small black disc (core v0.196.0; Mark, 30 Dec 2026)
+      if (figures() || art(u) == null) ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, UNITS_PER_MM);   // figures: the small black disc (core v0.196.0)
+      else numeral(g, n, art(u), frontX, frontY, iw, ih);   // multi-block: the numeral on the front block (the front-right one two-up), core v0.199.0
     }
   }
   /**
@@ -4572,7 +4574,7 @@ public final class BoardCanvas extends JComponent {
    *  and the standard stands in the open ground at their left (Mark, 30 Dec 2026). */
   /** While a unit is drawn: its leader's standard, drawn just before the first block in front of its foot (mm). */
   Runnable standardHook; double standardFootY;
-  boolean standardOnGround(Piece u) { return TILT_LEADER_STANDARD && leaderAsBlock() && groundStanding() && u != null && !twoUp(u); }   // a single file only: two files keep his place behind them
+  boolean standardOnGround(Piece u) { return TILT_LEADER_STANDARD && leaderPennant() && leaderAsBlock() && groundStanding() && u != null && !twoUp(u); }   // a single file only: two files keep his place behind them
   /** Where an attached leader's standard stands on the ground (mm from the hex's centre): its staff just left of the
    *  unit's leftmost block, half a block deep behind the front row, moved right and then forward only as the hex needs
    *  (its medal kept inside the hex's width). */
@@ -4588,14 +4590,43 @@ public final class BoardCanvas extends JComponent {
    *  has no full-length Leader portrait (Mark, 30 Dec 2026: "the block or label alone is ok in a legacy view (v3 or v4
    *  for ancients). but in "GMT" ("multiblock") & figure views, I want pennant when the leader isn't a full length
    *  block"). The v4 counters and the one-block view keep his block. */
-  static boolean leaderPennant() { return !v4() && !single(); }
-  /** The strength on a block's front face in Labels and One block: Medieval's numeral (core numeralOn; Mark, 30 Dec
-   *  2026: "keep to the other labelling for single label and block displays"); multi-block and Figures have the small
-   *  black disc. The art's front face is its left and lower (1 - ART_DEPTH_SHARE). */
-  static void numeral(Graphics2D g, int n, double cx, double cy, double iw, double ih) {
+  static boolean leaderPennant() { return !v4() && !single() && (ViewOptions.on(Opt.FIGURES) || ViewOptions.on(Opt.LEADER_STANDARD)); }
+  /** Multi-block: the Leader on his own tall block, 21 x 26 mm, his sticker filling it less 1 mm (core v0.199.0; Mark, 30
+   *  Dec 2026, 19:39: "leaders with blocks approved. The pennants are an optional leader display method through out"). */
+  static boolean leaderTallBlock() { return !v4() && !single() && !ViewOptions.on(Opt.FIGURES) && !leaderPennant(); }
+  private static final Map<String, BufferedImage> TALL_BLOCK = new java.util.concurrent.ConcurrentHashMap<>();
+  /** His tall block as block art (face at the lower left, top and right side ART_DEPTH_SHARE of the width deep, as the
+   *  units' stickers), so it stands and scales as theirs do: the colours sampled from his sticker, the picture through
+   *  core PieceSizes.onBlock at 21 x 26 mm with the 1 mm margin, no outline. */
+  static BufferedImage tallBlockArt(Piece l, BufferedImage im) {
+    return TALL_BLOCK.computeIfAbsent(l.art, k -> {
+      ccue.ui.PieceSizes.Kind lk = ccue.ui.PieceSizes.Kind.LEADER;
+      int w = 68, d = (int) Math.round(w * ART_DEPTH_SHARE), fw = w - d, fh = (int) Math.round(fw * lk.hMm / lk.wMm), h = fh + d;
+      int sd = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
+      Color face = new Color(im.getRGB(1, sd + (im.getHeight() - sd) / 2)), top = new Color(im.getRGB(im.getWidth() / 2, Math.max(0, sd / 2))),
+          side = new Color(im.getRGB(im.getWidth() - Math.max(1, sd / 2), im.getHeight() / 2));
+      BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D g = out.createGraphics();
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      java.awt.geom.Path2D t = new java.awt.geom.Path2D.Double(); t.moveTo(0, d); t.lineTo(d, 0); t.lineTo(w, 0); t.lineTo(fw, d); t.closePath();
+      java.awt.geom.Path2D sp = new java.awt.geom.Path2D.Double(); sp.moveTo(fw, d); sp.lineTo(w, 0); sp.lineTo(w, h - d); sp.lineTo(fw, h); sp.closePath();
+      g.setColor(top); g.fill(t); g.setColor(side); g.fill(sp);
+      g.setColor(face); g.fillRect(0, d, fw, fh);
+      double[] r = ccue.ui.PieceSizes.labelOnBlock(0, d, fw, fh, fw / lk.wMm);
+      drawSmooth(g, ccue.ui.PieceSizes.onBlock(facePicture(im), lk.wMm, lk.hMm), r[0], r[1], r[2], r[3]);
+      g.dispose();
+      return out;
+    });
+  }
+  /** The strength on a block's front face in Labels, One block and multi-block: Medieval's numeral at one size (core
+   *  PieceSizes.numeralMm, v0.199.0); Figures keep the small black disc. The art's front face is its left and lower
+   *  (1 - ART_DEPTH_SHARE); im is the unit's sticker (its size tells the block's). */
+  static void numeral(Graphics2D g, int n, BufferedImage im, double cx, double cy, double iw, double ih) {
     double fw = iw * (1 - ART_DEPTH_SHARE), fh = ih * (1 - ART_DEPTH_SHARE), fx = cx - iw / 2, fy = cy + ih / 2 - fh;
-    double fr = single() ? ccue.ui.PieceSizes.BLOCK_MARGIN_MM * UNITS_PER_MM : fw * ART_FRAME_SHARE;   // the picture inside the margin (One block, core v0.198.0) or the frame drawn into the sticker
-    ccue.ui.PieceSizes.numeralOn(g, n, fx + fr, fy + fr, fw - 2 * fr, fh - 2 * fr, fh, !v4());   // Medieval's numeral (core v0.197.0; Mark, 30 Dec 2026, 17:38: "keep to the other labelling for single label and block displays")
+    double wMm = v4() || single() ? sharedKind(im).wMm : blockMm(im), upm = fw / wMm;   // board units a mm on this block, as drawn (tilted blocks shrink with distance)
+    double[] r = v4() ? new double[] { fx + fw * ART_FRAME_SHARE, fy + fw * ART_FRAME_SHARE, fw * (1 - 2 * ART_FRAME_SHARE), fh - 2 * fw * ART_FRAME_SHARE }   // a v4 counter: inside the frame drawn into the sticker
+        : ccue.ui.PieceSizes.labelOnBlock(fx, fy, fw, fh, upm);   // a block: the picture inside the 1 mm margin
+    ccue.ui.PieceSizes.numeralMm(g, n, r[0], r[1], r[2], r[3], upm);   // one size, 6.3 mm, in Labels, One block and multi-block (core v0.199.0; Mark, 30 Dec 2026, 19:06/19:25)
   }
   /** The frame drawn round a unit sticker's picture: 5 of its 88 px face. */
   static final double ART_FRAME_SHARE = 5 / 88.0;
@@ -4662,13 +4693,21 @@ public final class BoardCanvas extends JComponent {
       drawSmooth(g, ONBLOCK.computeIfAbsent("L/" + l.art, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);
     } else g.drawImage(tallArt(l, im, frameMm), (int) Math.round(x), (int) Math.round(y), (int) Math.round(fw), (int) Math.round(fh), null);
     noteBox(l.id, x, y - dep, fw + dep, fh + dep);
-    if (!ViewOptions.on(Opt.LEADER_NAMES) || !l.named()) return;
-    g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
-    drawCentred(g, I18n.piece(g(), l), p.getX(), attached ? y - dep - 3 : y + fh + 15, 3);
+    if (showLeaderName(l)) namePlate(g, l, p.getX() + dep / 2, y - dep);
+  }
+  /** A pre-game picture (browser, chooser): no game panel and not a film. */
+  boolean preGame() { return panel == null && !film; }
+  /** Leader names (core v0.199.0; Mark, 30 Dec 2026, 19:24: "Leader name labels in game are off by default, with an
+   *  option to have them on"): pre-game pictures always name him, in game only with the option. */
+  boolean showLeaderName(Piece l) { return l.named() && (preGame() || ViewOptions.on(Opt.LEADER_NAME_PLATES)); }
+  /** His name on a plate just above his piece (core LeaderName): the cream plate in game, his army's colour pre-game. */
+  void namePlate(Graphics2D g, Piece l, double cx, double pieceTop) {
+    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), cx, pieceTop, UNITS_PER_MM, preGame() ? armyColour(l) : null);
   }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
     if (sharedView() && im != null) { paintTallLeader(g, l, im, p, attached, d); return; }
+    if (im != null && leaderTallBlock()) im = tallBlockArt(l, im);   // multi-block: his own tall block (core v0.199.0)
     double sc = leaderScale(l, im, attached);
     double[] st = null;
     if (im != null && l == groundLeader && leaderHex != null && leaderAsBlock() && groundStanding() && (attached || !leaderPennant())) {   // tilted: his block on the ground, behind his unit at its left (core StandingBlocks)
@@ -4678,7 +4717,7 @@ public final class BoardCanvas extends JComponent {
       else foot = standing(im).ground(1, false, standing(im).spec.faceWidth(im) * sc / UNITS_PER_MM, false, 0, 1)[0];
       st = standing(im).standOn(tilt, uprightAt, leaderHex, foot, im, sc);
       p = new Point2D.Double(st[0], st[1]); sc = st[2];
-      if (attached && ui != null && TILT_LEADER_STANDARD) {   // his standard (core LeaderMark), taking no place on the ground: tucked
+      if (attached && ui != null && TILT_LEADER_STANDARD && leaderPennant()) {   // his standard (core LeaderMark), taking no place on the ground: tucked
         // in just in front of the second block, a little of its medal over it, drawn among the blocks (core v0.181.0
         // StandingBlocks.standardAt; Mark, 30 Dec 2026: "leader pennant could be lower into the hex ... make use of space
         // available within the hex"; "tuck the pennant in closer to the unit blocks it can overlap the second block a
@@ -4701,7 +4740,7 @@ public final class BoardCanvas extends JComponent {
         if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
         ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
         noteBox(l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2]);
-        if (ViewOptions.on(Opt.LEADER_NAMES) && l.named()) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
+        if (showLeaderName(l)) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
         return;
       }
     }
@@ -4715,7 +4754,7 @@ public final class BoardCanvas extends JComponent {
       if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
       ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
       noteBox(l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2]);
-      if (ViewOptions.on(Opt.LEADER_NAMES) && l.named()) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
+      if (showLeaderName(l)) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
       return;
     }
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
@@ -4733,9 +4772,7 @@ public final class BoardCanvas extends JComponent {
     }
     }
     noteBox(l.id, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih);
-    if (!ViewOptions.on(Opt.LEADER_NAMES) || !l.named()) return;   // no label on a leader without a name of his own
-    g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
-    drawCentred(g, I18n.piece(g(), l), p.getX(), attached ? p.getY() - ih / 2 - 3 : p.getY() + ih / 2 + 15, 3);
+    if (showLeaderName(l)) namePlate(g, l, p.getX(), p.getY() - ih / 2);   // no plate on a leader without a name of his own
   }
 
   /** The figures view's leader (Mark, 25 Nov 2026: "leader blocks as now when displayed with blocks but as a badge when
