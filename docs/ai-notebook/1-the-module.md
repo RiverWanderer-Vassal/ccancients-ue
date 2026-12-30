@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.372: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.373: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.195.0 (6345b11)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.196.0 (ec06179)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.372; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.195.0 (6345b11))
+- **Version:** 0.1.373; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.196.0 (ec06179))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,23 +20,13 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.372
+### What is new in 0.1.373
 
 ```
-0.1.372 (30 Dec 2026) - Labels and One block at GMT's block sizes; one set of Match tie-breaks for both players
-- A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
-  begins, and the Match window shows the same ones to both.
-- If they differ from the standard tie-break (blocks lost only), both players are told before the start: the starter
-  above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
-  Match.
-- A Match already under way is decided as it was going to be.
-- Labels and One block at GMT's block sizes, the same in every UE module (Mark, 30 Dec 2026: "put the leader behind
-  the unit. and scale to match GMT relative dimensions"): small 16, medium 21, large 26 mm, the Leader's tall block
-  21 x 26 mm. A unit with its Leader: the Leader stands behind the unit at its upper right, most of him showing, both
-  well inside the hex ("right for the single block / label"); his frame is as wide as his unit's; his name above him.
-  The strength number sits as far from the picture's corner as in every UE module. Blocks are unchanged.
-- Figures: a Leader's standard stands in the centre of the hex, at its top above his unit, behind the figures (Mark,
-  30 Dec 2026: "centre for figures (in the apex)").
+0.1.373 (30 Dec 2026) - A unit's strength is the small black disc in every view
+- A unit's strength is the small black disc with its white number, the same in every Ultimate Edition module and in
+  every view (Blocks, One block, Labels, Figures, flat and tilted), on the edge banners and on the Banner track (Mark,
+  30 Dec 2026: "let's make the existing small number icon standard"). The v4 counters keep their block icons.
 ```
 
 ### Materials in the module
