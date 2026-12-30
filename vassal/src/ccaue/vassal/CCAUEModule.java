@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.355";
+  public static final String VERSION = "0.1.356";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1397,7 +1397,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     h.play = code -> { ScenarioBrowser.presetFirstBattle(code); showStart(); };
     // Start here ends in the battle (core StartHere.Host.start, v0.167.0): the starter set out in the browser against
     // Varrobot, a side at random, Here, and started at once (through the browser's own Start, so its boxes check holds)
-    h.start = code -> { ScenarioBrowser.presetFirstBattle(code); showStart(); SwingUtilities.invokeLater(() -> { if (browser != null) browser.pressStart(); }); };
+    h.start = code -> { startHereCode = code; ScenarioBrowser.presetFirstBattle(code); showStart(); SwingUtilities.invokeLater(() -> { if (browser != null) browser.pressStart(); }); };
     h.hintsOn = () -> on(firstHintsPref, true);
     h.setHints = x -> { if (firstHintsPref != null) firstHintsPref.setValue(x); if (!x) ccaue.ui.FirstBattle.closeHints(); };
     h.never = () -> { if (firstNeverPref != null) firstNeverPref.setValue(Boolean.TRUE); firstPreview = false; showFront(); };
@@ -1546,6 +1546,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     boolean alone = b.mode == ScenarioBrowser.Mode.COMPUTER || b.mode == ScenarioBrowser.Mode.SOLO;
     Set<Integer> owned = quickSetup.owned();
     String how = boxesDecision(alone, boxesExempt(), sc, owned);
+    // Start here's battles are base-game battles, and the base game counts as owned for them (core StartHere.starters,
+    // v0.167.0), so the first battle starts at once, even before the boxes question is answered
+    if (code.equals(startHereCode)) { startHereCode = null; if ("ask".equals(how) && ccaue.ui.Boxes.needed(sc).equals(java.util.Collections.singleton(0))) how = "play"; }
     if ("play".equals(how)) return true;
     java.awt.Window w = GameModule.getGameModule().getPlayerWindow();
     if ("ask".equals(how)) {   // never answered: the question now, then the battle again (skipping it gains nothing)
@@ -1585,6 +1588,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   JDialog quickSetupDialog;
   /** Start here opens by itself after this Start Screen (the first run's last step). */
   boolean startHereFirst;
+  /** The battle Start here is starting (its boxes check passes for a base-game battle), or null. */
+  String startHereCode;
   void openQuickSetup() { openQuickSetup(null); }
   /** The Quick setup; {@code then} runs once it is closed (the first run's next step), after the Start Screen is redrawn. */
   void openQuickSetup(Runnable then) {
