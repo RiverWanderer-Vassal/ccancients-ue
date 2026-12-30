@@ -1,0 +1,52 @@
+# Lesson rules-03 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: 移动
+
+# rules: Rule book: Movement
+8dec9a9a: 规则书：移动
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: 打出<b>左翼三支部队</b>：它最多命令你左侧区域（高亮）中的3个部队或将领。
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: 你左侧区域正好有3支部队，所以三支同时受命：轻骑兵、辅助兵和轻步兵。每支部队最多移动其移动力，一次一格；你逐个移动它们，顺序任意。
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: 点击你的<b>轻步兵</b>：它能到达的格会高亮。轻步兵最多移动2格，仍可战斗。点击一个格把它移过去。
+
+# done: It has moved.
+b39cde8b: 它已移动。
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>辅助兵</b>可以选择：移动1格后仍可战斗，或移动2格但本回合不战斗。把它移动1或2格。
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: 随时将鼠标悬停在部队上，可查看其移动距离以及何时可以战斗。
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>轻骑兵</b>最多移动4格，移动满后仍可战斗。现在把它向前移动。
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: 通常任何部队都不能穿过其他部队，无论敌友：穿过部队的路线不会高亮。地形也有影响：进入森林（高亮）的部队必须在那里停下。
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: 骑乘部队移动距离远，凭速度决定许多战斗。
+
+# say: Press <b>Done</b> to end movement.
+e181b725: 按<b>完成</b>结束移动。
+
+# done: Movement is over.
+50e5aa13: 移动结束。
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: 战斗在后面的课程中讲解：按<b>完成</b>，不战斗就结束战斗阶段。
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: 你的回合结束了：你抽了一张新卡，迦太基人也走完了他们的回合。
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: 打出<b>中央两支部队</b>，把你的<b>重步兵</b>和一支<b>中步兵</b>向前移动：重步兵和中步兵移动1格。
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: 做得好。步兵移动缓慢：他们的力量在于战斗。

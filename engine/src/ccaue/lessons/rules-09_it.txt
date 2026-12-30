@@ -1,0 +1,67 @@
+# Lesson rules-09 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: Generali
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: Regolamento: Generali, Carte Leadership
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: I Generali sono evidenziati. Un Generale <b>aggregato</b> a un'unità (nel suo esagono) muove con lei e le permette di ignorare 1 bandiera. In corpo a corpo, ogni simbolo di Generale ottenuto è un colpo quando un Generale è con l'unità o accanto a lei.
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: Quando un'unità con un Generale perde un blocco, il Generale fa una <b>verifica perdite</b>: 2 dadi, e due simboli di Generale lo eliminano (1 dado, un simbolo di Generale, se l'unità è eliminata).
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: Un Generale può anche essere ordinato da solo, per <b>staccarsi</b> dalla sua unità e muovere da solo, fino a 3 esagoni. Lo permette qualsiasi carta con il simbolo dell'elmo: tutte le carte di settore. Gioca <b>Due unità al centro</b>.
+
+# done: The card is played.
+5978decc: La carta è giocata.
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: Clicca la fanteria pesante di Scipione, poi scegli <b>Scipione</b> da solo, per ordinare lui e non la sua unità. Poi premi <b>Fatto</b>: un ordine basta in questo turno.
+
+# done: Scipio is ordered on his own.
+461eaaec: Scipione è ordinato da solo.
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: Muovi Scipione nell'esagono della tua fanteria media accanto a lui: si aggrega a lei. Un Generale può entrare in un esagono con un'unità amica, e si ferma lì se vuole restare con lei.
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: Scipione ora è aggregato alla fanteria media.
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: Premi <b>Fatto</b> per terminare il movimento. L'unità a cui si è unito Scipione non era ordinata, quindi non c'è combattimento, e il tuo turno finisce.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: I Cartaginesi hanno giocato il loro turno. Tocca di nuovo a te.
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: Le carte <b>Leadership</b> ordinano un Generale con le unità intorno a lui. Gioca <b>Leadership in qualsiasi settore</b>.
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: Ordina Scipione, l'unità nel suo esagono e le unità in un massimo di 3 esagoni collegati accanto.
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: Clicca la fanteria media di Scipione per sceglierlo: lui e la sua unità sono ordinati. Poi clicca la fanteria pesante e la fanteria media oltre: una carta Leadership ordina le unità in un massimo di 3 esagoni collegati, ciascuno accanto a un'altra unità ordinata, uno di essi accanto all'esagono del Generale. Poi premi <b>Fatto</b>.
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: Tre unità e Scipione sono ordinati. Un Generale ordinato da una carta Leadership resta con la sua unità: non può staccarsi.
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: Premi <b>Fatto</b> per terminare il movimento: le tue unità sono già a contatto.
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: Attacca con la tua fanteria pesante la fanteria pesante cartaginese, che ha Annone con sé. Scipione le è accanto, quindi i tuoi simboli di Generale colpiscono. Se la colpisci, tiri la verifica perdite di Annone: premi <b>Tiro</b>.
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: I Generali vincono le battaglie, e in esse cadono.
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: Combatti con le altre unità ordinate se vuoi, poi premi <b>Fatto</b>.
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: Gioca di nuovo il turno a modo tuo: elimina Annone o rimuovi 3 blocchi cartaginesi.
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: Un bel colpo al centro cartaginese.

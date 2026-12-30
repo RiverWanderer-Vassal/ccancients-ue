@@ -1,0 +1,43 @@
+# Lesson cards-04 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: 移動できないカード
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: ルールブック：命令カード（盾の激突、空を覆う矢）
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>盾の激突</b>は、敵ユニットに隣接しているあなたのユニットすべてに命令します。どれも移動しませんが、それぞれダイスを2個多く振って白兵戦をします。出してください。
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: 敵と接しているユニットがすべて命令され、移動はありません。
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: 重歩兵でカルタゴ軍の重歩兵を攻撃してください。ダイスは5個に、カードの分の2個が加わります。
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: 追加のダイスはこの白兵戦で数え、勢いの前進の後の追加の白兵戦では数えません。
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: ほかの命令されたユニットで戦闘し、それから<b>完了</b>を押してください。
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: カルタゴ軍が手番を終えました。またあなたの手番です。
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>空を覆う矢</b>は、飛び道具を持つあなたのユニットすべてに命令します。どれも移動も白兵戦もしませんが、それぞれ2回射撃できます。出してください。
+
+# done: Your missile units are ordered.
+7c8e227a: 飛び道具を持つユニットが命令されました。
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: <b>軽弓歩兵</b>で射撃し、もう一度同じユニットで射撃してください。飛び道具を持つほかのユニットも2回射撃できます。それから<b>完了</b>を押します。
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: 空を埋める矢は、手の届かないユニットを削っていきます。
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: もう一度<b>盾の激突</b>を出し、カルタゴ軍のブロックを3つ以上取り除いてください。
+
+# success: Shields locked, dice rolled.
+237cfa2b: 盾を組み、ダイスを振りました。

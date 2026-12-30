@@ -1,0 +1,61 @@
+# Lesson cards-02 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Cartas que cambian cómo mueve la infantería
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Reglamento: Cartas de mando (Mando en línea, Paso ligero)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Mando en línea</b> ordena un grupo enlazado de unidades a pie, cada una junto a otra, de cualquier tamaño y forma, a través de sectores. Juégala.
+
+# done: The card is played.
+5978decc: La carta está jugada.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Haz clic en tu <b>infantería pesada</b>: ella y cada unidad a pie enlazada con ella, cada una junto a la siguiente, quedan ordenadas.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Tus dos infanterías medias, la infantería pesada y la infantería ligera con arco están ordenadas. La infantería ligera y las auxilia están apartadas de ellas, así que no forman parte de este grupo.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Cada unidad del grupo mueve como máximo 1 hexágono, infantería ligera incluida, y luego puede combatir. Mueve tu <b>infantería pesada</b> 1 hexágono hacia delante, luego las demás si quieres, y pulsa <b>Hecho</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Tu grupo ha avanzado unido.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Ninguna unidad de tu grupo está junto a un enemigo. Tu infantería ligera con arco podría disparar, pero déjala esta vez: pulsa <b>Hecho</b> para terminar los combates.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Tu turno ha terminado, y los cartagineses han jugado el suyo.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Paso ligero</b> ordena hasta 4 unidades a pie, enlazadas una con la siguiente. Juégala.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Haz clic en tu <b>infantería pesada</b> para ordenarla junto con la infantería enlazada a ella, y luego pulsa <b>Hecho</b> si el juego lo pide.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Con Paso ligero, la infantería media y pesada mueve 2 hexágonos y aun así puede combatir cuerpo a cuerpo. Las auxilia mueven 2 y también pueden combatir cuerpo a cuerpo. Los guerreros pueden mover 2 o 3 hexágonos pero luego deben combatir cuerpo a cuerpo; las máquinas de guerra no ganan nada; la infantería ligera no gana nada, porque ya mueve 2 hexágonos.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Mueve tu <b>infantería pesada</b> 2 hexágonos, junto a la infantería pesada cartaginesa: haz clic en ella y luego en el hexágono iluminado. Mueve las demás si quieres y luego pulsa <b>Hecho</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: Un movimiento de 2 hexágonos, y aun así en contacto.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Ataca a la infantería pesada cartaginesa. Las unidades ordenadas con Paso ligero solo combaten cuerpo a cuerpo: este turno no hay combate a distancia.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Paso ligero cierra una distancia que el enemigo creía segura.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Termina cualquier avance, combate con tus otras unidades ordenadas si quieres y luego pulsa <b>Hecho</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Vuelve a jugar <b>Mando en línea</b> y esta vez mueve juntas hacia delante tu infantería media, pesada y media, 1 hexágono cada una.
+
+# success: A group that moves together protects its flanks.
+68f86569: Un grupo que mueve unido protege sus flancos.

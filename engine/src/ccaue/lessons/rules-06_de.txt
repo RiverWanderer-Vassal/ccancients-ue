@@ -1,0 +1,40 @@
+# Lesson rules-06 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Flaggen, Rückzüge und Moral stärken
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Regelbuch: Rückzug, Moral stärken
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Diesmal haben die Karthager zuerst gezogen. Sie haben ihre drei Einheiten im Zentrum befehligt, und ihre schwere Infanterie greift mit Hanno deine schwere Infanterie an.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Jede gegen eine Einheit gewürfelte Flagge zwingt sie zum <b>Rückzug</b> in Richtung ihrer eigenen Seite des Schlachtfelds. Aber eine Einheit darf <b>Flaggen ignorieren</b>: eine für einen angeschlossenen Anführer und eine weitere, wenn mindestens zwei eigene Einheiten neben ihr stehen (Moral stärken). Drücke <b>Weiter</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Drücke <b>Standhalten</b>, um dem Angriff zu begegnen. Deine schwere Infanterie hat Scipio bei sich und eigene Einheiten auf beiden Seiten: Wenn die Würfel gefallen sind, ignoriere die Flaggen: Sie darf bis zu 2 ignorieren.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: Deine schwere Infanterie hat standgehalten.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: Sie ist noch da und ist nicht zurückgewichen, also darf sie <b>zurückschlagen</b>: Entscheide dich fürs Zurückschlagen.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: Zurückschlagen nutzt die Würfel der Einheit zum Zurückschlagen; der Angreifer kann darauf nicht antworten.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Jetzt greift ihre mittlere Infanterie deine an. Deine mittlere Infanterie hat nur eine eigene Einheit neben sich und keinen Anführer: Sie kann keine Flagge ignorieren. Jede Flagge treibt sie so viele Felder zurück, wie ihre Karte zeigt: Fahre mit der Maus über eine Einheit, um ihren Rückzug zu sehen. Eine Einheit, die nicht zurückweichen kann, verliert für jedes Feld, das sie nicht gehen kann, einen Block.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Drücke <b>Standhalten</b> und wähle dann, wohin sie zurückweicht.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: Einen Rückzug führt der Besitzer der Einheit aus, in Richtung seiner eigenen Seite.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Begegne dem ersten Angriff noch einmal, mit eigenen Entscheidungen: Halte mit der schweren Infanterie stand, bis der karthagische Zug endet.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: Deine schwere Infanterie hat standgehalten. Ein Anführer und Freunde neben einer Einheit machen es schwer, sie zu bewegen.

@@ -1,0 +1,58 @@
+# Lesson cards-03 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Cartes qui changent le mouvement des unités légères et montées
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Livret de règles : Les cartes de commandement (Mouvement-Tir-Mouvement, Charge montée)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Mouvement-Tir-Mouvement</b> donne un ordre à autant d'unités légères que votre Commandement. Elles font toutes leur premier mouvement, puis tirent toutes, puis chacune peut se déplacer de nouveau. Elles ne peuvent pas combattre au corps à corps. Jouez-la.
+
+# done: Your three light units are ordered.
+29d3266f: Vos trois unités légères ont reçu un ordre.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Premiers mouvements : avancez votre <b>infanterie légère</b> d'1 hex, jusqu'à l'hex éclairé, à portée de l'infanterie moyenne carthaginoise. Puis appuyez sur <b>Terminé</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Tous les premiers mouvements ont lieu avant qu'une unité ne tire.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Maintenant, tirez : cliquez sur votre infanterie légère, puis sur l'infanterie moyenne carthaginoise. Comme elle s'est déplacée, elle lance 1 dé, pas 2. Vos autres unités légères peuvent tirer aussi. Puis appuyez sur <b>Terminé</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Le tir est terminé : place au second mouvement.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Seconds mouvements : ramenez l'infanterie légère à son point de départ, hors d'atteinte de l'infanterie ennemie. Puis appuyez sur <b>Terminé</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Avancer, tirer, reculer : l'ennemi n'a jamais l'occasion de riposter. Avec cette carte, l'infanterie légère peut aussi traverser une unité amie.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Charge montée</b> donne un ordre à autant d'unités montées que votre Commandement : cavalerie, chars, chameaux et éléphants. Les unités montées lourdes (ici votre cavalerie lourde) se déplacent de 3 hex au lieu de 2 et peuvent quand même combattre ; chaque unité ayant reçu un ordre lance 1 dé de plus au corps à corps, y compris lors d'un corps à corps bonus. Pas de combat à distance avec cette carte. Jouez-la.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Vos unités montées ont reçu un ordre.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Déplacez votre <b>cavalerie lourde</b> de 3 hex, jusqu'à l'hex éclairé à côté de l'infanterie moyenne carthaginoise. Déplacez les autres si vous le souhaitez, puis appuyez sur <b>Terminé</b>.
+
+# done: A 3-hex charge.
+ff94509b: Une charge de 3 hex.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Attaquez l'infanterie moyenne carthaginoise avec votre cavalerie lourde : elle lance 4 dés, plus 1 pour la carte.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Charge montée fait frapper votre cavalerie le plus fort au moment décisif.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Terminez toute avance, combattez avec vos autres unités ayant reçu un ordre si vous le souhaitez, puis appuyez sur <b>Terminé</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Rejouez <b>Mouvement-Tir-Mouvement</b> : touchez l'infanterie moyenne carthaginoise avec votre infanterie légère et ramenez celle-ci à son point de départ.
+
+# success: Hit and gone.
+b5555edc: Touché, et parti.

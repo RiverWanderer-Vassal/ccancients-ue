@@ -1,0 +1,43 @@
+# Lesson cards-04 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: Cartas que no permiten movimiento
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: Reglamento: Cartas de mando (Choque de escudos, Oscurecer el cielo)
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>Choque de escudos</b> ordena cada una de tus unidades que está junto a una unidad enemiga. Ninguna mueve, pero cada una combate cuerpo a cuerpo con 2 dados más. Juégala.
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: Cada unidad en contacto está ordenada, y no hay movimiento.
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: Ataca a la infantería pesada cartaginesa con tu infantería pesada: 5 dados, más 2 por la carta.
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: Los dados extra cuentan en este cuerpo a cuerpo, no en un combate cuerpo a cuerpo adicional tras un avance por impulso.
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: Combate con tus otras unidades ordenadas y luego pulsa <b>Hecho</b>.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Los cartagineses han jugado su turno. Vuelve a ser tu turno.
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>Oscurecer el cielo</b> ordena cada una de tus unidades con armas de proyectiles. Ninguna mueve ni combate cuerpo a cuerpo, pero cada una puede disparar dos veces. Juégala.
+
+# done: Your missile units are ordered.
+7c8e227a: Tus unidades de proyectiles están ordenadas.
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: Dispara con tu <b>infantería ligera con arco</b> y luego dispara otra vez con ella. Tus otras unidades de proyectiles también pueden disparar dos veces. Luego pulsa <b>Hecho</b>.
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: Un cielo lleno de flechas desgasta a las unidades que no se pueden alcanzar.
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: Vuelve a jugar <b>Choque de escudos</b> y retira al menos 3 bloques cartagineses.
+
+# success: Shields locked, dice rolled.
+237cfa2b: Escudos trabados, dados lanzados.

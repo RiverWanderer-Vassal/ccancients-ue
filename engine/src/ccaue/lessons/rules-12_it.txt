@@ -1,0 +1,25 @@
+# Lesson rules-12 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Colpire per primi
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Regolamento: Carte Comando (carte Tattica)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Tutte le altre carte si giocano nel tuo turno. <b>Colpire per primi</b> è l'eccezione: si gioca nel turno avversario, quando una tua unità è attaccata in corpo a corpo.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: La fanteria pesante cartaginese attacca la tua fanteria pesante, e tu hai Colpire per primi.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Premi <b>Colpire per primi</b>: la tua unità colpisce per prima, con i suoi dadi di risposta. Se l'attaccante è ancora lì e non si è ritirato, il suo attacco prosegue. La tua unità poi non risponde.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Pescherai una nuova carta per Colpire per primi alla fine del turno. Le altre carte Tattica (Rinforzi, Io sono Spartaco, Contrattacco) sono nella parte Carte Comando del riepilogo.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Gioca di nuovo Colpire per primi e fai pagare la fanteria pesante cartaginese: rimuovile 2 blocchi.
+
+# success: Struck first, and hard.
+378145e5: Colpito per primo, e duro.

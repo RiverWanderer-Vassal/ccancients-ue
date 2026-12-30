@@ -1,0 +1,52 @@
+# Lesson cards-01 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: Karty oddziałów
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: Instrukcja: Karty rozkazu (Oddziały lekkie, średnie, ciężkie i konne)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>Karty oddziałów</b> wydają rozkaz jednostkom jednego rodzaju w dowolnym miejscu pola bitwy, a nie w jednej sekcji. <b>Oddziały lekkie</b> wydają rozkaz tylu lekkim jednostkom, ile wynoszą twoje Rozkazy, pieszym lub konnym: ty wybierasz które. Twoje Rozkazy to 5.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: Masz tu 6 lekkich jednostek (oddziały pomocnicze liczą się jako lekka piechota), więc musisz wybrać. Zagraj kartę.
+
+# done: The card is played.
+5978decc: Karta została zagrana.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: Kliknij 5 swoich lekkich jednostek, aby wydać im rozkaz. Wśród nich wydaj rozkaz <b>lekkiej piechocie</b> za twoją średnią piechotą.
+
+# done: Five light units ordered, one left out.
+91127712: Pięć lekkich jednostek ma rozkaz, jedna została pominięta.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: Z tą kartą (i z Ruch-Ostrzał-Ruch) lekka piechota, łącznie z oddziałami pomocniczymi, może przejść przez własną jednostkę: żadna inna karta standardowej talii na to nie pozwala. Przeprowadź lekką piechotę przez średnią piechotę na podświetlony heks za nią.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: Przeszła. Jednostka nigdy nie może zakończyć ruchu na heksie innej jednostki i nigdy nie przechodzi przez wroga.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: Jeśli chcesz, rusz pozostałe, potem naciśnij <b>Gotowe</b> i jeszcze raz <b>Gotowe</b>, aby zakończyć walki.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Kartagińczycy rozegrali swoją turę. Znów twoja kolej.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>Oddziały konne</b> robią to samo dla jednostek konnych: jazdy, rydwanów, wielbłądów i słoni. Karta ma symbol hełmu, więc można nią wydać rozkaz także dowódcy. Zagraj ją.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: Twoje jednostki konne mają rozkaz: masz ich mniej niż 5, więc wszystkie.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>Oddziały średnie</b> i <b>Oddziały ciężkie</b> działają tak samo dla jednostek średnich i ciężkich. Jeśli nie masz jednostki rodzaju z karty, karta wydaje rozkaz 1 wybranej jednostce. Naciśnij <b>Gotowe</b>, aby zakończyć ruch, a potem zakończ walki.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: Karty oddziałów zbierają jeden rodzaj jednostek z całego pola bitwy.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: Zagraj ponownie <b>Oddziały lekkie</b> i wydaj rozkaz 5 lekkim jednostkom.
+
+# success: Five light units ordered, from every section.
+5ef15d93: Pięć lekkich jednostek z rozkazem, z każdej sekcji.

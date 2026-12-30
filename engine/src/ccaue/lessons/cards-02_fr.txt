@@ -1,0 +1,61 @@
+# Lesson cards-02 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Cartes qui changent le mouvement de l'infanterie
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Livret de règles : Les cartes de commandement (Commandement en ligne, Pas de course)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Commandement en ligne</b> donne un ordre à un groupe relié d'unités à pied, chacune adjacente à une autre, de toute taille et de toute forme, à travers les sections. Jouez-la.
+
+# done: The card is played.
+5978decc: La carte est jouée.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Cliquez sur votre <b>infanterie lourde</b> : elle et chaque unité à pied qui lui est reliée, chacune adjacente à la suivante, reçoivent un ordre.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Vos deux infanteries moyennes, l'infanterie lourde et l'infanterie légère à l'arc ont reçu un ordre. L'infanterie légère et les auxiliaires sont à l'écart, ils ne font donc pas partie de ce groupe.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Chaque unité du groupe se déplace d'au plus 1 hex, infanterie légère comprise, et peut ensuite combattre. Avancez votre <b>infanterie lourde</b> d'1 hex, puis les autres si vous le souhaitez, et appuyez sur <b>Terminé</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Votre groupe a avancé ensemble.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Aucune unité de votre groupe n'est adjacente à un ennemi. Votre infanterie légère à l'arc pourrait tirer, mais laissez-la cette fois : appuyez sur <b>Terminé</b> pour finir les combats.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Votre tour est terminé, et les Carthaginois ont joué le leur.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Pas de course</b> donne un ordre à 4 unités à pied au plus, reliées l'une à la suivante. Jouez-la.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Cliquez sur votre <b>infanterie lourde</b> pour lui donner un ordre ainsi qu'aux unités à pied qui lui sont reliées, puis appuyez sur <b>Terminé</b> si le jeu le demande.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Avec Pas de course, l'infanterie moyenne et lourde se déplace de 2 hex et peut quand même combattre au corps à corps. Les auxiliaires se déplacent de 2 et peuvent aussi combattre au corps à corps. Les guerriers peuvent se déplacer de 2 ou 3 hex mais doivent ensuite combattre au corps à corps ; les machines de guerre n'y gagnent rien ; l'infanterie légère n'y gagne rien, car elle se déplace déjà de 2 hex.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Déplacez votre <b>infanterie lourde</b> de 2 hex, à côté de l'infanterie lourde carthaginoise : cliquez dessus, puis sur l'hex éclairé. Déplacez les autres si vous le souhaitez, puis appuyez sur <b>Terminé</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: Un mouvement de 2 hex, et toujours au contact.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Attaquez l'infanterie lourde carthaginoise. Les unités ordonnées par Pas de course ne combattent qu'au corps à corps : pas de combat à distance ce tour-ci.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Pas de course comble un écart que l'ennemi croyait sûr.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Terminez toute avance, combattez avec vos autres unités ayant reçu un ordre si vous le souhaitez, puis appuyez sur <b>Terminé</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Rejouez <b>Commandement en ligne</b>, et cette fois avancez ensemble votre infanterie moyenne, lourde et moyenne, d'1 hex chacune.
+
+# success: A group that moves together protects its flanks.
+68f86569: Un groupe qui avance ensemble protège ses flancs.

@@ -1,0 +1,52 @@
+# Lesson rules-03 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: Mouvement
+
+# rules: Rule book: Movement
+8dec9a9a: Livret de règles : Mouvement
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: Jouez <b>Trois unités à gauche</b> : elle donne un ordre à 3 unités ou chefs au plus dans votre section gauche (en surbrillance).
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: Vous avez exactement 3 unités dans votre section gauche, donc toutes trois reçoivent un ordre d'un coup : la cavalerie légère, les auxiliaires et l'infanterie légère. Chacune se déplace jusqu'à sa capacité de mouvement, hex par hex ; vous les déplacez une par une, dans l'ordre de votre choix.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: Cliquez sur votre <b>Infanterie légère</b> : les hex qu'elle peut atteindre s'allument. L'infanterie légère se déplace de 2 hex au plus et peut quand même combattre. Cliquez sur un hex pour l'y déplacer.
+
+# done: It has moved.
+b39cde8b: Elle s'est déplacée.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: Les <b>Auxiliaires</b> ont le choix : se déplacer de 1 hex et combattre quand même, ou de 2 hex et ne pas combattre ce tour-ci. Déplacez-les de 1 ou 2 hex.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: Survolez une unité à tout moment pour voir jusqu'où elle se déplace et quand elle peut combattre.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: La <b>Cavalerie légère</b> se déplace de 4 hex au plus et peut encore combattre après un mouvement complet. Avancez-la maintenant.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: Normalement, aucune unité ne traverse une autre unité, amie ou ennemie : un chemin qui en traverse une ne s'allume pas. Et le terrain compte : une unité qui entre dans une forêt (en surbrillance) doit s'y arrêter.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: Les unités montées vont loin et décident de nombreux combats par leur vitesse.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Appuyez sur <b>Terminé</b> pour finir le mouvement.
+
+# done: Movement is over.
+50e5aa13: Le mouvement est terminé.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: Les combats viennent dans les prochaines leçons : appuyez sur <b>Terminé</b> pour finir la phase de combat sans combattre.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: Votre tour est fini : vous avez pioché une nouvelle carte, et les Carthaginois ont joué leur tour.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: Jouez <b>Deux unités au centre</b> et avancez votre <b>Infanterie lourde</b> et une <b>Infanterie moyenne</b> : l'infanterie lourde et moyenne se déplace de 1 hex.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: Bien joué. Les unités à pied sont lentes : leur force est au combat.

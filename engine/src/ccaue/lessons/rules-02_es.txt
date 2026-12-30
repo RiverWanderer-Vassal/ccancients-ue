@@ -1,0 +1,37 @@
+# Lesson rules-02 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Command cards and orders
+ed5cebd3: Cartas de mando y órdenes
+
+# rules: Rule book: The Game Turn, Command Cards, Ordering Units
+78b91c18: Reglamento: El turno de juego, Cartas de mando, Ordenar unidades
+
+# say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and then draw a new card.
+d9ff8ae7: Todos los turnos son iguales: juegas una <b>carta de mando</b>, ordenas las unidades que permite, las mueves, combates con ellas y luego robas una carta nueva.
+
+# say: Your hand is under the battlefield. Its size is your <b>Command</b>: 5 cards here.
+708107ac: Tu mano está debajo del campo de batalla. Su tamaño es tu <b>Mando</b>: aquí 5 cartas.
+
+# say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in the centre section (lit).
+08df39b8: Juega <b>Dos unidades en el centro</b>: haz clic en ella en tu mano. Puede ordenar 2 unidades o Líderes en el sector central (iluminado).
+
+# done: The card is played.
+5978decc: La carta está jugada.
+
+# say: Click your <b>Heavy Infantry</b>, then the <b>Medium Infantry</b> beside it, to order them. Scipio is attached to the Heavy Infantry, so he goes with it and needs no order of his own.
+8fc35d26: Haz clic en tu <b>infantería pesada</b> y luego en la <b>infantería media</b> de al lado para ordenarlas. Escipión está unido a la infantería pesada, así que va con ella y no necesita una orden propia.
+
+# done: Two units ordered: the card's orders are used, so play goes on to movement. Only ordered units may move and battle this turn.
+a4d7c620: Dos unidades ordenadas: las órdenes de la carta están usadas, así que el juego pasa al movimiento. Solo las unidades ordenadas pueden mover y combatir este turno.
+
+# say: This lesson is about orders only: press <b>Done</b> to end your movement without moving. With no enemy in reach, there is no battle, and your turn ends.
+61a48b5c: Esta lección trata solo de órdenes: pulsa <b>Hecho</b> para terminar tu movimiento sin mover. Sin enemigos al alcance no hay combate, y tu turno termina.
+
+# done: You drew a new card, and the Carthaginians had their turn. It is your turn again.
+3bc35f0b: Has robado una carta nueva, y los cartagineses han jugado su turno. Vuelve a ser tu turno.
+
+# say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
+6c181efe: Juega <b>Tres unidades en el flanco izquierdo</b> y ordena 3 unidades de tu sector izquierdo.
+
+# success: Well done: 3 units ordered on the left.
+10042d2f: Bien hecho: 3 unidades ordenadas a la izquierda.

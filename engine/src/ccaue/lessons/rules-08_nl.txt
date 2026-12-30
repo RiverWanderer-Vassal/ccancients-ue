@@ -1,0 +1,28 @@
+# Lesson rules-08 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Ontwijken
+
+# rules: Rule book: Evade
+7618107f: Regelboek: Ontwijken
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: De Carthagers hebben eerst bewogen, en hun zware infanterie valt je lichte infanterie aan, die een handgemeen ertegen zeker zou verliezen.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: De meeste lichte eenheden mogen <b>Ontwijken</b> (auxilia nooit): in plaats van stand te houden trekt de eenheid 2 hexen terug. De aanvaller gooit toch, maar alleen dobbelstenen in de kleur van je eenheid treffen: geen zwaarden, geen aanvoerdersymbolen, en vlaggen worden genegeerd. Druk op <b>Ontwijken</b>.
+
+# done: You chose to evade.
+8cc51196: Je hebt gekozen om te ontwijken.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Kies hex voor hex waarheen je lichte infanterie ontwijkt, naar jouw kant van het slagveld.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Ze is ontweken. De kaart van elke eenheid zegt of ze mag ontwijken, en voor wie.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Nog eens: ontwijk met je lichte infanterie en houd haar op het slagveld.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: Je lichte infanterie leeft om een andere keer te vuren.

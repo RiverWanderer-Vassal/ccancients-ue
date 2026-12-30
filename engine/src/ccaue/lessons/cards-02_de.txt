@@ -1,0 +1,61 @@
+# Lesson cards-02 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Karten, die die Bewegung zu Fuß ändern
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Regelbuch: Befehlskarten (Linienkommando, Eilmarsch)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Linienkommando</b> befehligt eine zusammenhängende Gruppe von Fußeinheiten, jede neben einer anderen, beliebig groß und geformt, über Abschnitte hinweg. Spiele sie.
+
+# done: The card is played.
+5978decc: Die Karte ist gespielt.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Klicke deine <b>schwere Infanterie</b> an: Sie und jede mit ihr zusammenhängende Fußeinheit, jede neben der nächsten, sind befehligt.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Deine beiden mittleren Infanterien, die schwere Infanterie und die leichte Bogeninfanterie sind befehligt. Die leichte Infanterie und die Auxilien stehen abseits von ihnen und gehören daher nicht zu dieser Gruppe.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Jede Einheit der Gruppe zieht höchstens 1 Feld, auch leichte Fußtruppen, und darf danach kämpfen. Ziehe deine <b>schwere Infanterie</b> 1 Feld vor, dann die anderen, wenn du willst, und drücke <b>Fertig</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Deine Gruppe ist gemeinsam vorgerückt.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Keine Einheit deiner Gruppe steht neben einem Feind. Deine leichte Bogeninfanterie könnte schießen, aber lass es diesmal: Drücke <b>Fertig</b>, um die Kämpfe zu beenden.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Dein Zug ist vorbei, und die Karthager waren am Zug.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Eilmarsch</b> befehligt bis zu 4 Fußeinheiten, eine mit der nächsten zusammenhängend. Spiele sie.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Klicke deine <b>schwere Infanterie</b> an, um sie und die mit ihr zusammenhängenden Fußtruppen zu befehligen, und drücke dann <b>Fertig</b>, wenn das Spiel danach fragt.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Mit Eilmarsch ziehen mittlere und schwere Fußtruppen 2 Felder und dürfen trotzdem im Nahkampf kämpfen. Auxilien ziehen 2 und dürfen ebenfalls noch Nahkampf führen. Krieger dürfen 2 oder 3 Felder ziehen, müssen danach aber Nahkampf führen; Kriegsmaschinen gewinnen nichts; leichte Fußtruppen gewinnen nichts, da sie ohnehin 2 Felder ziehen.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Ziehe deine <b>schwere Infanterie</b> 2 Felder neben die karthagische schwere Infanterie: Klicke sie an, dann das beleuchtete Feld. Ziehe die anderen, wenn du willst, und drücke dann <b>Fertig</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: Eine Bewegung von 2 Feldern, und trotzdem in Kontakt.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Greife die karthagische schwere Infanterie an. Durch Eilmarsch befehligte Einheiten kämpfen nur im Nahkampf: in diesem Zug kein Fernkampf.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Eilmarsch schließt eine Lücke, die der Feind für sicher hielt.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Schließe jeden Vorstoß ab, kämpfe mit deinen anderen befehligten Einheiten, wenn du willst, und drücke dann <b>Fertig</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Spiele <b>Linienkommando</b> noch einmal und ziehe diesmal deine mittlere, schwere und mittlere Infanterie gemeinsam vor, je 1 Feld.
+
+# success: A group that moves together protects its flanks.
+68f86569: Eine Gruppe, die sich gemeinsam bewegt, schützt ihre Flanken.

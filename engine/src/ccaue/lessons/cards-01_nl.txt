@@ -1,0 +1,52 @@
+# Lesson cards-01 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: Troepenkaarten
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: Regelboek: Bevelkaarten (Lichte, Middelzware, Zware en Bereden troepen)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>Troepenkaarten</b> geven bevel aan eenheden van één soort overal op het slagveld, niet in één sectie. <b>Lichte troepen</b> geeft bevel aan lichte eenheden tot je Bevel, te voet of bereden: jij kiest welke. Je Bevel is 5.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: Je hebt hier 6 lichte eenheden (de auxilia tellen als licht voetvolk), dus je moet kiezen. Speel de kaart.
+
+# done: The card is played.
+5978decc: De kaart is gespeeld.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: Klik op 5 van je lichte eenheden om ze bevel te geven. Geef daarbij bevel aan de <b>lichte infanterie</b> achter je middelzware infanterie.
+
+# done: Five light units ordered, one left out.
+91127712: Vijf lichte eenheden hebben bevel, één blijft over.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: Met deze kaart (en Bewegen-Vuren-Bewegen) mag licht voetvolk, auxilia inbegrepen, door een eigen eenheid heen bewegen: geen andere kaart in het standaardspel staat dat toe. Beweeg de lichte infanterie door je middelzware infanterie naar de verlichte hex erachter.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: Ze is erdoor. Een eenheid mag haar beweging nooit in de hex van een andere eenheid eindigen en beweegt nooit door een vijand.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: Beweeg de andere als je wilt, druk dan op <b>Klaar</b> en nog eens op <b>Klaar</b> om de gevechten te beëindigen.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: De Carthagers hebben hun beurt gehad. Je bent weer aan de beurt.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>Bereden troepen</b> doet hetzelfde voor bereden eenheden: cavalerie, strijdwagens, kamelen en olifanten. Ze heeft het helmsymbool, dus er kan ook een aanvoerder mee bevel krijgen. Speel haar.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: Je bereden eenheden hebben bevel: je hebt er minder dan 5, dus allemaal.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>Middelzware troepen</b> en <b>Zware troepen</b> werken op dezelfde manier voor middelzware en zware eenheden. Heb je geen eenheid van de soort op de kaart, dan geeft ze bevel aan 1 eenheid naar keuze. Druk op <b>Klaar</b> om de beweging te beëindigen en beëindig dan de gevechten.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: Troepenkaarten verzamelen één soort eenheid van het hele slagveld.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: Speel <b>Lichte troepen</b> nog eens en geef bevel aan 5 lichte eenheden.
+
+# success: Five light units ordered, from every section.
+5ef15d93: Vijf lichte eenheden met bevel, uit elke sectie.

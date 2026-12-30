@@ -1,0 +1,43 @@
+# Lesson cards-04 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: 不允许移动的卡
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: 规则书：命令卡（盾阵交锋、遮天蔽日）
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>盾阵交锋</b>命令你每一支与敌方部队相邻的部队。它们都不移动，但每支在近战中多掷2颗骰子。打出它。
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: 每支接敌部队都已受命，且没有移动。
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: 用你的重步兵攻击迦太基重步兵：5颗骰子，再加上卡带来的2颗。
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: 额外骰子只在这次近战中计算，乘胜推进后的额外近战不算。
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: 用其他受命部队战斗，然后按<b>完成</b>。
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: 迦太基人走完了他们的回合。又轮到你了。
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>遮天蔽日</b>命令你每一支装备投射武器的部队。它们都不移动、不近战，但每支可以射击两次。打出它。
+
+# done: Your missile units are ordered.
+7c8e227a: 你的投射部队已受命。
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: 用你的<b>轻弓步兵</b>射击，然后再用它射击一次。你的其他投射部队也可以射击两次。然后按<b>完成</b>。
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: 漫天箭雨能消耗那些够不着的部队。
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: 再打一次<b>盾阵交锋</b>，至少移除3个迦太基方块。
+
+# success: Shields locked, dice rolled.
+237cfa2b: 盾牌相扣，骰子已掷。

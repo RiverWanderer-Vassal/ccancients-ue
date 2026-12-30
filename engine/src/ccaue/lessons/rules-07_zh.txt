@@ -1,0 +1,37 @@
+# Lesson rules-07 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Momentum Advance and bonus Close Combat
+6e3e4299: 乘胜推进与额外近战
+
+# rules: Rule book: Momentum Advance, Bonus Close Combat
+3ef50601: 规则书：乘胜推进、额外近战
+
+# say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+1a1351ee: 当一支部队赢得近战，即消灭目标或使其后退时，可<b>乘胜推进</b>进入敌人离开的格。
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+28b82c50: 用你的重步兵攻击迦太基中步兵。
+
+# done: The target has gone from its hex.
+41dcc462: 目标已离开其所在格。
+
+# say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+ab9b8fe7: 推进到空格：点击它。（点击你自己的部队则留在原地。）步兵只推进到该格；骑兵之后还可再移动一格（骆驼、战车和战象不行）。
+
+# done: Advancing gives up a strong position for a chance to strike again.
+82f1ce87: 推进意味着放弃坚固阵地，换取再次出击的机会。
+
+# say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+1dd94a97: 推进过的部队可以进行<b>额外近战</b>：骑乘部队和战士总是可以，其他部队只有在有将领同在时才可以，例如西庇阿。攻击与你的重步兵相邻的一支敌方部队。
+
+# say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+e202d65e: 如果你命中了有将领的部队，就要为该将领掷伤亡检定：按<b>掷骰</b>。
+
+# done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+a1344619: 额外近战获胜后，部队仍可推进到该格，但不能再战斗，骑兵也没有额外的一格。
+
+# say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+a25276b4: 用重步兵攻击，能推进就推进，并使用额外近战。你的目标：总共移除3个迦太基方块。
+
+# success: The Momentum Advance and bonus Close Combat made the difference.
+0680970e: 乘胜推进和额外近战起了决定性作用。

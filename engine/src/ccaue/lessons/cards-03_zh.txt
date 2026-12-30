@@ -1,0 +1,58 @@
+# Lesson cards-03 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: 改变轻装和骑乘部队移动方式的卡
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: 规则书：命令卡（移动-射击-移动、骑兵冲锋）
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>移动-射击-移动</b>命令不超过你指挥值数量的轻装部队。它们先全部完成第一次移动，然后全部射击，之后每支可以再移动一次。它们不能近战。打出它。
+
+# done: Your three light units are ordered.
+29d3266f: 你的三支轻装部队已受命。
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: 第一次移动：把你的<b>轻步兵</b>向前移动1格到高亮的格，进入迦太基中步兵的射程。然后按<b>完成</b>。
+
+# done: All first moves are made before any unit fires.
+687f4a9d: 所有第一次移动都在任何部队射击之前完成。
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: 现在射击：点击你的轻步兵，然后点击迦太基中步兵。由于它移动过，只掷1颗骰子，而不是2颗。你的其他轻装部队也可以射击。然后按<b>完成</b>。
+
+# done: The fire is over: now the second move.
+eed5b605: 射击结束：现在进行第二次移动。
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: 第二次移动：把轻步兵移回出发的位置，远离敌方步兵。然后按<b>完成</b>。
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: 上前、射击、后撤：敌人根本没有还手的机会。使用这张卡时，轻步兵也可以穿过友军部队移动。
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>骑兵冲锋</b>命令不超过你指挥值数量的骑乘部队：骑兵、战车、骆驼和战象。重型骑乘部队（这里是你的重骑兵）移动3格而不是2格，仍可战斗；每支受命部队在近战中多掷1颗骰子，额外近战中也是如此。这张卡不能进行远程战斗。打出它。
+
+# done: Your mounted units are ordered.
+6cf3f62e: 你的骑乘部队已受命。
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: 把你的<b>重骑兵</b>移动3格，到迦太基中步兵旁边高亮的格。如果愿意再移动其他部队，然后按<b>完成</b>。
+
+# done: A 3-hex charge.
+ff94509b: 一次3格的冲锋。
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: 用你的重骑兵攻击迦太基中步兵：掷4颗骰子，再加上卡带来的1颗。
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: 骑兵冲锋让你的骑兵在关键时刻打出最重的一击。
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: 完成所有推进，如果愿意再用其他受命部队战斗，然后按<b>完成</b>。
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: 再打一次<b>移动-射击-移动</b>：用你的轻步兵命中迦太基中步兵，再把轻步兵带回出发的位置。
+
+# success: Hit and gone.
+b5555edc: 一击即走。

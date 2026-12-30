@@ -1,0 +1,52 @@
+# Lesson cards-01 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: Troppekort
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: Regelbog: Kommandokort (Lette, Mellemtunge, Tunge og Beredne tropper)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>Troppekort</b> giver ordre til enheder af én slags overalt på slagmarken, ikke i én sektion. <b>Lette tropper</b> giver ordre til lette enheder op til dit Kommando, til fods eller beredne: Du vælger hvilke. Dit Kommando er 5.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: Du har 6 lette enheder her (auxilia tæller som let fodfolk), så du må vælge. Spil kortet.
+
+# done: The card is played.
+5978decc: Kortet er spillet.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: Klik på 5 af dine lette enheder for at give dem ordre. Giv blandt dem ordre til det <b>lette fodfolk</b> bag dit mellemtunge fodfolk.
+
+# done: Five light units ordered, one left out.
+91127712: Fem lette enheder har fået ordre, én er udeladt.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: Med dette kort (og Flyt-Skyd-Flyt) må let fodfolk, auxilia medregnet, rykke gennem en venlig enhed: Intet andet kort i standardbunken tillader det. Ryk det lette fodfolk gennem dit mellemtunge fodfolk til det oplyste felt bagved.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: Det kom igennem. En enhed må aldrig afslutte sin bevægelse i en anden enheds felt og rykker aldrig gennem en fjende.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: Ryk de andre, hvis du vil, tryk så på <b>Færdig</b> og igen på <b>Færdig</b> for at afslutte kampene.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Karthagerne har haft deres tur. Det er din tur igen.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>Beredne tropper</b> gør det samme for beredne enheder: kavaleri, stridsvogne, kameler og elefanter. Det har hjelmsymbolet, så en leder kan også få ordre med det. Spil det.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: Dine beredne enheder har fået ordre: Du har færre end 5, så dem alle.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>Mellemtunge tropper</b> og <b>Tunge tropper</b> virker på samme måde for mellemtunge og tunge enheder. Har du ingen enhed af kortets slags, giver det ordre til 1 enhed efter eget valg. Tryk på <b>Færdig</b> for at afslutte bevægelsen, og afslut så kampene.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: Troppekort samler én slags enheder fra hele slagmarken.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: Spil <b>Lette tropper</b> igen og giv ordre til 5 lette enheder.
+
+# success: Five light units ordered, from every section.
+5ef15d93: Fem lette enheder har fået ordre, fra alle sektioner.

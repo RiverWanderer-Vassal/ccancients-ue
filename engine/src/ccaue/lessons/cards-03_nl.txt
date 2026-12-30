@@ -1,0 +1,58 @@
+# Lesson cards-03 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Kaarten die de beweging van lichte en bereden eenheden veranderen
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Regelboek: Bevelkaarten (Bewegen-Vuren-Bewegen, Bereden charge)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Bewegen-Vuren-Bewegen</b> geeft bevel aan lichte eenheden tot je Bevel. Ze doen eerst allemaal hun eerste beweging, vuren dan allemaal, en daarna mag elk opnieuw bewegen. Ze mogen geen handgemeen aangaan. Speel haar.
+
+# done: Your three light units are ordered.
+29d3266f: Je drie lichte eenheden hebben bevel.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Eerste bewegingen: beweeg je <b>lichte infanterie</b> 1 hex vooruit, naar de verlichte hex, binnen bereik van de Carthaagse middelzware infanterie. Druk dan op <b>Klaar</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Alle eerste bewegingen gebeuren voordat er een eenheid vuurt.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Nu vuren: klik op je lichte infanterie en dan op de Carthaagse middelzware infanterie. Omdat ze heeft bewogen, gooit ze 1 dobbelsteen, niet 2. Je andere lichte eenheden mogen ook vuren. Druk dan op <b>Klaar</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Het vuren is voorbij: nu de tweede beweging.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Tweede bewegingen: beweeg de lichte infanterie terug naar waar ze begon, buiten bereik van het vijandelijke voetvolk. Druk dan op <b>Klaar</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Naar voren, vuren, terug: de vijand komt nooit aan terugslaan toe. Met deze kaart mag licht voetvolk ook door een eigen eenheid heen bewegen.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Bereden charge</b> geeft bevel aan bereden eenheden tot je Bevel: cavalerie, strijdwagens, kamelen en olifanten. Zware bereden eenheden (hier je zware cavalerie) bewegen 3 hexen in plaats van 2 en mogen toch vechten; elke eenheid met bevel gooit 1 extra dobbelsteen in handgemeen, ook in een bonushandgemeen. Geen afstandsgevecht met deze kaart. Speel haar.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Je bereden eenheden hebben bevel.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Beweeg je <b>zware cavalerie</b> 3 hexen, naar de verlichte hex naast de Carthaagse middelzware infanterie. Beweeg de andere als je wilt en druk dan op <b>Klaar</b>.
+
+# done: A 3-hex charge.
+ff94509b: Een charge van 3 hexen.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Val de Carthaagse middelzware infanterie aan met je zware cavalerie: ze gooit 4 dobbelstenen, plus 1 voor de kaart.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Bereden charge laat je cavalerie het hardst toeslaan wanneer het erop aankomt.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Maak elke doorstoot af, vecht met je andere eenheden met bevel als je wilt en druk dan op <b>Klaar</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Speel <b>Bewegen-Vuren-Bewegen</b> nog eens: tref de Carthaagse middelzware infanterie met je lichte infanterie en breng die terug naar waar ze begon.
+
+# success: Hit and gone.
+b5555edc: Raak en weg.

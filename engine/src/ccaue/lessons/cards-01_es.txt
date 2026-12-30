@@ -1,0 +1,52 @@
+# Lesson cards-01 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: Cartas de tropas
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: Reglamento: Cartas de mando (Tropas ligeras, medias, pesadas y montadas)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: Las <b>cartas de tropas</b> ordenan unidades de un tipo en cualquier parte del campo de batalla, no en un sector. <b>Tropas ligeras</b> ordena hasta tu Mando en unidades ligeras, a pie o montadas: tú eliges cuáles. Tu Mando es 5.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: Aquí tienes 6 unidades ligeras (las auxilia cuentan como infantería ligera), así que debes elegir. Juega la carta.
+
+# done: The card is played.
+5978decc: La carta está jugada.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: Haz clic en 5 de tus unidades ligeras para ordenarlas. Ordena entre ellas la <b>infantería ligera</b> que está detrás de tu infantería media.
+
+# done: Five light units ordered, one left out.
+91127712: Cinco unidades ligeras ordenadas, una se queda fuera.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: Con esta carta (y Mover-Disparar-Mover) la infantería ligera, auxilia incluidas, puede mover a través de una unidad amiga: ninguna otra carta del mazo estándar lo permite. Mueve la infantería ligera a través de tu infantería media hasta el hexágono iluminado de detrás.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: Ha pasado. Una unidad nunca puede terminar su movimiento en el hexágono de otra unidad, y nunca mueve a través de un enemigo.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: Mueve las demás si quieres, luego pulsa <b>Hecho</b>, y <b>Hecho</b> otra vez para terminar los combates.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Los cartagineses han jugado su turno. Vuelve a ser tu turno.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>Tropas montadas</b> hace lo mismo con las unidades montadas: caballería, carros, camellos y elefantes. Tiene el símbolo del casco, así que también puede ordenar a un Líder. Juégala.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: Tus unidades montadas están ordenadas: tienes menos de 5, así que todas.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>Tropas medias</b> y <b>Tropas pesadas</b> funcionan igual con las unidades medias y pesadas. Si no tienes ninguna unidad del tipo de la carta, ordena 1 unidad a tu elección. Pulsa <b>Hecho</b> para terminar el movimiento y luego termina los combates.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: Las cartas de tropas reúnen un tipo de unidad de todo el campo de batalla.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: Vuelve a jugar <b>Tropas ligeras</b> y ordena 5 unidades ligeras.
+
+# success: Five light units ordered, from every section.
+5ef15d93: Cinco unidades ligeras ordenadas, de todos los sectores.

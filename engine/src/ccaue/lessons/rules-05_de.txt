@@ -1,0 +1,34 @@
+# Lesson rules-05 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: Nahkampf
+
+# rules: Rule book: Close Combat
+4ba4d962: Regelbuch: Nahkampf
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: Deine schwere Infanterie und deine mittlere Infanterie sind befehligt, und beide stehen neben feindlichen Einheiten. Eine Einheit neben einer feindlichen Einheit kämpft mit ihr im <b>Nahkampf</b>. Drücke <b>Fertig</b>, um die Bewegung zu beenden.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: Klicke deine <b>Schwere Infanterie</b> an und dann die karthagische mittlere Infanterie vor ihr. Schwere Infanterie würfelt im Nahkampf mit 5 Würfeln.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: Jeder Würfel mit der Farbe des Ziels (hier Blau) erzielt einen Treffer, ebenso jedes <b>Schwert</b>. Auch jedes <b>Anführer</b>-Symbol trifft, weil Scipio deiner Einheit angeschlossen ist (ein Anführer neben der Einheit zählt ebenfalls). Jede Flagge zwingt sie zum Rückzug.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: Treffer entfernen Blöcke. Eine Einheit, die noch da ist und nicht zurückgewichen ist, kann dann mit ihren Würfeln zum Zurückschlagen <b>zurückschlagen</b>, wie es die Karthager eben getan haben.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: Jetzt deine <b>Mittlere Infanterie</b>: Greife die karthagische mittlere Infanterie vor ihr an. Mittlere Infanterie würfelt mit 4 Würfeln. Scipio ist ihr nicht angeschlossen, steht aber neben ihr, also treffen Anführer-Symbole auch hier.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: Leichte Einheiten ohne weißen Rand treffen nie bei Schwertern; die meisten anderen schon. Fahre mit der Maus über eine Einheit, um ihre Würfel zu sehen.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: Beide befehligten Einheiten haben gekämpft: Drücke <b>Fertig</b>, um den Zug zu beenden.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: Greife mit beiden Einheiten an und entferne insgesamt mindestens 3 karthagische Blöcke.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: Ein starker Angriff: 3 Blöcke oder mehr.

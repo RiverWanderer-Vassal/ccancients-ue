@@ -1,0 +1,34 @@
+# Lesson rules-05 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: 近战
+
+# rules: Rule book: Close Combat
+4ba4d962: 规则书：近战
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: 你的重步兵和中步兵已受命，且都与敌方部队相邻。与敌方部队相邻的部队与其进行<b>近战</b>。按<b>完成</b>结束移动。
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: 点击你的<b>重步兵</b>，再点击它前方的迦太基中步兵。重步兵近战掷5颗骰子。
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: 每颗显示目标颜色（此处为蓝色）的骰子造成一次命中，每把<b>剑</b>也一样。由于西庇阿附属于你的部队，每个<b>将领</b>符号也命中（与部队相邻的将领同样算）。每面旗使其后退。
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: 命中会移除方块。仍在场且未后退的部队随后用其反击骰<b>反击</b>，就像迦太基人刚才那样。
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: 现在轮到你的<b>中步兵</b>：攻击它前方的迦太基中步兵。中步兵掷4颗骰子。西庇阿没有附属于它，但就在旁边，所以这里将领符号同样命中。
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: 没有白边的轻装部队从不以剑命中；其他大多数部队可以。将鼠标悬停在部队上可查看其骰子。
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: 两支受命部队都已战斗：按<b>完成</b>结束回合。
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: 用两支部队攻击，总共至少移除3个迦太基方块。
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: 强力的进攻：3个方块或更多。

@@ -1,0 +1,49 @@
+# Lesson rules-01 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The battlefield
+a77d52dd: Das Schlachtfeld
+
+# rules: Rule book: Introduction, The Battlefield, Units
+4376d13d: Regelbuch: Einführung, Das Schlachtfeld, Einheiten
+
+# say: Welcome. You command the <b>Romans</b>, at the bottom of the battlefield; the Carthaginians are at the top.
+4749035a: Willkommen. Du befehligst die <b>Römer</b> unten auf dem Schlachtfeld; die Karthager stehen oben.
+
+# say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
+285846d8: Diese erste Lektion ist ein Rundgang über das Schlachtfeld: Drücke <b>Weiter</b> (oder die Pfeiltaste nach rechts), um fortzufahren.
+
+# say: The dotted lines divide the battlefield into three <b>sections</b>: the left flank (lit), the centre and the right flank, as you see them from your side.
+f9e1254c: Die gepunkteten Linien teilen das Schlachtfeld in drei <b>Abschnitte</b>: die linke Flanke (hervorgehoben), das Zentrum und die rechte Flanke, so wie du sie von deiner Seite aus siehst.
+
+# say: Many Command cards order units in one section, so the section a unit stands in decides which cards may order it. A unit on a dotted line counts in either section.
+00d53c4a: Viele Befehlskarten befehligen Einheiten in einem Abschnitt, daher entscheidet der Abschnitt, in dem eine Einheit steht, welche Karten sie befehligen können. Eine Einheit auf einer gepunkteten Linie zählt zu beiden Abschnitten.
+
+# say: These are your <b>units</b>. Each is a number of blocks: it loses one for each hit, and is eliminated when its last block goes.
+b557f5c2: Das sind deine <b>Einheiten</b>. Jede besteht aus einigen Blöcken: Sie verliert für jeden Treffer einen und ist ausgeschaltet, wenn ihr letzter Block verloren geht.
+
+# say: Hover over a unit to see its card: how far it moves, the dice it rolls, and its ranged weapons.
+3b2af82b: Fahre mit der Maus über eine Einheit, um ihre Karte zu sehen: wie weit sie zieht, mit wie vielen Würfeln sie würfelt und welche Fernwaffen sie hat.
+
+# say: The colour of a unit's symbol shows how it is classed: <b>green</b> for light units, such as these light infantry, bow infantry and light cavalry. Light units are fast and carry missile weapons, but are weak in Close Combat.
+c729082c: Die Farbe des Symbols einer Einheit zeigt ihre Klasse: <b>Grün</b> für leichte Einheiten wie diese leichte Infanterie, Bogeninfanterie und leichte Kavallerie. Leichte Einheiten sind schnell und tragen Fernwaffen, sind aber schwach im Nahkampf.
+
+# say: <b>Blue</b> is medium and <b>red</b> is heavy: here your Medium Infantry, Heavy Infantry and Medium Cavalry. A battle die showing a unit's colour scores a hit on it.
+e4daf2c9: <b>Blau</b> ist mittel und <b>Rot</b> ist schwer: hier deine mittlere Infanterie, schwere Infanterie und mittlere Kavallerie. Ein Kampfwürfel, der die Farbe einer Einheit zeigt, erzielt einen Treffer auf sie.
+
+# say: These are the Carthaginian units you face.
+aa126d2d: Das sind die karthagischen Einheiten, denen du gegenüberstehst.
+
+# say: These are the <b>Leaders</b>: Scipio is with your Heavy Infantry. A Leader in a friendly unit's hex is attached to it and moves with it; he helps it in Close Combat and lets it ignore a flag.
+0fd23728: Das sind die <b>Anführer</b>: Scipio steht bei deiner schweren Infanterie. Ein Anführer im Feld einer eigenen Einheit ist ihr angeschlossen und zieht mit ihr; er hilft ihr im Nahkampf und lässt sie eine Flagge ignorieren.
+
+# say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
+1ebf46b4: <b>Gelände</b> verändert Bewegung, Kampf und Sichtlinie: hier ein Hügel und ein Wald. Fahre mit der Maus über ein Feld, um seine Wirkungen zu sehen.
+
+# say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the scenario sets (4 here) wins.
+077870c7: <b>Sieg</b>: Jede feindliche Einheit und jeder feindliche Anführer, die du ausschaltest, bringt dir ein Siegesbanner. Die Seite, die zuerst die vom Szenario festgelegte Zahl erreicht (hier 4), gewinnt.
+
+# say: The <b>Player Aids</b> button opens the reference sheets at any time.
+d2b58213: Die Schaltfläche <b>Spielhilfen</b> öffnet jederzeit die Übersichtsblätter.
+
+# say: Hover over the units, the Leaders and the terrain to see their cards. Press <b>Finish</b> when you are ready.
+8143e99f: Fahre mit der Maus über die Einheiten, die Anführer und das Gelände, um ihre Karten zu sehen. Drücke <b>Abschließen</b>, wenn du bereit bist.

@@ -1,0 +1,61 @@
+# Lesson cards-02 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Karty zmieniające ruch piechoty
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Instrukcja: Karty rozkazu (Rozkaz dla linii, Forsowny marsz)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Rozkaz dla linii</b> wydaje rozkaz połączonej grupie jednostek pieszych, każda obok innej, dowolnej wielkości i kształtu, przez wiele sekcji. Zagraj ją.
+
+# done: The card is played.
+5978decc: Karta została zagrana.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Kliknij swoją <b>ciężką piechotę</b>: ona i każda połączona z nią jednostka piesza, każda obok następnej, dostają rozkaz.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Twoje dwie średnie piechoty, ciężka piechota i lekka piechota z łukami mają rozkaz. Lekka piechota i oddziały pomocnicze stoją osobno, więc nie należą do tej grupy.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Każda jednostka grupy rusza się najwyżej o 1 heks, także lekka piechota, i potem może walczyć. Przesuń <b>ciężką piechotę</b> o 1 heks naprzód, potem pozostałe, jeśli chcesz, i naciśnij <b>Gotowe</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Twoja grupa ruszyła naprzód razem.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Żadna jednostka twojej grupy nie stoi obok wroga. Lekka piechota z łukami mogłaby strzelać, ale tym razem ją zostaw: naciśnij <b>Gotowe</b>, aby zakończyć walki.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Twoja tura się skończyła, a Kartagińczycy rozegrali swoją.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Forsowny marsz</b> wydaje rozkaz najwyżej 4 jednostkom pieszym, połączonym jedna z następną. Zagraj ją.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Kliknij <b>ciężką piechotę</b>, aby wydać rozkaz jej i połączonej z nią piechocie, a potem naciśnij <b>Gotowe</b>, jeśli gra o to poprosi.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Z Forsownym marszem średnia i ciężka piechota rusza się o 2 heksy i nadal może walczyć wręcz. Oddziały pomocnicze ruszają się o 2 i też mogą walczyć wręcz. Wojownicy mogą ruszyć się o 2 lub 3 heksy, ale potem muszą walczyć wręcz; machiny wojenne nic nie zyskują; lekka piechota nic nie zyskuje, bo i tak rusza się o 2 heksy.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Przesuń <b>ciężką piechotę</b> o 2 heksy, obok kartagińskiej ciężkiej piechoty: kliknij ją, a potem podświetlony heks. Jeśli chcesz, rusz pozostałe, a potem naciśnij <b>Gotowe</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: Ruch o 2 heksy, a mimo to kontakt z wrogiem.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Zaatakuj kartagińską ciężką piechotę. Jednostki z rozkazem z Forsownego marszu walczą tylko wręcz: w tej turze bez walki dystansowej.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Forsowny marsz zamyka lukę, którą wróg uważał za bezpieczną.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Dokończ każde natarcie, jeśli chcesz, walcz pozostałymi jednostkami z rozkazem, a potem naciśnij <b>Gotowe</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Zagraj ponownie <b>Rozkaz dla linii</b> i tym razem przesuń razem naprzód średnią, ciężką i średnią piechotę, każdą o 1 heks.
+
+# success: A group that moves together protects its flanks.
+68f86569: Grupa, która rusza się razem, chroni swoje skrzydła.

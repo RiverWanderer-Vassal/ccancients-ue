@@ -1,0 +1,43 @@
+# Lesson cards-04 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: Cartes qui ne permettent aucun mouvement
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: Livret de règles : Les cartes de commandement (Choc des boucliers, Obscurcir le ciel)
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>Choc des boucliers</b> donne un ordre à chacune de vos unités adjacente à une unité ennemie. Aucune ne se déplace, mais chacune combat au corps à corps avec 2 dés de plus. Jouez-la.
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: Chaque unité au contact a reçu un ordre, et il n'y a pas de mouvement.
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: Attaquez l'infanterie lourde carthaginoise avec votre infanterie lourde : 5 dés, plus 2 pour la carte.
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: Les dés supplémentaires comptent dans ce corps à corps, pas dans un corps à corps bonus après une avance d'élan.
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: Combattez avec vos autres unités ayant reçu un ordre, puis appuyez sur <b>Terminé</b>.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Les Carthaginois ont joué leur tour. C'est de nouveau à vous.
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>Obscurcir le ciel</b> donne un ordre à chacune de vos unités dotées d'armes de jet. Aucune ne se déplace ni ne combat au corps à corps, mais chacune peut tirer deux fois. Jouez-la.
+
+# done: Your missile units are ordered.
+7c8e227a: Vos unités de tir ont reçu un ordre.
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: Tirez avec votre <b>infanterie légère à l'arc</b>, puis tirez de nouveau avec elle. Vos autres unités de tir peuvent aussi tirer deux fois. Puis appuyez sur <b>Terminé</b>.
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: Un ciel rempli de flèches use les unités qu'on ne peut atteindre.
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: Rejouez <b>Choc des boucliers</b> et retirez au moins 3 blocs carthaginois.
+
+# success: Shields locked, dice rolled.
+237cfa2b: Boucliers serrés, dés lancés.

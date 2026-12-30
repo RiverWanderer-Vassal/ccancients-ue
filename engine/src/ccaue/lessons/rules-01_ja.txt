@@ -1,0 +1,49 @@
+# Lesson rules-01 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: The battlefield
+a77d52dd: 戦場
+
+# rules: Rule book: Introduction, The Battlefield, Units
+4376d13d: ルールブック：はじめに、戦場、ユニット
+
+# say: Welcome. You command the <b>Romans</b>, at the bottom of the battlefield; the Carthaginians are at the top.
+4749035a: ようこそ。あなたは戦場の下側にいる<b>ローマ軍</b>を指揮します。カルタゴ軍は上側にいます。
+
+# say: This first lesson is a look round the battlefield: press <b>Next</b> (or the Right arrow key) to go on.
+285846d8: 最初のレッスンでは戦場をひと回りします。<b>次へ</b>（または右矢印キー）を押して進んでください。
+
+# say: The dotted lines divide the battlefield into three <b>sections</b>: the left flank (lit), the centre and the right flank, as you see them from your side.
+f9e1254c: 点線は戦場を3つの<b>戦区</b>に分けます。あなたの側から見て左翼（強調表示）、中央、右翼です。
+
+# say: Many Command cards order units in one section, so the section a unit stands in decides which cards may order it. A unit on a dotted line counts in either section.
+00d53c4a: 命令カードの多くは1つの戦区のユニットに命令するので、ユニットがどの戦区にいるかで、どのカードで命令できるかが決まります。点線上のユニットはどちらの戦区にも数えます。
+
+# say: These are your <b>units</b>. Each is a number of blocks: it loses one for each hit, and is eliminated when its last block goes.
+b557f5c2: これがあなたの<b>ユニット</b>です。それぞれ何個かのブロックでできていて、命中1つごとに1個を失い、最後のブロックを失うと除去されます。
+
+# say: Hover over a unit to see its card: how far it moves, the dice it rolls, and its ranged weapons.
+3b2af82b: ユニットにマウスを重ねるとそのカードが表示されます。移動距離、振るダイスの数、射撃武器がわかります。
+
+# say: The colour of a unit's symbol shows how it is classed: <b>green</b> for light units, such as these light infantry, bow infantry and light cavalry. Light units are fast and carry missile weapons, but are weak in Close Combat.
+c729082c: ユニットの記号の色はその分類を表します。<b>緑</b>は軽装ユニットで、この軽歩兵、弓歩兵、軽騎兵などです。軽装ユニットは速く、射撃武器を持ちますが、白兵戦では弱いです。
+
+# say: <b>Blue</b> is medium and <b>red</b> is heavy: here your Medium Infantry, Heavy Infantry and Medium Cavalry. A battle die showing a unit's colour scores a hit on it.
+e4daf2c9: <b>青</b>は中装、<b>赤</b>は重装です。ここではあなたの中歩兵、重歩兵、中騎兵です。ユニットの色が出た戦闘ダイスは、そのユニットに命中します。
+
+# say: These are the Carthaginian units you face.
+aa126d2d: これがあなたと対峙するカルタゴ軍のユニットです。
+
+# say: These are the <b>Leaders</b>: Scipio is with your Heavy Infantry. A Leader in a friendly unit's hex is attached to it and moves with it; he helps it in Close Combat and lets it ignore a flag.
+0fd23728: これが<b>指揮官</b>です。スキピオはあなたの重歩兵と一緒にいます。味方ユニットのヘクスにいる指揮官はそのユニットに付き、一緒に移動します。白兵戦でユニットを助け、旗1つを無視させます。
+
+# say: <b>Terrain</b> changes movement, battle and line of sight: here a hill and a forest. Hover over a hex to see its effects.
+1ebf46b4: <b>地形</b>は移動、戦闘、視線を変えます。ここでは丘と森です。ヘクスにマウスを重ねるとその効果が表示されます。
+
+# say: <b>Victory:</b> each enemy unit or Leader you eliminate gains you a Victory Banner. The first side to gain the number the scenario sets (4 here) wins.
+077870c7: <b>勝利条件</b>：敵のユニットか指揮官を1つ除去するごとに勝利バナーを1つ得ます。シナリオが定める数（ここでは4）を先に得た側が勝ちます。
+
+# say: The <b>Player Aids</b> button opens the reference sheets at any time.
+d2b58213: <b>プレイヤーエイド</b>ボタンでいつでも参照シートを開けます。
+
+# say: Hover over the units, the Leaders and the terrain to see their cards. Press <b>Finish</b> when you are ready.
+8143e99f: ユニット、指揮官、地形にマウスを重ねてカードを見てください。準備ができたら<b>終了</b>を押してください。

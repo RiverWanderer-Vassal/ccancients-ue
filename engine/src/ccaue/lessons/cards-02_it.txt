@@ -1,0 +1,61 @@
+# Lesson cards-02 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Carte che cambiano il movimento della fanteria
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Regolamento: Carte Comando (Comando in linea, Passo di corsa)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Comando in linea</b> ordina un gruppo collegato di unità a piedi, ciascuna accanto a un'altra, di qualsiasi dimensione e forma, attraverso i settori. Giocala.
+
+# done: The card is played.
+5978decc: La carta è giocata.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Clicca la tua <b>fanteria pesante</b>: lei e ogni unità a piedi collegata a lei, ciascuna accanto alla successiva, sono ordinate.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Le tue due fanterie medie, la fanteria pesante e la fanteria leggera con arco sono ordinate. La fanteria leggera e gli ausiliari sono staccati da loro, quindi non fanno parte di questo gruppo.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Ogni unità del gruppo muove al massimo di 1 esagono, fanteria leggera compresa, e poi può combattere. Muovi la tua <b>fanteria pesante</b> di 1 esagono in avanti, poi le altre se vuoi, e premi <b>Fatto</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Il tuo gruppo è avanzato compatto.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Nessuna unità del tuo gruppo è accanto a un nemico. La tua fanteria leggera con arco potrebbe tirare, ma lasciala stare questa volta: premi <b>Fatto</b> per terminare i combattimenti.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Il tuo turno è finito, e i Cartaginesi hanno giocato il loro.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Passo di corsa</b> ordina fino a 4 unità a piedi, collegate una alla successiva. Giocala.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Clicca la tua <b>fanteria pesante</b> per ordinarla insieme alla fanteria collegata a lei, poi premi <b>Fatto</b> se il gioco lo chiede.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Con Passo di corsa la fanteria media e pesante muove di 2 esagoni e può comunque combattere in corpo a corpo. Gli ausiliari muovono di 2 e possono anch'essi combattere in corpo a corpo. I guerrieri possono muovere di 2 o 3 esagoni ma poi devono combattere in corpo a corpo; le macchine da guerra non guadagnano nulla; la fanteria leggera non guadagna nulla, perché muove già di 2 esagoni.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Muovi la tua <b>fanteria pesante</b> di 2 esagoni, accanto alla fanteria pesante cartaginese: cliccala, poi clicca l'esagono illuminato. Muovi le altre se vuoi, poi premi <b>Fatto</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: Un movimento di 2 esagoni, e comunque a contatto.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Attacca la fanteria pesante cartaginese. Le unità ordinate con Passo di corsa combattono solo in corpo a corpo: niente combattimento a distanza in questo turno.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Passo di corsa colma una distanza che il nemico credeva sicura.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Completa ogni avanzata, combatti con le altre unità ordinate se vuoi, poi premi <b>Fatto</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Gioca di nuovo <b>Comando in linea</b> e questa volta muovi insieme in avanti la tua fanteria media, pesante e media, di 1 esagono ciascuna.
+
+# success: A group that moves together protects its flanks.
+68f86569: Un gruppo che muove compatto protegge i propri fianchi.

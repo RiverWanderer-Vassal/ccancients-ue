@@ -1,0 +1,28 @@
+# Lesson rules-08 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: 回避
+
+# rules: Rule book: Evade
+7618107f: ルールブック：回避
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: カルタゴ軍が先に動き、その重歩兵があなたの軽歩兵を攻撃します。白兵戦になれば軽歩兵はまず負けるでしょう。
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: ほとんどの軽装ユニットは<b>回避</b>できます（補助兵はできません）。踏みとどまる代わりに2ヘクス下がります。攻撃側はそれでもダイスを振りますが、命中するのはあなたのユニットの色のダイスだけです。剣も指揮官の記号も命中せず、旗は無視されます。<b>回避</b>を押してください。
+
+# done: You chose to evade.
+8cc51196: 回避を選びました。
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: 軽歩兵の回避先を、戦場の自陣側へ向かって1ヘクスずつ選んでください。
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: 回避しました。回避できるかどうか、また誰から回避できるかは、各ユニットのカードに書かれています。
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: もう一度、軽歩兵で回避し、戦場に残してください。
+
+# success: Your light infantry lives to fire another day.
+687f32a8: 軽歩兵は生き延びて、また別の日に射撃できます。

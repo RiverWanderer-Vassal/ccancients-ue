@@ -1,0 +1,37 @@
+# Lesson rules-10 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: 地形与视线
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: 规则书：地形、视线以及地形表
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: 将鼠标悬停在山丘或森林上，看看它的作用。地形可能阻止移动、限制战斗骰并阻挡视线。
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>协同进攻</b>在每个区域命令一个部队或将领。它命令了你的两支中步兵和你的轻弓步兵。
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: 把左边的中步兵移进<b>森林</b>。进入森林的部队必须停下，进入后只有轻步兵、辅助兵和战士可以战斗。
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: 它停在森林里，本回合不会战斗。
+
+# say: Press <b>Done</b> to end movement.
+e181b725: 按<b>完成</b>结束移动。
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: 用你的另一支中步兵攻击<b>山丘</b>上的迦太基中步兵。对山丘的近战最多掷2颗骰子，而不是4颗：目标上的数字显示了这一点。
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: 先确定地形的上限；增加骰子的命令卡在该上限之上再增加。
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>视线</b>：远程攻击需要两格之间有一条畅通的线。中间格里的部队、森林、山丘或营地都会阻挡视线。你的弓兵前面的森林挡住了他们看向投石兵的视线。战场下方的眼睛按钮可以画出一条视线：试试看。按<b>完成</b>结束战斗。
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: 再走一次这个回合：攻击山丘上的迦太基部队，至少移除1个方块。
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: 山丘是良好的防御阵地：攻击方掷骰较少。

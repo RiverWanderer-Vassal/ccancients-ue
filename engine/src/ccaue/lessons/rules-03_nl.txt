@@ -1,0 +1,52 @@
+# Lesson rules-03 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: Beweging
+
+# rules: Rule book: Movement
+8dec9a9a: Regelboek: Beweging
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: Speel <b>Drie eenheden links</b>: ze geeft bevel aan maximaal 3 eenheden of aanvoerders in je linkersectie (opgelicht).
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: Je hebt precies 3 eenheden in je linkersectie, dus alle drie krijgen meteen bevel: de lichte cavalerie, de auxilia en de lichte infanterie. Elke eenheid beweegt tot haar bewegingsbereik, hex voor hex; je beweegt ze één voor één, in elke volgorde.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: Klik op je <b>lichte infanterie</b>: de hexen die ze kan bereiken lichten op. Licht voetvolk beweegt tot 2 hexen en mag toch vechten. Klik op een hex om haar daarheen te bewegen.
+
+# done: It has moved.
+b39cde8b: Ze is verplaatst.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>Auxilia</b> hebben een keuze: 1 hex bewegen en toch vechten, of 2 hexen bewegen en deze beurt niet vechten. Beweeg ze 1 of 2 hexen.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: Beweeg op elk moment de muis over een eenheid om te zien hoe ver ze beweegt en wanneer ze mag vechten.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>Lichte cavalerie</b> beweegt tot 4 hexen en mag na een volle beweging nog vechten. Beweeg haar nu naar voren.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: Normaal beweegt geen eenheid door een andere eenheid, vriend of vijand: een pad erdoor licht niet op. En terrein telt: een eenheid die een bos (opgelicht) betreedt, moet daar stoppen.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: Bereden eenheden bewegen ver en beslissen veel gevechten door hun snelheid.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Druk op <b>Klaar</b> om de beweging te beëindigen.
+
+# done: Movement is over.
+50e5aa13: De beweging is voorbij.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: Gevechten komen in de volgende lessen: druk op <b>Klaar</b> om de gevechtsfase te beëindigen zonder te vechten.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: Je beurt is voorbij: je hebt een nieuwe kaart getrokken en de Carthagers hebben hun beurt gehad.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: Speel <b>Twee eenheden centrum</b> en beweeg je <b>zware infanterie</b> en een <b>middelzware infanterie</b> naar voren: zwaar en middelzwaar voetvolk beweegt 1 hex.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: Goed gedaan. Voetvolk is traag: zijn kracht ligt in het gevecht.

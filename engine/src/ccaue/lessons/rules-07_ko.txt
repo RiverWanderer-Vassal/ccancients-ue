@@ -1,0 +1,37 @@
+# Lesson rules-07 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Momentum Advance and bonus Close Combat
+6e3e4299: 기세 전진과 추가 근접전
+
+# rules: Rule book: Momentum Advance, Bonus Close Combat
+3ef50601: 규칙서: 기세 전진, 추가 근접전
+
+# say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+1a1351ee: 부대가 근접전에서 이기면, 즉 목표를 제거하거나 후퇴시키면, 적이 떠난 헥스로 <b>기세 전진</b>을 할 수 있습니다.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+28b82c50: 중보병으로 카르타고 중간 보병을 공격하십시오.
+
+# done: The target has gone from its hex.
+41dcc462: 목표가 자기 헥스를 떠났습니다.
+
+# say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+ab9b8fe7: 빈 헥스로 전진하십시오. 그곳을 클릭합니다(자기 부대를 클릭하면 제자리에 머뭅니다). 보병은 그 헥스까지만 전진합니다. 기병은 그 뒤 한 헥스 더 이동할 수 있습니다(낙타, 전차, 코끼리는 안 됩니다).
+
+# done: Advancing gives up a strong position for a chance to strike again.
+82f1ce87: 전진하면 강한 위치를 내주는 대신 다시 공격할 기회를 얻습니다.
+
+# say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+1dd94a97: 전진한 부대는 <b>추가 근접전</b>을 할 수 있습니다. 기마 부대와 전사는 언제나 할 수 있고, 다른 부대는 스키피오처럼 지휘관이 함께 있을 때만 할 수 있습니다. 중보병에 인접한 적 부대를 공격하십시오.
+
+# say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+e202d65e: 지휘관이 있는 부대에 명중시키면 그 지휘관의 손실 판정을 굴립니다. <b>굴림</b>을 누르십시오.
+
+# done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+a1344619: 추가 근접전에서 이긴 뒤에도 부대는 그 헥스로 전진할 수 있지만, 더 이상 전투하지 않으며 기병도 한 헥스를 더 얻지 못합니다.
+
+# say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+a25276b4: 중보병으로 공격하고, 할 수 있으면 전진해 추가 근접전을 쓰십시오. 목표는 카르타고 블록을 모두 합쳐 3개 제거하는 것입니다.
+
+# success: The Momentum Advance and bonus Close Combat made the difference.
+0680970e: 기세 전진과 추가 근접전이 승부를 갈랐습니다.

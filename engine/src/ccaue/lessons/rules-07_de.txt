@@ -1,0 +1,37 @@
+# Lesson rules-07 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Momentum Advance and bonus Close Combat
+6e3e4299: Schwungvorstoß und Bonus-Nahkampf
+
+# rules: Rule book: Momentum Advance, Bonus Close Combat
+3ef50601: Regelbuch: Schwungvorstoß, Bonus-Nahkampf
+
+# say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+1a1351ee: Wenn eine Einheit einen Nahkampf gewinnt, indem sie ihr Ziel ausschaltet oder zum Rückzug zwingt, darf sie einen <b>Schwungvorstoß</b> in das Feld machen, das der Feind verlassen hat.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+28b82c50: Greife die karthagische mittlere Infanterie mit deiner schweren Infanterie an.
+
+# done: The target has gone from its hex.
+41dcc462: Das Ziel hat sein Feld verlassen.
+
+# say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+ab9b8fe7: Stoße in das leere Feld vor: Klicke es an. (Ein Klick auf deine eigene Einheit bleibt, wo du bist.) Fußtruppen stoßen nur in das Feld vor; Kavallerie darf danach noch ein Feld weiterziehen (Kamele, Streitwagen und Elefanten nicht).
+
+# done: Advancing gives up a strong position for a chance to strike again.
+82f1ce87: Wer vorstößt, gibt eine starke Stellung auf, um erneut zuschlagen zu können.
+
+# say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+1dd94a97: Eine Einheit, die vorgestoßen ist, darf einen <b>Bonus-Nahkampf</b> führen: Berittene Einheiten und Krieger dürfen das immer, andere Einheiten nur, wenn ein Anführer bei ihnen ist, wie Scipio. Greife eine feindliche Einheit neben deiner schweren Infanterie an.
+
+# say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+e202d65e: Wenn du eine Einheit mit einem Anführer triffst, würfelst du seine Verlustprüfung: Drücke <b>Wurf</b>.
+
+# done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+a1344619: Nach einem erfolgreichen Bonus-Nahkampf darf eine Einheit noch in das Feld vorstoßen, erhält aber keinen weiteren Kampf, und Kavallerie kein zusätzliches Feld.
+
+# say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+a25276b4: Greife mit deiner schweren Infanterie an, stoße vor, wenn du kannst, und nutze den Bonus-Nahkampf. Dein Ziel: Entferne insgesamt 3 karthagische Blöcke.
+
+# success: The Momentum Advance and bonus Close Combat made the difference.
+0680970e: Der Schwungvorstoß und der Bonus-Nahkampf haben den Unterschied gemacht.

@@ -1,0 +1,28 @@
+# Lesson rules-08 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: 회피
+
+# rules: Rule book: Evade
+7618107f: 규칙서: 회피
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: 카르타고군이 먼저 움직였고, 그 중보병이 당신의 경보병을 공격합니다. 근접전을 하면 경보병은 틀림없이 질 것입니다.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: 대부분의 경장 부대는 <b>회피</b>할 수 있습니다(보조병은 할 수 없습니다). 버티는 대신 부대가 2헥스 물러납니다. 공격자는 그래도 주사위를 굴리지만, 당신 부대의 색이 나온 주사위만 명중합니다. 칼도 지휘관 기호도 명중하지 않고 깃발은 무시됩니다. <b>회피</b>를 누르십시오.
+
+# done: You chose to evade.
+8cc51196: 회피를 골랐습니다.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: 경보병이 회피할 곳을 전장의 자기 쪽으로 한 헥스씩 고르십시오.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: 회피했습니다. 회피할 수 있는지, 누구에게서 회피할 수 있는지는 각 부대의 카드에 적혀 있습니다.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: 다시 한 번, 경보병으로 회피해 전장에 남겨 두십시오.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: 경보병은 살아남아 다른 날 또 사격할 수 있습니다.

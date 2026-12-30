@@ -1,0 +1,25 @@
+# Lesson rules-12 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: 先发制人
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: 规则书：命令卡（战术卡）
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: 其他所有卡都在你自己的回合打出。<b>先发制人</b>是例外：它在对方回合中，当你的一支部队遭到近战攻击时打出。
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: 迦太基重步兵攻击你的重步兵，而你手里有先发制人。
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: 按<b>先发制人</b>：你的部队用其反击骰先行攻击。如果攻击方仍在原地且未撤退，它的攻击继续进行。之后你的部队不再反击。
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: 你会在回合结束时为先发制人抽一张新卡。其他战术卡（集结、我就是斯巴达克斯、逆袭）在参考资料的命令卡部分。
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: 再打一次先发制人，让迦太基重步兵付出代价：移除它的2个方块。
+
+# success: Struck first, and hard.
+378145e5: 先发制人，重拳出击。

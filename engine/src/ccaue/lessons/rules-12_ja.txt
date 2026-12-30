@@ -1,0 +1,25 @@
+# Lesson rules-12 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: 先制攻撃
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: ルールブック：命令カード（戦術カード）
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: ほかのカードはすべて自分の手番に出します。<b>先制攻撃</b>は例外で、相手の手番に、あなたのユニットが白兵戦で攻撃されたときに出します。
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: カルタゴ軍の重歩兵があなたの重歩兵を攻撃してきました。あなたは先制攻撃を持っています。
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: <b>先制攻撃</b>を押してください。あなたのユニットが反撃のダイスで先に攻撃します。攻撃側がまだそこにいて退却していなければ、その攻撃は続きます。その後あなたのユニットは反撃しません。
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: 先制攻撃の分は、手番の終わりに新しいカードを1枚引きます。ほかの戦術カード（再集結、我こそはスパルタクス、逆襲）は、早見表の命令カードの項にあります。
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: もう一度先制攻撃を出し、カルタゴ軍の重歩兵に代償を払わせてください。そのブロックを2つ取り除きます。
+
+# success: Struck first, and hard.
+378145e5: 先に、そして強く打ちました。

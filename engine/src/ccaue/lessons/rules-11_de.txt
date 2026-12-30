@@ -1,0 +1,25 @@
+# Lesson rules-11 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: Sieg
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: Regelbuch: Sieg, Ende des Zuges
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: Jede ausgeschaltete feindliche Einheit und jeder ausgeschaltete feindliche Anführer bringt dir ein <b>Siegesbanner</b>; manche Szenarien geben auch Banner für das Halten von Orten. Die Seite, die zuerst die vom Szenario festgelegte Zahl an Bannern erreicht, gewinnt sofort.
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: Hier gewinnt ein Banner, und die karthagische mittlere Infanterie vor dir hat nur noch einen Block.
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: Greife sie mit deiner schweren Infanterie an und schalte sie aus.
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: Ausgeschaltet: Du erhältst ein Siegesbanner, und die Schlacht ist gewonnen.
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: Gewinne die Schlacht noch einmal: Schalte die geschwächte Einheit aus.
+
+# success: Victory.
+2e98f8eb: Sieg.

@@ -1,0 +1,43 @@
+# Lesson cards-04 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: Kaarten die geen beweging toestaan
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: Regelboek: Bevelkaarten (Botsende schilden, De hemel verduisteren)
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>Botsende schilden</b> geeft bevel aan elk van je eenheden die naast een vijandelijke eenheid staat. Geen ervan beweegt, maar elk vecht in handgemeen met 2 extra dobbelstenen. Speel haar.
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: Elke eenheid in contact heeft bevel, en er is geen beweging.
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: Val de Carthaagse zware infanterie aan met je zware infanterie: 5 dobbelstenen, plus 2 voor de kaart.
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: De extra dobbelstenen tellen in dit handgemeen, niet in een bonushandgemeen na een doorstoot.
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: Vecht met je andere eenheden met bevel en druk dan op <b>Klaar</b>.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: De Carthagers hebben hun beurt gehad. Je bent weer aan de beurt.
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>De hemel verduisteren</b> geeft bevel aan elk van je eenheden met afstandswapens. Geen ervan beweegt of gaat handgemeen aan, maar elk mag twee keer vuren. Speel haar.
+
+# done: Your missile units are ordered.
+7c8e227a: Je eenheden met afstandswapens hebben bevel.
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: Vuur met je <b>lichte boogschutters</b> en vuur daarna nog eens met hen. Je andere eenheden met afstandswapens mogen ook twee keer vuren. Druk dan op <b>Klaar</b>.
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: Een hemel vol pijlen mat eenheden af die je niet kunt bereiken.
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: Speel <b>Botsende schilden</b> nog eens en verwijder minstens 3 Carthaagse blokken.
+
+# success: Shields locked, dice rolled.
+237cfa2b: Schilden gesloten, dobbelstenen gegooid.

@@ -1,0 +1,61 @@
+# Lesson cards-02 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Kort, der ændrer, hvordan fodfolk rykker
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Regelbog: Kommandokort (Liniekommando, Ilmarch)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Liniekommando</b> giver ordre til en sammenhængende gruppe af fodenheder, hver ved siden af en anden, af enhver størrelse og form, på tværs af sektioner. Spil det.
+
+# done: The card is played.
+5978decc: Kortet er spillet.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Klik på dit <b>tunge fodfolk</b>: Det og hver fodenhed, der hænger sammen med det, hver ved siden af den næste, får ordre.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Dine to mellemtunge fodfolk, det tunge fodfolk og det lette bueskytter-fodfolk har fået ordre. Det lette fodfolk og auxilia står adskilt fra dem og hører derfor ikke til gruppen.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Hver enhed i gruppen rykker højst 1 felt, også let fodfolk, og må derefter kæmpe. Ryk dit <b>tunge fodfolk</b> 1 felt frem, så de andre, hvis du vil, og tryk på <b>Færdig</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Din gruppe er rykket frem sammen.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Ingen enhed i din gruppe står ved siden af en fjende. Dit lette bueskytter-fodfolk kunne skyde, men lad det være denne gang: Tryk på <b>Færdig</b> for at afslutte kampene.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Din tur er forbi, og karthagerne har haft deres.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Ilmarch</b> giver ordre til op til 4 fodenheder, der hænger sammen den ene med den næste. Spil det.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Klik på dit <b>tunge fodfolk</b> for at give det og det fodfolk, der hænger sammen med det, ordre, og tryk så på <b>Færdig</b>, hvis spillet beder om det.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Med Ilmarch rykker mellemtungt og tungt fodfolk 2 felter og må stadig kæmpe i nærkamp. Auxilia rykker 2 og må også stadig gå i nærkamp. Krigere må rykke 2 eller 3 felter, men skal derefter gå i nærkamp; krigsmaskiner vinder intet; let fodfolk vinder intet, da det alligevel rykker 2 felter.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Ryk dit <b>tunge fodfolk</b> 2 felter, ved siden af det karthagiske tunge fodfolk: Klik på det og så på det oplyste felt. Ryk de andre, hvis du vil, og tryk så på <b>Færdig</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: En bevægelse på 2 felter, og stadig i kontakt.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Angrib det karthagiske tunge fodfolk. Enheder, der har fået ordre med Ilmarch, kæmper kun i nærkamp: ingen afstandskamp denne tur.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Ilmarch lukker et hul, som fjenden troede var sikkert.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Afslut ethvert fremstød, kæmp med dine andre enheder med ordre, hvis du vil, og tryk så på <b>Færdig</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Spil <b>Liniekommando</b> igen, og ryk denne gang dit mellemtunge, tunge og mellemtunge fodfolk frem sammen, 1 felt hver.
+
+# success: A group that moves together protects its flanks.
+68f86569: En gruppe, der rykker sammen, beskytter sine flanker.

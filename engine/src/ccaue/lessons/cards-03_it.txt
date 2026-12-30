@@ -1,0 +1,58 @@
+# Lesson cards-03 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Carte che cambiano il movimento delle unità leggere e montate
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Regolamento: Carte Comando (Muovi-Tira-Muovi, Carica a cavallo)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Muovi-Tira-Muovi</b> ordina fino al tuo Comando in unità leggere. Fanno tutti i primi movimenti, poi tirano tutte, poi ciascuna può muovere di nuovo. Non possono combattere in corpo a corpo. Giocala.
+
+# done: Your three light units are ordered.
+29d3266f: Le tue tre unità leggere sono ordinate.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Primi movimenti: muovi la tua <b>fanteria leggera</b> di 1 esagono in avanti, sull'esagono illuminato, a portata della fanteria media cartaginese. Poi premi <b>Fatto</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Tutti i primi movimenti si fanno prima che qualsiasi unità tiri.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Ora tira: clicca la tua fanteria leggera, poi la fanteria media cartaginese. Dato che ha mosso, tira 1 dado, non 2. Anche le altre unità leggere possono tirare. Poi premi <b>Fatto</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Il tiro è finito: ora il secondo movimento.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Secondi movimenti: riporta la fanteria leggera dove era partita, fuori dalla portata della fanteria nemica. Poi premi <b>Fatto</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Avanti, tiro, indietro: il nemico non riesce mai a rispondere. Con questa carta la fanteria leggera può anche muovere attraverso un'unità amica.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Carica a cavallo</b> ordina fino al tuo Comando in unità montate: cavalleria, carri, cammelli ed elefanti. Le unità montate pesanti (qui la tua cavalleria pesante) muovono di 3 esagoni invece di 2 e possono comunque combattere; ogni unità ordinata tira 1 dado in più in corpo a corpo, anche in un corpo a corpo bonus. Niente combattimento a distanza con questa carta. Giocala.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Le tue unità montate sono ordinate.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Muovi la tua <b>cavalleria pesante</b> di 3 esagoni, sull'esagono illuminato accanto alla fanteria media cartaginese. Muovi le altre se vuoi, poi premi <b>Fatto</b>.
+
+# done: A 3-hex charge.
+ff94509b: Una carica di 3 esagoni.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Attacca la fanteria media cartaginese con la tua cavalleria pesante: tira 4 dadi, più 1 per la carta.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Carica a cavallo fa colpire la tua cavalleria più forte quando conta.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Completa ogni avanzata, combatti con le altre unità ordinate se vuoi, poi premi <b>Fatto</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Gioca di nuovo <b>Muovi-Tira-Muovi</b>: colpisci la fanteria media cartaginese con la tua fanteria leggera e riportala dove era partita.
+
+# success: Hit and gone.
+b5555edc: Colpito e via.

@@ -1,0 +1,28 @@
+# Lesson rules-08 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Unik walki
+
+# rules: Rule book: Evade
+7618107f: Instrukcja: Unik walki
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: Kartagińczycy ruszyli się pierwsi, a ich ciężka piechota atakuje twoją lekką piechotę, która na pewno przegrałaby z nią walkę wręcz.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: Większość jednostek lekkich może wykonać <b>unik walki</b> (oddziały pomocnicze nigdy): zamiast trzymać pozycję, jednostka cofa się o 2 heksy. Atakujący i tak rzuca, ale trafiają tylko kości w kolorze twojej jednostki: bez mieczy, bez symboli dowódcy, a flagi są ignorowane. Naciśnij <b>Unik walki</b>.
+
+# done: You chose to evade.
+8cc51196: Wybrałeś unik walki.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Wybierz heks po heksie, dokąd twoja lekka piechota wykonuje unik, w stronę twojego brzegu pola bitwy.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Wykonała unik. Karta każdej jednostki mówi, czy może wykonać unik i przed kim.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Jeszcze raz: wykonaj unik lekką piechotą i utrzymaj ją na polu bitwy.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: Twoja lekka piechota przeżyje, by strzelać innego dnia.

@@ -1,0 +1,37 @@
+# Lesson rules-10 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: Terrein en zichtlijn
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: Regelboek: Terrein, Zichtlijn en de terreintabel
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: Beweeg de muis over een heuvel of een bos om te zien wat het doet. Terrein kan beweging stoppen, de gevechtsdobbelstenen beperken en de zichtlijn blokkeren.
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>Gecoördineerde aanval</b> geeft bevel aan één eenheid of aanvoerder in elke sectie. Ze gaf bevel aan je twee middelzware infanterie-eenheden en je lichte boogschutters.
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: Beweeg de linker middelzware infanterie het <b>bos</b> in. Een eenheid die een bos betreedt, moet stoppen, en alleen licht voetvolk, auxilia en krijgers mogen vechten nadat ze er een zijn binnengegaan.
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: Ze is in het bos gestopt en vecht deze beurt niet.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Druk op <b>Klaar</b> om de beweging te beëindigen.
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: Val met je andere middelzware infanterie de Carthaagse middelzware infanterie op de <b>heuvel</b> aan. Handgemeen tegen een heuvel gooit hoogstens 2 dobbelstenen, niet 4: het getal op het doel laat het zien.
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: Eerst geldt de grens van het terrein; een bevelkaart die dobbelstenen toevoegt, voegt ze bovenop die grens toe.
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>Zichtlijn</b>: een afstandsaanval heeft een vrije lijn tussen de twee hexen nodig. Een eenheid, een bos, een heuvel of een kamp in een hex ertussen blokkeert die. Het bos voor je boogschutters ontneemt hun het zicht op de slingeraars. De oogknop onder het slagveld tekent een zichtlijn: probeer hem. Druk op <b>Klaar</b> om de gevechten te beëindigen.
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: Speel de beurt opnieuw: val de Carthager op de heuvel aan en verwijder minstens 1 blok.
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: Heuvels zijn goede verdedigingsposities: de aanvaller gooit minder dobbelstenen.

@@ -1,0 +1,19 @@
+# Lesson rules-13 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: A whole turn
+1448c3c7: Ein ganzer Zug
+
+# rules: Rule book: The Game Turn
+8c862494: Regelbuch: Der Spielzug
+
+# say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+dfd362b9: Zum Schluss ein ganzer eigener Zug: Karte spielen, befehligen, ziehen, kämpfen. Nutze, was du gelernt hast: die Karten, die Anführer, den Schwungvorstoß, das Gelände und die Würfel. Jede Karte auf deiner Hand wurde in den Lektionen gezeigt.
+
+# say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+d8b0bfa0: Fahre mit der Maus über die Karten auf deiner Hand, um sie zu lesen. Drücke <b>Weiter</b>, wenn du bereit bist.
+
+# say: Play one turn and remove at least 3 Carthaginian blocks.
+3f7fb319: Spiele einen Zug und entferne mindestens 3 karthagische Blöcke.
+
+# success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
+6f761e81: Gut gespielt. Du bist bereit für eine Schlacht: Baue eine aus der Szenarioliste auf oder tritt einem Spiel bei.

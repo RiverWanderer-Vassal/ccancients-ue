@@ -1,0 +1,58 @@
+# Lesson cards-03 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: 軽装・騎乗ユニットの移動を変えるカード
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: ルールブック：命令カード（移動・射撃・移動、騎乗突撃）
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>移動・射撃・移動</b>は、指揮値までの軽装ユニットに命令します。まず全ユニットが1回目の移動をし、次に全ユニットが射撃し、その後各ユニットがもう一度移動できます。白兵戦はできません。出してください。
+
+# done: Your three light units are ordered.
+29d3266f: 3つの軽装ユニットが命令されました。
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: 1回目の移動：<b>軽歩兵</b>を光っているヘクスへ1ヘクス前進させ、カルタゴ軍の中歩兵を射程に入れてください。それから<b>完了</b>を押します。
+
+# done: All first moves are made before any unit fires.
+687f4a9d: どのユニットが射撃するよりも前に、1回目の移動をすべて行います。
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: 射撃です。軽歩兵をクリックし、次にカルタゴ軍の中歩兵をクリックしてください。移動したので、ダイスは2個ではなく1個です。ほかの軽装ユニットも射撃できます。それから<b>完了</b>を押します。
+
+# done: The fire is over: now the second move.
+eed5b605: 射撃が終わりました。次は2回目の移動です。
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: 2回目の移動：軽歩兵を出発した場所へ戻し、敵の歩兵の届かないところに置いてください。それから<b>完了</b>を押します。
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: 前進、射撃、後退。敵には反撃の機会がありません。このカードでは軽歩兵が味方ユニットを通り抜けることもできます。
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>騎乗突撃</b>は、指揮値までの騎乗ユニット（騎兵、戦車、ラクダ、象）に命令します。重装の騎乗ユニット（ここでは重騎兵）は2ヘクスではなく3ヘクス移動しても戦闘できます。命令されたユニットはすべて、追加の白兵戦も含めて白兵戦でダイスを1個多く振ります。このカードでは射撃はできません。出してください。
+
+# done: Your mounted units are ordered.
+6cf3f62e: 騎乗ユニットが命令されました。
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: <b>重騎兵</b>を3ヘクス移動させ、カルタゴ軍の中歩兵の隣の光っているヘクスへ進めてください。必要ならほかのユニットも動かしてから<b>完了</b>を押します。
+
+# done: A 3-hex charge.
+ff94509b: 3ヘクスの突撃です。
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: 重騎兵でカルタゴ軍の中歩兵を攻撃してください。ダイスは4個に、カードの分の1個が加わります。
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: 騎乗突撃は、ここぞという時に騎兵の一撃を最も重くします。
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: 前進があれば済ませ、必要ならほかの命令されたユニットでも戦闘してから<b>完了</b>を押してください。
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: もう一度<b>移動・射撃・移動</b>を出してください。軽歩兵でカルタゴ軍の中歩兵に命中させ、軽歩兵を出発した場所へ戻します。
+
+# success: Hit and gone.
+b5555edc: 当てて離脱。

@@ -1,0 +1,52 @@
+# Lesson rules-03 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: 移動
+
+# rules: Rule book: Movement
+8dec9a9a: ルールブック：移動
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: <b>左翼の3ユニット</b>を出します。左の戦区（強調表示）にいるユニットか指揮官を最大3つまで命令できます。
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: 左の戦区にちょうど3つのユニットがいるので、軽騎兵、補助兵、軽歩兵の3つすべてが一度に命令されます。各ユニットは移動力まで1ヘクスずつ移動し、1つずつ好きな順番で動かします。
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: <b>軽歩兵</b>をクリックしてください。届くヘクスが強調表示されます。軽歩兵は2ヘクスまで移動しても戦闘できます。ヘクスをクリックするとそこへ移動します。
+
+# done: It has moved.
+b39cde8b: 移動しました。
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>補助兵</b>は選べます。1ヘクス移動して戦闘するか、2ヘクス移動してこの手番は戦闘しないかです。1か2ヘクス移動させてください。
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: いつでもユニットにマウスを重ねれば、移動距離と戦闘できる条件がわかります。
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>軽騎兵</b>は4ヘクスまで移動し、全力で移動した後でも戦闘できます。前へ移動させてください。
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: 通常、どのユニットも味方や敵の別のユニットを通り抜けられません。通り抜ける経路は強調表示されません。地形も重要です。森（強調表示）に入ったユニットはそこで停止しなければなりません。
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: 騎乗ユニットは遠くまで移動し、その速さで多くの戦いを決めます。
+
+# say: Press <b>Done</b> to end movement.
+e181b725: <b>完了</b>を押して移動を終えてください。
+
+# done: Movement is over.
+50e5aa13: 移動が終わりました。
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: 戦闘は次のレッスンで扱います。<b>完了</b>を押して、戦闘せずに戦闘フェイズを終えてください。
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: 手番が終わりました。新しいカードを引き、カルタゴ軍が手番を終えました。
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: <b>中央の2ユニット</b>を出し、<b>重歩兵</b>と<b>中歩兵</b>1つを前へ移動させてください。重歩兵と中歩兵は1ヘクス移動します。
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: よくできました。歩兵は遅いですが、その強みは戦闘にあります。

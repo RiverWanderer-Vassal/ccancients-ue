@@ -1,0 +1,37 @@
+# Lesson rules-07 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Momentum Advance and bonus Close Combat
+6e3e4299: 勢いの前進と追加の白兵戦
+
+# rules: Rule book: Momentum Advance, Bonus Close Combat
+3ef50601: ルールブック：勢いの前進、追加の白兵戦
+
+# say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+1a1351ee: ユニットが白兵戦に勝つ、つまり目標を除去するか退却させると、敵が去ったヘクスへ<b>勢いの前進</b>ができます。
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+28b82c50: 重歩兵でカルタゴ軍の中歩兵を攻撃してください。
+
+# done: The target has gone from its hex.
+41dcc462: 目標はそのヘクスからいなくなりました。
+
+# say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+ab9b8fe7: 空いたヘクスへ前進してください。そこをクリックします（自分のユニットをクリックするとその場に留まります）。歩兵はそのヘクスまでしか前進しません。騎兵はその後さらに1ヘクス移動できます（ラクダ、戦車、象はできません）。
+
+# done: Advancing gives up a strong position for a chance to strike again.
+82f1ce87: 前進すると、強い位置を捨てる代わりにもう一度攻撃する機会を得ます。
+
+# say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+1dd94a97: 前進したユニットは<b>追加の白兵戦</b>を行えます。騎乗ユニットと戦士はいつでもでき、ほかのユニットはスキピオのように指揮官が一緒にいるときだけできます。重歩兵に隣接する敵ユニットを攻撃してください。
+
+# say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+e202d65e: 指揮官のいるユニットに命中させたら、その指揮官の損害判定を振ります。<b>ロール</b>を押してください。
+
+# done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+a1344619: 追加の白兵戦に勝った後もユニットはそのヘクスへ前進できますが、さらに戦闘することはなく、騎兵も追加の1ヘクスは得られません。
+
+# say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+a25276b4: 重歩兵で攻撃し、できれば前進して、追加の白兵戦を使ってください。目標はカルタゴ軍のブロックを合計3つ取り除くことです。
+
+# success: The Momentum Advance and bonus Close Combat made the difference.
+0680970e: 勢いの前進と追加の白兵戦が決め手になりました。

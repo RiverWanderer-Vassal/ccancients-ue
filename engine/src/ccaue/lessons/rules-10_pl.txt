@@ -1,0 +1,37 @@
+# Lesson rules-10 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: Teren i linia wzroku
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: Instrukcja: Teren, Linia wzroku i tabela terenu
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: Najedź kursorem na wzgórze lub las, aby zobaczyć, co robi. Teren może zatrzymać ruch, ograniczyć kości bitewne i zablokować linię wzroku.
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>Skoordynowany atak</b> wydaje rozkaz jednej jednostce lub dowódcy w każdej sekcji. Wydał rozkaz twoim dwóm średnim piechotom i lekkiej piechocie z łukami.
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: Przesuń lewą średnią piechotę do <b>lasu</b>. Jednostka wchodząca do lasu musi się zatrzymać, a walczyć po wejściu do niego mogą tylko lekka piechota, oddziały pomocnicze i wojownicy.
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: Zatrzymała się w lesie i w tej turze nie będzie walczyć.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Naciśnij <b>Gotowe</b>, aby zakończyć ruch.
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: Zaatakuj drugą średnią piechotą kartagińską średnią piechotę na <b>wzgórzu</b>. Walka wręcz na wzgórze to najwyżej 2 kości, nie 4: pokazuje to liczba na celu.
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: Najpierw obowiązuje limit terenu; karta rozkazu, która dodaje kości, dodaje je ponad ten limit.
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>Linia wzroku</b>: atak dystansowy wymaga wolnej linii między oboma heksami. Blokuje ją jednostka, las, wzgórze lub obóz na heksie pomiędzy nimi. Las przed twoimi łucznikami zasłania im procarzy. Przycisk z okiem pod polem bitwy rysuje linię wzroku: wypróbuj go. Naciśnij <b>Gotowe</b>, aby zakończyć walki.
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: Rozegraj turę jeszcze raz: zaatakuj Kartagińczyków na wzgórzu i usuń co najmniej 1 blok.
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: Wzgórza to dobre pozycje obronne: atakujący rzuca mniejszą liczbą kości.

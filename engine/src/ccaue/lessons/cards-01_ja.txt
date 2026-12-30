@@ -1,0 +1,52 @@
+# Lesson cards-01 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: 部隊カード
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: ルールブック：命令カード（軽装・中装・重装・騎乗部隊）
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>部隊カード</b>は、1つの戦区ではなく戦場のどこにいても、1種類のユニットに命令します。<b>軽装部隊</b>は、徒歩か騎乗かを問わず、指揮値までの軽装ユニットに命令します。どれにするかはあなたが選びます。あなたの指揮値は5です。
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: ここには軽装ユニットが6つあります（補助兵は軽歩兵として数えます）。そのため選ばなければなりません。カードを出してください。
+
+# done: The card is played.
+5978decc: カードが出されました。
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: 軽装ユニットを5つクリックして命令してください。その中に、中歩兵の後ろにいる<b>軽歩兵</b>を含めます。
+
+# done: Five light units ordered, one left out.
+91127712: 軽装ユニット5つに命令し、1つは外れました。
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: このカード（と移動・射撃・移動）では、補助兵を含む軽歩兵が味方ユニットを通り抜けて移動できます。標準デッキのほかのカードではできません。軽歩兵を中歩兵の向こうの光っているヘクスへ通り抜けさせてください。
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: 通り抜けました。ユニットはほかのユニットのいるヘクスで移動を終えることはできず、敵を通り抜けることもできません。
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: 必要ならほかのユニットも移動させてから<b>完了</b>を押し、もう一度<b>完了</b>を押して戦闘を終えてください。
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: カルタゴ軍が手番を終えました。またあなたの手番です。
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>騎乗部隊</b>は騎乗ユニット（騎兵、戦車、ラクダ、象）に同じことをします。兜の記号があるので、指揮官にも命令できます。出してください。
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: 騎乗ユニットが命令されました。5つ未満なので、すべてです。
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>中装部隊</b>と<b>重装部隊</b>は、中装・重装ユニットに同じように働きます。カードの種類のユニットが1つもなければ、好きなユニット1つに命令します。<b>完了</b>を押して移動を終え、それから戦闘を終えてください。
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: 部隊カードは戦場中から1種類のユニットを集めます。
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: もう一度<b>軽装部隊</b>を出し、軽装ユニット5つに命令してください。
+
+# success: Five light units ordered, from every section.
+5ef15d93: 全戦区から軽装ユニット5つに命令しました。

@@ -1,0 +1,52 @@
+# Lesson cards-01 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: Truppenkarten
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: Regelbuch: Befehlskarten (Leichte, Mittlere, Schwere und Berittene Truppen)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>Truppenkarten</b> befehligen Einheiten einer Art überall auf dem Schlachtfeld, nicht in einem Abschnitt. <b>Leichte Truppen</b> befehligt bis zu deinem Kommando leichte Einheiten, zu Fuß oder beritten: Du wählst, welche. Dein Kommando ist 5.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: Du hast hier 6 leichte Einheiten (die Auxilien zählen als leichte Fußtruppen), also musst du wählen. Spiele die Karte.
+
+# done: The card is played.
+5978decc: Die Karte ist gespielt.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: Klicke 5 deiner leichten Einheiten an, um sie zu befehligen. Befehlige darunter die <b>leichte Infanterie</b> hinter deiner mittleren Infanterie.
+
+# done: Five light units ordered, one left out.
+91127712: Fünf leichte Einheiten befehligt, eine bleibt außen vor.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: Mit dieser Karte (und mit Ziehen-Schießen-Ziehen) dürfen leichte Fußtruppen, Auxilien eingeschlossen, durch eine eigene Einheit ziehen: Keine andere Karte des Standarddecks erlaubt das. Ziehe die leichte Infanterie durch deine mittlere Infanterie auf das beleuchtete Feld dahinter.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: Sie ist durchgezogen. Eine Einheit darf ihre Bewegung nie im Feld einer anderen Einheit beenden und zieht nie durch einen Feind.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: Ziehe die anderen, wenn du willst, drücke dann <b>Fertig</b> und noch einmal <b>Fertig</b>, um die Kämpfe zu beenden.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Die Karthager waren am Zug. Jetzt bist du wieder dran.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>Berittene Truppen</b> macht dasselbe für berittene Einheiten: Kavallerie, Streitwagen, Kamele und Elefanten. Sie trägt das Helmsymbol, also kann mit ihr auch ein Anführer befehligt werden. Spiele sie.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: Deine berittenen Einheiten sind befehligt: Du hast weniger als 5, also alle.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>Mittlere Truppen</b> und <b>Schwere Truppen</b> funktionieren genauso für mittlere und schwere Einheiten. Hast du keine Einheit der Art der Karte, befehligt sie 1 Einheit deiner Wahl. Drücke <b>Fertig</b>, um die Bewegung zu beenden, und beende dann die Kämpfe.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: Truppenkarten sammeln eine Art von Einheiten vom ganzen Schlachtfeld.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: Spiele <b>Leichte Truppen</b> noch einmal und befehlige 5 leichte Einheiten.
+
+# success: Five light units ordered, from every section.
+5ef15d93: Fünf leichte Einheiten befehligt, aus allen Abschnitten.

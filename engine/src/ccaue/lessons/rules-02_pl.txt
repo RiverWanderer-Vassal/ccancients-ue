@@ -1,0 +1,37 @@
+# Lesson rules-02 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Command cards and orders
+ed5cebd3: Karty rozkazu i rozkazy
+
+# rules: Rule book: The Game Turn, Command Cards, Ordering Units
+78b91c18: Instrukcja: Tura gry, Karty rozkazu, Wydawanie rozkazów
+
+# say: Every turn goes the same way: you play one <b>Command card</b>, order the units it allows, move them, battle with them, and then draw a new card.
+d9ff8ae7: Każda tura przebiega tak samo: zagrywasz jedną <b>kartę rozkazu</b>, wydajesz rozkazy jednostkom, na które pozwala, ruszasz nimi, walczysz nimi, a potem dobierasz nową kartę.
+
+# say: Your hand is under the battlefield. Its size is your <b>Command</b>: 5 cards here.
+708107ac: Twoja ręka jest pod polem bitwy. Jej wielkość to twoje <b>Rozkazy</b>: tu 5 kart.
+
+# say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in the centre section (lit).
+08df39b8: Zagraj <b>Dwie jednostki w centrum</b>: kliknij ją w ręce. Może wydać rozkaz 2 jednostkom lub dowódcom w sekcji centralnej (podświetlonej).
+
+# done: The card is played.
+5978decc: Karta została zagrana.
+
+# say: Click your <b>Heavy Infantry</b>, then the <b>Medium Infantry</b> beside it, to order them. Scipio is attached to the Heavy Infantry, so he goes with it and needs no order of his own.
+8fc35d26: Kliknij swoją <b>ciężką piechotę</b>, a potem stojącą obok <b>średnią piechotę</b>, aby wydać im rozkaz. Scypion jest przydzielony do ciężkiej piechoty, więc idzie z nią i nie potrzebuje własnego rozkazu.
+
+# done: Two units ordered: the card's orders are used, so play goes on to movement. Only ordered units may move and battle this turn.
+a4d7c620: Dwie jednostki mają rozkaz: rozkazy karty są wykorzystane, więc gra przechodzi do ruchu. W tej turze ruszać się i walczyć mogą tylko jednostki z rozkazem.
+
+# say: This lesson is about orders only: press <b>Done</b> to end your movement without moving. With no enemy in reach, there is no battle, and your turn ends.
+61a48b5c: Ta lekcja dotyczy tylko rozkazów: naciśnij <b>Gotowe</b>, aby zakończyć ruch bez ruszania się. Gdy żaden wróg nie jest w zasięgu, nie ma walki i twoja tura się kończy.
+
+# done: You drew a new card, and the Carthaginians had their turn. It is your turn again.
+3bc35f0b: Dobrałeś nową kartę, a Kartagińczycy rozegrali swoją turę. Znów twoja kolej.
+
+# say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
+6c181efe: Zagraj <b>Trzy jednostki na lewym skrzydle</b> i wydaj rozkaz 3 jednostkom w swojej lewej sekcji.
+
+# success: Well done: 3 units ordered on the left.
+10042d2f: Dobrze: 3 jednostki na lewym skrzydle mają rozkaz.

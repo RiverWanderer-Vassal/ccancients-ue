@@ -1,0 +1,40 @@
+# Lesson rules-06 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Flagi, odwroty i podniesienie morale
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Instrukcja: Odwrót, Podniesienie morale
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Tym razem Kartagińczycy ruszyli się pierwsi. Wydali rozkaz swoim trzem jednostkom w centrum, a ich ciężka piechota z Hannonem atakuje twoją ciężką piechotę.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Każda flaga wyrzucona przeciw jednostce zmusza ją do <b>odwrotu</b> w stronę jej własnego brzegu pola bitwy. Ale jednostka może <b>ignorować flagi</b>: jedną za przydzielonego dowódcę i jeszcze jedną, gdy obok niej stoją co najmniej dwie własne jednostki (podniesienie morale). Naciśnij <b>Dalej</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Naciśnij <b>Utrzymaj pozycję</b>, aby przyjąć atak. Twoja ciężka piechota ma przy sobie Scypiona i własne jednostki po obu stronach: po rzucie kośćmi zignoruj flagi: może zignorować do 2.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: Twoja ciężka piechota utrzymała pozycję.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: Wciąż stoi i się nie cofnęła, więc może <b>kontratakować</b>: wybierz kontratak.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: Kontratak korzysta z kości kontrataku jednostki; atakujący nie może na niego odpowiedzieć.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Teraz ich średnia piechota atakuje twoją. Twoja średnia piechota ma obok tylko jedną własną jednostkę i żadnego dowódcy: nie może zignorować flagi. Każda flaga cofa ją o tyle heksów, ile pokazuje jej karta: najedź kursorem na jednostkę, aby zobaczyć jej odwrót. Jednostka, która nie może się cofnąć, traci blok za każdy heks, którego nie może przejść.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Naciśnij <b>Utrzymaj pozycję</b>, a potem wybierz, dokąd się cofa.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: Odwrót wykonuje właściciel jednostki, w stronę własnego brzegu.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Przyjmij pierwszy atak jeszcze raz, według własnych wyborów: utrzymaj pozycję ciężką piechotą do końca tury kartagińskiej.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: Twoja ciężka piechota utrzymała pozycję. Dowódca i przyjaciele obok jednostki sprawiają, że trudno ją ruszyć.

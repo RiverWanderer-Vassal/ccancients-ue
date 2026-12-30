@@ -1,0 +1,43 @@
+# Lesson cards-04 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: Karten, die keine Bewegung erlauben
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: Regelbuch: Befehlskarten (Schildgedränge, Den Himmel verdunkeln)
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>Schildgedränge</b> befehligt jede deiner Einheiten, die neben einer feindlichen Einheit steht. Keine von ihnen zieht, aber jede kämpft im Nahkampf mit 2 zusätzlichen Würfeln. Spiele sie.
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: Jede Einheit mit Feindkontakt ist befehligt, und es gibt keine Bewegung.
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: Greife mit deiner schweren Infanterie die karthagische schwere Infanterie an: 5 Würfel, plus 2 für die Karte.
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: Die zusätzlichen Würfel zählen in diesem Nahkampf, nicht in einem Bonus-Nahkampf nach einem Schwungvorstoß.
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: Kämpfe mit deinen anderen befehligten Einheiten und drücke dann <b>Fertig</b>.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Die Karthager waren am Zug. Jetzt bist du wieder dran.
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>Den Himmel verdunkeln</b> befehligt jede deiner Einheiten mit Fernwaffen. Keine zieht und keine kämpft im Nahkampf, aber jede darf zweimal schießen. Spiele sie.
+
+# done: Your missile units are ordered.
+7c8e227a: Deine Fernkampfeinheiten sind befehligt.
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: Schieße mit deiner <b>leichten Bogeninfanterie</b> und dann noch einmal mit ihr. Deine anderen Fernkampfeinheiten dürfen auch zweimal schießen. Drücke dann <b>Fertig</b>.
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: Ein Himmel voller Pfeile zermürbt Einheiten, die man nicht erreichen kann.
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: Spiele <b>Schildgedränge</b> noch einmal und entferne mindestens 3 karthagische Blöcke.
+
+# success: Shields locked, dice rolled.
+237cfa2b: Schilde verschränkt, Würfel geworfen.

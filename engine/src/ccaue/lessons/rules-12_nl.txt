@@ -1,0 +1,25 @@
+# Lesson rules-12 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Eerste slag
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Regelboek: Bevelkaarten (tactiekkaarten)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Elke andere kaart speel je in je eigen beurt. <b>Eerste slag</b> is de uitzondering: die speel je in de beurt van de tegenpartij, als een van je eenheden in handgemeen wordt aangevallen.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: De Carthaagse zware infanterie valt je zware infanterie aan, en jij hebt Eerste slag.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Druk op <b>Eerste slag</b>: je eenheid slaat eerst toe, met haar dobbelstenen voor terugvechten. Als de aanvaller er nog is en niet is teruggetrokken, gaat zijn aanval door. Je eenheid vecht daarna niet terug.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Voor Eerste slag trek je aan het einde van de beurt een nieuwe kaart. De andere tactiekkaarten (Verzamelen, Ik ben Spartacus, Tegenaanval) staan in het deel Bevelkaarten van het overzicht.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Speel Eerste slag nog eens en laat de Carthaagse zware infanterie boeten: verwijder 2 van haar blokken.
+
+# success: Struck first, and hard.
+378145e5: Eerst toegeslagen, en hard.

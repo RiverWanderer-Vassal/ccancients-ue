@@ -1,0 +1,52 @@
+# Lesson rules-03 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: Movimento
+
+# rules: Rule book: Movement
+8dec9a9a: Regolamento: Movimento
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: Gioca <b>Tre unità a sinistra</b>: ordina fino a 3 unità o Generali nel tuo settore sinistro (evidenziato).
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: Hai esattamente 3 unità nel tuo settore sinistro, quindi tutte e tre vengono ordinate insieme: la cavalleria leggera, gli ausiliari e la fanteria leggera. Ognuna muove fino alla sua capacità di movimento, un esagono alla volta; le muovi una alla volta, nell'ordine che vuoi.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: Clicca la tua <b>fanteria leggera</b>: si illuminano gli esagoni che può raggiungere. La fanteria leggera muove fino a 2 esagoni e può comunque combattere. Clicca un esagono per muoverla lì.
+
+# done: It has moved.
+b39cde8b: Si è mossa.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: Gli <b>Ausiliari</b> possono scegliere: muovere di 1 esagono e combattere comunque, o di 2 e non combattere in questo turno. Muovili di 1 o 2 esagoni.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: Passa il mouse su un'unità in qualsiasi momento per vedere quanto muove e quando può combattere.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: La <b>cavalleria leggera</b> muove fino a 4 esagoni e può ancora combattere dopo un movimento completo. Muovila in avanti ora.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: Normalmente nessuna unità attraversa un'altra unità, amica o nemica: un percorso che ne attraversa una non si illumina. E il terreno conta: un'unità che entra in un bosco (evidenziato) deve fermarsi lì.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: Le unità montate vanno lontano e decidono molti combattimenti con la loro velocità.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Premi <b>Fatto</b> per terminare il movimento.
+
+# done: Movement is over.
+50e5aa13: Il movimento è finito.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: I combattimenti arrivano nelle prossime lezioni: premi <b>Fatto</b> per terminare la fase di combattimento senza combattere.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: Il tuo turno è finito: hai pescato una nuova carta, e i Cartaginesi hanno giocato il loro turno.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: Gioca <b>Due unità al centro</b> e muovi in avanti la tua <b>fanteria pesante</b> e una <b>fanteria media</b>: la fanteria pesante e media muove di 1 esagono.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: Ben fatto. Le unità a piedi sono lente: la loro forza è nel combattimento.

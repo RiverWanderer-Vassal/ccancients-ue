@@ -1,0 +1,37 @@
+# Lesson rules-07 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Momentum Advance and bonus Close Combat
+6e3e4299: Avance d'élan et corps à corps bonus
+
+# rules: Rule book: Momentum Advance, Bonus Close Combat
+3ef50601: Livret de règles : Avance d'élan, Corps à corps bonus
+
+# say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+1a1351ee: Quand une unité gagne un corps à corps, en éliminant sa cible ou en la faisant reculer, elle peut faire une <b>avance d'élan</b> dans l'hex que l'ennemi a quitté.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+28b82c50: Attaquez l'infanterie moyenne carthaginoise avec votre infanterie lourde.
+
+# done: The target has gone from its hex.
+41dcc462: La cible a quitté son hex.
+
+# say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+ab9b8fe7: Avancez dans l'hex vide : cliquez dessus. (Cliquer sur votre propre unité la laisse sur place.) L'infanterie n'avance que dans l'hex ; la cavalerie peut ensuite aller un hex plus loin (pas les chameaux, les chars ni les éléphants).
+
+# done: Advancing gives up a strong position for a chance to strike again.
+82f1ce87: Avancer, c'est abandonner une position solide pour une chance de frapper encore.
+
+# say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+1dd94a97: Une unité qui a avancé peut livrer un <b>corps à corps bonus</b> : les unités montées et les guerriers le peuvent toujours, les autres unités seulement si un chef est avec elles, comme Scipion. Attaquez une unité ennemie adjacente à votre infanterie lourde.
+
+# say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+e202d65e: Si vous touchez une unité avec un chef, vous lancez son test de perte : appuyez sur <b>Jet</b>.
+
+# done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+a1344619: Après un corps à corps bonus réussi, une unité peut encore avancer dans l'hex, mais n'obtient pas d'autre combat, et la cavalerie pas d'hex supplémentaire.
+
+# say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+a25276b4: Attaquez avec votre infanterie lourde, avancez si vous le pouvez, et utilisez le corps à corps bonus. Votre objectif : retirer 3 blocs carthaginois au total.
+
+# success: The Momentum Advance and bonus Close Combat made the difference.
+0680970e: L'avance d'élan et le corps à corps bonus ont fait la différence.

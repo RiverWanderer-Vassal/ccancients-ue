@@ -1,0 +1,28 @@
+# Lesson rules-08 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Evadirse
+
+# rules: Rule book: Evade
+7618107f: Reglamento: Evadirse
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: Los cartagineses han movido primero, y su infantería pesada ataca a tu infantería ligera, que seguro perdería un cuerpo a cuerpo contra ella.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: La mayoría de las unidades ligeras pueden <b>Evadirse</b> (las auxilia nunca): en lugar de resistir, la unidad retrocede 2 hexágonos. El atacante tira igualmente, pero solo impactan los dados del color de tu unidad: sin espadas, sin símbolos de Líder, y las banderas se ignoran. Pulsa <b>Evadirse</b>.
+
+# done: You chose to evade.
+8cc51196: Has elegido evadirte.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Elige adónde se evade tu infantería ligera, hexágono a hexágono, hacia tu lado del campo de batalla.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Se ha evadido. La carta de cada unidad dice si puede evadirse y de quién.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Otra vez: evádete con tu infantería ligera y mantenla en el campo de batalla.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: Tu infantería ligera vive para disparar otro día.

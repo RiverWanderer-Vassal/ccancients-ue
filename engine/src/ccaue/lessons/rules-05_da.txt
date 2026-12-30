@@ -1,0 +1,34 @@
+# Lesson rules-05 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: Nærkamp
+
+# rules: Rule book: Close Combat
+4ba4d962: Regelbog: Nærkamp
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: Dit tunge fodfolk og dit mellemtunge fodfolk har fået ordre, og begge står ved siden af fjendtlige enheder. En enhed ved siden af en fjendtlig enhed bekæmper den i <b>nærkamp</b>. Tryk på <b>Færdig</b> for at afslutte bevægelsen.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: Klik på dit <b>tunge fodfolk</b> og derefter på det karthagiske mellemtunge fodfolk foran det. Tungt fodfolk slår 5 terninger i nærkamp.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: Hver terning, der viser målets farve (her blå), er et træf, og det samme er hvert <b>sværd</b>. Hvert <b>Leder</b>-symbol rammer også, fordi Scipio er tilknyttet din enhed (en leder ved siden af enheden tæller også). Hvert flag får den til at trække sig tilbage.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: Træf fjerner blokke. En enhed, der stadig er der og ikke har trukket sig tilbage, går derefter til <b>tilbageslag</b> med sine tilbageslagsterninger, som karthagerne lige gjorde.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: Nu dit <b>mellemtunge fodfolk</b>: Angrib det karthagiske mellemtunge fodfolk foran det. Mellemtungt fodfolk slår 4 terninger. Scipio er ikke tilknyttet det, men står ved siden af, så ledersymboler rammer også her.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: Lette enheder uden hvid kant rammer aldrig på sværd; de fleste andre gør. Hold musen over en enhed for at se dens terninger.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: Begge dine enheder med ordre har kæmpet: Tryk på <b>Færdig</b> for at afslutte turen.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: Angrib med begge enheder og fjern i alt mindst 3 karthagiske blokke.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: Et stærkt angreb: 3 blokke eller flere.

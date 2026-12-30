@@ -1,0 +1,67 @@
+# Lesson rules-09 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: 将领
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: 规则书：将领、统率卡
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: 将领已高亮。<b>附属</b>于某部队（在其格中）的将领随其移动，并让它无视1面旗。近战中，若有将领与部队同处或相邻，掷出的每个将领符号都是命中。
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: 有将领的部队失去一个方块时，将领要进行<b>伤亡检定</b>：掷2颗骰子，出现两个将领符号则将领被消灭（若部队被消灭，则掷1颗骰子，出现一个将领符号即被消灭）。
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: 将领也可以单独受命，从其部队<b>脱离</b>并单独移动，最多3格。任何带头盔符号的卡都允许这样做：所有区域卡都有。打出<b>中央两支部队</b>。
+
+# done: The card is played.
+5978decc: 卡已打出。
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: 点击西庇阿所在的重步兵，然后只选择<b>西庇阿</b>，命令他而不是他的部队。然后按<b>完成</b>：本回合一个命令就够了。
+
+# done: Scipio is ordered on his own.
+461eaaec: 西庇阿已单独受命。
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: 把西庇阿移到他旁边你的中步兵所在格：他附属于该部队。将领可以进入有友军部队的格，若想与其同处就停在那里。
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: 西庇阿现在附属于中步兵。
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: 按<b>完成</b>结束移动。西庇阿加入的部队没有受命，所以没有战斗，你的回合结束。
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: 迦太基人走完了他们的回合。又轮到你了。
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: <b>统率</b>卡命令一名将领及其周围的部队。打出<b>统率（任意区域）</b>。
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: 它命令西庇阿、他所在格的部队，以及与之相邻、最多3个相连格中的部队。
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: 点击西庇阿所在的中步兵来选择他：他和他的部队受命。然后点击重步兵以及再远一点的中步兵：统率卡命令最多3个相连格中的部队，每格都与另一支受命部队相邻，其中一格与将领所在格相邻。然后按<b>完成</b>。
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: 三支部队和西庇阿已受命。由统率卡命令的将领留在其部队中：他不能脱离。
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: 按<b>完成</b>结束移动：你的部队已经与敌接触。
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: 用你的重步兵攻击有汉诺同在的迦太基重步兵。西庇阿就在旁边，所以你的将领符号命中。如果命中，就要为汉诺掷伤亡检定：按<b>掷骰</b>。
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: 将领赢得战斗，也会在战斗中阵亡。
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: 如果愿意，用其他受命部队战斗，然后按<b>完成</b>。
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: 按你自己的方式再走一次这个回合：消灭汉诺，或移除3个迦太基方块。
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: 给了迦太基中央一记重击。

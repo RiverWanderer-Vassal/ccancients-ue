@@ -1,0 +1,52 @@
+# Lesson cards-01 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: 부대 카드
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: 규칙서: 명령 카드(경장·중간·중장·기마 부대)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>부대 카드</b>는 한 구역이 아니라 전장 어디에 있든 한 종류의 부대에 명령합니다. <b>경장 부대</b>는 보병이든 기마든 지휘력만큼의 경장 부대에 명령하며, 어느 부대인지는 당신이 고릅니다. 당신의 지휘력은 5입니다.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: 여기에는 경장 부대가 6개 있으므로(보조병은 경보병으로 셉니다) 골라야 합니다. 카드를 내십시오.
+
+# done: The card is played.
+5978decc: 카드를 냈습니다.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: 경장 부대 5개를 클릭해 명령하십시오. 그중에 중간 보병 뒤에 있는 <b>경보병</b>을 포함하십시오.
+
+# done: Five light units ordered, one left out.
+91127712: 경장 부대 5개에 명령했고 하나는 빠졌습니다.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: 이 카드(와 이동-사격-이동)로는 보조병을 포함한 경보병이 아군 부대를 통과해 이동할 수 있습니다. 표준 덱의 다른 카드로는 할 수 없습니다. 경보병을 중간 보병을 통과시켜 그 너머의 빛나는 헥스로 이동시키십시오.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: 통과했습니다. 부대는 다른 부대가 있는 헥스에서 이동을 끝낼 수 없으며, 적을 통과해 이동할 수도 없습니다.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: 원하면 다른 부대도 이동시킨 뒤 <b>완료</b>를 누르고, 다시 <b>완료</b>를 눌러 전투를 끝내십시오.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: 카르타고군이 턴을 마쳤습니다. 다시 당신의 턴입니다.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>기마 부대</b>는 기마 부대(기병, 전차, 낙타, 코끼리)에 같은 일을 합니다. 투구 기호가 있으므로 지휘관에게도 명령할 수 있습니다. 내십시오.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: 기마 부대가 명령받았습니다. 5개보다 적으므로 전부입니다.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>중간 부대</b>와 <b>중장 부대</b>는 중간·중장 부대에 같은 방식으로 작동합니다. 카드 종류의 부대가 하나도 없으면 원하는 부대 1개에 명령합니다. <b>완료</b>를 눌러 이동을 끝낸 뒤 전투를 끝내십시오.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: 부대 카드는 전장 곳곳에서 한 종류의 부대를 모읍니다.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: <b>경장 부대</b>를 다시 내고 경장 부대 5개에 명령하십시오.
+
+# success: Five light units ordered, from every section.
+5ef15d93: 모든 구역에서 경장 부대 5개에 명령했습니다.

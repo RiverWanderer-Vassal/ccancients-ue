@@ -1,0 +1,28 @@
+# Lesson rules-08 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Evitare il combattimento
+
+# rules: Rule book: Evade
+7618107f: Regolamento: Evitare il combattimento
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: I Cartaginesi hanno mosso per primi, e la loro fanteria pesante attacca la tua fanteria leggera, che perderebbe di sicuro un corpo a corpo contro di lei.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: La maggior parte delle unità leggere può <b>evitare il combattimento</b> (gli ausiliari mai): invece di resistere, l'unità arretra di 2 esagoni. L'attaccante tira comunque, ma colpiscono solo i dadi del colore della tua unità: niente spade, niente simboli di Generale, e le bandiere sono ignorate. Premi <b>Evita il combattimento</b>.
+
+# done: You chose to evade.
+8cc51196: Hai scelto di evitare il combattimento.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Scegli dove si sposta la tua fanteria leggera, un esagono alla volta, verso il tuo lato del campo di battaglia.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Ha evitato il combattimento. La carta di ogni unità dice se può evitarlo e contro chi.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Ancora: evita il combattimento con la tua fanteria leggera e tienila sul campo di battaglia.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: La tua fanteria leggera vive per tirare un altro giorno.

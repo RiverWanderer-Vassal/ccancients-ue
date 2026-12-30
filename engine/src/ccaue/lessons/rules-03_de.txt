@@ -1,0 +1,52 @@
+# Lesson rules-03 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: Bewegung
+
+# rules: Rule book: Movement
+8dec9a9a: Regelbuch: Bewegung
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: Spiele <b>Drei Einheiten links</b>: Sie befehligt bis zu 3 Einheiten oder Anführer in deinem linken Abschnitt (hervorgehoben).
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: Du hast genau 3 Einheiten in deinem linken Abschnitt, also werden alle drei auf einmal befehligt: die leichte Kavallerie, die Auxilien und die leichte Infanterie. Jede zieht bis zu ihrer Bewegungsweite, Feld für Feld; du ziehst sie nacheinander, in beliebiger Reihenfolge.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: Klicke deine <b>Leichte Infanterie</b> an: Die Felder, die sie erreichen kann, werden hervorgehoben. Leichte Fußtruppen ziehen bis zu 2 Felder und dürfen trotzdem kämpfen. Klicke ein Feld an, um sie dorthin zu ziehen.
+
+# done: It has moved.
+b39cde8b: Sie ist gezogen.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>Auxilien</b> haben die Wahl: 1 Feld ziehen und trotzdem kämpfen oder 2 Felder ziehen und in diesem Zug nicht kämpfen. Ziehe sie 1 oder 2 Felder.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: Fahre jederzeit mit der Maus über eine Einheit, um zu sehen, wie weit sie zieht und wann sie kämpfen darf.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>Leichte Kavallerie</b> zieht bis zu 4 Felder und darf auch nach voller Bewegung noch kämpfen. Ziehe sie jetzt nach vorn.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: Normalerweise zieht keine Einheit durch eine andere Einheit, ob Freund oder Feind: Ein Weg durch eine solche wird nicht hervorgehoben. Und das Gelände zählt: Eine Einheit, die einen Wald (hervorgehoben) betritt, muss dort anhalten.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: Berittene Einheiten ziehen weit und entscheiden viele Kämpfe durch ihre Schnelligkeit.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Drücke <b>Fertig</b>, um die Bewegung zu beenden.
+
+# done: Movement is over.
+50e5aa13: Die Bewegung ist vorbei.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: Kämpfe kommen in den nächsten Lektionen: Drücke <b>Fertig</b>, um die Kampfphase ohne Kampf zu beenden.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: Dein Zug ist vorbei: Du hast eine neue Karte gezogen, und die Karthager waren am Zug.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: Spiele <b>Zwei Einheiten im Zentrum</b> und ziehe deine <b>Schwere Infanterie</b> und eine <b>Mittlere Infanterie</b> nach vorn: Schwere und mittlere Fußtruppen ziehen 1 Feld.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: Gut gemacht. Fußtruppen sind langsam: Ihre Stärke liegt im Kampf.

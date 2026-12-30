@@ -1,0 +1,52 @@
+# Lesson cards-01 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: Cartes de troupes
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: Livret de règles : Les cartes de commandement (Troupes légères, moyennes, lourdes et montées)
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: Les <b>cartes de troupes</b> donnent un ordre aux unités d'un même type partout sur le champ de bataille, pas dans une section. <b>Troupes légères</b> donne un ordre à autant d'unités légères que votre Commandement, à pied ou montées : vous choisissez lesquelles. Votre Commandement est de 5.
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: Vous avez ici 6 unités légères (les auxiliaires comptent comme infanterie légère), vous devez donc choisir. Jouez la carte.
+
+# done: The card is played.
+5978decc: La carte est jouée.
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: Cliquez sur 5 de vos unités légères pour leur donner un ordre. Parmi elles, ordonnez l'<b>infanterie légère</b> derrière votre infanterie moyenne.
+
+# done: Five light units ordered, one left out.
+91127712: Cinq unités légères ont reçu un ordre, une reste de côté.
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: Avec cette carte (et Mouvement-Tir-Mouvement), l'infanterie légère, auxiliaires compris, peut traverser une unité amie : aucune autre carte du paquet standard ne le permet. Faites traverser votre infanterie moyenne à l'infanterie légère jusqu'à l'hex éclairé au-delà.
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: Elle est passée. Une unité ne peut jamais finir son mouvement dans l'hex d'une autre unité, et ne traverse jamais un ennemi.
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: Déplacez les autres si vous le souhaitez, puis appuyez sur <b>Terminé</b>, et de nouveau sur <b>Terminé</b> pour finir les combats.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Les Carthaginois ont joué leur tour. C'est de nouveau à vous.
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>Troupes montées</b> fait de même pour les unités montées : cavalerie, chars, chameaux et éléphants. Elle porte le symbole du casque, donc un chef peut aussi recevoir un ordre avec elle. Jouez-la.
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: Vos unités montées ont reçu un ordre : vous en avez moins de 5, donc toutes.
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>Troupes moyennes</b> et <b>Troupes lourdes</b> fonctionnent de même pour les unités moyennes et lourdes. Si vous n'avez aucune unité du type de la carte, elle donne un ordre à 1 unité de votre choix. Appuyez sur <b>Terminé</b> pour finir le mouvement, puis terminez les combats.
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: Les cartes de troupes rassemblent un type d'unité venu de tout le champ de bataille.
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: Rejouez <b>Troupes légères</b> et donnez un ordre à 5 unités légères.
+
+# success: Five light units ordered, from every section.
+5ef15d93: Cinq unités légères ont reçu un ordre, dans toutes les sections.
