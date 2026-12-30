@@ -3699,3 +3699,10 @@ Next build - Solo Rules
 - A unit's strength is the small black disc with its white number, the same in every Ultimate Edition module and in
   every view (Blocks, One block, Labels, Figures, flat and tilted), on the edge banners and on the Banner track (Mark,
   30 Dec 2026: "let's make the existing small number icon standard"). The v4 counters keep their block icons.
+
+0.1.374 (30 Dec 2026) - Labels and One block keep their strength numeral
+- Labels and One block show a unit's strength in the bold numeral again; the small black disc stays for the multi-block
+  and Figures views (Mark, 30 Dec 2026: "that's fine for the multi block format. keep to the other labelling for single
+  label and block displays"). The edge banners and the Banner track follow the view in use.
+- A unit's marker stands the same small gap (2.5 mm) from the unit and from its Leader (Mark, 30 Dec 2026: "use the same
+  relative spacing away from the other 2 in all cases").
