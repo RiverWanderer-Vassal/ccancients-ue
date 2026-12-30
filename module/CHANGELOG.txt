@@ -3678,7 +3678,7 @@ Next build - Solo Rules
   large 26 mm, Leaders on the 21 x 26 mm block); in the flat Blocks view a Leader without a block of his own shows his
   pennant (Mark, 30 Dec 2026).
 
-Next build - One set of Match tie-breaks for both players (Mark, 30 Dec 2026)
+0.1.372 (30 Dec 2026) - Labels and One block at GMT's block sizes; one set of Match tie-breaks for both players
 - A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
   begins, and the Match window shows the same ones to both.
 - If they differ from the standard tie-break (blocks lost only), both players are told before the start: the starter
