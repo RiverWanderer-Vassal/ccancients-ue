@@ -4186,7 +4186,7 @@ public final class BoardCanvas extends JComponent {
       Piece wm = gm.stackedMachine(h);   // X11: a war machine sharing the hex, drawn behind the unit, up and to the left
       if (wm != null) paintUnit(g, wm, new Point2D.Double(p.getX() - R * 0.45, p.getY() - R * 0.45), d);
       if (gone != null) paintUnit(g, gone, centre(h), d);   // under a unit moving in once it has fallen
-      boolean standardAfter = tilted && standardOnGround();   // tilted, his standard stands on open ground in front of the rear blocks: drawn after them
+      boolean standardAfter = tilted && standardOnGround(u);   // tilted, his standard stands on open ground in front of the rear blocks: drawn after them
       if (u != null && l != null && !figures() && !standardAfter) paintLeader(g, l, leaderSpot(p, u), true, d);   // behind the unit's blocks
       if (u != null) {
         Point2D pu = p;
@@ -4270,7 +4270,7 @@ public final class BoardCanvas extends JComponent {
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
     boolean one = single(); double dep = iw * 0.12;
-    double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader && !standardOnGround()) : null;
+    double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader && !standardOnGround(u)) : null;
     if (gr != null) {   // tilted: each block stands on its own place on the ground of its hex, with its shadow (core StandingBlocks, as CCN UE)
       ccue.ui.StandingBlocks sb = standing(im); double sc0 = one ? SINGLE_SIZE : BLOCK, fiw = iw, fih = ih;
       for (int k = 0; k < shown(u) && k < gr.length; k++) {   // (with a leader, his place is the last entry: not a block of the unit)
@@ -4564,7 +4564,7 @@ public final class BoardCanvas extends JComponent {
    *  and the standard stands in the open ground at their left (Mark, 30 Dec 2026). */
   /** While a unit is drawn: its leader's standard, drawn just before the first block in front of its foot (mm). */
   Runnable standardHook; double standardFootY;
-  boolean standardOnGround() { return TILT_LEADER_STANDARD && leaderAsBlock() && groundStanding(); }
+  boolean standardOnGround(Piece u) { return TILT_LEADER_STANDARD && leaderAsBlock() && groundStanding() && u != null && !twoUp(u); }   // a single file only: two files keep his place behind them
   /** Where an attached leader's standard stands on the ground (mm from the hex's centre): its staff just left of the
    *  unit's leftmost block, half a block deep behind the front row, moved right and then forward only as the hex needs
    *  (its medal kept inside the hex's width). */
@@ -4594,9 +4594,18 @@ public final class BoardCanvas extends JComponent {
         // little"; "go with a little")
         ccue.ui.StandingBlocks ub = standing(ui); double usc = single() ? SINGLE_SIZE : BLOCK;
         double faceMm = ub.spec.faceWidth(ui) * usc / UNITS_PER_MM;
-        double[][] gr = groundOf(leaderUnit, ui, false); int n = Math.min(shown(leaderUnit), gr.length);
-        double[] sa = ub.standardAt(tilt, uprightAt, leaderHex, gr, n, faceMm, ui, usc);   // core v0.181.0
-        double fx = sa[0], fy = sa[1], dia = sa[2], top = sa[3];
+        double fx, fy, dia, top = Double.NaN;
+        if (!twoUp(leaderUnit)) {
+          double[][] gr = groundOf(leaderUnit, ui, false); int n = Math.min(shown(leaderUnit), gr.length);
+          double[] sa = ub.standardAt(tilt, uprightAt, leaderHex, gr, n, faceMm, ui, usc);   // core v0.181.0
+          fx = sa[0]; fy = sa[1]; dia = sa[2]; top = sa[3];
+        } else {   // two files (foot): his place behind them, the medal whole above their tops unless he stands beside them
+          double[][] gr = groundOf(leaderUnit, ui, true); int n = Math.min(shown(leaderUnit), gr.length - 1);
+          if (!ub.leaderBeside(gr, n, faceMm))
+            for (int k = 0; k < n; k++) { double[] bs = ub.standOn(tilt, uprightAt, leaderHex, gr[k], ui, usc); double t = bs[1] - ui.getHeight() * bs[2] / 2; if (Double.isNaN(top) || t < top) top = t; }
+          dia = ccue.ui.LeaderMark.medal(ub.spec.faceWidth(ui) * usc * st[2] / sc, true);
+          fx = st[0]; fy = st[1] + im.getHeight() * st[2] / 2;
+        }
         double[] at = ccue.ui.LeaderMark.stand(fx, fy, dia, top);
         if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
         ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);

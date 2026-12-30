@@ -3589,3 +3589,8 @@ Next build - Solo Rules
 - Tilted battlefield: an attached leader's standard no longer takes a place on the ground. It is tucked in just in
   front of the unit's second block, a little of its medal over it, lower in the hex than before (Mark: "tuck the
   pennant in closer to the unit blocks it can overlap the second block a little").
+
+0.1.363 (30 Dec 2026) - Foot leaders' standards behind their unit again
+- Tilted battlefield: the tucked-in standard of 0.1.362 is for a single file of blocks (cavalry, chariots, elephants).
+  A leader with a foot unit (two files) again stands behind it with his medal above the blocks, as in 0.1.361; in
+  0.1.362 his standard stood in front of the unit.
