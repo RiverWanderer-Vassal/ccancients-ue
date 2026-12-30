@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.377: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.378: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.199.0 (6661d1f)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.199.3 (f760121)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.377; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.199.0 (6661d1f))
+- **Version:** 0.1.378; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.199.3 (f760121))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,19 +20,16 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.377
+### What is new in 0.1.378
 
 ```
-0.1.377 (30 Dec 2026) - Leaders on their own blocks, one strength size, Leader names on a plate
-- Blocks view: a Leader stands on his own tall block (21 x 26 mm), his picture filling it less 1 mm of the block's
-  colour, on the left behind his unit, flat and tilted (core v0.199.0; Mark, 30 Dec 2026: "leaders with blocks
-  approved. The pennants are an optional leader display method through out"). The standard is now the setting
-  "Leaders as standards" (off). The Figures view keeps his standard: Ancients has no full-length Leader figures.
-- Strength: one numeral size (6.3 mm) in Labels, One block and Blocks, on the front block; the Victory Banners along
-  the edge and on the Banner track show it too. Figures keep the small disc.
-- Leader names: off by default in a game (setting "Leader names", a new setting as the old one was on), and when on,
-  on a cream plate just above his piece; a standard keeps his name beside it. The scenario browser's pictures name
-  every Leader on a plate in his army's colour.
+0.1.378 (30 Dec 2026) - Leader names stay small and inside his hex; Leader blocks placed at their own size
+- Leader names (when the setting is on): the plate stays inside the Leader's own hex, shrinking and sliding sideways
+  as needed, so it never covers another hex's pieces (core v0.199.2; Mark, 30 Dec 2026: "those leader label are too
+  big. they should not impinge on other pieces").
+- Blocks view: units make room for their Leader's block at its own 21 mm width, flat and tilted (core v0.199.3). The
+  tilted view shows his block, and his standard only with "Leaders as standards". (Ancients has no mounted unit of four
+  blocks, so the new echelon for one does not arise.)
 ```
 
 ### Materials in the module
