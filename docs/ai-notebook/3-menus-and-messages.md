@@ -1591,6 +1591,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Back to the Start Screen: browse, join or open a game, report a game, learn [start.backTip]
 - Back to the game [start.backToGame]
 - Close the Start Screen and carry on with the game [start.backToGameTip]
+- Browse scenarios [start.browse]
+- Read about the battles, and start one: choose your side and where to play (here, real-time or turn-based) [start.browseTip]
 - Report… [start.report]
 - A report of a finished game, from the open game, one file, several logs of one game joined in play order, or a match [start.reportTip]
 - Start at the scenario browser next time [start.startAtBrowser]
@@ -1703,6 +1705,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - River [terrain.RIVER]
 - Seacoast [terrain.SEACOAST]
 - Water [terrain.WATER]
+
+## tools
+
+- Make a Game Report… [tools.gameReport]
+- A report of the open game, one file, several logs of one game joined in play order, or a match [tools.gameReportTip]
 
 ## ui.about
 
@@ -3099,7 +3106,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.module
 
-- CCA UE: an action arrived before the game was set up [ui.module.actionBeforeSetup]
+- CCAue: an action arrived before the game was set up [ui.module.actionBeforeSetup]
 - {0} asks to apply an umpire override: {1} Do you agree? [ui.module.askOverride]
 - This game is being logged automatically to {0} [ui.module.autoLog]
 - Automatic log could not be started: {0} [ui.module.autoLogFailed]
@@ -3108,7 +3115,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Competitive game: a hand correction needs your opponent's agreement; make it with them connected. [ui.module.competitiveHandFix]
 - Your opponent declined. [ui.module.declined]
 - Online dice address (leave as it is) [ui.module.diceUrl]
-- CCA UE: {0} [ui.module.flash]
+- CCAue: {0} [ui.module.flash]
 - Get the game from… [ui.module.getGame]
 - Get the game from: [ui.module.getGameAsk]
 - {0} (host) [ui.module.getGameHost]
@@ -3116,7 +3123,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - No one else is at this table to get the game from. [ui.module.getGameNone]
 - Get the game from {0} [ui.module.getGameNow]
 - Replace your copy of the game with another player's (the host's unless you choose): for when your copy no longer matches the table's. Nothing is added to the log. [ui.module.getGameTip]
-- CCA UE: getting the game from {0}. [ui.module.gotGame]
+- CCAue: getting the game from {0}. [ui.module.gotGame]
 - Join a game… [ui.module.joinGame]
 - The open games online: join one (your own room first, to rejoin after a dropped connection) or watch. [ui.module.joinGameTip]
 - Battle notes of this game [ui.module.menuBattleNotes]
@@ -3132,15 +3139,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - It is not your decision [ui.module.notYourDecision]
 - You are connected to the Vassal server. The server panel on the right shows the rooms and players:create a room (New Room › Create) or double-click your opponent's room to join it. [ui.module.onlineAlready]
 - Connecting to the Vassal server — the server panel is open on the right.To play:1. Agree a room name with your opponent. One of you types it in New Room and clicks Create;&nbsp;&nbsp;&nbsp;the other double-clicks that room in Active Game Rooms to join.2. The player who creates the room starts the battle (File › New Game, or load a save); the other joins and is sent the game.3. Each player takes a side when asked (or Change side…). Everything you do is sent to your opponent.To leave: the disconnect icon at the top left of the server panel (next to connect). [ui.module.onlineSteps]
-- CCA UE: out of step with the table ({0}). Use More… › Get the game from… to take the host's copy. [ui.module.outOfStep]
+- CCAue: out of step with the table ({0}). Use More… › Get the game from… to take the host's copy. [ui.module.outOfStep]
 - Your copy of the game no longer matches the table's ({0}).Get the host's copy now? Only your copy changes; nothing is added to the log. [ui.module.outOfStepBody]
 - Out of step [ui.module.outOfStepTitle]
 - {0} Reason: {1} [ui.module.overrideDetail]
 - Override proposed — waiting for your opponent to agree. [ui.module.overrideProposed]
 - Play as: [ui.module.playAs]
 - The CCA reference sheets, Terrain Chart and expansion cards (Esc) [ui.module.playerAidsTip]
-- CCA UE: could not rebuild the game: {0} [ui.module.rebuildFailed]
-- CCA UE: step redone. [ui.module.redone]
+- CCAue: could not rebuild the game: {0} [ui.module.rebuildFailed]
+- CCAue: step redone. [ui.module.redone]
 - Looking back: step {0} of {1} read from the log. Redo or Page Down goes forward; Vassal's next step goes on from where the log is. [ui.module.replayBack]
 - CCA Ultimate Edition — request [ui.module.requestTitle]
 - Back to my own seat ({0}) [ui.module.seatBack]
@@ -3161,8 +3168,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - You can only undo your own last step. [ui.module.undoOwnOnly]
 - Cannot undo: that step rolled dice or drew cards. [ui.module.undoRevealed]
 - Touch move: nothing can be taken back. [ui.module.undoTouchMove]
-- CCA UE: last step undone. [ui.module.undone]
-- CCA UE: unknown scenario {0} [ui.module.unknownScenario]
+- CCAue: last step undone. [ui.module.undone]
+- CCAue: unknown scenario {0} [ui.module.unknownScenario]
 
 ## ui.more
 
@@ -3627,6 +3634,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - None [ui.prefs.hoverPieces.NONE]
 - Summary [ui.prefs.hoverPieces.SUMMARY]
 - CCA Ultimate Edition [ui.prefs.tab]
+- Game Setup [ui.prefs.tabGame]
+- Game Manual [ui.prefs.tabManual]
+- Game System [ui.prefs.tabSystem]
+- Game Display [ui.prefs.tabUi]
 
 ## ui.privacy
 
