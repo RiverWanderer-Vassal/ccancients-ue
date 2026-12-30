@@ -3,3 +3,7 @@ logResult.core
 logResult.luck
 browser.mapFit
 pieces.trueSize
+handWindow.core
+backReset.core
+backReset.noUnorder
+doubleClick.core
