@@ -1395,6 +1395,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     h.openRules = () -> showTutorial(ccaue.ui.FirstBattle.RULES_LESSONS);
     h.openModule = () -> showTutorial(ccaue.ui.FirstBattle.MODULE_LESSONS);
     h.play = code -> { ScenarioBrowser.presetFirstBattle(code); showStart(); };
+    // Start here ends in the battle (core StartHere.Host.start, v0.167.0): the starter set out in the browser against
+    // Varrobot, a side at random, Here, and started at once (through the browser's own Start, so its boxes check holds)
+    h.start = code -> { ScenarioBrowser.presetFirstBattle(code); showStart(); SwingUtilities.invokeLater(() -> { if (browser != null) browser.pressStart(); }); };
     h.hintsOn = () -> on(firstHintsPref, true);
     h.setHints = x -> { if (firstHintsPref != null) firstHintsPref.setValue(x); if (!x) ccaue.ui.FirstBattle.closeHints(); };
     h.never = () -> { if (firstNeverPref != null) firstNeverPref.setValue(Boolean.TRUE); firstPreview = false; showFront(); };
@@ -1490,10 +1493,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (firstShown && firstLabel != null) {
       ccaue.ui.FirstBattle.goldFrame(frontCard, firstLabel);   // Start here outlined in gold (as CCN UE, Mark, 15 Dec 2026)
       boolean auto = firstPreviewOpen || !on(firstOpenedPref, false);   // it opens by itself once (or once from Tools as a new player)
-      // never under the Quick setup (review 29 Dec 2026): while it is open, or about to open, Start here waits; closing it
-      // brings this page back (openQuickSetup's callback), and Start here opens then
-      boolean setupFirst = quickSetupOpen() || (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall));
-      if (auto && !setupFirst) { firstPreviewOpen = false; if (firstOpenedPref != null) firstOpenedPref.setValue(Boolean.TRUE); SwingUtilities.invokeLater(() -> { if (frontCard != null && frontCard.isShowing()) showFirstBattle(); }); }
+      if (auto && !quickSetupOpen()) { firstPreviewOpen = false; if (firstOpenedPref != null) firstOpenedPref.setValue(Boolean.TRUE); startHereFirst = true; }
     }
     { java.awt.GridBagConstraints lc = new java.awt.GridBagConstraints(); lc.gridx = 0; lc.gridy = 1; lc.fill = java.awt.GridBagConstraints.HORIZONTAL; lc.insets = new java.awt.Insets(6, 0, 0, 0);
       // "Play in your language" (core LanguageRow, v0.148.0): each language by its own name; a click says, in it, how to switch
@@ -1505,7 +1505,19 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
     if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
     checkForUpdate();
-    if (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall)) { newInstall = false; SwingUtilities.invokeLater(this::openQuickSetup); }   // a new install: the Quick setup first, the About page behind it (the Guest has its welcome instead; Quick setup… stays on its Start Screen)
+    // the first run, one window at a time (core FirstRun, v0.167.0; the 30 Dec 2026 review): a new install's Quick setup
+    // over the Start Screen (the Guest has its welcome instead), then Start here once it is closed, whatever the answers
+    boolean setupFirst = quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall);
+    if (setupFirst || startHereFirst) {
+      newInstall = false; boolean sh = startHereFirst; startHereFirst = false;
+      ccue.ui.FirstRun fr = new ccue.ui.FirstRun();
+      if (setupFirst) fr.step("setup", this::openQuickSetup);
+      if (sh) fr.step("startHere", next -> {
+        if (frontCard != null && frontCard.isShowing() && offerFirstBattle()) showFirstBattle();
+        if (ccaue.ui.FirstBattle.open != null && ccaue.ui.FirstBattle.open.isDisplayable()) ccaue.ui.FirstBattle.open.addWindowListener(ccue.ui.FirstRun.closed(next)); else next.run();
+      });
+      fr.run();
+    }
   }
 
   // ---------------------------------------------------------------- Quick setup (core v0.40.0; Mark, 22 Nov 2026)
@@ -1571,9 +1583,14 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     return false;
   }
   JDialog quickSetupDialog;
-  void openQuickSetup() {
-    if (quickSetup == null || ccue.ui.OneWindow.front("cca.quicksetup")) return;
-    JDialog d = quickSetup.open(GameModule.getGameModule().getPlayerWindow(), quickSetupGame(), I18n::t, aboutPicture(), p -> { quickSetupDialog = null; if (frontCard != null && frontCard.isShowing()) showFrontCard(); });
+  /** Start here opens by itself after this Start Screen (the first run's last step). */
+  boolean startHereFirst;
+  void openQuickSetup() { openQuickSetup(null); }
+  /** The Quick setup; {@code then} runs once it is closed (the first run's next step), after the Start Screen is redrawn. */
+  void openQuickSetup(Runnable then) {
+    if (quickSetup == null || ccue.ui.OneWindow.front("cca.quicksetup")) { if (then != null) then.run(); return; }
+    JDialog d = quickSetup.open(GameModule.getGameModule().getPlayerWindow(), quickSetupGame(), I18n::t, aboutPicture(), p -> { quickSetupDialog = null; if (frontCard != null && frontCard.isShowing()) showFrontCard(); if (then != null) then.run(); });
+    if (d == null && then != null) then.run();
     if (d != null) { quickSetupDialog = d; ccue.ui.OneWindow.track("cca.quicksetup", d); }
   }
 

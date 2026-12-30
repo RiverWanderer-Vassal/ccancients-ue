@@ -38,6 +38,8 @@ public final class FirstBattle {
     /** The module course, started at the first lesson not done. */
     public Runnable openModule = () -> { };
     public Consumer<String> play = c -> { };
+    /** Start a starter's battle at once (core StartHere.Host.start); null: open it in the browser (play). */
+    public Consumer<String> start;
     public BooleanSupplier hintsOn = () -> true;
     public Consumer<Boolean> setHints = v -> { };
     public Runnable never = () -> { };
@@ -57,9 +59,14 @@ public final class FirstBattle {
   public static void show(Window owner, Host h) {
     ccue.ui.StartHere.Host c = new ccue.ui.StartHere.Host();
     c.words = I18n::t; c.knowsBoardGame = h.knowsBoardGame; c.rulesDone = rulesDone(h.lessonsDone); c.moduleDone = moduleDone(h.lessonsDone);
-    List<ccue.ui.StartHere.Starter> st = new ArrayList<>();
-    for (Scenario s : starters(h.scenarios)) st.add(new ccue.ui.StartHere.Starter(s.code, "<html><b>" + ScenarioBrowser.name(s) + "</b> &nbsp;·&nbsp; " + I18n.t("ui.first.scenario", s.banners) + "</html>"));
-    c.starters = st; c.openCourse = x -> { if ("module".equals(x)) h.openModule.run(); else h.openRules.run(); }; c.play = h.play; c.hintsOn = h.hintsOn; c.setHints = h.setHints; c.never = h.never; c.windowKey = "cca.firstBattle";
+    // starters by core's rule (StartHere.starters, v0.167.0): vs the computer, never a tournament round, boxes owned;
+    // CCA's four base-game starters named first (all base game, so always owned)
+    List<ccue.ui.StartHere.Candidate> cand = new ArrayList<>();
+    for (Scenario s : starters(h.scenarios)) {
+      int units = 0; try { units = s.units.size(); } catch (RuntimeException ignored) { }
+      cand.add(new ccue.ui.StartHere.Candidate(s.code, "<html><b>" + ScenarioBrowser.name(s) + "</b> &nbsp;·&nbsp; " + I18n.t("ui.first.scenario", s.banners) + "</html>", true, false, true, units, 0.5));
+    }
+    c.starters = ccue.ui.StartHere.starters(cand, STARTERS, STARTERS.size()); c.openCourse = x -> { if ("module".equals(x)) h.openModule.run(); else h.openRules.run(); }; c.play = h.play; c.start = h.start; c.hintsOn = h.hintsOn; c.setHints = h.setHints; c.never = h.never; c.windowKey = "cca.firstBattle";
     open = ccue.ui.StartHere.show(owner, c);
   }
   static final java.util.regex.Pattern STARTER_LINE = java.util.regex.Pattern.compile("(?m)^code:\\s*(" + String.join("|", STARTERS) + ")\\s*$");

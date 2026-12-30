@@ -3535,3 +3535,11 @@ Next build - Solo Rules
   Board colours and Battle notes, Community (with this scenario's page), Submit, Report an issue, Privacy and About.
 - New: Help › Submit, to send a scenario, a variation or a feature request from the module.
 - Help and Tools are now built by the shared core, so they stay the same as the other modules'.
+
+0.1.356 (30 Dec 2026) - A calmer first launch
+- The first launch opens one window at a time: the Quick setup first, then Start here once it is closed, whatever
+  you answered.
+- Start here now starts your first battle straight away, against Varrobot with a side picked at random, instead of
+  stopping in the battle browser.
+- Starter battles are chosen by the same rule in every module: playable against the computer, never a tournament
+  round, and only from boxes you own.
