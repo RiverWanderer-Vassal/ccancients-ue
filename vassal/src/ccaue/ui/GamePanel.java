@@ -125,10 +125,6 @@ public final class GamePanel extends JPanel {
     }
     // a run of one question: each answer keyed by its words without counts (core FixedButtons.answers, v0.176.0, taken
     // from this module's 0.1.359): an answer no longer offered stays greyed in its place, a new one joins at the far side
-    if (!run.equals(fixed.dialogue()) && run.startsWith("q:" + Kind.COMBAT + ":")) {   // the count's words change ("1 unit", "2 units"): room for both from the start
-      String done = I18n.t("ui.panel.finishCombat");
-      fixed.begin(run, answersLeft).reserve(done, done, I18n.t("ui.panel.finishCombatLeft", 1), I18n.t("ui.panel.finishCombatLeft", 88));
-    }
     fixed.answers(run, answersLeft, rightHanded).done(); fixedRun = run;
   }
   /** YOUR MOVE / YOUR CHOICE / WAITING, or the side's name when one screen holds both sides (core standard "The step tag"). */
