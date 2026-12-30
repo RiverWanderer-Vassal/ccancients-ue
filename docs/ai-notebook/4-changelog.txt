@@ -3401,3 +3401,97 @@ Next build - Solo Rules
 - Core v0.151.1: the Privacy window falls back to English for any text a language lacks, and core's own English says
   online dice. Ancients already had every Privacy text in all 11 languages.
 - Building the module works from a folder whose path has spaces (as iCloud Drive's does).
+
+0.1.340 (29 Dec 2026) - Classic Vassal look
+- New in Settings: Look, Ultimate Edition or Classic Vassal (as the v4.3 module). A player who tells the Quick setup
+  they played the v4 module starts with Classic Vassal: the toolbar is laid out as v4.3's, with its icons. P1 and P2
+  show each side's hand; Draw & end turn (F12); dice x1 to x6 and x7+ roll by hand in Manual (under the rules the module
+  rolls each attack's dice); Combat opens the Manual menu; Notes, Charts (F1) and Card Manifest; Terrain & Markers is the
+  palette of pieces off the battlefield in Manual; Game Options is the More… menu. The buttons show only during a game.
+  "Ultimate Edition features", under it, brings back this module's own toolbar. Changes take effect at once.
+- Card Manifest: every Command card the battle plays with, its copies, how many are discarded, in play, in your hand
+  and still to come, kept up to date as the game goes.
+- Core v0.152.0 (the retreat flags rule as Mark settled it; Ancients already played it).
+
+0.1.341 (29 Dec 2026) - Classic Vassal look, part 2; game over figures
+- Classic Vassal look: Settings show only the v4.3 module's Game Options (cards zoom, solitaire hands, Click-o-Matic,
+  drag and drop, sound, unit blocks as number or icons, leader names, hover zoom, automatic logs), plus the look itself;
+  every other setting keeps its value. The list follows a change of look when the module next opens.
+- Classic Vassal toolbar: a Lost Blocks button (the game's figures: blocks, units and Leaders lost) and the game clocks
+  button (hold both clocks or start them again, in a game that keeps clocks), as in v4.3.
+- Game over window: the dice each side rolled and the orders used (units and Leaders ordered that then moved or
+  battled), as in Napoleonics.
+
+0.1.342 (29 Dec 2026) - The v4 look from the Quick setup; flags beyond the least are your choice
+- The Quick setup's "Like the v4 module" now sets the Classic Vassal look (and the Ultimate Edition look sets it back).
+  On a computer that has the classic Commands & Colors Ancients v4 module, and has never answered the Quick setup,
+  "Like the v4 module" starts chosen, as in Napoleonics (the recommendation stays on the Ultimate Edition).
+- Retreat flags (Mark's rule, core v0.153.0): when a unit must ignore some flags to keep its blocks but may ignore
+  more, the module no longer decides for it. It asks at once, offering only the least needed or more, on the usual
+  retreat hexes and ignore marks. When nothing more can be ignored, it still ignores them by itself.
+
+0.1.343 (29 Dec 2026) - Each move's time in the game's own file
+- The game's files (saves and the log) now carry the time of every move, as Napoleonics does, so one file holds the
+  whole game with its times for posting. Days between turns of a game by email count as a break, not as play. Older
+  modules skip the times; nothing in play changes (core v0.154.0 GameTimes).
+
+0.1.344 (29 Dec 2026) - A river's fords and bridges after the river, in the tours
+- A special rule about a river that is crossable only in places (its fordable bends, its bridges) now shows the river
+  first, then its crossing places flash in gold with the river still lit, as Napoleonics' tour does; in the game's tour
+  and now in the scenario chooser's tours too, where a rule's terrain is lit in step with its words. Crimissos (002):
+  the river, then its five bends.
+
+0.1.345 (29 Dec 2026) - Review games; Varrobot
+- Review games, as Napoleonics: More… › Open a review game… opens a game Varrobot played against itself (a .game file),
+  to step through with Page Up / Page Down (or the review bar), comment on any action (F8) and send the comments as a
+  review. Nothing can be played in a review game. The games are made by the bot thread's new BotReview, which picks
+  the games where the loser played worst.
+- The computer opponent is "Varrobot" in every text, in every language (one line of the table window's log still said
+  "VarRobot").
+
+0.1.346 (29 Dec 2026) - Player aids as whole, sharp sheets
+- Each player aid opens as its whole sheet in the new viewer that all the UE modules share: the mouse wheel zooms where
+  the pointer is, drag moves the sheet, double-click shows the whole sheet again, and the buttons zoom out, zoom in,
+  show the whole sheet or fit its width (keys + - 0).
+- The Reference sheet (all four pages of GMT's 2018 card) and the Terrain chart are now sharp at any zoom, made from
+  GMT's high-resolution sheets instead of the old 800-pixel scans.
+- New tab: Army sheets (Community), Tony Langston's quick reference sheets, one per army (Carthaginians, Romans,
+  Greeks, Eastern, Barbarians, later Romans, Imperial Romans), and his two terrain charts. Where they differ from the
+  rule book, the module follows the rule book.
+
+0.1.347 (29 Dec 2026) - A tutorial course on using the module
+- New course in the tutorial, first in the list: "Using the module", eight short lessons on the module itself (the Start
+  Screen, choosing a battle in the browser, how much the module does for you, the game window and its map buttons,
+  rules and player aids, saving, logs and reports, chat and playing online, and getting help). The guide stays at the
+  right of the screen, rings in blue the part of the module each step talks about, and moves on by itself when you
+  have done what a step asks.
+- The tutorial's lessons now appear in the chosen language (all 11), the rules courses as well as the new one.
+- Player aids: new Expansion 3 tab, and the EPIC command card list; sharp 2548-pixel scans of GMT's cards replace the
+  old 800-pixel sheets where they exist (Expansion 3 mounted units and close combat, Expansion 4 mounted units,
+  Expansion 6 foot units).
+- Two printing errors on GMT's expansion cards corrected on the sheets themselves: the Expansion 3 card now gives the
+  Light Chariot its fire range of 3 (it printed 2), and the Expansion 4 and 6 cards now show the Heavy Chariot's
+  "1 Sword Hit" under May Ignore, as the rule book and the other cards have it. The notes that used to explain the
+  Heavy Chariot under the Expansion 6 sheet are gone. The game itself already played both correctly.
+
+0.1.348 (29 Dec 2026) - Player aids: Light Barbarian Chariot
+- The Expansion 3 and Expansion 4 cards now show the Light Barbarian Chariot's "1 Flag" (ignored at full strength)
+  under May Ignore, as the rule book and the other cards have it. The game already played it that way.
+
+0.1.349 (29 Dec 2026) - The chat from the Window menu
+- Window › Chat (the first entry) brings the chat into view, ready to type in, wherever it sits: opened out if it was
+  folded to its typing line or squeezed to a strip, its own window opened or brought forward. F4 does the same. Greyed
+  on the Start Screen and in the scenario browser, where there is no chat.
+- The scenario browser's map buttons and Game pieces list are now the ones all the UE modules share (from Napoleonics):
+  same buttons and list as before; the printed set-up sheet button now shows a sheet instead of "GMT".
+
+0.1.350 (30 Dec 2026) - Blocks standing on the tilted battlefield
+- In the tilted view each block now stands on its own place on the ground of its hex, foot units two up and mounted
+  units in one file, each with its own crisp shadow, smaller further back (as on the back of the GMT box, from
+  Napoleonics). A leader with a unit shows his standard rising behind its blocks, where his block would be hidden; a
+  leader on his own stands as his block. The flat view is unchanged.
+- The figures view's leader standard is now the one the UE modules share (same look).
+- The rule lessons now appear in the chosen language.
+- Quick setup's last page no longer ends with a note (it mentioned voice recording, which no module does). The Online
+  dice tick box's hover text now says only what it does; what is kept stays in the privacy notice, whose online dice
+  line is reworded (same facts).
