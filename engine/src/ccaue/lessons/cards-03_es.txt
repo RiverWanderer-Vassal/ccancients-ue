@@ -1,0 +1,58 @@
+# Lesson cards-03 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Cartas que cambian cómo mueven las unidades ligeras y montadas
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Reglamento: Cartas de mando (Mover-Disparar-Mover, Carga montada)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Mover-Disparar-Mover</b> ordena hasta tu Mando en unidades ligeras. Hacen todos sus primeros movimientos, luego disparan todas, y luego cada una puede mover otra vez. No pueden combatir cuerpo a cuerpo. Juégala.
+
+# done: Your three light units are ordered.
+29d3266f: Tus tres unidades ligeras están ordenadas.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Primeros movimientos: mueve tu <b>infantería ligera</b> 1 hexágono hacia delante, al hexágono iluminado, a alcance de la infantería media cartaginesa. Luego pulsa <b>Hecho</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Todos los primeros movimientos se hacen antes de que dispare ninguna unidad.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Ahora dispara: haz clic en tu infantería ligera y luego en la infantería media cartaginesa. Como ha movido, tira 1 dado, no 2. Tus otras unidades ligeras también pueden disparar. Luego pulsa <b>Hecho</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Los disparos han terminado: ahora el segundo movimiento.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Segundos movimientos: devuelve la infantería ligera a donde empezó, fuera del alcance de la infantería enemiga. Luego pulsa <b>Hecho</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Avanzar, disparar, retroceder: el enemigo nunca llega a replicar. Con esta carta, la infantería ligera también puede mover a través de una unidad amiga.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Carga montada</b> ordena hasta tu Mando en unidades montadas: caballería, carros, camellos y elefantes. Las unidades montadas pesadas (aquí tu caballería pesada) mueven 3 hexágonos en vez de 2 y aun así pueden combatir; cada unidad ordenada tira 1 dado más en cuerpo a cuerpo, también en un combate cuerpo a cuerpo adicional. Sin combate a distancia con esta carta. Juégala.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Tus unidades montadas están ordenadas.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Mueve tu <b>caballería pesada</b> 3 hexágonos, al hexágono iluminado junto a la infantería media cartaginesa. Mueve las demás si quieres y luego pulsa <b>Hecho</b>.
+
+# done: A 3-hex charge.
+ff94509b: Una carga de 3 hexágonos.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Ataca a la infantería media cartaginesa con tu caballería pesada: tira 4 dados, más 1 por la carta.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Carga montada hace que tu caballería golpee con más fuerza cuando más importa.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Termina cualquier avance, combate con tus otras unidades ordenadas si quieres y luego pulsa <b>Hecho</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Vuelve a jugar <b>Mover-Disparar-Mover</b>: impacta a la infantería media cartaginesa con tu infantería ligera y devuélvela a donde empezó.
+
+# success: Hit and gone.
+b5555edc: Impacto y fuera.

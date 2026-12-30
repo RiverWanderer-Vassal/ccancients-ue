@@ -1,0 +1,34 @@
+# Lesson rules-05 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: 근접전
+
+# rules: Rule book: Close Combat
+4ba4d962: 규칙서: 근접전
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: 중보병과 중간 보병이 명령받았고, 둘 다 적 부대에 인접해 있습니다. 적 부대에 인접한 부대는 그 적과 <b>근접전</b>을 합니다. <b>완료</b>를 눌러 이동을 끝내십시오.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: <b>중보병</b>을 클릭하고 그 앞의 카르타고 중간 보병을 클릭하십시오. 중보병은 근접전에서 주사위 5개를 굴립니다.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: 목표의 색(여기서는 파란색)이 나온 주사위는 하나씩 명중하며, <b>칼</b>도 하나씩 명중합니다. 스키피오가 당신의 부대에 소속되어 있으므로 <b>지휘관</b> 기호도 명중합니다(부대에 인접한 지휘관도 마찬가지입니다). 깃발마다 목표는 후퇴합니다.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: 명중하면 블록이 제거됩니다. 아직 남아 있고 후퇴하지 않은 부대는, 방금 카르타고군이 한 것처럼, 응전 주사위로 <b>응전</b>합니다.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: 이제 <b>중간 보병</b>입니다. 그 앞의 카르타고 중간 보병을 공격하십시오. 중간 보병은 주사위 4개를 굴립니다. 스키피오는 이 부대에 소속되지 않았지만 옆에 있으므로, 여기서도 지휘관 기호가 명중합니다.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: 흰 테두리가 없는 경장 부대는 칼로 명중하지 않습니다. 다른 부대는 대부분 명중합니다. 부대 위에 마우스를 올리면 주사위를 볼 수 있습니다.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: 명령받은 두 부대가 모두 전투했습니다. <b>완료</b>를 눌러 턴을 끝내십시오.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: 두 부대로 공격해 카르타고 블록을 모두 합쳐 3개 이상 제거하십시오.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: 강력한 공격입니다. 블록 3개 이상입니다.

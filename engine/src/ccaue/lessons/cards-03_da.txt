@@ -1,0 +1,58 @@
+# Lesson cards-03 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Kort, der ændrer, hvordan lette og beredne enheder rykker
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Regelbog: Kommandokort (Flyt-Skyd-Flyt, Rytterangreb)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Flyt-Skyd-Flyt</b> giver ordre til lette enheder op til dit Kommando. De laver alle deres første bevægelser, skyder så alle, og derefter må hver rykke igen. De må ikke gå i nærkamp. Spil det.
+
+# done: Your three light units are ordered.
+29d3266f: Dine tre lette enheder har fået ordre.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Første bevægelser: Ryk dit <b>lette fodfolk</b> 1 felt frem til det oplyste felt, inden for rækkevidde af det karthagiske mellemtunge fodfolk. Tryk så på <b>Færdig</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Alle første bevægelser laves, før nogen enhed skyder.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Skyd nu: Klik på dit lette fodfolk og så på det karthagiske mellemtunge fodfolk. Fordi det har rykket, slår det 1 terning, ikke 2. Dine andre lette enheder må også skyde. Tryk så på <b>Færdig</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Skydningen er forbi: nu den anden bevægelse.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Anden bevægelse: Ryk det lette fodfolk tilbage, hvor det startede, uden for rækkevidde af fjendens fodfolk. Tryk så på <b>Færdig</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Frem, skyd, tilbage: Fjenden når aldrig at slå igen. Med dette kort må let fodfolk også rykke gennem en venlig enhed.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Rytterangreb</b> giver ordre til beredne enheder op til dit Kommando: kavaleri, stridsvogne, kameler og elefanter. Tunge beredne enheder (her dit tunge kavaleri) rykker 3 felter i stedet for 2 og må stadig kæmpe; hver enhed med ordre slår 1 ekstra terning i nærkamp, også i en bonusnærkamp. Ingen afstandskamp med dette kort. Spil det.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Dine beredne enheder har fået ordre.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Ryk dit <b>tunge kavaleri</b> 3 felter til det oplyste felt ved siden af det karthagiske mellemtunge fodfolk. Ryk de andre, hvis du vil, og tryk så på <b>Færdig</b>.
+
+# done: A 3-hex charge.
+ff94509b: Et angreb over 3 felter.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Angrib det karthagiske mellemtunge fodfolk med dit tunge kavaleri: Det slår 4 terninger plus 1 for kortet.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Rytterangreb får dit kavaleri til at slå hårdest, når det gælder.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Afslut ethvert fremstød, kæmp med dine andre enheder med ordre, hvis du vil, og tryk så på <b>Færdig</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Spil <b>Flyt-Skyd-Flyt</b> igen: Ram det karthagiske mellemtunge fodfolk med dit lette fodfolk, og før det tilbage, hvor det startede.
+
+# success: Hit and gone.
+b5555edc: Ramt og væk.

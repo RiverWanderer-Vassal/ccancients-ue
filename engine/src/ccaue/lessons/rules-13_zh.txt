@@ -1,0 +1,19 @@
+# Lesson rules-13 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: A whole turn
+1448c3c7: 完整的一个回合
+
+# rules: Rule book: The Game Turn
+8c862494: 规则书：游戏回合
+
+# say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+dfd362b9: 最后，完整地走一个你自己的回合：打卡、下令、移动、战斗。运用你学到的东西：卡牌、将领、乘胜推进、地形和骰子。你手中的每张卡都在课程中介绍过。
+
+# say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+d8b0bfa0: 将鼠标悬停在手中的卡上即可阅读。准备好后按<b>下一步</b>。
+
+# say: Play one turn and remove at least 3 Carthaginian blocks.
+3f7fb319: 走一个回合，至少移除3个迦太基方块。
+
+# success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
+6f761e81: 打得好。你已准备好投入战斗：从剧本列表中布置一场，或加入一局游戏。

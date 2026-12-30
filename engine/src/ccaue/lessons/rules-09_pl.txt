@@ -1,0 +1,67 @@
+# Lesson rules-09 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: Dowódcy
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: Instrukcja: Dowódcy, Karty dowodzenia
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: Dowódcy są podświetleni. Dowódca <b>przydzielony</b> do jednostki (na jej heksie) rusza się z nią i pozwala jej zignorować 1 flagę. W walce wręcz każdy wyrzucony symbol dowódcy jest trafieniem, gdy dowódca jest przy jednostce lub obok niej.
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: Gdy jednostka z dowódcą traci blok, dowódca wykonuje <b>test strat</b>: 2 kości, a dwa symbole dowódcy go eliminują (1 kość, jeden symbol dowódcy, jeśli jednostka zostaje wyeliminowana).
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: Dowódca może też dostać rozkaz osobno, aby <b>odłączyć się</b> od jednostki i ruszyć się sam, do 3 heksów. Pozwala na to każda karta z symbolem hełmu: każda karta sekcji. Zagraj <b>Dwie jednostki w centrum</b>.
+
+# done: The card is played.
+5978decc: Karta została zagrana.
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: Kliknij ciężką piechotę Scypiona, a potem wybierz samego <b>Scypiona</b>, aby wydać rozkaz jemu, a nie jego jednostce. Następnie naciśnij <b>Gotowe</b>: w tej turze wystarczy jeden rozkaz.
+
+# done: Scipio is ordered on his own.
+461eaaec: Scypion dostał rozkaz osobno.
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: Przesuń Scypiona na heks twojej średniej piechoty obok niego: zostaje do niej przydzielony. Dowódca może wejść na heks z własną jednostką i zatrzymuje się tam, jeśli chce z nią zostać.
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: Scypion jest teraz przydzielony do średniej piechoty.
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: Naciśnij <b>Gotowe</b>, aby zakończyć ruch. Jednostka, do której dołączył Scypion, nie miała rozkazu, więc nie ma walki i twoja tura się kończy.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Kartagińczycy rozegrali swoją turę. Znów twoja kolej.
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: Karty <b>dowodzenia</b> wydają rozkaz dowódcy wraz z jednostkami wokół niego. Zagraj <b>Dowodzenie w dowolnej sekcji</b>.
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: Wydaje rozkaz Scypionowi, jednostce na jego heksie i jednostkom na najwyżej 3 połączonych heksach obok.
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: Kliknij średnią piechotę Scypiona, aby go wybrać: on i jego jednostka mają rozkaz. Potem kliknij ciężką piechotę i średnią piechotę za nią: karta dowodzenia wydaje rozkaz jednostkom na najwyżej 3 połączonych heksach, każdy obok innej jednostki z rozkazem, jeden z nich obok heksu dowódcy. Następnie naciśnij <b>Gotowe</b>.
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: Trzy jednostki i Scypion mają rozkaz. Dowódca z rozkazem z karty dowodzenia zostaje przy swojej jednostce: nie może się odłączyć.
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: Naciśnij <b>Gotowe</b>, aby zakończyć ruch: twoje jednostki już mają kontakt z wrogiem.
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: Zaatakuj ciężką piechotą kartagińską ciężką piechotę, przy której jest Hannon. Scypion stoi obok, więc twoje symbole dowódcy trafiają. Jeśli ją trafisz, rzucasz test strat Hannona: naciśnij <b>Rzut</b>.
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: Dowódcy wygrywają bitwy i w nich giną.
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: Jeśli chcesz, walcz pozostałymi jednostkami z rozkazem, a potem naciśnij <b>Gotowe</b>.
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: Rozegraj turę jeszcze raz po swojemu: wyeliminuj Hannona albo usuń 3 kartagińskie bloki.
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: Dobry cios w kartagińskie centrum.

@@ -1,0 +1,61 @@
+# Lesson cards-02 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: 改变步兵移动方式的卡
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: 规则书：命令卡（战线指挥、急行军）
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>战线指挥</b>命令一组相连的步兵部队，每支都与另一支相邻，大小和形状不限，可跨越区域。打出它。
+
+# done: The card is played.
+5978decc: 卡已打出。
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: 点击你的<b>重步兵</b>：它以及与它依次相邻相连的每支步兵部队都受命。
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: 你的两支中步兵、重步兵和轻弓步兵已受命。轻步兵和辅助兵与它们分开，所以不属于这一组。
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: 该组每支部队最多移动1格（轻步兵也一样），然后可以战斗。把你的<b>重步兵</b>向前移动1格，如果愿意再移动其他部队，然后按<b>完成</b>。
+
+# done: Your group has stepped forward together.
+6994954c: 你的部队组一同向前推进了。
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: 你这组没有部队与敌人相邻。你的轻弓步兵可以射击，但这次先不射：按<b>完成</b>结束战斗。
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: 你的回合结束了，迦太基人也走完了他们的回合。
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>急行军</b>命令最多4支依次相连的步兵部队。打出它。
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: 点击你的<b>重步兵</b>来命令它及与它相连的步兵，如果游戏提示，再按<b>完成</b>。
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: 使用急行军时，中步兵和重步兵移动2格后仍可进行近战。辅助兵移动2格后也仍可近战。战士可以移动2或3格，但之后必须近战；战争器械没有任何收益；轻步兵也没有收益，因为它们本来就移动2格。
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: 把你的<b>重步兵</b>移动2格，到迦太基重步兵旁边：点击它，然后点击高亮的格。如果愿意再移动其他部队，然后按<b>完成</b>。
+
+# done: A 2-hex move, and still in contact.
+58f0799c: 移动了2格，仍与敌接触。
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: 攻击迦太基重步兵。由急行军命令的部队只能进行近战：本回合没有远程战斗。
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: 急行军填补了敌人以为安全的空当。
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: 完成所有推进，如果愿意再用其他受命部队战斗，然后按<b>完成</b>。
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: 再打一次<b>战线指挥</b>，这次让你的中步兵、重步兵和中步兵一起各向前移动1格。
+
+# success: A group that moves together protects its flanks.
+68f86569: 一同行动的部队组能保护自己的侧翼。

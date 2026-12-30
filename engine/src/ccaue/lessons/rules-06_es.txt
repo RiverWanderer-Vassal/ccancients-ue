@@ -1,0 +1,40 @@
+# Lesson rules-06 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Banderas, retiradas y reforzar la moral
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Reglamento: Retirada, Reforzar la moral
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Esta vez los cartagineses han movido primero. Han ordenado sus tres unidades del centro, y su infantería pesada, con Hanón, ataca a tu infantería pesada.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Cada bandera obtenida contra una unidad la hace <b>retirarse</b> hacia su propio lado del campo de batalla. Pero una unidad puede <b>ignorar banderas</b>: una por un Líder unido y otra más cuando al menos dos unidades amigas están a su lado (reforzar la moral). Pulsa <b>Siguiente</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Pulsa <b>Resistir</b> para hacer frente al ataque. Tu infantería pesada tiene a Escipión con ella y unidades amigas a ambos lados: cuando se tiren los dados, ignora las banderas: puede ignorar hasta 2.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: Tu infantería pesada ha resistido.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: Sigue ahí y no se ha retirado, así que puede <b>contraatacar</b>: elige contraatacar.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: El contraataque usa los dados de contraataque de la unidad; el atacante no puede responder.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Ahora su infantería media ataca a la tuya. Tu infantería media solo tiene una unidad amiga al lado y ningún Líder: no puede ignorar banderas. Cada bandera la hace retroceder tantos hexágonos como indica su carta: pasa el ratón sobre una unidad para ver su retirada. Una unidad que no puede retirarse pierde un bloque por cada hexágono que no puede recorrer.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Pulsa <b>Resistir</b> y luego elige adónde se retira.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: La retirada la hace el dueño de la unidad, hacia su propio lado.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Haz frente de nuevo al primer ataque, con tus propias decisiones: resiste con la infantería pesada hasta que termine el turno cartaginés.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: Tu infantería pesada ha resistido. Un Líder y amigos al lado de una unidad hacen difícil moverla.

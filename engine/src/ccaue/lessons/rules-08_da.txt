@@ -1,0 +1,28 @@
+# Lesson rules-08 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Undvigelse
+
+# rules: Rule book: Evade
+7618107f: Regelbog: Undvigelse
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: Karthagerne rykkede først, og deres tunge fodfolk angriber dit lette fodfolk, som helt sikkert ville tabe en nærkamp mod det.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: De fleste lette enheder må <b>undvige</b> (auxilia aldrig): I stedet for at stå fast trækker enheden sig 2 felter tilbage. Angriberen slår stadig, men kun terninger i din enheds farve rammer: ingen sværd, ingen ledersymboler, og flag ignoreres. Tryk på <b>Undvig</b>.
+
+# done: You chose to evade.
+8cc51196: Du valgte at undvige.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Vælg felt for felt, hvor dit lette fodfolk undviger hen, mod din side af slagmarken.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Det undveg. Hver enheds kort siger, om den må undvige, og fra hvem.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Igen: Undvig med dit lette fodfolk, og hold det på slagmarken.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: Dit lette fodfolk lever og kan skyde en anden dag.

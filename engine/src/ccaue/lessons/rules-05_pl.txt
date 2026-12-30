@@ -1,0 +1,34 @@
+# Lesson rules-05 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: Walka wręcz
+
+# rules: Rule book: Close Combat
+4ba4d962: Instrukcja: Walka wręcz
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: Twoja ciężka i średnia piechota mają rozkaz i obie stoją obok wrogich jednostek. Jednostka obok wrogiej jednostki walczy z nią w <b>walce wręcz</b>. Naciśnij <b>Gotowe</b>, aby zakończyć ruch.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: Kliknij swoją <b>ciężką piechotę</b>, a potem kartagińską średnią piechotę przed nią. Ciężka piechota rzuca w walce wręcz 5 kośćmi.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: Każda kość z kolorem celu (tu niebieskim) zadaje trafienie, podobnie każdy <b>miecz</b>. Trafia też każdy symbol <b>Dowódca</b>, bo Scypion jest przydzielony do twojej jednostki (dowódca obok jednostki też się liczy). Każda flaga zmusza ją do odwrotu.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: Trafienia usuwają bloki. Jednostka, która wciąż stoi i się nie cofnęła, <b>kontratakuje</b> wtedy swoimi kośćmi kontrataku, jak przed chwilą Kartagińczycy.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: Teraz twoja <b>średnia piechota</b>: zaatakuj kartagińską średnią piechotę przed nią. Średnia piechota rzuca 4 kośćmi. Scypion nie jest do niej przydzielony, ale stoi obok, więc symbole dowódcy też tu trafiają.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: Jednostki lekkie bez białej obwódki nigdy nie trafiają mieczami; większość pozostałych tak. Najedź kursorem na jednostkę, aby zobaczyć jej kości.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: Obie jednostki z rozkazem walczyły: naciśnij <b>Gotowe</b>, aby zakończyć turę.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: Zaatakuj obiema jednostkami i usuń łącznie co najmniej 3 kartagińskie bloki.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: Silny atak: 3 bloki lub więcej.

@@ -1,0 +1,61 @@
+# Lesson cards-02 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: 보병의 이동을 바꾸는 카드
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: 규칙서: 명령 카드(전열 지휘, 강행군)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>전열 지휘</b>는 서로 인접해 이어진 보병 부대 무리에, 크기와 모양에 관계없이 구역을 넘어 명령합니다. 내십시오.
+
+# done: The card is played.
+5978decc: 카드를 냈습니다.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: <b>중보병</b>을 클릭하십시오. 그 부대와, 차례로 인접해 이어진 모든 보병 부대가 명령받습니다.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: 중간 보병 둘, 중보병, 경궁병이 명령받았습니다. 경보병과 보조병은 떨어져 있으므로 이 무리에 들지 않습니다.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: 무리의 각 부대는 경보병을 포함해 최대 1헥스 이동하고, 그 뒤 전투할 수 있습니다. <b>중보병</b>을 1헥스 전진시키고, 원하면 다른 부대도 움직인 뒤 <b>완료</b>를 누르십시오.
+
+# done: Your group has stepped forward together.
+6994954c: 무리가 함께 전진했습니다.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: 무리의 어느 부대도 적과 인접해 있지 않습니다. 경궁병은 사격할 수 있지만 이번에는 그대로 두십시오. <b>완료</b>를 눌러 전투를 끝내십시오.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: 당신의 턴이 끝났고, 카르타고군도 턴을 마쳤습니다.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>강행군</b>은 차례로 인접해 이어진 최대 4개의 보병 부대에 명령합니다. 내십시오.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: <b>중보병</b>을 클릭해 그 부대와 이어진 보병에 명령하고, 게임이 요구하면 <b>완료</b>를 누르십시오.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: 강행군으로 중간·중보병은 2헥스 이동하고도 근접전을 할 수 있습니다. 보조병도 2헥스 이동하고 근접전을 할 수 있습니다. 전사는 2헥스나 3헥스 이동할 수 있지만 그 뒤 반드시 근접전을 해야 합니다. 공성 병기는 얻는 것이 없고, 경보병은 원래 2헥스 이동하므로 얻는 것이 없습니다.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: <b>중보병</b>을 2헥스 이동시켜 카르타고 중보병 옆으로 보내십시오. 중보병을 클릭한 뒤 빛나는 헥스를 클릭합니다. 원하면 다른 부대도 움직인 뒤 <b>완료</b>를 누르십시오.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: 2헥스를 이동하고도 적과 맞닿아 있습니다.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: 카르타고 중보병을 공격하십시오. 강행군으로 명령받은 부대는 근접전만 합니다. 이번 턴에는 원거리 전투가 없습니다.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: 강행군은 적이 안전하다고 여긴 거리를 좁힙니다.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: 전진이 있으면 마치고, 원하면 명령받은 다른 부대로도 전투한 뒤 <b>완료</b>를 누르십시오.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: <b>전열 지휘</b>를 다시 내고, 이번에는 중간 보병, 중보병, 중간 보병을 함께 1헥스씩 전진시키십시오.
+
+# success: A group that moves together protects its flanks.
+68f86569: 함께 움직이는 무리는 측면을 지킵니다.

@@ -1,0 +1,40 @@
+# Lesson rules-06 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Bandiere, ritirate e rafforzare il morale
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Regolamento: Ritirata, Rafforzare il morale
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Questa volta i Cartaginesi hanno mosso per primi. Hanno ordinato le loro tre unità al centro, e la loro fanteria pesante, con Annone, attacca la tua fanteria pesante.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Ogni bandiera ottenuta contro un'unità la fa <b>ritirare</b> verso il proprio lato del campo di battaglia. Ma un'unità può <b>ignorare bandiere</b>: una per un Generale aggregato, e un'altra quando almeno due unità amiche le sono adiacenti (rafforzare il morale). Premi <b>Avanti</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Premi <b>Resisti</b> per affrontare l'attacco. La tua fanteria pesante ha Scipione con sé e unità amiche su entrambi i lati: quando i dadi sono tirati, ignora le bandiere: può ignorarne fino a 2.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: La tua fanteria pesante ha tenuto la posizione.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: È ancora lì e non si è ritirata, quindi può <b>rispondere</b>: scegli di rispondere.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: La risposta usa i dadi di risposta dell'unità; l'attaccante non può replicare.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Ora la loro fanteria media attacca la tua. La tua fanteria media ha accanto una sola unità amica e nessun Generale: non può ignorare bandiere. Ogni bandiera la fa arretrare di tanti esagoni quanti ne mostra la sua carta: passa il mouse su un'unità per vederne la ritirata. Un'unità che non può ritirarsi perde un blocco per ogni esagono che non può percorrere.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Premi <b>Resisti</b>, poi scegli dove si ritira.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: La ritirata la esegue il proprietario dell'unità, verso il proprio lato.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Affronta di nuovo il primo attacco, con le tue scelte: tieni la posizione con la fanteria pesante finché non finisce il turno cartaginese.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: La tua fanteria pesante ha tenuto. Un Generale e amici accanto a un'unità la rendono difficile da smuovere.

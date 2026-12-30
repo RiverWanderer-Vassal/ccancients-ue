@@ -1,0 +1,28 @@
+# Lesson rules-08 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: 规避
+
+# rules: Rule book: Evade
+7618107f: 规则书：规避
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: 迦太基人先行，他们的重步兵攻击你的轻步兵，而轻步兵与之近战必败无疑。
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: 大多数轻装部队可以<b>规避</b>（辅助兵永远不行）：部队不坚守，而是后退2格。攻击方仍会掷骰，但只有你部队颜色的骰子命中：剑不命中，将领符号不命中，旗也被忽略。按<b>规避</b>。
+
+# done: You chose to evade.
+8cc51196: 你选择了规避。
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: 一格一格地选择你的轻步兵规避到哪里，朝你这一侧的战场方向。
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: 它已规避。每支部队的卡片都写明它能否规避、能规避谁。
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: 再来一次：用你的轻步兵规避，并让它留在战场上。
+
+# success: Your light infantry lives to fire another day.
+687f32a8: 你的轻步兵活了下来，改日再战。

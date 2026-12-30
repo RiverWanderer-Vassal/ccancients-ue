@@ -1,0 +1,19 @@
+# Lesson rules-13 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: A whole turn
+1448c3c7: En hel tur
+
+# rules: Rule book: The Game Turn
+8c862494: Regelbog: Spilturen
+
+# say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+dfd362b9: Til sidst en hel tur selv: Spil et kort, giv ordrer, ryk, kæmp. Brug det, du har lært: kortene, lederne, fremstød, terrænet og terningerne. Hvert kort på din hånd er vist i lektionerne.
+
+# say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+d8b0bfa0: Hold musen over kortene på din hånd for at læse dem. Tryk på <b>Næste</b>, når du er klar.
+
+# say: Play one turn and remove at least 3 Carthaginian blocks.
+3f7fb319: Spil en tur og fjern mindst 3 karthagiske blokke.
+
+# success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
+6f761e81: Godt spillet. Du er klar til et slag: Stil et op fra scenarielisten, eller deltag i et spil.

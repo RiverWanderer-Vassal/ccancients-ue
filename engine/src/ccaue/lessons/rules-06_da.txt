@@ -1,0 +1,40 @@
+# Lesson rules-06 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Flag, tilbagetog og styrk moralen
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Regelbog: Tilbagetog, Styrk moralen
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Denne gang rykkede karthagerne først. De gav deres tre enheder i centrum ordre, og deres tunge fodfolk angriber med Hanno dit tunge fodfolk.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Hvert flag, der slås mod en enhed, får den til at <b>trække sig tilbage</b> mod sin egen side af slagmarken. Men en enhed må <b>ignorere flag</b>: ét for en tilknyttet leder og ét mere, når mindst to venlige enheder står ved siden af den (styrk moralen). Tryk på <b>Næste</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Tryk på <b>Stå fast</b> for at tage imod angrebet. Dit tunge fodfolk har Scipio hos sig og venlige enheder på begge sider: Når terningerne er slået, så ignorer flagene: Det må ignorere op til 2.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: Dit tunge fodfolk stod fast.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: Det er der stadig og har ikke trukket sig tilbage, så det må <b>slå tilbage</b>: Vælg at slå tilbage.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: Tilbageslag bruger enhedens tilbageslagsterninger; angriberen kan ikke svare på det.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Nu angriber deres mellemtunge fodfolk dit. Dit mellemtunge fodfolk har kun én venlig enhed ved siden af sig og ingen leder: Det kan ikke ignorere et flag. Hvert flag driver det så mange felter tilbage, som dets kort viser: Hold musen over en enhed for at se dens tilbagetog. En enhed, der ikke kan trække sig tilbage, mister en blok for hvert felt, den ikke kan gå.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Tryk på <b>Stå fast</b>, og vælg derefter, hvor det trækker sig tilbage til.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: Et tilbagetog udføres af enhedens ejer, mod hans egen side.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Tag imod det første angreb igen med dine egne valg: Stå fast med det tunge fodfolk, til den karthagiske tur slutter.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: Dit tunge fodfolk stod fast. En leder og venner ved siden af en enhed gør den svær at flytte.

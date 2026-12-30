@@ -1,0 +1,40 @@
+# Lesson rules-06 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: 旗、退却、士気の鼓舞
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: ルールブック：退却、士気の鼓舞
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: 今回はカルタゴ軍が先に動きました。中央の3ユニットに命令し、ハンノを伴った重歩兵があなたの重歩兵を攻撃します。
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: ユニットに対して出た旗1つごとに、そのユニットは戦場の自陣側へ<b>退却</b>します。ただし、ユニットは<b>旗を無視</b>できることがあります。付いている指揮官で1つ、隣に味方ユニットが2つ以上いればさらに1つです（士気の鼓舞）。<b>次へ</b>を押してください。
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: <b>踏みとどまる</b>を押して攻撃を受けてください。あなたの重歩兵にはスキピオが付いていて、両側に味方ユニットがいます。ダイスが振られたら旗を無視してください。2つまで無視できます。
+
+# done: Your Heavy Infantry held its ground.
+33d675da: 重歩兵は持ちこたえました。
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: まだ残っていて退却していないので、<b>反撃</b>できます。反撃を選んでください。
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: 反撃ではユニットの反撃ダイスを使います。攻撃側はこれに応じることはできません。
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: 次は敵の中歩兵があなたの中歩兵を攻撃します。あなたの中歩兵は隣に味方ユニットが1つしかなく、指揮官もいないので、旗を無視できません。旗1つごとに、カードに示されたヘクス数だけ後退します。ユニットにマウスを重ねると退却距離がわかります。退却できないユニットは、進めないヘクス1つごとにブロックを1つ失います。
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: <b>踏みとどまる</b>を押してから、退却先を選んでください。
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: 退却はユニットの持ち主が、自陣の側へ向かって行います。
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: もう一度、最初の攻撃を自分の判断で受けてください。カルタゴ軍の手番が終わるまで重歩兵で持ちこたえてください。
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: 重歩兵は持ちこたえました。指揮官と隣の味方がいるユニットはなかなか動かせません。

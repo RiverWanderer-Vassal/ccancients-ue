@@ -1,0 +1,19 @@
+# Lesson rules-13 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: A whole turn
+1448c3c7: Cała tura
+
+# rules: Rule book: The Game Turn
+8c862494: Instrukcja: Tura gry
+
+# say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+dfd362b9: Na koniec cała twoja tura: zagraj kartę, wydaj rozkazy, rusz się, walcz. Wykorzystaj to, czego się nauczyłeś: karty, dowódców, natarcie z impetem, teren i kości. Każda karta na twojej ręce była pokazana w lekcjach.
+
+# say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+d8b0bfa0: Najedź kursorem na karty na ręce, aby je przeczytać. Naciśnij <b>Dalej</b>, gdy będziesz gotów.
+
+# say: Play one turn and remove at least 3 Carthaginian blocks.
+3f7fb319: Rozegraj jedną turę i usuń co najmniej 3 kartagińskie bloki.
+
+# success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
+6f761e81: Dobrze zagrane. Jesteś gotów do bitwy: rozstaw ją z listy scenariuszy albo dołącz do gry.

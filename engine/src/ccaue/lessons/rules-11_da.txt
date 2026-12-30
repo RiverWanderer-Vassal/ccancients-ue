@@ -1,0 +1,25 @@
+# Lesson rules-11 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: Sejr
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: Regelbog: Sejr, Turens afslutning
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: Hver elimineret fjendtlig enhed eller leder giver dig et <b>Sejrsbanner</b>; nogle scenarier giver også bannere for at holde steder. Den side, der først når det antal bannere, scenariet fastsætter, vinder straks.
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: Her vinder ét banner, og det karthagiske mellemtunge fodfolk foran dig har kun én blok tilbage.
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: Angrib det med dit tunge fodfolk og eliminer det.
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: Elimineret: Du får et sejrsbanner, og slaget er vundet.
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: Vind slaget igen: Eliminer den svækkede enhed.
+
+# success: Victory.
+2e98f8eb: Sejr.

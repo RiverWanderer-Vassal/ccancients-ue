@@ -1,0 +1,25 @@
+# Lesson rules-12 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Erstschlag
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Regelbuch: Befehlskarten (Taktikkarten)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Jede andere Karte wird in deinem eigenen Zug gespielt. <b>Erstschlag</b> ist die Ausnahme: Er wird im Zug der Gegenseite gespielt, wenn eine deiner Einheiten im Nahkampf angegriffen wird.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: Die karthagische schwere Infanterie greift deine schwere Infanterie an, und du hältst Erstschlag.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Drücke <b>Erstschlag</b>: Deine Einheit schlägt zuerst zu, mit ihren Würfeln zum Zurückschlagen. Wenn der Angreifer noch da ist und nicht zurückgewichen ist, geht sein Angriff weiter. Deine Einheit schlägt danach nicht mehr zurück.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Für den Erstschlag ziehst du am Ende des Zuges eine neue Karte. Die anderen Taktikkarten (Sammeln, Ich bin Spartacus, Gegenangriff) stehen im Abschnitt Befehlskarten der Spielhilfen.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Spiele Erstschlag noch einmal und lass die karthagische schwere Infanterie bezahlen: Entferne 2 ihrer Blöcke.
+
+# success: Struck first, and hard.
+378145e5: Zuerst und hart zugeschlagen.

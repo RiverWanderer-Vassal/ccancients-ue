@@ -1,0 +1,25 @@
+# Lesson rules-11 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: 胜利
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: 规则书：胜利、回合结束
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: 每消灭一个敌方部队或将领，你获得一面<b>胜利旗</b>；有些剧本也会因占据某些地点而给予旗帜。先达到剧本规定旗帜数量的一方立即获胜。
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: 这里一面旗即可获胜，而你面前的迦太基中步兵只剩一个方块。
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: 用你的重步兵攻击并消灭它。
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: 已消灭：你获得一面胜利旗，战斗胜利。
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: 再赢一次战斗：消灭那支已被削弱的部队。
+
+# success: Victory.
+2e98f8eb: 胜利。

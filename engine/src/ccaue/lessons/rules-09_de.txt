@@ -1,0 +1,67 @@
+# Lesson rules-09 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: Anführer
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: Regelbuch: Anführer, Führungskarten
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: Die Anführer sind hervorgehoben. Ein einer Einheit <b>angeschlossener</b> Anführer (in ihrem Feld) zieht mit ihr und lässt sie 1 Flagge ignorieren. Im Nahkampf ist jedes gewürfelte Anführer-Symbol ein Treffer, wenn ein Anführer bei der Einheit oder neben ihr ist.
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: Wenn eine Einheit mit einem Anführer einen Block verliert, macht der Anführer eine <b>Verlustprüfung</b>: 2 Würfel, und zwei Anführer-Symbole schalten ihn aus (1 Würfel, ein Anführer-Symbol, wenn die Einheit ausgeschaltet wird).
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: Ein Anführer kann auch allein befehligt werden, um sich von seiner Einheit zu <b>lösen</b> und allein bis zu 3 Felder zu ziehen. Jede Karte mit dem Helmsymbol erlaubt das: jede Abschnittskarte. Spiele <b>Zwei Einheiten im Zentrum</b>.
+
+# done: The card is played.
+5978decc: Die Karte ist gespielt.
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: Klicke Scipios schwere Infanterie an und wähle dann <b>Scipio</b> allein, um ihn und nicht seine Einheit zu befehligen. Drücke dann <b>Fertig</b>: Ein Befehl genügt in diesem Zug.
+
+# done: Scipio is ordered on his own.
+461eaaec: Scipio ist allein befehligt.
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: Ziehe Scipio in das Feld deiner mittleren Infanterie neben ihm: Er schließt sich ihr an. Ein Anführer darf in ein Feld mit einer eigenen Einheit ziehen und hält dort an, wenn er bei ihr bleiben will.
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: Scipio ist jetzt der mittleren Infanterie angeschlossen.
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: Drücke <b>Fertig</b>, um die Bewegung zu beenden. Die Einheit, der sich Scipio angeschlossen hat, war nicht befehligt, also gibt es keinen Kampf, und dein Zug endet.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Die Karthager waren am Zug. Jetzt bist du wieder dran.
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: <b>Führungskarten</b> befehligen einen Anführer mit den Einheiten um ihn herum. Spiele <b>Führung beliebiger Abschnitt</b>.
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: Sie befehligt Scipio, die Einheit in seinem Feld und die Einheiten in bis zu 3 zusammenhängenden Feldern daneben.
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: Klicke Scipios mittlere Infanterie an, um ihn zu wählen: Er und seine Einheit sind befehligt. Klicke dann die schwere Infanterie und die mittlere Infanterie dahinter an: Eine Führungskarte befehligt die Einheiten in bis zu 3 zusammenhängenden Feldern, jedes neben einer anderen befehligten Einheit, eines davon neben dem Feld des Anführers. Drücke dann <b>Fertig</b>.
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: Drei Einheiten und Scipio sind befehligt. Ein durch eine Führungskarte befehligter Anführer bleibt bei seiner Einheit: Er darf sich nicht lösen.
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: Drücke <b>Fertig</b>, um die Bewegung zu beenden: Deine Einheiten haben bereits Feindkontakt.
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: Greife mit deiner schweren Infanterie die karthagische schwere Infanterie an, bei der Hanno steht. Scipio steht neben ihr, also treffen deine Anführer-Symbole. Wenn du sie triffst, würfelst du Hannos Verlustprüfung: Drücke <b>Wurf</b>.
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: Anführer gewinnen Schlachten und gehen in ihnen verloren.
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: Kämpfe mit deinen anderen befehligten Einheiten, wenn du willst, und drücke dann <b>Fertig</b>.
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: Spiele den Zug noch einmal auf deine Weise: Schalte Hanno aus oder entferne 3 karthagische Blöcke.
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: Ein guter Schlag gegen das karthagische Zentrum.

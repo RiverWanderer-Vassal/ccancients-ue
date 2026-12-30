@@ -1,0 +1,28 @@
+# Lesson rules-08 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Ausweichen
+
+# rules: Rule book: Evade
+7618107f: Regelbuch: Ausweichen
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: Die Karthager haben zuerst gezogen, und ihre schwere Infanterie greift deine leichte Infanterie an, die einen Nahkampf gegen sie sicher verlieren würde.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: Die meisten leichten Einheiten dürfen <b>Ausweichen</b> (Auxilien nie): Statt standzuhalten, zieht sich die Einheit 2 Felder zurück. Der Angreifer würfelt trotzdem, aber nur Würfel in der Farbe deiner Einheit treffen: keine Schwerter, keine Anführer-Symbole, und Flaggen werden ignoriert. Drücke <b>Ausweichen</b>.
+
+# done: You chose to evade.
+8cc51196: Du hast dich fürs Ausweichen entschieden.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Wähle Feld für Feld, wohin deine leichte Infanterie ausweicht, in Richtung deiner Seite des Schlachtfelds.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Sie ist ausgewichen. Die Karte jeder Einheit sagt, ob sie ausweichen darf und vor wem.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Noch einmal: Weiche mit deiner leichten Infanterie aus und halte sie auf dem Schlachtfeld.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: Deine leichte Infanterie lebt, um ein andermal zu schießen.

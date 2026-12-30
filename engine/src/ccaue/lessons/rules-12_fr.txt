@@ -1,0 +1,25 @@
+# Lesson rules-12 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Frapper le premier
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Livret de règles : Les cartes de commandement (cartes Tactique)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Toutes les autres cartes se jouent pendant votre propre tour. <b>Frapper le premier</b> est l'exception : elle se joue pendant le tour adverse, quand une de vos unités est attaquée au corps à corps.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: L'infanterie lourde carthaginoise attaque votre infanterie lourde, et vous avez Frapper le premier.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Appuyez sur <b>Frapper le premier</b> : votre unité frappe la première, avec ses dés de riposte. Si l'attaquant est toujours là et n'a pas retraité, son attaque continue. Votre unité ne riposte pas ensuite.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Vous piocherez une nouvelle carte pour Frapper le premier à la fin du tour. Les autres cartes Tactique (Ralliement, Je suis Spartacus, Contre-attaque) sont dans la partie Cartes de commandement de l'aide de jeu.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Rejouez Frapper le premier, et faites payer l'infanterie lourde carthaginoise : retirez-lui 2 blocs.
+
+# success: Struck first, and hard.
+378145e5: Frappé le premier, et fort.

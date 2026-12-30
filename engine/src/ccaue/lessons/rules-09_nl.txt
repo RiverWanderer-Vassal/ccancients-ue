@@ -1,0 +1,67 @@
+# Lesson rules-09 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: Aanvoerders
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: Regelboek: Aanvoerders, Leiderschapskaarten
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: De aanvoerders zijn opgelicht. Een aanvoerder die bij een eenheid is <b>ingedeeld</b> (in haar hex) beweegt met haar mee en laat haar 1 vlag negeren. In handgemeen is elk gegooid aanvoerdersymbool een treffer als er een aanvoerder bij de eenheid of naast haar is.
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: Als een eenheid met een aanvoerder een blok verliest, doet de aanvoerder een <b>verliesproef</b>: 2 dobbelstenen, en twee aanvoerdersymbolen schakelen hem uit (1 dobbelsteen, één aanvoerdersymbool, als de eenheid wordt uitgeschakeld).
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: Een aanvoerder kan ook alleen bevel krijgen, om zich van zijn eenheid <b>los te maken</b> en alleen tot 3 hexen te bewegen. Elke kaart met het helmsymbool staat dat toe: elke sectiekaart. Speel <b>Twee eenheden centrum</b>.
+
+# done: The card is played.
+5978decc: De kaart is gespeeld.
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: Klik op de zware infanterie van Scipio en kies dan alleen <b>Scipio</b>, om hem bevel te geven en niet zijn eenheid. Druk daarna op <b>Klaar</b>: één bevel is genoeg deze beurt.
+
+# done: Scipio is ordered on his own.
+461eaaec: Scipio heeft alleen bevel gekregen.
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: Beweeg Scipio naar de hex van je middelzware infanterie naast hem: hij wordt bij haar ingedeeld. Een aanvoerder mag een hex met een eigen eenheid betreden en stopt daar als hij bij haar wil blijven.
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: Scipio is nu ingedeeld bij de middelzware infanterie.
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: Druk op <b>Klaar</b> om de beweging te beëindigen. De eenheid waarbij Scipio zich voegde, had geen bevel, dus er is geen gevecht en je beurt eindigt.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: De Carthagers hebben hun beurt gehad. Je bent weer aan de beurt.
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: <b>Leiderschapskaarten</b> geven bevel aan een aanvoerder met de eenheden om hem heen. Speel <b>Leiderschap willekeurige sectie</b>.
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: Ze geeft bevel aan Scipio, de eenheid in zijn hex en de eenheden in maximaal 3 aaneengesloten hexen ernaast.
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: Klik op de middelzware infanterie van Scipio om hem te kiezen: hij en zijn eenheid hebben bevel. Klik daarna op de zware infanterie en de middelzware infanterie daarachter: een leiderschapskaart geeft bevel aan de eenheden in maximaal 3 aaneengesloten hexen, elk naast een andere eenheid met bevel, één ervan naast de hex van de aanvoerder. Druk dan op <b>Klaar</b>.
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: Drie eenheden en Scipio hebben bevel. Een aanvoerder die bevel krijgt via een leiderschapskaart blijft bij zijn eenheid: hij mag zich niet losmaken.
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: Druk op <b>Klaar</b> om de beweging te beëindigen: je eenheden hebben al contact.
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: Val met je zware infanterie de Carthaagse zware infanterie aan, waar Hanno bij staat. Scipio staat ernaast, dus je aanvoerdersymbolen treffen. Als je haar treft, gooi je Hanno's verliesproef: druk op <b>Worp</b>.
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: Aanvoerders winnen veldslagen en sneuvelen erin.
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: Vecht met je andere eenheden met bevel als je wilt en druk dan op <b>Klaar</b>.
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: Speel de beurt nog eens op jouw manier: schakel Hanno uit of verwijder 3 Carthaagse blokken.
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: Een flinke klap tegen het Carthaagse centrum.

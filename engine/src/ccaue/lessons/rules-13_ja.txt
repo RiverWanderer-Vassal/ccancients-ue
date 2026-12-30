@@ -1,0 +1,19 @@
+# Lesson rules-13 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: A whole turn
+1448c3c7: 1手番まるごと
+
+# rules: Rule book: The Game Turn
+8c862494: ルールブック：ゲームの手番
+
+# say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+dfd362b9: 最後は自分の手番をまるごと行います。カードを出し、命令し、移動し、戦闘します。学んだこと、つまりカード、指揮官、勢いの前進、地形、ダイスを使ってください。手札のカードはすべてレッスンで紹介済みです。
+
+# say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+d8b0bfa0: 手札のカードにマウスを重ねると読めます。準備ができたら<b>次へ</b>を押してください。
+
+# say: Play one turn and remove at least 3 Carthaginian blocks.
+3f7fb319: 1手番を行い、カルタゴ軍のブロックを3つ以上取り除いてください。
+
+# success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
+6f761e81: お見事です。戦いの準備ができました。シナリオ一覧から1つ用意するか、ゲームに参加してください。

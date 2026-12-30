@@ -1,0 +1,25 @@
+# Lesson rules-11 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: Overwinning
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: Regelboek: Overwinning, Einde van de beurt
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: Elke uitgeschakelde vijandelijke eenheid of aanvoerder levert je een <b>Overwinningsbanier</b> op; sommige scenario's geven ook banieren voor het bezetten van plaatsen. De kant die als eerste het door het scenario bepaalde aantal banieren haalt, wint meteen.
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: Hier wint één banier, en de Carthaagse middelzware infanterie voor je heeft nog maar één blok.
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: Val haar aan met je zware infanterie en schakel haar uit.
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: Uitgeschakeld: je krijgt een overwinningsbanier, en de slag is gewonnen.
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: Win de slag nog eens: schakel de verzwakte eenheid uit.
+
+# success: Victory.
+2e98f8eb: Overwinning.

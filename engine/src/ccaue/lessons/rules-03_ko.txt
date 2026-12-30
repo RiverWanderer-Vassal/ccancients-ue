@@ -1,0 +1,52 @@
+# Lesson rules-03 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: 이동
+
+# rules: Rule book: Movement
+8dec9a9a: 규칙서: 이동
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: <b>좌익 3개 부대</b>를 내십시오. 왼쪽 구역(강조됨)의 부대나 지휘관을 최대 3개까지 명령합니다.
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: 왼쪽 구역에 부대가 정확히 3개 있으므로 경기병, 보조병, 경보병 세 부대 모두 한꺼번에 명령받습니다. 각 부대는 이동력만큼 한 헥스씩 이동하며, 원하는 순서로 하나씩 움직입니다.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: <b>경보병</b>을 클릭하십시오. 갈 수 있는 헥스가 강조됩니다. 경보병은 2헥스까지 이동하고도 전투할 수 있습니다. 헥스를 클릭하면 그곳으로 이동합니다.
+
+# done: It has moved.
+b39cde8b: 이동했습니다.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>보조병</b>은 고를 수 있습니다. 1헥스 이동하고 전투하거나, 2헥스 이동하고 이번 턴에는 전투하지 않습니다. 1헥스나 2헥스 이동시키십시오.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: 언제든지 부대 위에 마우스를 올리면 얼마나 이동하는지, 언제 전투할 수 있는지 알 수 있습니다.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>경기병</b>은 4헥스까지 이동하며, 끝까지 이동한 뒤에도 전투할 수 있습니다. 지금 앞으로 이동시키십시오.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: 보통 어떤 부대도 아군이든 적이든 다른 부대를 통과하지 못합니다. 다른 부대를 지나는 경로는 강조되지 않습니다. 지형도 중요합니다. 숲(강조됨)에 들어간 부대는 그곳에서 멈춰야 합니다.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: 기마 부대는 멀리 이동하며, 그 속도로 많은 전투를 결정합니다.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: <b>완료</b>를 눌러 이동을 끝내십시오.
+
+# done: Movement is over.
+50e5aa13: 이동이 끝났습니다.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: 전투는 다음 레슨에서 다룹니다. <b>완료</b>를 눌러 전투하지 않고 전투 단계를 끝내십시오.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: 턴이 끝났습니다. 새 카드를 뽑았고 카르타고군이 턴을 마쳤습니다.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: <b>중앙 2개 부대</b>를 내고 <b>중보병</b>과 <b>중간 보병</b> 하나를 앞으로 이동시키십시오. 중보병과 중간 보병은 1헥스 이동합니다.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: 잘했습니다. 보병은 느립니다. 그 힘은 전투에 있습니다.

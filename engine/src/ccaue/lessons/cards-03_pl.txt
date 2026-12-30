@@ -1,0 +1,58 @@
+# Lesson cards-03 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Karty zmieniające ruch jednostek lekkich i konnych
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Instrukcja: Karty rozkazu (Ruch-Ostrzał-Ruch, Szarża konna)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Ruch-Ostrzał-Ruch</b> wydaje rozkaz tylu lekkim jednostkom, ile wynoszą twoje Rozkazy. Wszystkie wykonują pierwsze ruchy, potem wszystkie strzelają, a potem każda może ruszyć się ponownie. Nie mogą walczyć wręcz. Zagraj ją.
+
+# done: Your three light units are ordered.
+29d3266f: Twoje trzy lekkie jednostki mają rozkaz.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Pierwsze ruchy: przesuń <b>lekką piechotę</b> o 1 heks naprzód, na podświetlony heks, w zasięg kartagińskiej średniej piechoty. Potem naciśnij <b>Gotowe</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Wszystkie pierwsze ruchy odbywają się, zanim jakakolwiek jednostka strzeli.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Teraz ostrzał: kliknij lekką piechotę, a potem kartagińską średnią piechotę. Ponieważ się ruszyła, rzuca 1 kością, nie 2. Pozostałe lekkie jednostki też mogą strzelać. Potem naciśnij <b>Gotowe</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Ostrzał zakończony: teraz drugi ruch.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Drugie ruchy: cofnij lekką piechotę tam, skąd wyruszyła, poza zasięg wrogiej piechoty. Potem naciśnij <b>Gotowe</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Krok naprzód, strzał, krok w tył: wróg nigdy nie zdąży oddać ciosu. Z tą kartą lekka piechota może też przejść przez własną jednostkę.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Szarża konna</b> wydaje rozkaz tylu jednostkom konnym, ile wynoszą twoje Rozkazy: jeździe, rydwanom, wielbłądom i słoniom. Ciężkie jednostki konne (tu twoja ciężka jazda) ruszają się o 3 heksy zamiast 2 i nadal mogą walczyć; każda jednostka z rozkazem rzuca w walce wręcz 1 dodatkową kością, także w dodatkowej walce wręcz. Z tą kartą bez walki dystansowej. Zagraj ją.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Twoje jednostki konne mają rozkaz.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Przesuń <b>ciężką jazdę</b> o 3 heksy, na podświetlony heks obok kartagińskiej średniej piechoty. Jeśli chcesz, rusz pozostałe, a potem naciśnij <b>Gotowe</b>.
+
+# done: A 3-hex charge.
+ff94509b: Szarża na 3 heksy.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Zaatakuj ciężką jazdą kartagińską średnią piechotę: rzuca 4 kośćmi plus 1 za kartę.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Szarża konna sprawia, że twoja jazda uderza najmocniej, gdy to najważniejsze.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Dokończ każde natarcie, jeśli chcesz, walcz pozostałymi jednostkami z rozkazem, a potem naciśnij <b>Gotowe</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Zagraj ponownie <b>Ruch-Ostrzał-Ruch</b>: traf kartagińską średnią piechotę lekką piechotą i cofnij ją tam, skąd wyruszyła.
+
+# success: Hit and gone.
+b5555edc: Trafienie i odwrót.

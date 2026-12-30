@@ -1,0 +1,52 @@
+# Lesson cards-01 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Troop cards
+3bbfc617: 部队卡
+
+# rules: Rule book: Command cards (Order Light, Medium, Heavy and Mounted Troops)
+d878f917: 规则书：命令卡（轻装、中装、重装和骑乘部队）
+
+# say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
+e8907dc9: <b>部队卡</b>命令战场上任何位置的同一类部队，而不是某个区域内的。<b>轻装部队</b>命令不超过你指挥值数量的轻装部队，步兵或骑乘均可：由你选择哪些。你的指挥值是5。
+
+# say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
+d15a4284: 这里你有6支轻装部队（辅助兵算作轻步兵），所以必须选择。打出这张卡。
+
+# done: The card is played.
+5978decc: 卡已打出。
+
+# say: Click 5 of your light units to order them. Order the <b>Light Infantry</b> behind your Medium Infantry among them.
+b107e866: 点击你的5支轻装部队来命令它们。其中要包括你中步兵后面的<b>轻步兵</b>。
+
+# done: Five light units ordered, one left out.
+91127712: 已命令五支轻装部队，一支未选。
+
+# say: With this card (and Move-Fire-Move) light foot, auxilia included, may move through a friendly unit: no other card in the standard deck allows it. Move the Light Infantry through your Medium Infantry to the lit hex beyond it.
+468bd5bd: 使用这张卡（以及移动-射击-移动）时，轻步兵（包括辅助兵）可以穿过友军部队移动：标准牌堆中没有其他卡允许这样做。让轻步兵穿过你的中步兵，移到后面高亮的格。
+
+# done: It passed through. A unit may never end its move in another unit's hex, and never moves through an enemy.
+57936df6: 它穿过去了。部队永远不能在另一支部队的格中结束移动，也永远不能穿过敌人。
+
+# say: Move the others if you wish, then press <b>Done</b>, and <b>Done</b> again to end the battles.
+f24067bc: 如果愿意，移动其他部队，然后按<b>完成</b>，再按一次<b>完成</b>结束战斗。
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: 迦太基人走完了他们的回合。又轮到你了。
+
+# say: <b>Order Mounted Troops</b> does the same for mounted units: cavalry, chariots, camels and elephants. It has the helmet symbol, so a Leader may be ordered with it too. Play it.
+0515652a: <b>骑乘部队</b>对骑乘部队（骑兵、战车、骆驼和战象）起同样作用。它带有头盔符号，所以也可以用它命令将领。打出它。
+
+# done: Your mounted units are ordered: you have fewer than 5, so all of them.
+7e3d092e: 你的骑乘部队已受命：你的骑乘部队少于5支，所以全部受命。
+
+# say: <b>Order Medium Troops</b> and <b>Order Heavy Troops</b> work the same way for medium and heavy units. If you have no unit of the card's kind, it orders 1 unit of your choice. Press <b>Done</b> to end movement, then end the battles.
+c3e622fc: <b>中装部队</b>和<b>重装部队</b>对中装和重装部队以同样方式起作用。如果你没有该卡所指种类的部队，它命令你选择的1支部队。按<b>完成</b>结束移动，然后结束战斗。
+
+# done: Troop cards gather one kind of unit from all over the battlefield.
+15ccb582: 部队卡从整个战场调集同一类部队。
+
+# say: Play <b>Order Light Troops</b> again and order 5 light units.
+92e16b5d: 再打一次<b>轻装部队</b>，命令5支轻装部队。
+
+# success: Five light units ordered, from every section.
+5ef15d93: 从各个区域命令了五支轻装部队。

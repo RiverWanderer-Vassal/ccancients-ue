@@ -1,0 +1,25 @@
+# Lesson rules-11 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: 승리
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: 규칙서: 승리, 턴 종료
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: 적 부대나 지휘관을 하나 제거할 때마다 <b>승리 깃발</b>을 하나 얻습니다. 장소를 지키면 깃발을 주는 시나리오도 있습니다. 시나리오가 정한 깃발 수에 먼저 이른 쪽이 즉시 이깁니다.
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: 여기서는 깃발 하나로 이깁니다. 앞에 있는 카르타고 중간 보병은 블록이 하나만 남았습니다.
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: 중보병으로 공격해 제거하십시오.
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: 제거했습니다. 승리 깃발을 얻었고 전투에서 이겼습니다.
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: 다시 한 번 전투에서 이기십시오. 약해진 부대를 제거합니다.
+
+# success: Victory.
+2e98f8eb: 승리입니다.

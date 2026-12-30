@@ -1,0 +1,19 @@
+# Lesson rules-13 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: A whole turn
+1448c3c7: 한 턴 전체
+
+# rules: Rule book: The Game Turn
+8c862494: 규칙서: 게임 턴
+
+# say: Last, a whole turn of your own: play a card, order, move, battle. Use what you have learned: the cards, Leaders, Momentum Advance, the terrain and the dice. Every card in your hand has been shown in the lessons.
+dfd362b9: 마지막으로 당신의 턴 하나 전체입니다. 카드를 내고, 명령하고, 이동하고, 전투합니다. 배운 것, 즉 카드, 지휘관, 기세 전진, 지형, 주사위를 활용하십시오. 손에 든 카드는 모두 레슨에서 보여 드렸습니다.
+
+# say: Hover over the cards in your hand to read them. Press <b>Next</b> when you are ready.
+d8b0bfa0: 손에 든 카드 위에 마우스를 올려 읽어 보십시오. 준비되면 <b>다음</b>을 누르십시오.
+
+# say: Play one turn and remove at least 3 Carthaginian blocks.
+3f7fb319: 한 턴을 진행해 카르타고 블록을 3개 이상 제거하십시오.
+
+# success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
+6f761e81: 잘하셨습니다. 이제 전투할 준비가 되었습니다. 시나리오 목록에서 하나를 준비하거나 게임에 참가하십시오.

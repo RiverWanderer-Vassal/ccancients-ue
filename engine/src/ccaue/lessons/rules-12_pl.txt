@@ -1,0 +1,25 @@
+# Lesson rules-12 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Pierwsze uderzenie
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Instrukcja: Karty rozkazu (karty taktyki)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Każdą inną kartę zagrywasz we własnej turze. <b>Pierwsze uderzenie</b> to wyjątek: zagrywa się je w turze przeciwnika, gdy jedna z twoich jednostek zostaje zaatakowana w walce wręcz.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: Kartagińska ciężka piechota atakuje twoją ciężką piechotę, a ty masz Pierwsze uderzenie.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Naciśnij <b>Pierwsze uderzenie</b>: twoja jednostka uderza pierwsza, kośćmi kontruderzenia. Jeśli atakujący wciąż tam jest i się nie wycofał, jego atak trwa dalej. Twoja jednostka nie wykonuje potem kontruderzenia.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Za Pierwsze uderzenie dobierzesz nową kartę na końcu tury. Pozostałe karty taktyki (Zebranie sił, Jestem Spartakusem, Kontratak) są w części Karty rozkazu pomocy gracza.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Zagraj ponownie Pierwsze uderzenie i niech kartagińska ciężka piechota za to zapłaci: usuń jej 2 bloki.
+
+# success: Struck first, and hard.
+378145e5: Uderzenie pierwsze i mocne.

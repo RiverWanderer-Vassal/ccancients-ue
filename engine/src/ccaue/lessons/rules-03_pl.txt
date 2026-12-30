@@ -1,0 +1,52 @@
+# Lesson rules-03 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: Ruch
+
+# rules: Rule book: Movement
+8dec9a9a: Instrukcja: Ruch
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: Zagraj <b>Trzy jednostki na lewym skrzydle</b>: wydaje rozkaz najwyżej 3 jednostkom lub dowódcom w twojej lewej sekcji (podświetlonej).
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: Masz dokładnie 3 jednostki w lewej sekcji, więc wszystkie trzy dostają rozkaz od razu: lekka jazda, oddziały pomocnicze i lekka piechota. Każda rusza się do swojego zasięgu ruchu, heks po heksie; ruszasz nimi po kolei, w dowolnej kolejności.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: Kliknij swoją <b>lekką piechotę</b>: podświetlą się heksy, do których może dojść. Lekka piechota rusza się do 2 heksów i nadal może walczyć. Kliknij heks, aby ją tam przesunąć.
+
+# done: It has moved.
+b39cde8b: Przesunęła się.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>Oddziały pomocnicze</b> mają wybór: ruszyć się o 1 heks i nadal walczyć albo o 2 heksy i nie walczyć w tej turze. Przesuń je o 1 lub 2 heksy.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: W każdej chwili najedź kursorem na jednostkę, aby zobaczyć, jak daleko się rusza i kiedy może walczyć.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>Lekka jazda</b> rusza się do 4 heksów i nawet po pełnym ruchu nadal może walczyć. Przesuń ją teraz do przodu.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: Zwykle żadna jednostka nie przechodzi przez inną jednostkę, własną ani wrogą: droga przez nią nie jest podświetlana. Liczy się też teren: jednostka wchodząca do lasu (podświetlonego) musi się tam zatrzymać.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: Jednostki konne docierają daleko i swoją szybkością rozstrzygają wiele walk.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Naciśnij <b>Gotowe</b>, aby zakończyć ruch.
+
+# done: Movement is over.
+50e5aa13: Ruch zakończony.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: Walki będą w następnych lekcjach: naciśnij <b>Gotowe</b>, aby zakończyć fazę walki bez walczenia.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: Twoja tura się skończyła: dobrałeś nową kartę, a Kartagińczycy rozegrali swoją turę.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: Zagraj <b>Dwie jednostki w centrum</b> i przesuń do przodu swoją <b>ciężką piechotę</b> i jedną <b>średnią piechotę</b>: ciężka i średnia piechota rusza się o 1 heks.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: Dobrze. Piechota jest powolna: jej siła tkwi w walce.

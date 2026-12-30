@@ -1,0 +1,37 @@
+# Lesson rules-10 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: Gelände und Sichtlinie
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: Regelbuch: Gelände, Sichtlinie und die Geländetabelle
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: Fahre mit der Maus über einen Hügel oder einen Wald, um zu sehen, was er bewirkt. Gelände kann die Bewegung stoppen, die Kampfwürfel begrenzen und die Sichtlinie blockieren.
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>Koordinierter Angriff</b> befehligt eine Einheit oder einen Anführer in jedem Abschnitt. Sie hat deine beiden mittleren Infanterien und deine leichte Bogeninfanterie befehligt.
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: Ziehe die linke mittlere Infanterie in den <b>Wald</b>. Eine Einheit, die einen Wald betritt, muss anhalten, und nur leichte Fußtruppen, Auxilien und Krieger dürfen nach dem Betreten kämpfen.
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: Sie hat im Wald angehalten und kämpft in diesem Zug nicht.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Drücke <b>Fertig</b>, um die Bewegung zu beenden.
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: Greife mit deiner anderen mittleren Infanterie die karthagische mittlere Infanterie auf dem <b>Hügel</b> an. Nahkampf auf einen Hügel würfelt mit höchstens 2 Würfeln, nicht 4: Die Zahl auf dem Ziel zeigt es.
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: Zuerst wird die Grenze des Geländes festgelegt; eine Befehlskarte, die Würfel hinzufügt, fügt sie zusätzlich zu dieser Grenze hinzu.
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>Sichtlinie</b>: Ein Fernangriff braucht eine freie Linie zwischen den beiden Feldern. Eine Einheit, ein Wald, ein Hügel oder ein Lager in einem Feld dazwischen blockiert sie. Der Wald vor deinen Bogenschützen versperrt ihnen die Sicht auf die Schleuderer. Die Augen-Schaltfläche unter dem Schlachtfeld zeichnet eine Sichtlinie: Probiere sie aus. Drücke <b>Fertig</b>, um die Kämpfe zu beenden.
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: Spiele den Zug noch einmal: Greife den Karthager auf dem Hügel an und entferne mindestens 1 Block.
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: Hügel sind gute Verteidigungsstellungen: Der Angreifer würfelt mit weniger Würfeln.

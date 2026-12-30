@@ -1,0 +1,52 @@
+# Lesson rules-03 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Movement
+dc812752: Bevægelse
+
+# rules: Rule book: Movement
+8dec9a9a: Regelbog: Bevægelse
+
+# say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
+19fd36ad: Spil <b>Tre enheder venstre fløj</b>: Det giver ordre til op til 3 enheder eller ledere i din venstre sektion (fremhævet).
+
+# done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
+4d030919: Du har præcis 3 enheder i din venstre sektion, så alle tre får ordre på én gang: det lette kavaleri, auxilia og det lette fodfolk. Hver rykker op til sin bevægelse, ét felt ad gangen; du rykker dem én ad gangen, i vilkårlig rækkefølge.
+
+# say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
+5f8d7b58: Klik på dit <b>lette fodfolk</b>: De felter, det kan nå, fremhæves. Let fodfolk rykker op til 2 felter og må stadig kæmpe. Klik på et felt for at rykke det derhen.
+
+# done: It has moved.
+b39cde8b: Den har rykket.
+
+# say: <b>Auxilia</b> have a choice: move 1 hex and still battle, or move 2 hexes and not battle this turn. Move it 1 or 2 hexes.
+5124ee14: <b>Auxilia</b> har et valg: rykke 1 felt og stadig kæmpe eller rykke 2 felter og ikke kæmpe denne tur. Ryk dem 1 eller 2 felter.
+
+# done: Hover over a unit at any time to see how far it moves and when it may battle.
+c984ef66: Hold når som helst musen over en enhed for at se, hvor langt den rykker, og hvornår den må kæmpe.
+
+# say: <b>Light Cavalry</b> moves up to 4 hexes, and may still battle after a full move. Move it forward now.
+57685480: <b>Let kavaleri</b> rykker op til 4 felter og må stadig kæmpe efter et fuldt træk. Ryk det frem nu.
+
+# say: Normally no unit moves through another unit, friend or enemy: a path through one is not lit. And terrain matters: a unit entering a forest (lit) must stop there.
+f68aa0a0: Normalt rykker ingen enhed gennem en anden enhed, ven eller fjende: En vej gennem en sådan fremhæves ikke. Og terrænet betyder noget: En enhed, der går ind i en skov (fremhævet), skal stoppe der.
+
+# done: Mounted units move far, and decide many battles by their speed.
+e772fec7: Beredne enheder rykker langt og afgør mange kampe med deres fart.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Tryk på <b>Færdig</b> for at afslutte bevægelsen.
+
+# done: Movement is over.
+50e5aa13: Bevægelsen er slut.
+
+# say: Battles come in the next lessons: press <b>Done</b> to end the battle phase without battling.
+d772b3ac: Kampe kommer i de næste lektioner: Tryk på <b>Færdig</b> for at afslutte kampfasen uden at kæmpe.
+
+# done: Your turn is over: you drew a new card, and the Carthaginians had their turn.
+dbde7d18: Din tur er slut: Du har trukket et nyt kort, og karthagerne har haft deres tur.
+
+# say: Play <b>Order Two Units Center</b> and move your <b>Heavy Infantry</b> and a <b>Medium Infantry</b> forward: heavy and medium foot move 1 hex.
+9336a6c9: Spil <b>To enheder centrum</b> og ryk dit <b>tunge fodfolk</b> og et <b>mellemtungt fodfolk</b> frem: Tungt og mellemtungt fodfolk rykker 1 felt.
+
+# success: Well done. Foot units are slow: their strength is in battle.
+de0313ab: Godt gået. Fodfolk er langsomt: Dets styrke ligger i kampen.

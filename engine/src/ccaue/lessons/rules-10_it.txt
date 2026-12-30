@@ -1,0 +1,37 @@
+# Lesson rules-10 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: Terreno e linea di vista
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: Regolamento: Terreno, Linea di vista e la tabella dei terreni
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: Passa il mouse su una collina o un bosco per vedere cosa fa. Il terreno può fermare il movimento, limitare i dadi da battaglia e bloccare la linea di vista.
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>Attacco coordinato</b> ordina un'unità o un Generale in ogni settore. Ha ordinato le tue due fanterie medie e la tua fanteria leggera con arco.
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: Muovi la fanteria media di sinistra nel <b>bosco</b>. Un'unità che entra in un bosco deve fermarsi, e solo la fanteria leggera, gli ausiliari e i guerrieri possono combattere dopo esservi entrati.
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: Si è fermata nel bosco, e non combatterà in questo turno.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: Premi <b>Fatto</b> per terminare il movimento.
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: Attacca con l'altra fanteria media la fanteria media cartaginese sulla <b>collina</b>. Il corpo a corpo contro una collina tira al massimo 2 dadi, non 4: lo mostra il numero sul bersaglio.
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: Prima si applica il limite del terreno; una carta Comando che aggiunge dadi li aggiunge oltre quel limite.
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>Linea di vista</b>: un attacco a distanza richiede una linea libera tra i due esagoni. Un'unità, un bosco, una collina o un accampamento in un esagono intermedio la blocca. Il bosco davanti ai tuoi arcieri nasconde loro i frombolieri. Il pulsante con l'occhio sotto il campo di battaglia traccia una linea di vista: provalo. Premi <b>Fatto</b> per terminare i combattimenti.
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: Rigioca il turno: attacca il Cartaginese sulla collina e rimuovi almeno 1 blocco.
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: Le colline sono buone posizioni difensive: l'attaccante tira meno dadi.

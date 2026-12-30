@@ -1,0 +1,43 @@
+# Lesson cards-04 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: 이동할 수 없는 카드
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: 규칙서: 명령 카드(방패의 충돌, 하늘을 뒤덮어라)
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>방패의 충돌</b>은 적 부대와 인접한 당신의 모든 부대에 명령합니다. 어느 부대도 이동하지 않지만, 각 부대는 주사위 2개를 더 굴려 근접전을 합니다. 내십시오.
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: 적과 맞닿은 모든 부대가 명령받았고, 이동은 없습니다.
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: 중보병으로 카르타고 중보병을 공격하십시오. 주사위 5개에 카드로 2개가 더해집니다.
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: 추가 주사위는 이번 근접전에만 적용되며, 기세 전진 뒤의 추가 근접전에는 적용되지 않습니다.
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: 명령받은 다른 부대로 전투한 뒤 <b>완료</b>를 누르십시오.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: 카르타고군이 턴을 마쳤습니다. 다시 당신의 턴입니다.
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>하늘을 뒤덮어라</b>는 투사 무기를 가진 당신의 모든 부대에 명령합니다. 어느 부대도 이동하거나 근접전을 하지 않지만, 각 부대는 두 번 사격할 수 있습니다. 내십시오.
+
+# done: Your missile units are ordered.
+7c8e227a: 투사 무기 부대가 명령받았습니다.
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: <b>경궁병</b>으로 사격하고, 같은 부대로 한 번 더 사격하십시오. 다른 투사 무기 부대도 두 번 사격할 수 있습니다. 그리고 <b>완료</b>를 누릅니다.
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: 하늘을 가득 메운 화살은 닿을 수 없는 부대를 깎아 냅니다.
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: <b>방패의 충돌</b>을 다시 내고 카르타고 블록을 3개 이상 제거하십시오.
+
+# success: Shields locked, dice rolled.
+237cfa2b: 방패를 맞대고 주사위를 굴렸습니다.

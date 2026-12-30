@@ -1,0 +1,58 @@
+# Lesson cards-03 in de: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: Karten, die die Bewegung leichter und berittener Einheiten ändern
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: Regelbuch: Befehlskarten (Ziehen-Schießen-Ziehen, Berittener Ansturm)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>Ziehen-Schießen-Ziehen</b> befehligt bis zu deinem Kommando leichte Einheiten. Sie machen alle ihre ersten Bewegungen, schießen dann alle, und dann darf jede noch einmal ziehen. Sie dürfen keinen Nahkampf führen. Spiele sie.
+
+# done: Your three light units are ordered.
+29d3266f: Deine drei leichten Einheiten sind befehligt.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: Erste Bewegungen: Ziehe deine <b>leichte Infanterie</b> 1 Feld vor, auf das beleuchtete Feld, in Reichweite der karthagischen mittleren Infanterie. Drücke dann <b>Fertig</b>.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: Alle ersten Bewegungen werden gemacht, bevor eine Einheit schießt.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: Jetzt schießen: Klicke deine leichte Infanterie an, dann die karthagische mittlere Infanterie. Da sie gezogen ist, würfelt sie mit 1 Würfel, nicht 2. Deine anderen leichten Einheiten dürfen auch schießen. Drücke dann <b>Fertig</b>.
+
+# done: The fire is over: now the second move.
+eed5b605: Das Schießen ist vorbei: jetzt die zweite Bewegung.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: Zweite Bewegungen: Ziehe die leichte Infanterie dorthin zurück, wo sie angefangen hat, außer Reichweite der feindlichen Fußtruppen. Drücke dann <b>Fertig</b>.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: Vor, schießen, zurück: Der Feind kommt nie zum Zurückschlagen. Mit dieser Karte dürfen leichte Fußtruppen auch durch eine eigene Einheit ziehen.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>Berittener Ansturm</b> befehligt bis zu deinem Kommando berittene Einheiten: Kavallerie, Streitwagen, Kamele und Elefanten. Schwere berittene Einheiten (hier deine schwere Kavallerie) ziehen 3 Felder statt 2 und dürfen trotzdem kämpfen; jede befehligte Einheit würfelt im Nahkampf mit 1 zusätzlichen Würfel, auch im Bonus-Nahkampf. Mit dieser Karte kein Fernkampf. Spiele sie.
+
+# done: Your mounted units are ordered.
+6cf3f62e: Deine berittenen Einheiten sind befehligt.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: Ziehe deine <b>schwere Kavallerie</b> 3 Felder auf das beleuchtete Feld neben der karthagischen mittleren Infanterie. Ziehe die anderen, wenn du willst, und drücke dann <b>Fertig</b>.
+
+# done: A 3-hex charge.
+ff94509b: Ein Ansturm über 3 Felder.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: Greife mit deiner schweren Kavallerie die karthagische mittlere Infanterie an: Sie würfelt mit 4 Würfeln, plus 1 für die Karte.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: Berittener Ansturm lässt deine Kavallerie dann am härtesten zuschlagen, wenn es darauf ankommt.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Schließe jeden Vorstoß ab, kämpfe mit deinen anderen befehligten Einheiten, wenn du willst, und drücke dann <b>Fertig</b>.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: Spiele <b>Ziehen-Schießen-Ziehen</b> noch einmal: Triff die karthagische mittlere Infanterie mit deiner leichten Infanterie und bring sie dorthin zurück, wo sie angefangen hat.
+
+# success: Hit and gone.
+b5555edc: Getroffen und weg.

@@ -1,0 +1,34 @@
+# Lesson rules-05 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: Handgemeen
+
+# rules: Rule book: Close Combat
+4ba4d962: Regelboek: Handgemeen
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: Je zware infanterie en je middelzware infanterie hebben bevel en staan allebei naast vijandelijke eenheden. Een eenheid naast een vijandelijke eenheid bevecht die in <b>handgemeen</b>. Druk op <b>Klaar</b> om de beweging te beëindigen.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: Klik op je <b>zware infanterie</b> en daarna op de Carthaagse middelzware infanterie ervoor. Zware infanterie gooit 5 dobbelstenen in handgemeen.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: Elke dobbelsteen met de kleur van het doel (hier blauw) is een treffer, net als elk <b>zwaard</b>. Ook elk <b>Aanvoerder</b>-symbool treft, omdat Scipio bij je eenheid is ingedeeld (een aanvoerder naast de eenheid telt ook). Elke vlag laat haar terugtrekken.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: Treffers verwijderen blokken. Een eenheid die er nog is en niet is teruggetrokken, gaat daarna <b>terugvechten</b> met haar terugvechtdobbelstenen, zoals de Carthagers net deden.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: Nu je <b>middelzware infanterie</b>: val de Carthaagse middelzware infanterie ervoor aan. Middelzware infanterie gooit 4 dobbelstenen. Scipio is niet bij haar ingedeeld, maar staat ernaast, dus aanvoerdersymbolen treffen hier ook.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: Lichte eenheden zonder witte rand treffen nooit op zwaarden; de meeste andere wel. Beweeg de muis over een eenheid om haar dobbelstenen te zien.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: Beide eenheden met bevel hebben gevochten: druk op <b>Klaar</b> om de beurt te beëindigen.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: Val aan met beide eenheden en verwijder in totaal minstens 3 Carthaagse blokken.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: Een sterke aanval: 3 blokken of meer.

@@ -1,0 +1,25 @@
+# Lesson rules-12 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: 선제공격
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: 규칙서: 명령 카드(전술 카드)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: 다른 카드는 모두 자기 턴에 냅니다. <b>선제공격</b>은 예외로, 상대의 턴에 당신의 부대가 근접전으로 공격받을 때 냅니다.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: 카르타고 중보병이 당신의 중보병을 공격합니다. 당신에게는 선제공격이 있습니다.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: <b>선제공격</b>을 누르십시오. 당신의 부대가 응전 주사위로 먼저 공격합니다. 공격자가 아직 그 자리에 있고 후퇴하지 않았다면 그 공격은 계속됩니다. 그 뒤 당신의 부대는 응전하지 않습니다.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: 선제공격에 대한 새 카드는 턴이 끝날 때 뽑습니다. 다른 전술 카드(재집결, 내가 스파르타쿠스다, 반격)는 참조표의 명령 카드 항목에 있습니다.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: 선제공격을 다시 내고 카르타고 중보병이 대가를 치르게 하십시오. 그 블록 2개를 제거합니다.
+
+# success: Struck first, and hard.
+378145e5: 먼저, 그리고 강하게 쳤습니다.

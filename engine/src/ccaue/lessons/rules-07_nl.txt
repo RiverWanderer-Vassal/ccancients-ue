@@ -1,0 +1,37 @@
+# Lesson rules-07 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Momentum Advance and bonus Close Combat
+6e3e4299: Doorstoot en bonushandgemeen
+
+# rules: Rule book: Momentum Advance, Bonus Close Combat
+3ef50601: Regelboek: Doorstoot, Bonushandgemeen
+
+# say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
+1a1351ee: Als een eenheid een handgemeen wint door haar doel uit te schakelen of te laten terugtrekken, mag ze een <b>doorstoot</b> maken naar de hex die de vijand verliet.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
+28b82c50: Val de Carthaagse middelzware infanterie aan met je zware infanterie.
+
+# done: The target has gone from its hex.
+41dcc462: Het doel heeft zijn hex verlaten.
+
+# say: Advance into the empty hex: click it. (Clicking your own unit stays where you are.) Foot units advance into the hex only; cavalry may then move one hex further (camels, chariots and elephants may not).
+ab9b8fe7: Stoot door naar de lege hex: klik erop. (Klikken op je eigen eenheid laat haar staan.) Voetvolk stoot alleen door naar de hex; cavalerie mag daarna nog één hex verder (kamelen, strijdwagens en olifanten niet).
+
+# done: Advancing gives up a strong position for a chance to strike again.
+82f1ce87: Doorstoten betekent een sterke positie opgeven voor een kans om opnieuw toe te slaan.
+
+# say: A unit that advanced may make a <b>bonus Close Combat</b>: mounted units and warriors always may, and other units only when a Leader is with them, as Scipio is. Attack an enemy unit next to your Heavy Infantry.
+1dd94a97: Een eenheid die is doorgestoten, mag een <b>bonushandgemeen</b> leveren: bereden eenheden en krijgers mogen dat altijd, andere eenheden alleen als er een aanvoerder bij hen is, zoals Scipio. Val een vijandelijke eenheid naast je zware infanterie aan.
+
+# say: If you hit a unit with a Leader, you roll his casualty check: press <b>Roll</b>.
+e202d65e: Als je een eenheid met een aanvoerder treft, gooi je zijn verliesproef: druk op <b>Worp</b>.
+
+# done: After a successful bonus Close Combat a unit may still advance into the hex, but it gets no further battle, and cavalry no extra hex.
+a1344619: Na een geslaagd bonushandgemeen mag een eenheid nog doorstoten naar de hex, maar krijgt ze geen verder gevecht, en cavalerie geen extra hex.
+
+# say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
+a25276b4: Val aan met je zware infanterie, stoot door als je kunt en gebruik het bonushandgemeen. Je doel: verwijder in totaal 3 Carthaagse blokken.
+
+# success: The Momentum Advance and bonus Close Combat made the difference.
+0680970e: De doorstoot en het bonushandgemeen gaven de doorslag.

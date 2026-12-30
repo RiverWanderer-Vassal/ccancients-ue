@@ -1,0 +1,40 @@
+# Lesson rules-06 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Drapeaux, retraites et soutien moral
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Livret de règles : Retraite, Soutien moral
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Cette fois, les Carthaginois ont joué en premier. Ils ont donné un ordre à leurs trois unités du centre, et leur infanterie lourde, avec Hannon, attaque votre infanterie lourde.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Chaque drapeau obtenu contre une unité la fait <b>reculer</b> vers son propre côté du champ de bataille. Mais une unité peut <b>ignorer des drapeaux</b> : un pour un chef attaché, et un de plus quand au moins deux unités amies lui sont adjacentes (soutien moral). Appuyez sur <b>Suivant</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Appuyez sur <b>Tenir</b> pour faire face à l'attaque. Votre infanterie lourde a Scipion avec elle et des unités amies des deux côtés : quand les dés sont lancés, ignorez les drapeaux : elle peut en ignorer jusqu'à 2.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: Votre infanterie lourde a tenu bon.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: Elle est toujours là et n'a pas reculé, elle peut donc <b>riposter</b> : choisissez de riposter.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: La riposte utilise les dés de riposte de l'unité ; l'attaquant ne peut pas y répondre.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Maintenant leur infanterie moyenne attaque la vôtre. Votre infanterie moyenne n'a qu'une unité amie à côté et aucun chef : elle ne peut ignorer aucun drapeau. Chaque drapeau la fait reculer d'autant d'hex que l'indique sa carte : survolez une unité pour voir sa retraite. Une unité qui ne peut pas reculer perd un bloc par hex qu'elle ne peut pas parcourir.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Appuyez sur <b>Tenir</b>, puis choisissez où elle recule.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: C'est le propriétaire de l'unité qui fait la retraite, vers son propre côté.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Faites face à nouveau à la première attaque, avec vos propres choix : tenez bon avec l'infanterie lourde jusqu'à la fin du tour carthaginois.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: Votre infanterie lourde a tenu. Un chef et des amis à côté d'une unité la rendent difficile à déloger.

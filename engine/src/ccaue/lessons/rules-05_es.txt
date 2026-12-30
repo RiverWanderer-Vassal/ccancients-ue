@@ -1,0 +1,34 @@
+# Lesson rules-05 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: Cuerpo a cuerpo
+
+# rules: Rule book: Close Combat
+4ba4d962: Reglamento: Cuerpo a cuerpo
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: Tu infantería pesada y tu infantería media están ordenadas, y ambas están junto a unidades enemigas. Una unidad junto a una unidad enemiga combate con ella <b>cuerpo a cuerpo</b>. Pulsa <b>Hecho</b> para terminar el movimiento.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: Haz clic en tu <b>infantería pesada</b> y luego en la infantería media cartaginesa que tiene delante. La infantería pesada tira 5 dados en cuerpo a cuerpo.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: Cada dado que muestra el color del objetivo (aquí azul) causa un impacto, igual que cada <b>espada</b>. Cada símbolo de <b>Líder</b> también impacta, porque Escipión está unido a tu unidad (un Líder junto a la unidad también cuenta). Cada bandera la hace retirarse.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: Los impactos retiran bloques. Una unidad que sigue ahí y no se ha retirado <b>contraataca</b> entonces con sus dados de contraataque, como acaban de hacer los cartagineses.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: Ahora tu <b>infantería media</b>: ataca a la infantería media cartaginesa que tiene delante. La infantería media tira 4 dados. Escipión no está unido a ella, pero está a su lado, así que los símbolos de Líder también impactan aquí.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: Las unidades ligeras sin borde blanco nunca impactan con espadas; la mayoría de las demás sí. Pasa el ratón sobre una unidad para ver sus dados.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: Tus dos unidades ordenadas han combatido: pulsa <b>Hecho</b> para terminar el turno.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: Ataca con las dos unidades y retira al menos 3 bloques cartagineses en total.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: Un ataque fuerte: 3 bloques o más.

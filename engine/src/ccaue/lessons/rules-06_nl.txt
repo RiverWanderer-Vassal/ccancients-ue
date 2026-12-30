@@ -1,0 +1,40 @@
+# Lesson rules-06 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: Vlaggen, terugtochten en moreel versterken
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: Regelboek: Terugtocht, Moreel versterken
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: Deze keer hebben de Carthagers eerst bewogen. Ze gaven hun drie eenheden in het centrum bevel, en hun zware infanterie valt met Hanno je zware infanterie aan.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: Elke vlag die tegen een eenheid wordt gegooid, laat haar <b>terugtrekken</b> naar haar eigen kant van het slagveld. Maar een eenheid mag <b>vlaggen negeren</b>: één voor een ingedeelde aanvoerder en nog één als minstens twee eigen eenheden naast haar staan (moreel versterken). Druk op <b>Volgende</b>.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: Druk op <b>Standhouden</b> om de aanval op te vangen. Je zware infanterie heeft Scipio bij zich en eigen eenheden aan beide kanten: als de dobbelstenen gegooid zijn, negeer de vlaggen: ze mag er tot 2 negeren.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: Je zware infanterie heeft standgehouden.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: Ze is er nog en is niet teruggetrokken, dus ze mag <b>terugvechten</b>: kies om terug te vechten.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: Terugvechten gebruikt de terugvechtdobbelstenen van de eenheid; de aanvaller kan daar niet op antwoorden.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: Nu valt hun middelzware infanterie de jouwe aan. Je middelzware infanterie heeft maar één eigen eenheid naast zich en geen aanvoerder: ze kan geen vlag negeren. Elke vlag drijft haar zoveel hexen terug als haar kaart aangeeft: beweeg de muis over een eenheid om haar terugtocht te zien. Een eenheid die niet terug kan, verliest een blok voor elke hex die ze niet kan gaan.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: Druk op <b>Standhouden</b> en kies dan waarheen ze terugtrekt.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: Een terugtocht wordt uitgevoerd door de eigenaar van de eenheid, naar zijn eigen kant.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: Vang de eerste aanval opnieuw op, met je eigen keuzes: houd stand met de zware infanterie tot de Carthaagse beurt eindigt.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: Je zware infanterie heeft standgehouden. Een aanvoerder en vrienden naast een eenheid maken haar moeilijk te verdrijven.

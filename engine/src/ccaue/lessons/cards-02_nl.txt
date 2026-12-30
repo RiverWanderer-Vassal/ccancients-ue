@@ -1,0 +1,61 @@
+# Lesson cards-02 in nl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: Kaarten die de beweging van voetvolk veranderen
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: Regelboek: Bevelkaarten (Linie-bevel, Looppas)
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>Linie-bevel</b> geeft bevel aan een aaneengesloten groep eenheden te voet, elk naast een andere, van elke grootte en vorm, over secties heen. Speel haar.
+
+# done: The card is played.
+5978decc: De kaart is gespeeld.
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: Klik op je <b>zware infanterie</b>: zij en elke eenheid te voet die met haar aaneensluit, elk naast de volgende, krijgen bevel.
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: Je twee middelzware infanterie-eenheden, de zware infanterie en de lichte boogschutters hebben bevel. De lichte infanterie en de auxilia staan los van hen en horen dus niet bij deze groep.
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: Elke eenheid van de groep beweegt hoogstens 1 hex, licht voetvolk inbegrepen, en mag daarna vechten. Beweeg je <b>zware infanterie</b> 1 hex vooruit, dan de andere als je wilt, en druk op <b>Klaar</b>.
+
+# done: Your group has stepped forward together.
+6994954c: Je groep is samen naar voren gestapt.
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: Geen eenheid van je groep staat naast een vijand. Je lichte boogschutters zouden kunnen vuren, maar laat ze deze keer: druk op <b>Klaar</b> om de gevechten te beëindigen.
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: Je beurt is voorbij, en de Carthagers hebben de hunne gehad.
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>Looppas</b> geeft bevel aan maximaal 4 eenheden te voet, aaneengesloten de een naast de volgende. Speel haar.
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: Klik op je <b>zware infanterie</b> om haar en het voetvolk dat met haar aaneensluit bevel te geven, en druk dan op <b>Klaar</b> als het spel erom vraagt.
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: Met Looppas bewegen middelzwaar en zwaar voetvolk 2 hexen en mogen ze toch nog in handgemeen vechten. Auxilia bewegen 2 en mogen ook nog handgemeen aangaan. Krijgers mogen 2 of 3 hexen bewegen, maar moeten daarna handgemeen aangaan; oorlogsmachines winnen niets; licht voetvolk wint niets, want dat beweegt toch al 2 hexen.
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: Beweeg je <b>zware infanterie</b> 2 hexen, naast de Carthaagse zware infanterie: klik erop en dan op de verlichte hex. Beweeg de andere als je wilt en druk dan op <b>Klaar</b>.
+
+# done: A 2-hex move, and still in contact.
+58f0799c: Een beweging van 2 hexen, en toch in contact.
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: Val de Carthaagse zware infanterie aan. Eenheden die via Looppas bevel kregen, vechten alleen in handgemeen: deze beurt geen afstandsgevecht.
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: Looppas dicht een gat dat de vijand veilig waande.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: Maak elke doorstoot af, vecht met je andere eenheden met bevel als je wilt en druk dan op <b>Klaar</b>.
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: Speel <b>Linie-bevel</b> nog eens en beweeg deze keer je middelzware, zware en middelzware infanterie samen vooruit, elk 1 hex.
+
+# success: A group that moves together protects its flanks.
+68f86569: Een groep die samen beweegt, beschermt haar flanken.

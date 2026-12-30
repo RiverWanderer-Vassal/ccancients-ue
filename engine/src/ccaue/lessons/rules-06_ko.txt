@@ -1,0 +1,40 @@
+# Lesson rules-06 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Flags, retreats and Bolster Morale
+f0108f62: 깃발, 후퇴, 사기 진작
+
+# rules: Rule book: Retreat, Bolster Morale
+79625732: 규칙서: 후퇴, 사기 진작
+
+# say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
+6daf151f: 이번에는 카르타고군이 먼저 움직였습니다. 중앙의 세 부대에 명령했고, 한노와 함께인 중보병이 당신의 중보병을 공격합니다.
+
+# say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
+cddcae08: 부대에 대해 나온 깃발마다 그 부대는 전장의 자기 쪽으로 <b>후퇴</b>합니다. 하지만 부대는 <b>깃발을 무시</b>할 수 있습니다. 소속 지휘관이 있으면 하나, 옆에 아군 부대가 둘 이상 있으면 하나 더입니다(사기 진작). <b>다음</b>을 누르십시오.
+
+# say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
+9e7fe665: <b>버티기</b>를 눌러 공격을 받으십시오. 당신의 중보병에는 스키피오가 함께 있고 양옆에 아군 부대가 있습니다. 주사위를 굴린 뒤 깃발을 무시하십시오. 2개까지 무시할 수 있습니다.
+
+# done: Your Heavy Infantry held its ground.
+33d675da: 중보병이 자리를 지켰습니다.
+
+# say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
+06292654: 아직 남아 있고 후퇴하지 않았으므로 <b>응전</b>할 수 있습니다. 응전을 고르십시오.
+
+# done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
+8587c994: 응전에는 부대의 응전 주사위를 씁니다. 공격자는 이에 대응할 수 없습니다.
+
+# say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
+19251818: 이제 적 중간 보병이 당신의 중간 보병을 공격합니다. 당신의 중간 보병은 옆에 아군 부대가 하나뿐이고 지휘관도 없으므로 깃발을 무시할 수 없습니다. 깃발마다 카드에 표시된 헥스 수만큼 물러납니다. 부대 위에 마우스를 올리면 후퇴 거리를 볼 수 있습니다. 후퇴할 수 없는 부대는 가지 못하는 헥스마다 블록 하나를 잃습니다.
+
+# say: Press <b>Stand</b>, then choose where it retreats.
+19da01f3: <b>버티기</b>를 누른 뒤 후퇴할 곳을 고르십시오.
+
+# done: A retreat is made by the unit's owner, towards his own side.
+fdc15dd5: 후퇴는 부대의 주인이 자기 쪽으로 합니다.
+
+# say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
+4a8a8b71: 첫 공격을 다시 받되 이번에는 직접 고르십시오. 카르타고군의 턴이 끝날 때까지 중보병으로 자리를 지키십시오.
+
+# success: Your Heavy Infantry held. A Leader and friends beside a unit make it hard to move.
+8f579af1: 중보병이 자리를 지켰습니다. 지휘관과 옆의 아군이 있는 부대는 밀어내기 어렵습니다.

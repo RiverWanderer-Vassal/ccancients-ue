@@ -1,0 +1,25 @@
+# Lesson rules-12 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Første slag
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Regelbog: Kommandokort (taktikkort)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Alle andre kort spilles i din egen tur. <b>Første slag</b> er undtagelsen: Det spilles i modpartens tur, når en af dine enheder angribes i nærkamp.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: Det karthagiske tunge fodfolk angriber dit tunge fodfolk, og du har Første slag.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Tryk på <b>Første slag</b>: Din enhed slår først med sine terninger til at slå tilbage. Hvis angriberen stadig er der og ikke har trukket sig tilbage, fortsætter dens angreb. Din enhed slår ikke tilbage bagefter.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Du trækker et nyt kort for Første slag ved turens slutning. De andre taktikkort (Samling, Jeg er Spartacus, Modangreb) står i afsnittet Kommandokort i oversigten.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Spil Første slag igen, og lad det karthagiske tunge fodfolk betale: Fjern 2 af dets blokke.
+
+# success: Struck first, and hard.
+378145e5: Slog først, og hårdt.

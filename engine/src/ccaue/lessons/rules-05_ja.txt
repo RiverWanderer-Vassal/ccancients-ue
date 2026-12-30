@@ -1,0 +1,34 @@
+# Lesson rules-05 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: 白兵戦
+
+# rules: Rule book: Close Combat
+4ba4d962: ルールブック：白兵戦
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: 重歩兵と中歩兵が命令されており、どちらも敵ユニットに隣接しています。敵ユニットに隣接するユニットはその敵と<b>白兵戦</b>を行います。<b>完了</b>を押して移動を終えてください。
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: <b>重歩兵</b>をクリックし、続いてその前にいるカルタゴ軍の中歩兵をクリックしてください。重歩兵は白兵戦でダイスを5個振ります。
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: 目標の色（ここでは青）が出たダイスは1つずつ命中し、<b>剣</b>も1つずつ命中します。スキピオがあなたのユニットに付いているので、<b>指揮官</b>の記号も命中します（ユニットに隣接する指揮官でも同じです）。旗1つごとに目標は退却します。
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: 命中するとブロックが取り除かれます。まだ残っていて退却していないユニットは、今カルタゴ軍がしたように、反撃のダイスで<b>反撃</b>します。
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: 次は<b>中歩兵</b>です。その前にいるカルタゴ軍の中歩兵を攻撃してください。中歩兵はダイスを4個振ります。スキピオはこのユニットに付いていませんが隣にいるので、ここでも指揮官の記号が命中します。
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: 白い縁のない軽装ユニットは剣で命中しません。ほかのほとんどのユニットは命中します。ユニットにマウスを重ねるとそのダイスがわかります。
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: 命令した2つのユニットはどちらも戦闘しました。<b>完了</b>を押して手番を終えてください。
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: 両方のユニットで攻撃し、カルタゴ軍のブロックを合計3つ以上取り除いてください。
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: 強力な攻撃です。ブロック3つ以上です。

@@ -1,0 +1,34 @@
+# Lesson rules-05 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Close Combat
+fca5b890: Corps à corps
+
+# rules: Rule book: Close Combat
+4ba4d962: Livret de règles : Corps à corps
+
+# say: Your Heavy Infantry and Medium Infantry are ordered, and both stand next to enemy units. A unit next to an enemy unit battles it in <b>Close Combat</b>. Press <b>Done</b> to end movement.
+072eb7dc: Votre infanterie lourde et votre infanterie moyenne ont reçu un ordre, et toutes deux sont adjacentes à des unités ennemies. Une unité adjacente à une unité ennemie la combat au <b>corps à corps</b>. Appuyez sur <b>Terminé</b> pour finir le mouvement.
+
+# say: Click your <b>Heavy Infantry</b>, then the Carthaginian Medium Infantry in front of it. Heavy Infantry rolls 5 dice in Close Combat.
+5e7bbd2e: Cliquez sur votre <b>Infanterie lourde</b>, puis sur l'infanterie moyenne carthaginoise devant elle. L'infanterie lourde lance 5 dés au corps à corps.
+
+# say: Each die showing the target's colour (blue here) scores a hit, and so does each <b>sword</b>. Each <b>Leader</b> symbol hits too, because Scipio is attached to your unit (a Leader next to the unit counts as well). Each flag makes it retreat.
+d98330ed: Chaque dé montrant la couleur de la cible (ici le bleu) inflige une touche, tout comme chaque <b>épée</b>. Chaque symbole <b>Chef</b> touche aussi, car Scipion est attaché à votre unité (un chef adjacent à l'unité compte aussi). Chaque drapeau la fait reculer.
+
+# done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
+0554fe5a: Les touches retirent des blocs. Une unité encore présente et qui n'a pas reculé <b>riposte</b> alors avec ses dés de riposte, comme les Carthaginois viennent de le faire.
+
+# say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
+3a1110b1: Maintenant votre <b>Infanterie moyenne</b> : attaquez l'infanterie moyenne carthaginoise devant elle. L'infanterie moyenne lance 4 dés. Scipion ne lui est pas attaché, mais il est à côté, donc les symboles Chef touchent ici aussi.
+
+# done: Light units without a white border never score hits on swords; most others do. Hover over a unit for its dice.
+0e3f3ef8: Les unités légères sans bordure blanche ne touchent jamais sur les épées ; la plupart des autres, si. Survolez une unité pour voir ses dés.
+
+# say: Both your ordered units have battled: press <b>Done</b> to end the turn.
+cbe058e1: Vos deux unités ayant reçu un ordre ont combattu : appuyez sur <b>Terminé</b> pour finir le tour.
+
+# say: Attack with both units and remove at least 3 Carthaginian blocks in all.
+b17886d6: Attaquez avec les deux unités et retirez au moins 3 blocs carthaginois au total.
+
+# success: A strong attack: 3 blocks or more.
+03e18e69: Une attaque puissante : 3 blocs ou plus.

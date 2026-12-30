@@ -1,0 +1,25 @@
+# Lesson rules-11 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: Zwycięstwo
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: Instrukcja: Zwycięstwo, Koniec tury
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: Każda wyeliminowana wroga jednostka lub dowódca daje ci <b>Sztandar Zwycięstwa</b>; niektóre scenariusze dają sztandary także za utrzymanie miejsc. Strona, która pierwsza zdobędzie liczbę sztandarów ustaloną przez scenariusz, od razu wygrywa.
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: Tu wygrywa jeden sztandar, a kartagińskiej średniej piechocie przed tobą został jeden blok.
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: Zaatakuj ją ciężką piechotą i wyeliminuj.
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: Wyeliminowana: zdobywasz Sztandar Zwycięstwa i bitwa jest wygrana.
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: Wygraj bitwę jeszcze raz: wyeliminuj osłabioną jednostkę.
+
+# success: Victory.
+2e98f8eb: Zwycięstwo.

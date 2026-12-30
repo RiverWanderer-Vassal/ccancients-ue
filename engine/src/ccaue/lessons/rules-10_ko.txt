@@ -1,0 +1,37 @@
+# Lesson rules-10 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: 지형과 시야
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: 규칙서: 지형, 시야, 지형표
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: 언덕이나 숲 위에 마우스를 올리면 그 효과를 볼 수 있습니다. 지형은 이동을 멈추게 하고, 전투 주사위를 제한하고, 시야를 가릴 수 있습니다.
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>협동 공격</b>은 각 구역에서 부대나 지휘관 하나에 명령합니다. 당신의 중간 보병 둘과 경궁병에 명령했습니다.
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: 왼쪽 중간 보병을 <b>숲</b>으로 이동시키십시오. 숲에 들어간 부대는 멈춰야 하며, 숲에 들어간 뒤 전투할 수 있는 것은 경보병, 보조병, 전사뿐입니다.
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: 숲에서 멈췄으며 이번 턴에는 전투하지 않습니다.
+
+# say: Press <b>Done</b> to end movement.
+e181b725: <b>완료</b>를 눌러 이동을 끝내십시오.
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: 다른 중간 보병으로 <b>언덕</b> 위의 카르타고 중간 보병을 공격하십시오. 언덕으로의 근접전은 주사위 4개가 아니라 최대 2개만 굴립니다. 목표 위의 숫자가 그것을 보여 줍니다.
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: 먼저 지형의 한도가 정해집니다. 주사위를 더하는 명령 카드는 그 한도 위에 더합니다.
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>시야</b>: 원거리 공격에는 두 헥스 사이에 막힘없는 선이 필요합니다. 그 사이 헥스에 부대, 숲, 언덕, 진영이 있으면 시야가 막힙니다. 궁병 앞의 숲이 투석병을 가리고 있습니다. 전장 아래의 눈 모양 버튼으로 시야선을 그릴 수 있습니다. 시험해 보십시오. <b>완료</b>를 눌러 전투를 끝내십시오.
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: 이 턴을 다시 하십시오. 언덕 위의 카르타고군을 공격해 블록을 1개 이상 제거하십시오.
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: 언덕은 좋은 방어 진지입니다. 공격자는 주사위를 적게 굴립니다.

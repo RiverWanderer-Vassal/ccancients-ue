@@ -1,0 +1,43 @@
+# Lesson cards-04 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that allow no movement
+c125365e: Kort, der ikke tillader bevægelse
+
+# rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
+45386bc8: Regelbog: Kommandokort (Skjoldsammenstød, Formørk himlen)
+
+# say: <b>Clash of Shields</b> orders every one of your units next to an enemy unit. None of them moves, but each battles in Close Combat with 2 extra dice. Play it.
+b37a1e9b: <b>Skjoldsammenstød</b> giver ordre til hver af dine enheder, der står ved siden af en fjendtlig enhed. Ingen af dem rykker, men hver kæmper i nærkamp med 2 ekstra terninger. Spil det.
+
+# done: Every unit in contact is ordered, and there is no movement.
+3864606e: Hver enhed i kontakt har fået ordre, og der er ingen bevægelse.
+
+# say: Attack the Carthaginian Heavy Infantry with your Heavy Infantry: 5 dice, plus 2 for the card.
+ac8b455b: Angrib det karthagiske tunge fodfolk med dit tunge fodfolk: 5 terninger plus 2 for kortet.
+
+# done: The extra dice count in this Close Combat, not in a bonus Close Combat after a Momentum Advance.
+ae8e451d: De ekstra terninger tæller i denne nærkamp, ikke i en bonusnærkamp efter et fremstød.
+
+# say: Battle with your other ordered units, then press <b>Done</b>.
+9b46d42d: Kæmp med dine andre enheder med ordre, og tryk så på <b>Færdig</b>.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Karthagerne har haft deres tur. Det er din tur igen.
+
+# say: <b>Darken the Sky</b> orders every one of your units with missile weapons. None moves, and none battles in Close Combat, but each may fire twice. Play it.
+58fbc946: <b>Formørk himlen</b> giver ordre til hver af dine enheder med afstandsvåben. Ingen rykker og ingen går i nærkamp, men hver må skyde to gange. Spil det.
+
+# done: Your missile units are ordered.
+7c8e227a: Dine enheder med afstandsvåben har fået ordre.
+
+# say: Fire with your <b>Light Bow Infantry</b>, then fire with it again. Your other missile units may fire twice too. Then press <b>Done</b>.
+0a91f899: Skyd med dit <b>lette bueskytter-fodfolk</b>, og skyd så med det igen. Dine andre enheder med afstandsvåben må også skyde to gange. Tryk så på <b>Færdig</b>.
+
+# done: A sky full of arrows wears down units that cannot be reached.
+4bcd6ba9: En himmel fuld af pile slider de enheder ned, man ikke kan nå.
+
+# say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
+e115a04a: Spil <b>Skjoldsammenstød</b> igen og fjern mindst 3 karthagiske blokke.
+
+# success: Shields locked, dice rolled.
+237cfa2b: Skjolde låst, terninger slået.

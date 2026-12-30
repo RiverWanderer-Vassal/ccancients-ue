@@ -1,0 +1,67 @@
+# Lesson rules-09 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: 指揮官
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: ルールブック：指揮官、統率カード
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: 指揮官が強調表示されています。ユニットに<b>付いている</b>指揮官（同じヘクスにいる）はユニットと一緒に移動し、旗1つを無視させます。白兵戦では、指揮官がユニットと一緒か隣にいれば、出た指揮官の記号はすべて命中です。
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: 指揮官のいるユニットがブロックを失うと、指揮官は<b>損害判定</b>を行います。ダイス2個で、指揮官の記号が2つ出ると除去されます（ユニットが除去された場合はダイス1個で、指揮官の記号1つで除去）。
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: 指揮官は単独で命令を受けて、ユニットから<b>離れ</b>、単独で3ヘクスまで移動することもできます。兜の記号のあるカードならどれでもでき、戦区カードはすべてそうです。<b>中央の2ユニット</b>を出してください。
+
+# done: The card is played.
+5978decc: カードが出されました。
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: スキピオのいる重歩兵をクリックし、<b>スキピオ</b>だけを選んで、ユニットではなく彼に命令してください。それから<b>完了</b>を押します。この手番は命令1つで十分です。
+
+# done: Scipio is ordered on his own.
+461eaaec: スキピオが単独で命令されました。
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: スキピオを隣にいる中歩兵のヘクスへ移動させてください。そのユニットに付きます。指揮官は味方ユニットのいるヘクスに入ることができ、一緒にいたければそこで止まります。
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: スキピオは中歩兵に付きました。
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: <b>完了</b>を押して移動を終えてください。スキピオが加わったユニットは命令されていないので戦闘はなく、手番が終わります。
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: カルタゴ軍が手番を終えました。またあなたの手番です。
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: <b>統率</b>カードは、指揮官とその周りのユニットに命令します。<b>統率（任意の戦区）</b>を出してください。
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: スキピオ、同じヘクスのユニット、そしてそれに隣接してつながった最大3ヘクスのユニットに命令します。
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: スキピオのいる中歩兵をクリックして彼を選んでください。彼とそのユニットが命令されます。次に重歩兵と、その先の中歩兵をクリックします。統率カードは、つながった最大3ヘクスのユニットに命令します。各ヘクスは命令された別のユニットに隣接し、そのうち1つは指揮官のヘクスに隣接していなければなりません。それから<b>完了</b>を押してください。
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: 3つのユニットとスキピオが命令されました。統率カードで命令された指揮官はユニットと一緒に留まり、離れることはできません。
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: <b>完了</b>を押して移動を終えてください。あなたのユニットはすでに敵と接しています。
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: ハンノのいるカルタゴ軍の重歩兵を、あなたの重歩兵で攻撃してください。スキピオが隣にいるので、指揮官の記号が命中します。命中させたらハンノの損害判定を振ります。<b>ロール</b>を押してください。
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: 指揮官は戦いに勝ち、そして戦いで失われます。
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: 必要ならほかの命令されたユニットでも戦闘し、それから<b>完了</b>を押してください。
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: 自分のやり方でもう一度この手番を行ってください。ハンノを除去するか、カルタゴ軍のブロックを3つ取り除いてください。
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: カルタゴ軍の中央に痛打を与えました。

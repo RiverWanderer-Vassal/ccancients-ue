@@ -1,0 +1,61 @@
+# Lesson cards-02 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how foot move
+5c3b268c: 歩兵の移動を変えるカード
+
+# rules: Rule book: Command cards (Line Command, Double Time)
+306d45b7: ルールブック：命令カード（戦列指揮、急行軍）
+
+# say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
+6a588554: <b>戦列指揮</b>は、互いに隣接してつながった徒歩ユニットの集団に、大きさや形を問わず戦区をまたいで命令します。出してください。
+
+# done: The card is played.
+5978decc: カードが出されました。
+
+# say: Click your <b>Heavy Infantry</b>: it and every foot unit linked to it, each next to the next, are ordered.
+27845cb3: <b>重歩兵</b>をクリックしてください。そのユニットと、次々に隣接してつながった徒歩ユニットすべてが命令されます。
+
+# done: Your two Medium Infantry, the Heavy Infantry and the Light Bow Infantry are ordered. The Light Infantry and the Auxilia stand apart from them, so they are not part of this group.
+36f63f6b: 中歩兵2つ、重歩兵、軽弓歩兵が命令されました。軽歩兵と補助兵は離れているので、この集団には入りません。
+
+# say: Each unit of the group moves at most 1 hex, light foot included, and may then battle. Move your <b>Heavy Infantry</b> 1 hex forward, then the others if you wish, and press <b>Done</b>.
+1702b0a2: 集団の各ユニットは軽歩兵も含めて最大1ヘクス移動し、その後戦闘できます。<b>重歩兵</b>を1ヘクス前進させ、必要ならほかのユニットも動かしてから<b>完了</b>を押してください。
+
+# done: Your group has stepped forward together.
+6994954c: 集団がそろって前進しました。
+
+# say: No unit of your group is next to an enemy. Your Light Bow Infantry could fire, but leave it this time: press <b>Done</b> to end the battles.
+31f98e1f: 集団のどのユニットも敵に隣接していません。軽弓歩兵は射撃できますが、今回はやめておきます。<b>完了</b>を押して戦闘を終えてください。
+
+# done: Your turn is over, and the Carthaginians have had theirs.
+85b195ac: あなたの手番が終わり、カルタゴ軍も手番を終えました。
+
+# say: <b>Double Time</b> orders up to 4 foot units, linked one to the next. Play it.
+80bcbc1d: <b>急行軍</b>は、次々に隣接してつながった最大4つの徒歩ユニットに命令します。出してください。
+
+# say: Click your <b>Heavy Infantry</b> to order it and the foot linked to it, then press <b>Done</b> if the game asks.
+4141706c: <b>重歩兵</b>をクリックして、そのユニットとつながった徒歩ユニットに命令してください。求められたら<b>完了</b>を押します。
+
+# done: With Double Time, medium and heavy foot move 2 hexes and may still battle in Close Combat. Auxilia move 2 and may still Close Combat too. Warriors may move 2 or 3 hexes but must then Close Combat; war machines gain nothing; light foot gain nothing, as they move 2 hexes anyway.
+5d879e64: 急行軍では、中歩兵と重歩兵は2ヘクス移動しても白兵戦ができます。補助兵も2ヘクス移動して白兵戦ができます。戦士は2か3ヘクス移動できますが、その後白兵戦をしなければなりません。攻城兵器には効果がありません。軽歩兵はもともと2ヘクス移動するので効果がありません。
+
+# say: Move your <b>Heavy Infantry</b> 2 hexes, next to the Carthaginian Heavy Infantry: click it, then the lit hex. Move the others if you wish, then press <b>Done</b>.
+e3eab8e9: <b>重歩兵</b>を2ヘクス移動させ、カルタゴ軍の重歩兵の隣へ進めてください。重歩兵をクリックし、次に光っているヘクスをクリックします。必要ならほかのユニットも動かしてから<b>完了</b>を押してください。
+
+# done: A 2-hex move, and still in contact.
+58f0799c: 2ヘクス移動して、なお敵と接しています。
+
+# say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
+b7fadb09: カルタゴ軍の重歩兵を攻撃してください。急行軍で命令されたユニットは白兵戦しかできません。この手番は射撃はありません。
+
+# done: Double Time closes a gap the enemy thought was safe.
+6a4991e8: 急行軍は、敵が安全だと思っていた間合いを詰めます。
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: 前進があれば済ませ、必要ならほかの命令されたユニットでも戦闘してから<b>完了</b>を押してください。
+
+# say: Play <b>Line Command</b> again, and this time move your Medium, Heavy and Medium Infantry forward together, 1 hex each.
+3886f439: もう一度<b>戦列指揮</b>を出し、今度は中歩兵、重歩兵、中歩兵をそろって1ヘクスずつ前進させてください。
+
+# success: A group that moves together protects its flanks.
+68f86569: そろって動く集団は側面を守ります。

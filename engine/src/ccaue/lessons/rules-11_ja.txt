@@ -1,0 +1,25 @@
+# Lesson rules-11 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Victory
+e71f1539: 勝利
+
+# rules: Rule book: Victory, End of the Turn
+9e10c8d5: ルールブック：勝利、手番の終了
+
+# say: Each enemy unit or Leader eliminated gains you a <b>Victory Banner</b>; some scenarios give banners for holding places too. The first side to reach the number of banners the scenario sets wins at once.
+6c2654bb: 敵のユニットか指揮官を1つ除去するごとに<b>勝利バナー</b>を1つ得ます。場所を確保するとバナーを得られるシナリオもあります。シナリオが定めるバナーの数に先に達した側が、その時点で勝ちます。
+
+# say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
+6f3dc1b4: ここではバナー1つで勝利です。目の前のカルタゴ軍の中歩兵はブロックが1つしか残っていません。
+
+# say: Attack it with your Heavy Infantry and eliminate it.
+9440e584: 重歩兵で攻撃し、除去してください。
+
+# done: Eliminated: you gain a Victory Banner, and the battle is won.
+13d30e9a: 除去しました。勝利バナーを得て、戦いに勝ちました。
+
+# say: Win the battle again: eliminate the weakened unit.
+eefb2673: もう一度勝ってください。弱ったユニットを除去します。
+
+# success: Victory.
+2e98f8eb: 勝利です。

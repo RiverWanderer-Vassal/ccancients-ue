@@ -1,0 +1,58 @@
+# Lesson cards-03 in ko: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Cards that change how light and mounted units move
+8807d72f: 경장·기마 부대의 이동을 바꾸는 카드
+
+# rules: Rule book: Command cards (Move-Fire-Move, Mounted Charge)
+2d97eaf8: 규칙서: 명령 카드(이동-사격-이동, 기마 돌격)
+
+# say: <b>Move-Fire-Move</b> orders up to your Command in light units. They make all their first moves, then all fire, then each may move again. They may not battle in Close Combat. Play it.
+f553c0c0: <b>이동-사격-이동</b>은 지휘력만큼의 경장 부대에 명령합니다. 모두 첫 이동을 한 뒤 모두 사격하고, 그 뒤 각 부대가 다시 이동할 수 있습니다. 근접전은 할 수 없습니다. 내십시오.
+
+# done: Your three light units are ordered.
+29d3266f: 경장 부대 3개가 명령받았습니다.
+
+# say: First moves: move your <b>Light Infantry</b> 1 hex forward, to the lit hex, into range of the Carthaginian Medium Infantry. Then press <b>Done</b>.
+16b0a8e3: 첫 이동: <b>경보병</b>을 빛나는 헥스로 1헥스 전진시켜 카르타고 중간 보병을 사정거리에 넣으십시오. 그리고 <b>완료</b>를 누릅니다.
+
+# done: All first moves are made before any unit fires.
+687f4a9d: 어느 부대든 사격하기 전에 첫 이동을 모두 합니다.
+
+# say: Now fire: click your Light Infantry, then the Carthaginian Medium Infantry. Having moved, it rolls 1 die, not 2. Your other light units may fire too. Then press <b>Done</b>.
+82fd41ec: 이제 사격입니다. 경보병을 클릭한 뒤 카르타고 중간 보병을 클릭하십시오. 이동했으므로 주사위는 2개가 아니라 1개입니다. 다른 경장 부대도 사격할 수 있습니다. 그리고 <b>완료</b>를 누릅니다.
+
+# done: The fire is over: now the second move.
+eed5b605: 사격이 끝났습니다. 이제 두 번째 이동입니다.
+
+# say: Second moves: move the Light Infantry back to where it started, out of reach of the enemy foot. Then press <b>Done</b>.
+87ecb49d: 두 번째 이동: 경보병을 출발한 곳으로 되돌려 적 보병이 닿지 않게 하십시오. 그리고 <b>완료</b>를 누릅니다.
+
+# done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
+52f3ef95: 전진, 사격, 후퇴. 적은 반격할 기회를 얻지 못합니다. 이 카드로는 경보병이 아군 부대를 통과해 이동할 수도 있습니다.
+
+# say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
+536ee8d5: <b>기마 돌격</b>은 지휘력만큼의 기마 부대(기병, 전차, 낙타, 코끼리)에 명령합니다. 중장 기마 부대(여기서는 중기병)는 2헥스가 아니라 3헥스 이동하고도 전투할 수 있습니다. 명령받은 모든 부대는 추가 근접전을 포함해 근접전에서 주사위를 1개 더 굴립니다. 이 카드로는 원거리 전투를 할 수 없습니다. 내십시오.
+
+# done: Your mounted units are ordered.
+6cf3f62e: 기마 부대가 명령받았습니다.
+
+# say: Move your <b>Heavy Cavalry</b> 3 hexes, to the lit hex next to the Carthaginian Medium Infantry. Move the others if you wish, then press <b>Done</b>.
+9dbb948b: <b>중기병</b>을 3헥스 이동시켜 카르타고 중간 보병 옆의 빛나는 헥스로 보내십시오. 원하면 다른 부대도 움직인 뒤 <b>완료</b>를 누르십시오.
+
+# done: A 3-hex charge.
+ff94509b: 3헥스 돌격입니다.
+
+# say: Attack the Carthaginian Medium Infantry with your Heavy Cavalry: it rolls 4 dice, plus 1 for the card.
+ea52bb57: 중기병으로 카르타고 중간 보병을 공격하십시오. 주사위 4개에 카드로 1개가 더해집니다.
+
+# done: Mounted Charge makes your cavalry hit hardest when it counts.
+a568d020: 기마 돌격은 결정적인 순간에 기병이 가장 강하게 치게 합니다.
+
+# say: Finish any advance, battle with your other ordered units if you wish, then press <b>Done</b>.
+101f49c8: 전진이 있으면 마치고, 원하면 명령받은 다른 부대로도 전투한 뒤 <b>완료</b>를 누르십시오.
+
+# say: Play <b>Move-Fire-Move</b> again: hit the Carthaginian Medium Infantry with your Light Infantry and bring it back to where it started.
+b4b9ad59: <b>이동-사격-이동</b>을 다시 내십시오. 경보병으로 카르타고 중간 보병을 명중시키고 경보병을 출발한 곳으로 되돌립니다.
+
+# success: Hit and gone.
+b5555edc: 치고 빠졌습니다.

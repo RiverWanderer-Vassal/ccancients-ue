@@ -1,0 +1,34 @@
+# Lesson rules-04 in it: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Ranged combat
+7c95a4ec: Combattimento a distanza
+
+# rules: Rule book: Battle, Ranged Combat, Line of Sight
+bae9b724: Regolamento: Combattimento, Combattimento a distanza, Linea di vista
+
+# say: <b>Order Two Units Center</b> has been played, and it ordered just one unit: your Light Bow Infantry (a card may order fewer units than it allows). After movement comes <b>battle</b>: each ordered unit may battle once. A unit with missile weapons may fire at an enemy within its range; a unit next to an enemy battles in Close Combat instead.
+f6308af0: <b>Due unità al centro</b> è stata giocata e ha ordinato una sola unità: la tua fanteria leggera con arco (una carta può ordinare meno unità di quante ne consente). Dopo il movimento viene il <b>combattimento</b>: ogni unità ordinata può combattere una volta. Un'unità con armi da tiro può tirare su un nemico a portata; un'unità adiacente a un nemico combatte invece in corpo a corpo.
+
+# say: Press <b>Done</b> to end movement without moving: a unit that has moved rolls fewer dice when it fires.
+789819f2: Premi <b>Fatto</b> per terminare il movimento senza muovere: un'unità che ha mosso tira meno dadi quando tira.
+
+# say: Click your <b>Light Bow Infantry</b>: the units it may fire at are outlined. Bows reach 3 hexes. Click the Carthaginian slingers to fire.
+dbf871aa: Clicca la tua <b>fanteria leggera con arco</b>: le unità su cui può tirare vengono contornate. Gli archi arrivano a 3 esagoni. Clicca i frombolieri cartaginesi per tirare.
+
+# say: Ranged combat rolls 2 dice (1 after moving). A die scores a hit when it shows the target's colour, here green; swords do not hit in ranged combat. A flag makes the target retreat.
+a7bafc0a: Il combattimento a distanza tira 2 dadi (1 dopo aver mosso). Un dado colpisce quando mostra il colore del bersaglio, qui verde; le spade non colpiscono a distanza. Una bandiera fa ritirare il bersaglio.
+
+# done: The target cannot battle back against ranged combat.
+cba029f0: Il bersaglio non può rispondere a un combattimento a distanza.
+
+# say: The target must be in <b>line of sight</b>: a unit, or blocking terrain such as a forest or a hill, between the two hexes blocks it. Light Infantry, Auxilia and Light Cavalry reach 2 hexes; bows and slings 3. Press <b>Done</b> to end the battles.
+143dd12b: Il bersaglio deve essere in <b>linea di vista</b>: un'unità o un terreno che blocca, come un bosco o una collina, tra i due esagoni la blocca. Fanteria leggera, ausiliari e cavalleria leggera arrivano a 2 esagoni; archi e fionde a 3. Premi <b>Fatto</b> per terminare i combattimenti.
+
+# done: Your turn is over.
+ac2ab3fe: Il tuo turno è finito.
+
+# say: Fire again with the Light Bow Infantry, and score at least 1 hit. Dice are dice: if you miss, press <b>Try again</b>.
+576f4ad0: Tira di nuovo con la fanteria leggera con arco e ottieni almeno 1 colpo. I dadi sono dadi: se manchi, premi <b>Riprova</b>.
+
+# success: A hit: the slingers have lost a block.
+3f784c0b: Un colpo: i frombolieri hanno perso un blocco.

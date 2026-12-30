@@ -1,0 +1,67 @@
+# Lesson rules-09 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Leaders
+027de9d1: Ledere
+
+# rules: Rule book: Leaders, Leadership cards
+03e0159e: Regelbog: Ledere, Lederskabskort
+
+# say: Leaders are lit. A Leader <b>attached</b> to a unit (in its hex) moves with it and lets it ignore 1 flag. In Close Combat, each Leader symbol rolled is a hit when a Leader is with the unit or next to it.
+d3962c72: Lederne er fremhævet. En leder, der er <b>tilknyttet</b> en enhed (i dens felt), rykker med den og lader den ignorere 1 flag. I nærkamp er hvert slået ledersymbol et træf, når en leder er hos enheden eller ved siden af den.
+
+# say: When a unit with a Leader loses a block, the Leader takes a <b>casualty check</b>: 2 dice, and two Leader symbols eliminate him (1 die, one Leader symbol, if the unit is eliminated).
+d09e89a0: Når en enhed med en leder mister en blok, slår lederen en <b>tabsprøve</b>: 2 terninger, og to ledersymboler eliminerer ham (1 terning, ét ledersymbol, hvis enheden elimineres).
+
+# say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
+19de8a72: En leder kan også få ordre alene for at <b>løsrive sig</b> fra sin enhed og rykke alene op til 3 felter. Ethvert kort med hjelmsymbolet tillader det: Det gør alle sektionskort. Spil <b>To enheder centrum</b>.
+
+# done: The card is played.
+5978decc: Kortet er spillet.
+
+# say: Click Scipio's Heavy Infantry, then choose <b>Scipio</b> alone, to order him and not his unit. Then press <b>Done</b>: one order is enough this turn.
+9b37fc05: Klik på Scipios tunge fodfolk, og vælg derefter <b>Scipio</b> alene for at give ham ordre og ikke hans enhed. Tryk så på <b>Færdig</b>: Én ordre er nok denne tur.
+
+# done: Scipio is ordered on his own.
+461eaaec: Scipio har fået ordre alene.
+
+# say: Move Scipio into the hex of your Medium Infantry next to him: he attaches to it. A Leader may move into a hex with a friendly unit, and stops there if he wants to stay with it.
+25a0721e: Ryk Scipio ind i feltet med dit mellemtunge fodfolk ved siden af ham: Han tilknyttes det. En leder må gå ind i et felt med en venlig enhed og stopper der, hvis han vil blive hos den.
+
+# done: Scipio is now attached to the Medium Infantry.
+20c5088e: Scipio er nu tilknyttet det mellemtunge fodfolk.
+
+# say: Press <b>Done</b> to end movement. The unit Scipio joined was not ordered, so there is no battle, and your turn ends.
+69296cef: Tryk på <b>Færdig</b> for at afslutte bevægelsen. Den enhed, Scipio sluttede sig til, havde ikke fået ordre, så der er ingen kamp, og din tur slutter.
+
+# done: The Carthaginians have had their turn. It is your turn again.
+c87436a8: Karthagerne har haft deres tur. Det er din tur igen.
+
+# say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
+6a1667a1: <b>Lederskabskort</b> giver ordre til en leder med enhederne omkring ham. Spil <b>Lederskab vilkårlig sektion</b>.
+
+# done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
+1044c807: Det giver ordre til Scipio, enheden i hans felt og enhederne i op til 3 sammenhængende felter ved siden af.
+
+# say: Click Scipio's Medium Infantry to choose him: he and his unit are ordered. Then click the Heavy Infantry and the Medium Infantry beyond it: a Leadership card orders the units in up to 3 linked hexes, each next to another ordered unit, one of them next to the Leader's hex. Then press <b>Done</b>.
+5be439e7: Klik på Scipios mellemtunge fodfolk for at vælge ham: Han og hans enhed har fået ordre. Klik derefter på det tunge fodfolk og det mellemtunge fodfolk bag det: Et lederskabskort giver ordre til enhederne i op til 3 sammenhængende felter, hvert ved siden af en anden enhed med ordre, ét af dem ved siden af lederens felt. Tryk så på <b>Færdig</b>.
+
+# done: Three units and Scipio are ordered. A Leader ordered by a Leadership card stays with his unit: he may not detach.
+39f674c0: Tre enheder og Scipio har fået ordre. En leder, der får ordre med et lederskabskort, bliver hos sin enhed: Han må ikke løsrive sig.
+
+# say: Press <b>Done</b> to end movement: your units are already in contact.
+e20b8f64: Tryk på <b>Færdig</b> for at afslutte bevægelsen: Dine enheder er allerede i kontakt.
+
+# say: Attack the Carthaginian Heavy Infantry, which has Hanno with it, with your Heavy Infantry. Scipio is next to it, so your Leader symbols hit. If you hit it, you roll Hanno's casualty check: press <b>Roll</b>.
+d615d5a1: Angrib det karthagiske tunge fodfolk, som Hanno står hos, med dit tunge fodfolk. Scipio står ved siden af, så dine ledersymboler rammer. Hvis du rammer det, slår du Hannos tabsprøve: Tryk på <b>Slag</b>.
+
+# done: Leaders win battles, and are lost in them.
+9469bed3: Ledere vinder slag og falder i dem.
+
+# say: Battle with your other ordered units if you wish, then press <b>Done</b>.
+79a20083: Kæmp med dine andre enheder med ordre, hvis du vil, og tryk så på <b>Færdig</b>.
+
+# say: Play the turn again your own way: eliminate Hanno, or remove 3 Carthaginian blocks.
+ec57ff8c: Spil turen igen på din egen måde: Eliminer Hanno, eller fjern 3 karthagiske blokke.
+
+# success: A good blow at the Carthaginian centre.
+14d33bb8: Et godt slag mod det karthagiske centrum.

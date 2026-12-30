@@ -1,0 +1,25 @@
+# Lesson rules-12 in es: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: First Strike
+f76c9d84: Primer golpe
+
+# rules: Rule book: Command cards (Tactic cards)
+b5f81e4e: Reglamento: Cartas de mando (cartas de táctica)
+
+# say: Every other card is played in your own turn. <b>First Strike</b> is the exception: it is played in the other side's turn, when one of your units is attacked in Close Combat.
+c71d7cca: Todas las demás cartas se juegan en tu propio turno. <b>Primer golpe</b> es la excepción: se juega en el turno del otro bando, cuando una de tus unidades es atacada en cuerpo a cuerpo.
+
+# say: The Carthaginian Heavy Infantry attacks your Heavy Infantry, and you hold First Strike.
+973796dd: La infantería pesada cartaginesa ataca a tu infantería pesada, y tú tienes Primer golpe.
+
+# say: Press <b>First Strike</b>: your unit strikes first, with its Battle Back dice. If the attacker is still there and has not retreated, its attack goes on. Your unit does not battle back afterwards.
+b23475d8: Pulsa <b>Primer golpe</b>: tu unidad golpea primero, con sus dados de réplica. Si el atacante sigue ahí y no se ha retirado, su ataque continúa. Tu unidad no replica después.
+
+# done: You will draw a new card for the First Strike at the end of the turn. The other Tactic cards (Rally, I Am Spartacus, Counter Attack) are in the Command cards section of the reference.
+df93aecb: Robarás una carta nueva por el Primer golpe al final del turno. Las otras cartas de táctica (Reagrupar, Yo soy Espartaco, Contraataque) están en la parte de Cartas de mando de la referencia.
+
+# say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
+d602af79: Vuelve a jugar Primer golpe y haz pagar a la infantería pesada cartaginesa: retírale 2 bloques.
+
+# success: Struck first, and hard.
+378145e5: Golpeaste primero, y fuerte.

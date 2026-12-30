@@ -1,0 +1,28 @@
+# Lesson rules-08 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Evade
+dcb0f202: Esquiver
+
+# rules: Rule book: Evade
+7618107f: Livret de règles : Esquive
+
+# say: The Carthaginians moved first, and their Heavy Infantry attacks your Light Infantry, which would surely lose a Close Combat against it.
+2645c8d8: Les Carthaginois ont joué en premier, et leur infanterie lourde attaque votre infanterie légère, qui perdrait sûrement un corps à corps contre elle.
+
+# say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
+c27bd635: La plupart des unités légères peuvent <b>Esquiver</b> (jamais les auxiliaires) : au lieu de tenir, l'unité recule de 2 hex. L'attaquant lance quand même les dés, mais seuls les dés de la couleur de votre unité touchent : pas d'épées, pas de symboles Chef, et les drapeaux sont ignorés. Appuyez sur <b>Esquiver</b>.
+
+# done: You chose to evade.
+8cc51196: Vous avez choisi d'esquiver.
+
+# say: Choose where your Light Infantry evades to, one hex at a time, towards your side of the battlefield.
+359228a8: Choisissez où votre infanterie légère esquive, hex par hex, vers votre côté du champ de bataille.
+
+# done: It evaded. Each unit's card says whether it may evade, and from whom.
+5554bcb6: Elle a esquivé. La carte de chaque unité indique si elle peut esquiver, et face à qui.
+
+# say: Again: evade with your Light Infantry, and keep it on the battlefield.
+c7196efc: Encore une fois : esquivez avec votre infanterie légère, et gardez-la sur le champ de bataille.
+
+# success: Your light infantry lives to fire another day.
+687f32a8: Votre infanterie légère vit pour tirer un autre jour.

@@ -1,0 +1,37 @@
+# Lesson rules-10 in ja: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
+
+# title: Terrain and line of sight
+92d140bd: 地形と視線
+
+# rules: Rule book: Terrain, Line of Sight, and the Terrain chart
+4ee71866: ルールブック：地形、視線、地形表
+
+# say: Hover over a hill or a forest to see what it does. Terrain may stop movement, limit the battle dice, and block line of sight.
+095e355a: 丘や森にマウスを重ねると、その効果がわかります。地形は移動を止め、戦闘ダイスを制限し、視線を遮ることがあります。
+
+# say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
+f490a0af: <b>連携攻撃</b>は各戦区でユニットか指揮官1つに命令します。あなたの中歩兵2つと軽弓歩兵に命令しました。
+
+# say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
+982574fc: 左の中歩兵を<b>森</b>へ移動させてください。森に入ったユニットは停止しなければならず、森に入った後に戦闘できるのは軽歩兵、補助兵、戦士だけです。
+
+# done: It stopped in the forest, and will not battle this turn.
+24431082: 森で停止し、この手番は戦闘しません。
+
+# say: Press <b>Done</b> to end movement.
+e181b725: <b>完了</b>を押して移動を終えてください。
+
+# say: Attack the Carthaginian Medium Infantry on the <b>hill</b> with your other Medium Infantry. Close Combat into a hill rolls at most 2 dice, not 4: the number on the target shows it.
+07c1580e: もう1つの中歩兵で、<b>丘</b>の上のカルタゴ軍の中歩兵を攻撃してください。丘への白兵戦は4個ではなく最大2個のダイスしか振れません。目標の上の数字がそれを示しています。
+
+# done: The terrain's limit is set first; a Command card that adds dice adds them on top of that limit.
+2173208c: まず地形による上限が決まります。ダイスを増やす命令カードは、その上限に上乗せして増やします。
+
+# say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
+224012d4: <b>視線</b>：射撃には2つのヘクスの間に遮るもののない線が必要です。間のヘクスにユニット、森、丘、陣営があると視線は遮られます。弓兵の前の森が投石兵への視線を遮っています。戦場の下にある目のボタンで視線を引けます。試してみてください。<b>完了</b>を押して戦闘を終えてください。
+
+# say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
+ebbe87ae: もう一度この手番を行ってください。丘の上のカルタゴ軍を攻撃し、ブロックを1つ以上取り除いてください。
+
+# success: Hills make good defensive positions: the attacker rolls fewer dice.
+150c92ad: 丘は良い防御陣地です。攻撃側が振るダイスが減ります。
