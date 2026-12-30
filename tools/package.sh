@@ -82,7 +82,7 @@ if [ -n "$GUEST" ]; then   # Mark, 15 Nov 2026
   # VASSAL language; the plain <name> and the buildFile's name stay the full module's, so saves match
   N="Guest"
   # awk, not sed: macOS sed has no "\n" in a replacement and no bare -i (0.1.260 on the iMac, 1 Dec 2026)
-  awk -v n="Commands &amp; Colors: Ancients Ultimate Edition $N" '{ print } /^  <name>[^<]*<\/name>$/ { split("en da de es fr it ja ko nl pl zh", L, " "); for (i = 1; i <= 11; i++) print "  <name lang=\"" L[i] "\">" n "</name>" }' \
+  awk -v n="Commands &amp; Colors: Ancients - Ultimate Edition for Vassal ($N)" '{ print } /^  <name>[^<]*<\/name>$/ { split("en da de es fr it ja ko nl pl zh", L, " "); for (i = 1; i <= 11; i++) print "  <name lang=\"" L[i] "\">" n "</name>" }' \
     "$ROOT"/build/vmod/moduledata > "$ROOT"/build/vmod/moduledata.tmp && mv "$ROOT"/build/vmod/moduledata.tmp "$ROOT"/build/vmod/moduledata
 fi
 rm -f "$ROOT"/build/$OUT

@@ -2332,7 +2332,7 @@
  "ui.film.segueTurns": "{0|one:Saltato un turno|other:Saltati # turni} di {3}, da {1}: ora {2}.",
  "ui.film.show": "Mostra nella cartella",
  "ui.film.softwareTools": "Vassal (vassalengine.org) e FFmpeg (ffmpeg.org)",
- "ui.film.softwareUe": "Commands & Colors: Ancients Ultimate Edition per Vassal, di Mark Benson",
+ "ui.film.softwareUe": "Commands & Colors: Ancients - Ultimate Edition per Vassal, di Mark Benson",
  "ui.film.stands": "Dopo {0}: {1} {2} stendardi, {3} {4}",
  "ui.film.started": "Registrazione: ogni passo da ora va nel video (Altro… › Registra video per fermare).",
  "ui.film.statAsExpected": "come previsto",
