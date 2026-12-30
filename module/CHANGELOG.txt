@@ -3755,3 +3755,8 @@ Next build - Solo Rules
   that decided it ("It fell to ranged combat from a Roman Light Infantry unit") and, when the odds were long or
   overwhelming, how likely that was (as Napoleonics). Units are named by their formal type. In all 11 languages.
 - The closing line no longer repeats the heading when it says the same thing (core v0.199.8).
+
+0.1.382 (30 Dec 2026) - No shadows in the flat views
+- Blocks, Leaders and the special unit shield no longer cast a grey shadow in the flat views; the tilted view keeps
+  its shadows (Mark, 30 Dec 2026: "3d games - follow the CCN pattern for shadows. No shadows for flat (ie not 3d)
+  views").

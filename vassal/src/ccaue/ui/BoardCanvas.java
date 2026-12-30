@@ -4307,7 +4307,7 @@ public final class BoardCanvas extends JComponent {
     }
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
-      g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
+      // no shadow in flat views (core standard; Mark, 30 Dec 2026: "No shadows for flat (ie not 3d) views")
       if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
@@ -4547,7 +4547,7 @@ public final class BoardCanvas extends JComponent {
     Color ac = armyColour(u);
     Graphics2D g2 = (Graphics2D) g.create();
     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g2.setColor(new Color(0, 0, 0, 70)); g2.fill(new RoundRectangle2D.Double(x + 2.5, y + 3.5, sz, sz, arc, arc));   // shadow
+    if (tilting()) { g2.setColor(new Color(0, 0, 0, 70)); g2.fill(new RoundRectangle2D.Double(x + 2.5, y + 3.5, sz, sz, arc, arc)); }   // a shadow only in the tilted view (Mark, 30 Dec 2026)
     g2.setColor(new Color(150, 110, 40)); g2.fill(new RoundRectangle2D.Double(x, y, sz, sz, arc, arc));               // the bronze rim
     g2.setPaint(new GradientPaint((float) x, (float) y, ac.brighter(), (float) (x + sz), (float) (y + sz), ac.darker()));
     g2.fill(new RoundRectangle2D.Double(x + rim, y + rim, sz - 2 * rim, sz - 2 * rim, arc * 0.7, arc * 0.7));           // its face
@@ -4767,7 +4767,7 @@ public final class BoardCanvas extends JComponent {
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(iw, ih) * 0.62);
     if (st != null) { standing(im).shadow(g, im, p.getX() - iw / 2, p.getY() - ih / 2, sc); ccue.ui.StandingBlocks.drawArt(g, im, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih); }
     else {
-    g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2 + 3, p.getY() - ih / 2 + 3, iw, ih));
+    // flat: no shadow (Mark, 30 Dec 2026)
     if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
     }
