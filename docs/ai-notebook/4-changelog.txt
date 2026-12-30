@@ -3745,3 +3745,8 @@ Next build - Solo Rules
   its own window there is no band at all.
 - Scenario browser: the chosen "How do you want to play?" tile is drawn whole, so it reads on a Mac (core v0.199.4).
 - Mac build scripts from core v0.199.5.
+
+0.1.380 (30 Dec 2026) - The game-over window opens at a sensible width
+- The game-over window's lines under its heading wrap, so the window opens about 770 pixels wide instead of as wide as
+  its longest sentence (core v0.199.7; Mark, 30 Dec 2026: "how on earth did we end up with such a wide (default??)
+  window").
