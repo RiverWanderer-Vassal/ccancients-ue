@@ -212,7 +212,9 @@ public final class GamePanel extends JPanel {
   void flashTick() { if (flashText != null && System.currentTimeMillis() > flashUntil) { flashText = null; if (c.game() != null) refreshPrompt(); } }
 
   JPanel toolStrip() {
-    JPanel p = new JPanel(new GridLayout(2, 2, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
+    // three rows of two, so each label has half the column (review 29 Dec 2026: Reset was cut to "R…" as the third of
+    // a cell; "Zurücksetzen", "Réinitialiser" need the room too)
+    JPanel p = new JPanel(new GridLayout(3, 2, 4, 4)); p.setBackground(DARK); p.setBorder(new EmptyBorder(6, 6, 6, 6));
     JButton tour = new ccue.ui.ReadableButton(I18n.t("ui.panel.tour")); tour.addActionListener(e -> startTour());
     JButton notes = new ccue.ui.ReadableButton(I18n.t("ui.panel.battleNotes")); notes.addActionListener(e -> BattleNotes.show(this, c.game()));
     JButton aids = new ccue.ui.ReadableButton(I18n.t("ui.panel.playerAids")); aids.addActionListener(e -> PlayerAids.show(this));
@@ -352,9 +354,7 @@ public final class GamePanel extends JPanel {
     });
     reset.setMargin(new Insets(2, 4, 2, 4)); reset.setFocusable(false);
     reset.addActionListener(e -> resetPhase());
-    JPanel ur = new JPanel(new GridLayout(1, 3, 3, 0)); ur.setOpaque(false);
-    ur.add(undo); ur.add(redo); ur.add(reset);
-    p.add(ur); p.add(aids); p.add(notes); p.add(more);
+    p.add(undo); p.add(redo); p.add(reset); p.add(more); p.add(aids); p.add(notes);
     return p;
   }
 

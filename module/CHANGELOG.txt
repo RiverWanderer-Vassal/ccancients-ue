@@ -3505,3 +3505,18 @@ Next build - Solo Rules
   drawing all the UE modules share). The title, the armies' strips, the labels and the names are as before.
 - The privacy notice's online dice section now matches its summary line, and the note under the start button reads
   "This game uses online dice."
+
+0.1.353 (30 Dec 2026) - A cleaner first run
+- Start here now waits for the Quick setup: it opens over the Start Screen once the Quick setup is finished or skipped,
+  never underneath it.
+- Start here has three steps, as in Napoleonics: learn the rules, learn the module (the eight-lesson course on the
+  module's windows and controls), then fight your first battle.
+- The Start Screen and the scenario browser show no toolbar, no Vassal buttons and no chat; they all come back on the
+  battlefield as they were.
+- The module's window opens fitted to the page it shows, within the screen, instead of maximised. The battlefield
+  still fills the screen.
+- The tool strip has three rows of two buttons, so Reset (and longer words in other languages) is shown in full.
+- The GMT boxes question now comes at your first battle on your own or against Varrobot, whatever boxes that battle
+  needs, if you have not answered it before.
+- "A person by email" and "By email" are now "Turn-based", the word all the modules use for games held online and
+  played a turn at a time.
