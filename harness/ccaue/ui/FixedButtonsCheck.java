@@ -21,10 +21,12 @@ public final class FixedButtonsCheck {
   static final Map<String, Integer> fresh = new TreeMap<>();
   static int tours, pages, runs, presses;
   static String widths(Map<String, Rectangle> m) { StringBuilder b = new StringBuilder(); for (Map.Entry<String, Rectangle> e : m.entrySet()) b.append(e.getValue().width).append(' '); return b.toString(); }
+  static String labels(Object fb) { try { java.lang.reflect.Field f = fb.getClass().getDeclaredField("places"); f.setAccessible(true); StringBuilder b = new StringBuilder(); for (Object pl : ((Map<?, ?>) f.get(fb)).values()) { java.lang.reflect.Field l = pl.getClass().getDeclaredField("labels"); l.setAccessible(true); b.append(l.get(pl)); } return b.toString(); } catch (Exception e) { return e.toString(); } }
+  static String texts(java.awt.Container c) { StringBuilder b = new StringBuilder(); for (java.awt.Component x : c.getComponents()) if (x instanceof javax.swing.JButton) { javax.swing.JButton j = (javax.swing.JButton) x; b.append("[").append(j.getText()).append(" icon=").append(j.getIcon() != null).append(" pref=").append(j.getPreferredSize().width).append("]"); } return b.toString(); }
   public static void main(String[] a) throws Exception {
     Standalone.setArt(System.getProperty("ccaue.art", "art"));
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false); ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
-    ViewOptions.setQuiet(ViewOptions.Opt.CHOICE_BUBBLE, false);   // every answer in the strip
+    ViewOptions.setQuiet(ViewOptions.Opt.CHOICE_BUBBLE, Boolean.getBoolean("bubble"));   // -Dbubble=true: the unit's answers beside it (core ChoiceBubble.Held)
     int games = a.length > 0 ? Integer.parseInt(a[0]) : 30, steps = a.length > 1 ? Integer.parseInt(a[1]) : 120;
     int W = 1440, H = 875;
     List<String> codes = new ArrayList<>();
@@ -75,7 +77,7 @@ public final class FixedButtonsCheck {
               at = new HashMap<>(now); }
             else for (Map.Entry<String, Rectangle> e : now.entrySet()) {
               Rectangle was = at.get(e.getKey());
-              if (was != null && (was.x != e.getValue().x || was.width != e.getValue().width)) moved.add(code + " step " + g.historySize() + " " + run + ": " + e.getKey() + " moved " + was.x + " -> " + e.getValue().x);
+              if (was != null && (was.x != e.getValue().x || was.width != e.getValue().width)) moved.add(code + " step " + g.historySize() + " " + run + ": " + e.getKey() + " moved " + was.x + " -> " + e.getValue().x + " texts " + texts(p.fixed) + " labels " + labels(p.fixed));
             }
             lastRun = run; lastDialogue = dia;
             g.apply(rp.choose(g)); p.refresh();
@@ -87,6 +89,7 @@ public final class FixedButtonsCheck {
     System.out.println("FIXED BUTTONS: " + tours + " tours, " + pages + " pages; " + presses + " questions in " + runs + " runs");
     for (Map.Entry<String, Integer> e : fresh.entrySet()) System.out.println("RELAID " + e.getKey() + " x" + e.getValue() + " (a new or wider answer)");
     for (String m : moved) System.out.println("MOVED " + m);
+    for (String m : ccue.ui.FixedButtons.drift()) { System.out.println("DRIFT " + m); moved.add(m); }   // core's own watch (v0.174.0)
     System.out.println(moved.isEmpty() ? "FIXED OK" : "FIXED FAIL");
     System.exit(moved.isEmpty() ? 0 : 1);
   }
