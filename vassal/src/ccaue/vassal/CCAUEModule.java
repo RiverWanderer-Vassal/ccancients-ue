@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.352";
+  public static final String VERSION = "0.1.353";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2895,6 +2895,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     for (Component c : holder.getComponents()) if (c.isVisible()) page = c;
     if (page == null || holder.getWidth() <= 0) return;
     Dimension want = page.getPreferredSize(), now = w.getSize();
+    want = new Dimension(Math.max(want.width, 1024), Math.max(want.height, 720));   // never a cramped window: room for the browser's map and the Start Screen's pictures
     int ww = now.width - holder.getWidth() + want.width, wh = now.height - holder.getHeight() + want.height;
     GraphicsConfiguration gc = w.getGraphicsConfiguration();
     Rectangle scr = gc.getBounds(); Insets si = Toolkit.getDefaultToolkit().getScreenInsets(gc);

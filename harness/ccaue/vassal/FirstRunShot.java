@@ -18,6 +18,9 @@ public class FirstRunShot {
     System.setProperty("ccaue.testReports", "off");
     String out = a[1]; new File(out).mkdirs();
     log = new PrintStream(new java.io.FileOutputStream(out + "/firstrun.log"), true, "UTF-8");
+    Thread k = new Thread(() -> {   // Vassal's own first-run username window (not the module's): closed, as a player would
+      while (true) { try { Thread.sleep(200); SwingUtilities.invokeAndWait(() -> { for (Window w : Window.getWindows()) if (w.isShowing() && w instanceof Dialog && String.valueOf(((Dialog) w).getTitle()).startsWith("Set your username")) { log.println("CLOSED Vassal's username window"); w.dispose(); } }); } catch (Exception e) { return; } }
+    }); k.setDaemon(true); k.start();
     new Thread(() -> { try { VASSAL.launch.Player.main(new String[] { "--load", a[0] }); } catch (Throwable t) { t.printStackTrace(log); } }).start();
     long t0 = System.currentTimeMillis();
     while (GameModule.getGameModule() == null || GameModule.getGameModule().getPlayerWindow() == null || !GameModule.getGameModule().getPlayerWindow().isVisible()) {
