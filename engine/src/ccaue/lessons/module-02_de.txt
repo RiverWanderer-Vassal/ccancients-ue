@@ -10,70 +10,70 @@ f7505ee2: Das Modul benutzen
 0221c249: Das ist der <b>Szenario-Browser</b>. Die Liste links enthält jede Schlacht, in Gruppen (zuerst nach Spielschachtel; <b>Gruppieren nach</b> über der Liste ändert das).
 
 # say: Open a group with the small triangle beside its name, and click a battle in it to see it.
-b6d0fd8b: Öffnen Sie eine Gruppe mit dem kleinen Dreieck neben ihrem Namen und klicken Sie auf eine Schlacht darin, um sie anzusehen.
+b6d0fd8b: Öffne eine Gruppe mit dem kleinen Dreieck neben ihrem Namen und klicke auf eine Schlacht darin, um sie anzusehen.
 
 # todo: In the list on the left, click the small triangle beside a group, then click any battle in it.
-a372297f: Klicken Sie in der Liste links auf das kleine Dreieck neben einer Gruppe, dann auf eine beliebige Schlacht darin.
+a372297f: Klicke in der Liste links auf das kleine Dreieck neben einer Gruppe, dann auf eine beliebige Schlacht darin.
 
 # done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
 38fc8e45: Die Vorschau zeigt das Schlachtfeld der Schlacht, die Armeen, die nötigen Siegesbanner und ihre Sonderregeln.
 
 # say: To find a battle quickly, type part of its name, its code, a year or a commander in the <b>Search</b> box: try <i>Cannae</i>.
-8f770fff: Um eine Schlacht schnell zu finden, tippen Sie einen Teil ihres Namens, ihren Code, ein Jahr oder einen Befehlshaber in das Feld <b>Suche</b>: versuchen Sie <i>Cannae</i>.
+8f770fff: Um eine Schlacht schnell zu finden, tippe einen Teil ihres Namens, ihren Code, ein Jahr oder einen Befehlshaber in das Feld <b>Suche</b>: versuch es mit <i>Cannae</i>.
 
 # todo: Click in the <b>Search</b> box above the list and type <i>Cannae</i>.
-1869d8f7: Klicken Sie in das Feld <b>Suche</b> über der Liste und tippen Sie <i>Cannae</i>.
+1869d8f7: Klicke in das Feld <b>Suche</b> über der Liste und tippe <i>Cannae</i>.
 
 # done: The list now shows only the battles that match.
 011746aa: Die Liste zeigt jetzt nur die passenden Schlachten.
 
 # say: A search stays until you clear it, and while it is there the list hides every other battle. Clear the <b>Search</b> box now.
-55feeea1: Eine Suche bleibt, bis Sie sie löschen, und solange sie da ist, blendet die Liste alle anderen Schlachten aus. Leeren Sie jetzt das Feld <b>Suche</b>.
+55feeea1: Eine Suche bleibt, bis du sie löschst, und solange sie da ist, blendet die Liste alle anderen Schlachten aus. Leere jetzt das Feld <b>Suche</b>.
 
 # todo: Delete the text in the <b>Search</b> box.
-e696dbdd: Löschen Sie den Text im Feld <b>Suche</b>.
+e696dbdd: Lösche den Text im Feld <b>Suche</b>.
 
 # done: Every battle is listed again.
 c77aea83: Jede Schlacht ist wieder aufgeführt.
 
 # say: The format bar and the <b>Length</b> filter narrow the list. Choose a length.
-29413a0d: Die Formatleiste und der Filter <b>Dauer</b> grenzen die Liste ein. Wählen Sie eine Dauer.
+29413a0d: Die Formatleiste und der Filter <b>Dauer</b> grenzen die Liste ein. Wähle eine Dauer.
 
 # todo: Above the list, click <b>Length</b> and choose any length.
-f5217750: Klicken Sie über der Liste auf <b>Dauer</b> und wählen Sie eine beliebige Dauer.
+f5217750: Klicke über der Liste auf <b>Dauer</b> und wähle eine beliebige Dauer.
 
 # done: Filters and search work together.
 b6c56717: Filter und Suche wirken zusammen.
 
 # say: Like a search, a filter stays until you set it back. Set <b>Length</b> back to <i>Any</i>.
-1115075e: Wie eine Suche bleibt auch ein Filter, bis Sie ihn zurücksetzen. Stellen Sie <b>Dauer</b> wieder auf <i>Beliebig</i>.
+1115075e: Wie eine Suche bleibt auch ein Filter, bis du ihn zurücksetzt. Stell <b>Dauer</b> wieder auf <i>Beliebig</i>.
 
 # todo: Click <b>Length</b> and choose <i>Any</i>.
-961ef7c0: Klicken Sie auf <b>Dauer</b> und wählen Sie <i>Beliebig</i>.
+961ef7c0: Klicke auf <b>Dauer</b> und wähle <i>Beliebig</i>.
 
 # done: Every battle is listed again. If the list ever looks short, check the Search box and the filters.
-2385abf1: Jede Schlacht ist wieder aufgeführt. Wirkt die Liste einmal zu kurz, prüfen Sie das Suchfeld und die Filter.
+2385abf1: Jede Schlacht ist wieder aufgeführt. Wirkt die Liste einmal zu kurz, prüf das Suchfeld und die Filter.
 
 # say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
-a30c0cff: Die Rundgang-Knöpfe unter der Vorschau zeigen die Schlacht Stück für Stück: die Ziele, die Einheiten, die Anführer, das Gelände. Drücken Sie <b>Ziele</b>.
+a30c0cff: Die Rundgang-Knöpfe unter der Vorschau zeigen die Schlacht Stück für Stück: die Ziele, die Einheiten, die Anführer, das Gelände. Drücke <b>Ziele</b>.
 
 # todo: Under the preview, click <b>Objectives</b>.
-460399e3: Klicken Sie unter der Vorschau auf <b>Ziele</b>.
+460399e3: Klicke unter der Vorschau auf <b>Ziele</b>.
 
 # done: The same tours are offered when a game starts.
 6866a214: Dieselben Rundgänge werden beim Beginn einer Partie angeboten.
 
 # say: Under <b>Play as</b>, choose your side, or both sides to play solo. Below are the battle's <b>optional rules</b> and the ways to play it, such as against Varrobot, the computer opponent.
-0b3565fe: Wählen Sie unter <b>Spielen als</b> Ihre Seite, oder beide Seiten, um allein zu spielen. Darunter stehen die <b>optionalen Regeln</b> der Schlacht und die Arten, sie zu spielen, etwa gegen Varrobot, den Computergegner.
+0b3565fe: Wähle unter <b>Spielen als</b> deine Seite, oder beide Seiten, um allein zu spielen. Darunter stehen die <b>optionalen Regeln</b> der Schlacht und die Arten, sie zu spielen, etwa gegen Varrobot, den Computergegner.
 
 # say: <b>Play in Manual</b> turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
-2f36eebd: <b>Manuell spielen</b> schaltet die Regelprüfung vom ersten Zug an ab: Sie ziehen die Figuren und würfeln selbst, wie am Tisch. Lassen Sie es aus, damit das Modul jede Regel für Sie prüft.
+2f36eebd: <b>Manuell spielen</b> schaltet die Regelprüfung vom ersten Zug an ab: Du ziehst die Figuren und würfelst selbst, wie am Tisch. Lass es aus, damit das Modul jede Regel für dich prüft.
 
 # say: <b>Start the battle</b>, at the foot, sets the battle out. You don't need to start one now.
-2ab1a865: <b>Die Schlacht beginnen</b>, ganz unten, baut die Schlacht auf. Sie müssen jetzt keine beginnen.
+2ab1a865: <b>Die Schlacht beginnen</b>, ganz unten, baut die Schlacht auf. Du musst jetzt keine beginnen.
 
 # say: Type <i>Can</i> in the <b>Search</b> box, click a battle that matches, take its <b>Objectives</b> tour, then press <b>Finish</b>.
-261a20d3: Tippen Sie <i>Can</i> in das Feld <b>Suche</b>, klicken Sie auf eine passende Schlacht, machen Sie ihren Rundgang <b>Ziele</b> und drücken Sie dann <b>Abschließen</b>.
+261a20d3: Tippe <i>Can</i> in das Feld <b>Suche</b>, klicke auf eine passende Schlacht, mach ihren Rundgang <b>Ziele</b> und drücke dann <b>Abschließen</b>.
 
 # success: You can find any battle and see what makes it special before you play it.
-ffd52987: Sie können jede Schlacht finden und sehen, was sie besonders macht, bevor Sie sie spielen.
+ffd52987: Du kannst jede Schlacht finden und sehen, was sie besonders macht, bevor du sie spielst.

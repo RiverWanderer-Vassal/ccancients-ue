@@ -7,31 +7,31 @@ d745a16c: Der Startbildschirm
 f7505ee2: Das Modul benutzen
 
 # say: Welcome to <b>Commands &amp; Colors: Ancients, Ultimate Edition</b>. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
-bb4f0cbc: Willkommen bei <b>Commands &amp; Colors: Ancients, Ultimate Edition</b>. Dieser kurze Kurs führt Sie durch das Modul selbst: wie Sie eine Schlacht beginnen, sich auf dem Schlachtfeld zurechtfinden und Ihre Partien aufbewahren, melden und teilen.
+bb4f0cbc: Willkommen bei <b>Commands &amp; Colors: Ancients, Ultimate Edition</b>. Dieser kurze Kurs führt dich durch das Modul selbst: wie du eine Schlacht beginnst, dich auf dem Schlachtfeld zurechtfindest und deine Partien aufbewahrst, meldest und teilst.
 
 # say: This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press <b>Next</b>. The part of the module a step is about is outlined in blue.
-7e9ff64b: Dieser Trainer bleibt rechts am Bildschirm. Ein Schritt, der Sie um etwas bittet, geht von selbst weiter, sobald Sie es getan haben; sonst drücken Sie <b>Weiter</b>. Der Teil des Moduls, um den es in einem Schritt geht, ist blau umrandet.
+7e9ff64b: Dieser Trainer bleibt rechts am Bildschirm. Ein Schritt, der dich um etwas bittet, geht von selbst weiter, sobald du es getan hast; sonst drückst du <b>Weiter</b>. Der Teil des Moduls, um den es in einem Schritt geht, ist blau umrandet.
 
 # say: <b>New game</b> opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it.
 9d068b88: <b>Neue Partie</b> öffnet den Szenario-Browser: jede Schlacht im Modul, mit einer Vorschau ihres Schlachtfelds, ihren Sonderregeln und den Arten, sie zu spielen. Die nächste Lektion geht ihn durch.
 
 # say: <b>Join</b> takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
-34b93f05: <b>Beitreten</b> bringt Sie zu Vassals eigenem Server, um online gegen jemanden zu spielen: Suchen Sie einen Spielraum, nehmen Sie Platz, und die Schlacht wird für Sie beide aufgebaut.
+34b93f05: <b>Beitreten</b> bringt dich zu Vassals eigenem Server, um online gegen jemanden zu spielen: Such dir einen Spielraum, nimm Platz, und die Schlacht wird für euch beide aufgebaut.
 
 # say: <b>Open</b> opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
-1632399a: <b>Öffnen</b> öffnet eine gespeicherte Partie oder ein Protokoll: eine früher gespeicherte Partie, einen Zug, den man Ihnen per E-Mail geschickt hat, oder eine beendete Partie, die Sie Schritt für Schritt durchgehen.
+1632399a: <b>Öffnen</b> öffnet eine gespeicherte Partie oder ein Protokoll: eine früher gespeicherte Partie, einen Zug, den man dir per E-Mail geschickt hat, oder eine beendete Partie, die du Schritt für Schritt durchgehst.
 
 # say: <b>Report…</b> makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
 91584841: <b>Bericht…</b> macht aus einer beendeten Partie einen Schlachtbericht: das Ergebnis, Bilder des Schlachtfelds und die Geschichte der Schlacht, bereit zum Teilen.
 
 # say: <b>Learn</b> is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the two courses on the rules and the reference sections.
-eb350e46: Unter <b>Lernen</b> haben Sie dieses Tutorial gefunden. Dort gibt es auch das Video „So wird gespielt“, die Regel-FAQ und die Spielhilfen. Das Tutorial enthält diesen Kurs, die beiden Regelkurse und die Nachschlageteile.
+eb350e46: Unter <b>Lernen</b> hast du dieses Tutorial gefunden. Dort gibt es auch das Video „So wird gespielt“, die Regel-FAQ und die Spielhilfen. Das Tutorial enthält diesen Kurs, die beiden Regelkurse und die Nachschlageteile.
 
 # say: <b>Quick setup…</b> asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. <b>About…</b> has the version, the credits, and where to buy the game.
-cfc2e916: <b>Schnelleinrichtung…</b> stellt ein paar Fragen dazu, wie Sie gern spielen, und richtet das Modul passend ein; Sie können sie jederzeit erneut durchlaufen. <b>Über…</b> zeigt die Version, die Mitwirkenden und wo man das Spiel kaufen kann.
+cfc2e916: <b>Schnelleinrichtung…</b> stellt ein paar Fragen dazu, wie du gern spielst, und richtet das Modul passend ein; du kannst sie jederzeit erneut durchlaufen. <b>Über…</b> zeigt die Version, die Mitwirkenden und wo man das Spiel kaufen kann.
 
 # say: Open the <b>About</b> page, have a look, then come back here and press <b>Finish</b>.
-68dbc916: Öffnen Sie die Seite <b>Über</b>, sehen Sie sich um, kommen Sie dann hierher zurück und drücken Sie <b>Abschließen</b>.
+68dbc916: Öffne die Seite <b>Über</b>, sieh dich um, komm dann hierher zurück und drücke <b>Abschließen</b>.
 
 # success: That is the Start Screen. Next lesson: choosing a battle.
 490012cb: Das ist der Startbildschirm. Nächste Lektion: eine Schlacht wählen.
