@@ -11,8 +11,8 @@ import javax.swing.*;
 
 /**
  * Start here (core StartHere, v0.146.0/v0.150.0; from CCN UE's First battle path, Mark, 13 Dec 2026: "players need an
- * 'easy in'"): the Start Screen's Start here opens two steps to a first battle against Varrobot (the first rules
- * lessons, then a small battle from the base game; CCA has no module course, so that step is left out), and that
+ * 'easy in'"): the Start Screen's Start here opens three steps to a first battle against Varrobot (the first rules
+ * lessons, the module course, then a small battle from the base game; the course step since the 29 Dec 2026 review), and that
  * battle shows a hint for each step of the player's turn in a small window of its own beside the game. Both end once
  * the player has finished a battle against Varrobot.
  */
@@ -25,6 +25,8 @@ public final class FirstBattle {
   /** The rules lessons step 1 counts as done: the battlefield, Command cards and orders, movement, ranged combat and
    *  Close Combat. */
   public static final List<String> RULES_LESSONS = Arrays.asList("rules-01", "rules-02", "rules-03", "rules-04", "rules-05");
+  /** The module course ("Using the module"): step 2. */
+  public static final List<String> MODULE_LESSONS = Arrays.asList("module-01", "module-02", "module-03", "module-04", "module-05", "module-06", "module-07", "module-08");
 
   /** What the Start here window needs from the module. */
   public static final class Host {
@@ -33,6 +35,8 @@ public final class FirstBattle {
     public Collection<String> scenarios = Collections.emptyList();
     /** The rules lessons, started at the first one not done. */
     public Runnable openRules = () -> { };
+    /** The module course, started at the first lesson not done. */
+    public Runnable openModule = () -> { };
     public Consumer<String> play = c -> { };
     public BooleanSupplier hintsOn = () -> true;
     public Consumer<Boolean> setHints = v -> { };
@@ -40,9 +44,10 @@ public final class FirstBattle {
   }
 
   static boolean rulesDone(Set<String> done) { return done.containsAll(RULES_LESSONS); }
-  /** The step suggested (1 or 2), as the Start Screen's "Start here · step N of 2" says. */
+  static boolean moduleDone(Set<String> done) { return done.containsAll(MODULE_LESSONS); }
+  /** The step suggested (1 to 3), as the Start Screen's "Start here · step N of 3" says. */
   public static int suggested(Set<String> done, boolean knowsBoardGame) {
-    ccue.ui.StartHere.Host c = new ccue.ui.StartHere.Host(); c.moduleStep = false; c.rulesDone = rulesDone(done); c.knowsBoardGame = knowsBoardGame;
+    ccue.ui.StartHere.Host c = new ccue.ui.StartHere.Host(); c.rulesDone = rulesDone(done); c.moduleDone = moduleDone(done); c.knowsBoardGame = knowsBoardGame;
     return ccue.ui.StartHere.suggested(c);
   }
   public static void goldFrame(Container page, String label) { ccue.ui.StartHere.goldFrame(page, label); }
@@ -51,10 +56,10 @@ public final class FirstBattle {
   /** The Start here window (one at a time). */
   public static void show(Window owner, Host h) {
     ccue.ui.StartHere.Host c = new ccue.ui.StartHere.Host();
-    c.words = I18n::t; c.knowsBoardGame = h.knowsBoardGame; c.rulesDone = rulesDone(h.lessonsDone); c.moduleStep = false;
+    c.words = I18n::t; c.knowsBoardGame = h.knowsBoardGame; c.rulesDone = rulesDone(h.lessonsDone); c.moduleDone = moduleDone(h.lessonsDone);
     List<ccue.ui.StartHere.Starter> st = new ArrayList<>();
     for (Scenario s : starters(h.scenarios)) st.add(new ccue.ui.StartHere.Starter(s.code, "<html><b>" + ScenarioBrowser.name(s) + "</b> &nbsp;·&nbsp; " + I18n.t("ui.first.scenario", s.banners) + "</html>"));
-    c.starters = st; c.openCourse = x -> h.openRules.run(); c.play = h.play; c.hintsOn = h.hintsOn; c.setHints = h.setHints; c.never = h.never; c.windowKey = "cca.firstBattle";
+    c.starters = st; c.openCourse = x -> { if ("module".equals(x)) h.openModule.run(); else h.openRules.run(); }; c.play = h.play; c.hintsOn = h.hintsOn; c.setHints = h.setHints; c.never = h.never; c.windowKey = "cca.firstBattle";
     open = ccue.ui.StartHere.show(owner, c);
   }
   static final java.util.regex.Pattern STARTER_LINE = java.util.regex.Pattern.compile("(?m)^code:\\s*(" + String.join("|", STARTERS) + ")\\s*$");

@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.352";
+  public static final String VERSION = "0.1.353";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1447,6 +1447,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     ccaue.ui.FirstBattle.Host h = new ccaue.ui.FirstBattle.Host();
     h.knowsBoardGame = knowsBoardGame(); h.lessonsDone = lessonsDone(); h.scenarios = Scenarios.all().values();
     h.openRules = () -> showTutorial(ccaue.ui.FirstBattle.RULES_LESSONS);
+    h.openModule = () -> showTutorial(ccaue.ui.FirstBattle.MODULE_LESSONS);
     h.play = code -> { ScenarioBrowser.presetFirstBattle(code); showStart(); };
     h.hintsOn = () -> on(firstHintsPref, true);
     h.setHints = x -> { if (firstHintsPref != null) firstHintsPref.setValue(x); if (!x) ccaue.ui.FirstBattle.closeHints(); };
@@ -1543,7 +1544,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (firstShown && firstLabel != null) {
       ccaue.ui.FirstBattle.goldFrame(frontCard, firstLabel);   // Start here outlined in gold (as CCN UE, Mark, 15 Dec 2026)
       boolean auto = firstPreviewOpen || !on(firstOpenedPref, false);   // it opens by itself once (or once from Tools as a new player)
-      if (auto) { firstPreviewOpen = false; if (firstOpenedPref != null) firstOpenedPref.setValue(Boolean.TRUE); SwingUtilities.invokeLater(() -> { if (frontCard != null && frontCard.isShowing()) showFirstBattle(); }); }
+      // never under the Quick setup (review 29 Dec 2026): while it is open, or about to open, Start here waits; closing it
+      // brings this page back (openQuickSetup's callback), and Start here opens then
+      boolean setupFirst = quickSetupOpen() || (quickSetup != null && !Edition.GUEST && quickSetup.showAtStart(newInstall));
+      if (auto && !setupFirst) { firstPreviewOpen = false; if (firstOpenedPref != null) firstOpenedPref.setValue(Boolean.TRUE); SwingUtilities.invokeLater(() -> { if (frontCard != null && frontCard.isShowing()) showFirstBattle(); }); }
     }
     { java.awt.GridBagConstraints lc = new java.awt.GridBagConstraints(); lc.gridx = 0; lc.gridy = 1; lc.fill = java.awt.GridBagConstraints.HORIZONTAL; lc.insets = new java.awt.Insets(6, 0, 0, 0);
       // "Play in your language" (core LanguageRow, v0.148.0): each language by its own name; a click says, in it, how to switch
@@ -1552,7 +1556,6 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     holder.add(frontCard, "front");
     show("front");
     if (!Edition.LITE) checkServerGames();   // turn-based games waiting for this player
-    maximiseOnce();
     JButton def = ccue.ui.FrontDoor.defaultButton(frontCard);
     if (def != null) SwingUtilities.invokeLater(() -> { JRootPane r = SwingUtilities.getRootPane(def); if (r != null) r.setDefaultButton(def); def.requestFocusInWindow(); });
     checkForUpdate();
@@ -1569,11 +1572,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   boolean boxesExempt() { return boxesExemptPref != null && Boolean.TRUE.equals(boxesExemptPref.getValue()); }
   /** What starting a battle does about the boxes: "play", "ask" (the question first: never answered) or "lock". Played
    *  with a person (online, by email, pass and play) or watched: play (the players' boxes together are enough); on your
-   *  own or against Varrobot: the battle's boxes must be your own. Exempt: play. */
+   *  own or against Varrobot: the battle's boxes must be your own. Exempt: play. Never answered: the question comes at
+   *  the first battle on your own or against Varrobot, whatever boxes that battle needs (review 29 Dec 2026: a base-game
+   *  battle against Varrobot started with the question never asked; Medieval asks at the first Start too). */
   static String boxesDecision(boolean alone, boolean exempt, Scenario sc, Set<Integer> owned) {
     if (!alone || exempt) return "play";
-    if (ccaue.ui.Boxes.missing(sc, owned == null ? java.util.Collections.singleton(0) : owned).isEmpty()) return "play";
-    return owned == null ? "ask" : "lock";
+    if (owned == null) return "ask";
+    return ccaue.ui.Boxes.missing(sc, owned).isEmpty() ? "play" : "lock";
   }
   /** Whether the battle chosen in the browser may start, as far as the GMT boxes go; otherwise the question, or why not
    *  (Find a copy…, Change my boxes…, Close). {@code retry} starts it again once the answer allows it. */
@@ -1614,10 +1619,16 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         v -> gm.getPrefs().setValue("ccaue.START_CHOICE", v), Edition.GUEST, !Edition.GUEST);
   }
   /** The Quick setup over the module's window; then the About page (already behind it on the front page). */
+  /** The Quick setup is on screen now. */
+  boolean quickSetupOpen() {
+    for (java.awt.Window w : java.awt.Window.getWindows()) if (w.isShowing() && w instanceof JDialog && quickSetupDialog == w) return true;
+    return false;
+  }
+  JDialog quickSetupDialog;
   void openQuickSetup() {
     if (quickSetup == null || ccue.ui.OneWindow.front("cca.quicksetup")) return;
-    JDialog d = quickSetup.open(GameModule.getGameModule().getPlayerWindow(), quickSetupGame(), I18n::t, aboutPicture(), p -> { if (frontCard != null && frontCard.isShowing()) showFrontCard(); });
-    if (d != null) ccue.ui.OneWindow.track("cca.quicksetup", d);
+    JDialog d = quickSetup.open(GameModule.getGameModule().getPlayerWindow(), quickSetupGame(), I18n::t, aboutPicture(), p -> { quickSetupDialog = null; if (frontCard != null && frontCard.isShowing()) showFrontCard(); });
+    if (d != null) { quickSetupDialog = d; ccue.ui.OneWindow.track("cca.quicksetup", d); }
   }
 
   /** Help > Credits: CREDITS.txt from the module in core's rolling credits window (the "Credits" standard), headed
@@ -2842,7 +2853,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   void show(String card) {
     SwingUtilities.invokeLater(ccue.vassal.UeDiscordStatus::changed);   // the Start Screen, the browser or the battle: the Discord status follows
     ((CardLayout) holder.getLayout()).show(holder, card); holder.revalidate(); holder.repaint();
-    ccue.ui.ChatPlace.offBoard = !"game".equals(card);   // no chat on the Start Screen or in the browser: Window › Chat greyed there (core v0.158.0)
+    PreGameBar.card(GameModule.getGameModule().getToolBar(), card);   // no toolbar, Vassal buttons or chat off the battlefield (as CCN UE)
+    if (!"game".equals(card)) SwingUtilities.invokeLater(() -> fitWindow(card));   // the window fits the page (launch fit, as CCN UE)
     if (!"front".equals(card)) { JRootPane r = SwingUtilities.getRootPane(holder); if (r != null) r.setDefaultButton(null); }   // Enter belongs to the Start Screen only there
   }
 
@@ -2862,12 +2874,40 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     GridBagConstraints bc = new GridBagConstraints(); bc.gridy = 0; bc.anchor = GridBagConstraints.WEST; bc.insets = new Insets(8, 10, 0, 10);
     startCard.add(backToFront(), bc);   // ‹ Start Screen (core standards, "The Start Screen and About")
     GridBagConstraints gc = new GridBagConstraints(); gc.gridy = 1; gc.fill = GridBagConstraints.BOTH; gc.weightx = gc.weighty = 1; gc.insets = new Insets(6, 10, 10, 10);
-    b.setPreferredSize(new Dimension(960, 640));
+    Dimension nat = b.getPreferredSize();   // what its layout needs, at least 960 x 640 (the window fits it, within the screen)
+    b.setPreferredSize(new Dimension(Math.max(960, nat.width), Math.max(640, nat.height)));
     startCard.add(b, gc);
     holder.add(startCard, "start");
     show("start");
-    maximiseOnce();
   }
+  /**
+   * The window fits the page it shows (launch fit, Mark 9 Dec 2026: "when a module launches it should display it's
+   * window at the lesser of max screen bound (height or width) and 'to fit' the contents of the panel being displayed";
+   * from CCN UE): the Start Screen and the browser get the room they ask for, no more than the screen's usable area, the
+   * window centred on its screen. At launch this is the size; later the window only grows to fit a page (it never
+   * shrinks what the player made bigger). The battlefield asks for the whole screen (maximised once).
+   */
+  void fitWindow(String card) {
+    JFrame w = GameModule.getGameModule().getPlayerWindow();
+    if (w == null || !w.isShowing() || GraphicsEnvironment.isHeadless()) return;
+    if ((w.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0 && (launchFitted || windowSized)) return;
+    Component page = null;
+    for (Component c : holder.getComponents()) if (c.isVisible()) page = c;
+    if (page == null || holder.getWidth() <= 0) return;
+    Dimension want = page.getPreferredSize(), now = w.getSize();
+    want = new Dimension(Math.max(want.width, 1024), Math.max(want.height, 720));   // never a cramped window: room for the browser's map and the Start Screen's pictures
+    int ww = now.width - holder.getWidth() + want.width, wh = now.height - holder.getHeight() + want.height;
+    GraphicsConfiguration gc = w.getGraphicsConfiguration();
+    Rectangle scr = gc.getBounds(); Insets si = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+    Rectangle use = new Rectangle(scr.x + si.left, scr.y + si.top, scr.width - si.left - si.right, scr.height - si.top - si.bottom);
+    ww = Math.min(ww, use.width); wh = Math.min(wh, use.height);
+    if (launchFitted) { ww = Math.max(ww, now.width); wh = Math.max(wh, now.height); if (ww == now.width && wh == now.height) return; }
+    launchFitted = true;
+    if ((w.getExtendedState() & Frame.MAXIMIZED_BOTH) != 0) w.setExtendedState(Frame.NORMAL);
+    w.setBounds(use.x + (use.width - ww) / 2, use.y + (use.height - wh) / 2, ww, wh);
+    w.validate();
+  }
+  boolean launchFitted;
   void maximiseOnce() {
     if (windowSized) return;
     windowSized = true;
