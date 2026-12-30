@@ -3679,3 +3679,18 @@ Next build - Solo Rules
 - Earlier today (no build of their own): blocks at the rule book's printed sizes in every view (small 16, medium 21,
   large 26 mm, Leaders on the 21 x 26 mm block); in the flat Blocks view a Leader without a block of his own shows his
   pennant (Mark, 30 Dec 2026).
+
+0.1.372 (30 Dec 2026) - Labels and One block at GMT's block sizes; one set of Match tie-breaks for both players
+- A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
+  begins, and the Match window shows the same ones to both.
+- If they differ from the standard tie-break (blocks lost only), both players are told before the start: the starter
+  above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
+  Match.
+- A Match already under way is decided as it was going to be.
+- Labels and One block at GMT's block sizes, the same in every UE module (Mark, 30 Dec 2026: "put the leader behind
+  the unit. and scale to match GMT relative dimensions"): small 16, medium 21, large 26 mm, the Leader's tall block
+  21 x 26 mm. A unit with its Leader: the Leader stands behind the unit at its upper right, most of him showing, both
+  well inside the hex ("right for the single block / label"); his frame is as wide as his unit's; his name above him.
+  The strength number sits as far from the picture's corner as in every UE module. Blocks are unchanged.
+- Figures: a Leader's standard stands in the centre of the hex, at its top above his unit, behind the figures (Mark,
+  30 Dec 2026: "centre for figures (in the apex)").
