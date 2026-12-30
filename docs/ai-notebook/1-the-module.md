@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients Ultimate Edition 0.1.350: module description and reuse guide
+# Commands & Colors: Ancients Ultimate Edition 0.1.358: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.159.2 (726759e)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.168.0 (15a07ef)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients Ultimate Edition (in the Vassal library; outside Vassal, "Commands & Colors: Ancients Ultimate Edition for Vassal")
-- **Version:** 0.1.350; **library description:** Ultimate Edition - taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.159.2 (726759e))
+- **Version:** 0.1.358; **library description:** Ultimate Edition - taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.168.0 (15a07ef))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,41 +20,38 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.350
+### What is new in 0.1.358
 
 ```
-0.1.350 (30 Dec 2026) - Blocks standing on the tilted battlefield
-- In the tilted view each block now stands on its own place on the ground of its hex, foot units two up and mounted
-  units in one file, each with its own crisp shadow, smaller further back (as on the back of the GMT box, from
-  Napoleonics). A leader with a unit shows his standard rising behind its blocks, where his block would be hidden; a
-  leader on his own stands as his block. The flat view is unchanged.
-- The figures view's leader standard is now the one the UE modules share (same look).
-- The rule lessons now appear in the chosen language.
-- Quick setup's last page no longer ends with a note (it mentioned voice recording, which no module does). The Online
-  dice tick box's hover text now says only what it does; what is kept stays in the privacy notice, whose online dice
-  line is reworded (same facts).
+0.1.358 (30 Dec 2026) - Tournaments in the battle browser
+- Tournaments as in the other modules: once there are Ancients tournament schedules, Group by offers "Tournament".
+  Each tournament is a heading you can fold, with its rounds' battles in order, opening at your current round.
+- The tournament bar above the battlefield shows who you are in the tournament, what you need to do next, and your
+  game. Your side, your opponent and any settings the round presets are fixed, with a padlock note.
+- The module downloads the tournament schedules from GitHub once a day. Nothing about you is sent with it, and the
+  privacy notice now says so.
 ```
 
 ### Materials in the module
 
 Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-name prefix before the first `_`.
 
-**Images:** 394 files, 36.1 MB
+**Images:** 402 files, 49.5 MB
 
 | Family | Files | MB | Examples |
 |---|---:|---:|---|
 | `fig` | 109 | 2.52 | `fig_bar_cav_hvy.png`, `fig_bar_cav_lt.png`, `fig_bar_cav_med.png` |
-| `epic` | 36 | 7.64 | `epic_card_clash_of_shields.gif`, `epic_card_coordinated_advance.gif`, `epic_card_coordinated_attack.gif` |
+| `epic` | 37 | 8.05 | `epic_card_clash_of_shields.gif`, `epic_card_coordinated_advance.gif`, `epic_card_coordinated_attack.gif` |
 | `grk` | 20 | 0.35 | `grk_banner.png`, `grk_camels.png`, `grk_cav_hvy.png` |
 | `est` | 19 | 0.36 | `est_banner.png`, `est_cav_camel.png`, `est_cav_camel_cat.png` |
+| `aid` | 18 | 24.33 | `aid_exp3_cc.jpg`, `aid_exp3_mounted.jpg`, `aid_exp4_mounted.jpg` |
 | `v43tb` | 18 | 0.05 | `v43tb_charts.png`, `v43tb_clocks.png`, `v43tb_combat.png` |
 | `rom2` | 15 | 0.25 | `rom2_banner.png`, `rom2_cav_hvy.png`, `rom2_cav_lt.png` |
 | `rom` | 15 | 0.25 | `rom_aux.png`, `rom_cav_hv.png`, `rom_cav_lt.png` |
-| `aid` | 14 | 12.55 | `aid_qrs_1.jpg`, `aid_qrs_2.jpg`, `aid_qrs_3.jpg` |
 | `car` | 14 | 0.24 | `car_aux.png`, `car_cav_hv.png`, `car_cav_lt.png` |
 | `rom3` | 14 | 0.25 | `rom3_banner.png`, `rom3_cav_hvy.png`, `rom3_cav_hvy_cat.png` |
 | `order` | 13 | 1.33 | `Order 2 Center.gif`, `Order 2 Left.gif`, `Order 2 Right.gif` |
-| `cca` | 12 | 4.84 | `CCA Exp2 ref1.jpg`, `CCA Exp2 ref2.jpg`, `CCA Exp4 ref1.jpg` |
+| `cca` | 12 | 5.10 | `CCA Exp2 ref1.jpg`, `CCA Exp2 ref2.jpg`, `CCA Exp4 ref1.jpg` |
 | `bar` | 12 | 0.21 | `bar_banner.png`, `bar_cav_hvy.png`, `bar_cav_lt.png` |
 | `spa` | 12 | 0.18 | `spa_banner.png`, `spa_cav_lt.png`, `spa_cav_med.png` |
 | `box` | 7 | 1.51 | `box cover.JPG`, `box_base.jpg`, `box_exp1.jpg` |
@@ -63,7 +60,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `rampart` | 3 | 0.07 | `Rampart Inner.png`, `rampart.png`, `rampart_corner.png` |
 | `marker` | 2 | 0.00 | `marker-NoRanged-circle.png`, `marker-bow-circle.png` |
 | `river` | 2 | 0.05 | `river.png`, `river_end.png` |
-| (single files) | 50 | 2.92 | `Card Back.gif`, `Clash of Shields.gif`, `Coordinated Attack.gif` |
+| (single files) | 53 | 3.87 | `Card Back.gif`, `Clash of Shields.gif`, `Coordinated Attack.gif` |
 
 **Sounds:** 28 files, 28.7 MB
 
@@ -74,7 +71,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 21; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1302
 
-**Translations (keys per language):** da 3930, de 3930, en 3651, es 3930, fr 3930, it 3930, ja 3930, ko 3930, nl 3930, pl 3930, scen_da 3220, scen_de 3220, scen_es 3220, scen_fr 3220, scen_it 3220, scen_ja 3220, scen_ko 3220, scen_nl 3220, scen_pl 3220, scen_zh 3220, zh 3930
+**Translations (keys per language):** da 4015, de 4015, en 3674, es 4015, fr 4015, it 4015, ja 4015, ko 4015, nl 4015, pl 4015, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4015
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 654 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 

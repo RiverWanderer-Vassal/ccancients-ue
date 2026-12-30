@@ -3495,3 +3495,67 @@ Next build - Solo Rules
 - Quick setup's last page no longer ends with a note (it mentioned voice recording, which no module does). The Online
   dice tick box's hover text now says only what it does; what is kept stays in the privacy notice, whose online dice
   line is reworded (same facts).
+
+0.1.351 (30 Dec 2026) - Leader standards beside or behind; Community special rules translated
+- Tilted view: a leader's standard stands beside his unit's blocks where the hex has room, otherwise behind them with
+  his whole medal above their tops; his name is beside the medal, not above it.
+- Community scenario special rules now appear in the chosen language.
+
+0.1.352 (30 Dec 2026) - Set-up sheets printed as GMT does
+- The scenario browser's set-up sheet view now draws the battlefield as GMT prints it, for every scenario, Community
+  ones included: white hexes with grey outlines, the official terrain tiles on them and dashed section lines (the core
+  drawing all the UE modules share). The title, the armies' strips, the labels and the names are as before.
+- The privacy notice's online dice section now matches its summary line, and the note under the start button reads
+  "This game uses online dice."
+
+0.1.353 (30 Dec 2026) - A cleaner first run
+- Start here now waits for the Quick setup: it opens over the Start Screen once the Quick setup is finished or skipped,
+  never underneath it.
+- Start here has three steps, as in Napoleonics: learn the rules, learn the module (the eight-lesson course on the
+  module's windows and controls), then fight your first battle.
+- The Start Screen and the scenario browser show no toolbar, no Vassal buttons and no chat; they all come back on the
+  battlefield as they were.
+- The module's window opens fitted to the page it shows, within the screen, instead of maximised. The battlefield
+  still fills the screen.
+- The tool strip has three rows of two buttons, so Reset (and longer words in other languages) is shown in full.
+- The GMT boxes question now comes at your first battle on your own or against Varrobot, whatever boxes that battle
+  needs, if you have not answered it before.
+- "A person by email" and "By email" are now "Turn-based", the word all the modules use for games held online and
+  played a turn at a time.
+
+0.1.354 (30 Dec 2026) - Core v0.166.0 and the shared words
+- Where reads Here / Real-time / Turn-based, the same words as the other modules.
+- Hover text stays up while the pointer is on a control, long enough to read.
+- The scenario browser takes a battle's year from the number next to BC or AD, so a date that starts with the day can
+  never show the day as the year (every Ancients date already gave the right year).
+- Core v0.166.0: scenario codes are never cut off in the browser list, the set-up sheets' Leader names never cover a unit's code, and the tournament parts every module will
+  share (no Ancients tournaments are published yet, so nothing shows).
+- Each build now checks the module against the core standards register; Confirmed rolls is the one still to come.
+
+0.1.355 (30 Dec 2026) - Help and Tools as in every module
+- Help now follows the standard order shared by all the modules: Rules first, then Ask AI, Player Aids, the Tutorial,
+  Board colours and Battle notes, Community (with this scenario's page), Submit, Report an issue, Privacy and About.
+- New: Help › Submit, to send a scenario, a variation or a feature request from the module.
+- Help and Tools are now built by the shared core, so they stay the same as the other modules'.
+
+0.1.356 (30 Dec 2026) - A calmer first launch
+- The first launch opens one window at a time: the Quick setup first, then Start here once it is closed, whatever
+  you answered.
+- Start here now starts your first battle straight away, against Varrobot with a side picked at random, instead of
+  stopping in the battle browser.
+- Starter battles are chosen by the same rule in every module: playable against the computer, never a tournament
+  round, and only from boxes you own.
+
+0.1.357 (30 Dec 2026) - Confirmed rolls
+- New game option for games between people: Confirmed rolls. Before each roll the side about to roll presses Ready,
+  with the dice it will roll shown to both players. The defender always answers (stand, evade or First Strike), even
+  with nothing to play, so the pause gives nothing away. The other side then presses Seen for each fire, First Strike
+  or Battle Back before its dice fall. It is on by default for a new game online. Varrobot answers at once.
+
+0.1.358 (30 Dec 2026) - Tournaments in the battle browser
+- Tournaments as in the other modules: once there are Ancients tournament schedules, Group by offers "Tournament".
+  Each tournament is a heading you can fold, with its rounds' battles in order, opening at your current round.
+- The tournament bar above the battlefield shows who you are in the tournament, what you need to do next, and your
+  game. Your side, your opponent and any settings the round presets are fixed, with a padlock note.
+- The module downloads the tournament schedules from GitHub once a day. Nothing about you is sent with it, and the
+  privacy notice now says so.
