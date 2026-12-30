@@ -292,7 +292,7 @@ public final class BoardCanvas extends JComponent {
         BufferedImage im = fig != null ? fig : Art.get(p.art + ".png");
         if (im != null) {
           Point2D c = centre(at);
-          double sc = fig != null ? figHeight(p) / fig.getHeight() : BLOCK;   // figures: the lost group, at its board size
+          double sc = fig != null ? figHeight(p) / fig.getHeight() : trueScale(im);   // figures: the lost group, at its board size
           // after the battle's dice and volleys, while the figures are in clear view (Mark, 22 Nov 2026: "the final result
           // effect ... occurs after the dice roll and when the figures are clearer visible"); until then they stand, in the
           // unit as it was (core standard "The board never runs ahead of the game", Mark 25 Nov 2026): each block falls
@@ -3948,22 +3948,31 @@ public final class BoardCanvas extends JComponent {
   }
   // ---------------------------------------------------------------- blocks standing on the tilted ground (core v0.159.0
   // StandingBlocks, the GMT-box look of CCN UE: Mark, 30 Dec 2026, "CCM etc: have we got this look yet?")
-  /** The stickers' millimetres: 5 art px a mm, so a foot block's 90 px sticker is 18 mm; board units a mm follow from BLOCK. */
-  static final double ART_PX_PER_MM = 5, UNITS_PER_MM = BLOCK * ART_PX_PER_MM;
+  /** Board units a millimetre: the GMT board's 54 mm hex (core TrueSize, standard "Pieces at true size"). */
+  static final double UNITS_PER_MM = ccue.ui.TrueSize.unitsPerMm(R, ccue.ui.TrueSize.GMT_HEX_MM);
+  /** The blocks' printed faces (rule book page 2, Mark 30 Dec 2026: small 16x16x8, medium 21x21x8, large 26x26x8,
+   *  rectangular 21x26x8 mm), told by the sticker art's size: foot 90 px, mounted 100, elephants 110 square, chariots
+   *  110 x 100 (a rectangular block on its long side), Leaders 57 (a rectangular block, 21 mm across). */
+  static double blockMm(BufferedImage im) {
+    int w = im.getWidth();
+    return w <= 70 ? LEADER_MM : w <= 95 ? 16 : w <= 105 ? 21 : 26;
+  }
+  static final double LEADER_MM = 21;
+  /** The scale that draws a block's sticker art at its printed size against the hex (Mark, 30 Dec 2026: true size in
+   *  every UE module, "Yes, all three games"); the same in every unit and every view of blocks. */
+  static double trueScale(BufferedImage im) { return ccue.ui.TrueSize.scale(blockMm(im), im.getWidth() * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, BLOCK); }
   /** The block art's depth (its top and right faces, drawn at 45 degrees): this share of the picture's width. */
   static final double ART_DEPTH_SHARE = 0.122;
-  /** An attached leader's block is drawn this wide (board units): a foot block, a little smaller (leaderScale). */
-  static final double LEADER_BLOCK_W = 90 * BLOCK * 0.92;
   private static final Map<Long, ccue.ui.StandingBlocks> STANDING = new java.util.concurrent.ConcurrentHashMap<>();
   /** The StandingBlocks for a picture of this size (CCA's stickers come in several sizes, each with its own depth in px). */
   static ccue.ui.StandingBlocks standing(BufferedImage im) {
     return STANDING.computeIfAbsent(im.getWidth() * 100000L + im.getHeight(), k -> {
       ccue.ui.StandingBlocks.Spec s = new ccue.ui.StandingBlocks.Spec();
       int dpx = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
-      s.hexR = R; s.unitsPerMm = UNITS_PER_MM; s.pxPerMm = ART_PX_PER_MM;
+      s.hexR = R; s.unitsPerMm = UNITS_PER_MM; s.pxPerMm = im.getWidth() * (1 - ART_DEPTH_SHARE) / blockMm(im);
       s.depthX = dpx; s.depthY = dpx; s.padW = dpx; s.padH = dpx; s.clear = 0;
-      s.depthMm = 2 * dpx * Math.sqrt(2) / ART_PX_PER_MM;   // the side face drawn half its depth, at 45 degrees
-      s.leaderMm = LEADER_BLOCK_W * (1 - ART_DEPTH_SHARE) / UNITS_PER_MM;
+      s.depthMm = 2 * dpx * Math.sqrt(2) / s.pxPerMm;   // the side face drawn half its depth, at 45 degrees
+      s.leaderMm = LEADER_MM * LEADER_ATTACHED_SHARE;
       return new ccue.ui.StandingBlocks(s);
     });
   }
@@ -3976,7 +3985,7 @@ public final class BoardCanvas extends JComponent {
   /** The unit's blocks' feet on the ground of its hex (mm from its centre, back first); with a leader, his place last. */
   static double[][] groundOf(Piece u, BufferedImage im, boolean leader) {
     ccue.ui.StandingBlocks sb = standing(im);
-    double faceMm = sb.spec.faceWidth(im) * (single() ? SINGLE_SIZE : BLOCK) / UNITS_PER_MM;
+    double faceMm = blockMm(im);
     // a mounted single file at the core spacing (core v0.181.0 StandingBlocks.mountedFile, Napoleonics' cavalry; Mark,
     // 30 Dec 2026: "the spacing of the blocks is too mean. See CCN for an established standard"; "should be core")
     if (mountedFile(u)) return sb.mountedFile(shown(u), faceMm, leader);
@@ -3995,20 +4004,13 @@ public final class BoardCanvas extends JComponent {
   /** One block for each unit, its strength as a number or as block icons up its side (ViewOptions SINGLE_NUMBER/ICONS;
    *  from Medieval, Mark 29 Dec 2026). Figures, when on, are drawn instead. */
   static boolean single() { return !ViewOptions.on(Opt.FIGURES) && !v4() && (ViewOptions.on(Opt.SINGLE_NUMBER) || ViewOptions.on(Opt.SINGLE_ICONS)); }
-  /** The one block's size (of its art). */
-  static final double SINGLE_SIZE = 0.86;
   static final double V4_SIZE = 1.22;
   static final double FILE_DX = 0.27, FILE_DY = 0.21, TWO_UP_GAP = 0.98;
-  /** The size (board units) a unit's blocks are drawn at: the art's own proportions, smaller if the formation would
-   *  not fit the hex. */
+  /** The scale a unit's blocks are drawn at: their printed size, never smaller for a bigger unit (core standard "Pieces
+   *  at true size"; the single block too). The v4 counter keeps its own size. */
   static double blockScale(Piece u, BufferedImage im) {
-    int n = shown(u); boolean two = twoUp(u);
-    int deep = two ? (n + 1) / 2 : n;
-    double across = two ? 1 + TWO_UP_GAP : 1;
-    double w = im.getWidth() * (across + (deep - 1) * FILE_DX), max = R * 1.70;
     if (v4()) return R * V4_SIZE / Math.max(im.getWidth(), im.getHeight());   // one counter, the same size for every unit
-    if (single()) return SINGLE_SIZE;
-    return Math.min(BLOCK, max / w);
+    return trueScale(im);
   }
   /** Block centres (board units, from the hex centre), back block first. */
   static double[][] formation(Piece u, double bw, double bh) {
@@ -4044,13 +4046,13 @@ public final class BoardCanvas extends JComponent {
     Point2D o = leaderOffset(u);
     return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY());
   }
-  static final double LEADER_ATTACHED = 0.85, LEADER_ALONE = 1.05;
+  static final double LEADER_ATTACHED = 0.85, LEADER_ALONE = 1.05, LEADER_ATTACHED_SHARE = 0.92;
   /** A Leader block's scale: as wide as a unit's block (Opt.LEADER_BLOCKS; Mark, 29 Dec 2026: "leaders on full blocks is
    *  more immersive too") or the smaller Leader block. Figures and v4 counters keep their own. */
   static double leaderScale(Piece l, BufferedImage im, boolean attached) {
     if (!ViewOptions.on(Opt.LEADER_BLOCKS) || v4() || ViewOptions.on(Opt.FIGURES)) return attached ? LEADER_ATTACHED : LEADER_ALONE;
-    double unitW = 90 * (single() ? SINGLE_SIZE : BLOCK);   // a foot unit's block (the stickers are 90 wide)
-    return unitW * (attached ? 0.92 : 1.0) / (im == null ? 57 : im.getWidth());
+    // his rectangular block at its printed 21 mm, a little smaller when tucked in behind his unit
+    return ccue.ui.TrueSize.scale(LEADER_MM * (attached ? LEADER_ATTACHED_SHARE : 1.0), (im == null ? 57 : im.getWidth()) * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, LEADER_ALONE);
   }
   /** The leader himself on the battlefield (board units): a circle round his badge or block where it stands, for a
    *  highlight that picks him out rather than his hex (Mark, 27 Nov 2026: the tour's stop for Alexander). */
@@ -4272,7 +4274,7 @@ public final class BoardCanvas extends JComponent {
     boolean one = single(); double dep = iw * 0.12;
     double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader && !standardOnGround(u)) : null;
     if (gr != null) {   // tilted: each block stands on its own place on the ground of its hex, with its shadow (core StandingBlocks, as CCN UE)
-      ccue.ui.StandingBlocks sb = standing(im); double sc0 = one ? SINGLE_SIZE : BLOCK, fiw = iw, fih = ih;
+      ccue.ui.StandingBlocks sb = standing(im); double sc0 = trueScale(im), fiw = iw, fih = ih;
       for (int k = 0; k < shown(u) && k < gr.length; k++) {   // (with a leader, his place is the last entry: not a block of the unit)
         if (standardHook != null && gr[k][1] > standardFootY) { Runnable r = standardHook; standardHook = null; r.run(); }   // his standard, in its depth among the blocks
         double[] st = sb.standOn(tilt, uprightAt, p, gr[k], im, sc0);
@@ -4571,7 +4573,7 @@ public final class BoardCanvas extends JComponent {
   /** The foot's depth (mm) of the standard of the leader attached to u. */
   static double standardFootOf(Piece u) {
     BufferedImage ui = art(u); if (ui == null) return 1e9;
-    ccue.ui.StandingBlocks ub = standing(ui); double faceMm = ub.spec.faceWidth(ui) * (single() ? SINGLE_SIZE : BLOCK) / UNITS_PER_MM;
+    ccue.ui.StandingBlocks ub = standing(ui); double faceMm = blockMm(ui);
     double[][] gr = groundOf(u, ui, false);
     return ub.standardFoot(gr, Math.min(shown(u), gr.length), faceMm, ccue.ui.LeaderMark.medal(faceMm, true))[1];
   }
@@ -4592,8 +4594,8 @@ public final class BoardCanvas extends JComponent {
         // StandingBlocks.standardAt; Mark, 30 Dec 2026: "leader pennant could be lower into the hex ... make use of space
         // available within the hex"; "tuck the pennant in closer to the unit blocks it can overlap the second block a
         // little"; "go with a little")
-        ccue.ui.StandingBlocks ub = standing(ui); double usc = single() ? SINGLE_SIZE : BLOCK;
-        double faceMm = ub.spec.faceWidth(ui) * usc / UNITS_PER_MM;
+        ccue.ui.StandingBlocks ub = standing(ui); double usc = trueScale(ui);
+        double faceMm = blockMm(ui);
         double fx, fy, dia, top = Double.NaN;
         if (!twoUp(leaderUnit)) {
           double[][] gr = groundOf(leaderUnit, ui, false); int n = Math.min(shown(leaderUnit), gr.length);
