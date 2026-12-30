@@ -3746,7 +3746,7 @@
  "ui.tour.wallsOf": "Mury {0}",
  "ui.tour.wallsScalable": "Mury do wspinaczki",
  "ui.tourn.bye": "{0} nie ma gry w tej rundzie.",
- "ui.tourn.ccnetAsk": "Twoja nazwa użytkownika na commandsandcolors.net, taka jak przy Twoich postach na forum. Jest zapisywana razem z logowaniem przez Discord, więc działa na każdym komputerze, na którym się zalogujesz.",
+ "ui.tourn.ccnetAsk": "Twoja nazwa użytkownika na commandsandcolors.net, taka jak przy Twoich postach na forum. Na innym komputerze moduł sam znajdzie ją ponownie w Twoim poście zgłoszeniowym, bo zawiera on Twój kod.",
  "ui.tourn.ccnetTitle": "Twoja nazwa na commandsandcolors.net",
  "ui.tourn.changeCcnet": "Zmień…",
  "ui.tourn.checkAgain": "Sprawdź ponownie",

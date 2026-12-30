@@ -3746,7 +3746,7 @@
  "ui.tour.wallsOf": "{0}s mure",
  "ui.tour.wallsScalable": "Stormbare mure",
  "ui.tourn.bye": "{0} har intet spil i denne runde.",
- "ui.tourn.ccnetAsk": "Dit brugernavn på commandsandcolors.net, som det står på dine indlæg i forummet. Det gemmes sammen med dit Discord-login, så det følger dig til enhver computer, du logger ind på.",
+ "ui.tourn.ccnetAsk": "Dit brugernavn på commandsandcolors.net, som det står ved dine indlæg i forummet. På en anden computer finder modulet det selv igen ud fra dit tilmeldingsindlæg, da det indeholder din kode.",
  "ui.tourn.ccnetTitle": "Dit navn på commandsandcolors.net",
  "ui.tourn.changeCcnet": "Skift…",
  "ui.tourn.checkAgain": "Tjek igen",

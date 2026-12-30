@@ -3746,7 +3746,7 @@
  "ui.tour.wallsOf": "Mura di {0}",
  "ui.tour.wallsScalable": "Mura scalabili",
  "ui.tourn.bye": "{0} non ha partite in questo turno.",
- "ui.tourn.ccnetAsk": "Il tuo nome utente su commandsandcolors.net, come appare nei tuoi messaggi sul forum. Viene salvato con il tuo accesso Discord, così ti segue su ogni computer in cui accedi.",
+ "ui.tourn.ccnetAsk": "Il tuo nome utente su commandsandcolors.net, come appare nei tuoi messaggi del forum. Su un altro computer il modulo lo ritrova da solo dal tuo messaggio di iscrizione, che contiene il tuo codice.",
  "ui.tourn.ccnetTitle": "Il tuo nome su commandsandcolors.net",
  "ui.tourn.changeCcnet": "Cambia…",
  "ui.tourn.checkAgain": "Controlla di nuovo",
