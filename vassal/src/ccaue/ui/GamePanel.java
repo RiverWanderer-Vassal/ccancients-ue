@@ -125,10 +125,6 @@ public final class GamePanel extends JPanel {
     }
     // a run of one question: each answer keyed by its words without counts (core FixedButtons.answers, v0.176.0, taken
     // from this module's 0.1.359): an answer no longer offered stays greyed in its place, a new one joins at the far side
-    if (!run.equals(fixed.dialogue()) && run.startsWith("q:" + Kind.COMBAT + ":")) {   // the count's words change ("1 unit", "2 units"): room for both from the start
-      String done = I18n.t("ui.panel.finishCombat");
-      fixed.begin(run, answersLeft).reserve(done, done, I18n.t("ui.panel.finishCombatLeft", 1), I18n.t("ui.panel.finishCombatLeft", 88));
-    }
     fixed.answers(run, answersLeft, rightHanded).done(); fixedRun = run;
   }
   /** YOUR MOVE / YOUR CHOICE / WAITING, or the side's name when one screen holds both sides (core standard "The step tag"). */
@@ -839,11 +835,11 @@ public final class GamePanel extends JPanel {
   public void classicNotes() { BattleNotes.show(this, c.game()); }
 
   void finishKey() {
-    String done = I18n.t("ui.panel.doneOrdering", "\u0000"); done = done.substring(0, Math.max(0, done.indexOf('\u0000')));
+    String done = I18n.t("ui.panel.doneOrdering");
     for (Component x : answers()) {
       if (!(x instanceof JButton) || !x.isVisible() || !x.isEnabled()) continue;
       String t = ccue.ui.PromptKit.text((JButton) x);
-      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || t.equals(I18n.t("ui.panel.respond.END_TURN")) || !done.isEmpty() && t.startsWith(done)) { ((JButton) x).doClick(); return; }
+      if (t.equals(I18n.t("ui.panel.finishMovement")) || t.equals(I18n.t("ui.panel.finishCombat")) || t.equals(I18n.t("ui.panel.respond.END_TURN")) || t.equals(done)) { ((JButton) x).doClick(); return; }
     }
   }
   @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(undoKeys); }
@@ -1553,8 +1549,10 @@ public final class GamePanel extends JPanel {
         }
         if (c.canFinish(d)) {
           final int nOrd = n;
-          JButton done = button(I18n.t("ui.panel.doneOrdering", n), () -> { if (nOrd == 0 && !d.pieces.isEmpty() && !askWaste(I18n.t("ui.waste.order", I18n.card(g.effectiveCard())))) return; act(new Action(Action.Type.ORDERS_DONE)); }, true);
+          JButton done = button(I18n.t("ui.panel.doneOrdering"), () -> { if (nOrd == 0 && !d.pieces.isEmpty() && !askWaste(I18n.t("ui.waste.order", I18n.card(g.effectiveCard())))) return; act(new Action(Action.Type.ORDERS_DONE)); }, true);
           done.setToolTipText(I18n.t("ui.panel.doneOrderingTip"));
+          int canOrder = 0; for (int id : d.pieces) { Piece op = g.piece(id); if (op != null && !op.isLeader()) canOrder++; }
+          endCue("ui.panel.doneOrdering", d.max > 0 ? Math.min(d.max, canOrder) : 0, "ui.panel.doneOrderingLeftTip", "ui.panel.doneOrderingTip");
           if (d.options.contains("MUST_ORDER")) ccue.ui.FrontDoor.suppress(done, I18n.t("ui.panel.useDiceTip"));   // every die that can order must first
         }
         else readyButton(g, d);
@@ -1568,6 +1566,8 @@ public final class GamePanel extends JPanel {
           int idle = idleAfterMoves(g); if (idle > 0 && !askWaste(I18n.t("ui.waste.move", idle))) return;
           board.selected = null; act(new Action(Action.Type.MOVES_DONE)); }, true).setToolTipText(I18n.t("ui.panel.finishMovementTip"));
         else readyButton(g, d);
+        if (c.canFinish(d)) { int movable = 0; for (int id : d.pieces) { Piece mp = g.piece(id); if (mp != null && !mp.isLeader()) movable++; }
+          endCue("ui.panel.finishMovement", movable, "ui.panel.finishMovementLeftTip", "ui.panel.finishMovementTip"); }
         backAndReset();   // Reset then Back in place of the Un-order button (core BackReset; a second click on the unit still takes its order back)
         if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }, false); }
         if (board.selected != null && g.canDig(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.dig"), () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "DIG")); }, false); }   // X68
@@ -2111,16 +2111,19 @@ public final class GamePanel extends JPanel {
       return n;
     } catch (RuntimeException | LinkageError e) { return 0; }   // a check that cannot be made never blocks the Done (Marathon, 0.1.143)
   }
-  void endTurnCue(int left) {
+  /** The way on says what is left (core standard "End turn says what is left"; Mark, 30 Dec 2026, on the combat strip:
+   *  "retain the "!" for red (some units can still combat) but just put the details "x units can..." as a mouseover on
+   *  the button", then "same for the Finish Movement buttons"): the label stays plain; Costly (red, "!") while units can
+   *  still act, Go with a tick when none can (PromptKit draws core EndTurnCue's octagon and tick); the count is in the hover. */
+  void endTurnCue(int left) { endCue("ui.panel.finishCombat", left, "ui.panel.finishCombatLeftTip", "ui.panel.finishCombatReadyTip"); }
+  void endCue(String labelKey, int left, String leftTip, String readyTip) {
     if (promptButtons.getComponentCount() == 0) return;
     Component last = null;
-    for (Component x : promptButtons.getComponents()) if (x instanceof JButton && I18n.t("ui.panel.finishCombat").equals(ccue.ui.PromptKit.text((JButton) x))) last = x;
+    for (Component x : promptButtons.getComponents()) if (x instanceof JButton && I18n.t(labelKey).equals(ccue.ui.PromptKit.text((JButton) x))) last = x;
     if (last == null) return;
     JButton b = (JButton) last;
-    // core v0.67.0 "Prompt buttons": Costly (red, "!") while units can still battle, Go with a tick when none can; PromptKit
-    // draws core EndTurnCue's octagon and tick for these roles (standard "End turn says what is left")
-    if (left > 0) { ccue.ui.PromptKit.setText(b, I18n.t("ui.panel.finishCombatLeft", left)); ccue.ui.PromptKit.setRole(b, ccue.ui.PromptKit.Role.COSTLY, false); b.setToolTipText(I18n.t("ui.panel.finishCombatLeftTip", left)); }
-    else { ccue.ui.PromptKit.setRole(b, ccue.ui.PromptKit.Role.GO, true); b.setToolTipText(I18n.t("ui.panel.finishCombatReadyTip")); }
+    if (left > 0) { ccue.ui.PromptKit.setRole(b, ccue.ui.PromptKit.Role.COSTLY, false); b.setToolTipText(I18n.t(leftTip, left)); }
+    else { ccue.ui.PromptKit.setRole(b, ccue.ui.PromptKit.Role.GO, true); b.setToolTipText(I18n.t(readyTip)); }
   }
   /** Every tour card's "Don't show these in future games" (core standards "Tours on for everyone, off in one click"):
    *  ticked, tours are off from the next game; this one goes on as it is. */

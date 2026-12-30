@@ -20,7 +20,7 @@ public final class BackResetShot {
     shots.add(paint(p.prompt));
   }
   static void collect(Component c, StringBuilder b) {
-    if (c instanceof JButton && c.isShowing()) b.append(" [").append(((JButton) c).getText()).append(c.isEnabled() ? "" : " (grey)").append("]");
+    if (c instanceof JButton && c.isShowing()) b.append(" [").append(((JButton) c).getText()).append(c.isEnabled() ? "" : " (grey)").append(((JButton) c).getToolTipText() == null ? "" : " tip=" + ((JButton) c).getToolTipText().replaceAll("<[^>]+>", "")).append("]");
     if (c instanceof Container) for (Component k : ((Container) c).getComponents()) collect(k, b);
   }
   static JButton find(Component c, String text) {
