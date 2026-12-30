@@ -3549,3 +3549,11 @@ Next build - Solo Rules
   with the dice it will roll shown to both players. The defender always answers (stand, evade or First Strike), even
   with nothing to play, so the pause gives nothing away. The other side then presses Seen for each fire, First Strike
   or Battle Back before its dice fall. It is on by default for a new game online. Varrobot answers at once.
+
+0.1.358 (30 Dec 2026) - Tournaments in the battle browser
+- Tournaments as in the other modules: once there are Ancients tournament schedules, Group by offers "Tournament".
+  Each tournament is a heading you can fold, with its rounds' battles in order, opening at your current round.
+- The tournament bar above the battlefield shows who you are in the tournament, what you need to do next, and your
+  game. Your side, your opponent and any settings the round presets are fixed, with a padlock note.
+- The module downloads the tournament schedules from GitHub once a day. Nothing about you is sent with it, and the
+  privacy notice now says so.
