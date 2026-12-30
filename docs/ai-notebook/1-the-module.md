@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.374: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.375: module description and reuse guide
 
-Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.197.1 (af037ce)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (30 Dec 2026, cc-ue-core v0.198.0 (0edcb0e)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.374; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.197.1 (af037ce))
+- **Version:** 0.1.375; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.198.0 (0edcb0e))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,15 +20,13 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.374
+### What is new in 0.1.375
 
 ```
-0.1.374 (30 Dec 2026) - Labels and One block keep their strength numeral
-- Labels and One block show a unit's strength in the bold numeral again; the small black disc stays for the multi-block
-  and Figures views (Mark, 30 Dec 2026: "that's fine for the multi block format. keep to the other labelling for single
-  label and block displays"). The edge banners and the Banner track follow the view in use.
-- A unit's marker stands the same small gap (2.5 mm) from the unit and from its Leader (Mark, 30 Dec 2026: "use the same
-  relative spacing away from the other 2 in all cases").
+0.1.375 (30 Dec 2026) - One block: the picture fills the block less 1 mm
+- One block: each unit's and Leader's picture fills its block's face less a 1 mm margin of the block's own colour, with
+  no outline round it (Mark, 30 Dec 2026: "labels should fill the block with a standard margin - there is no required
+  for the label outline in this case, the margin should be real-scale 1mm around"). The Labels view is unchanged.
 ```
 
 ### Materials in the module
