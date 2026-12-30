@@ -35,6 +35,10 @@ public final class ClickPlay {
   public static void main(String[] a) throws Exception {
     Standalone.setArt(System.getProperty("ccaue.art", "art"));
     if (Boolean.getBoolean("figures")) ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, true);
+    String view = System.getProperty("view", "");   // -Dview=LABELS / BLOCK_NUMBER / BLOCK_ICONS: the shared-size views (core PieceSizes)
+    if (view.equals("LABELS")) ViewOptions.setQuiet(ViewOptions.Opt.V4_COUNTERS, true);
+    if (view.equals("BLOCK_NUMBER")) ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_NUMBER, true);
+    if (view.equals("BLOCK_ICONS")) ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_ICONS, true);
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false); ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
     ViewOptions.setQuiet(ViewOptions.Opt.ASK_BEFORE_WASTE, false);   // its question is a modal dialog: with a display (xvfb) it would wait for an answer for ever
     String code = a.length > 0 ? a[0] : "001"; int steps = a.length > 1 ? Integer.parseInt(a[1]) : 400; long seed = a.length > 2 ? Long.parseLong(a[2]) : 5;
