@@ -4578,11 +4578,16 @@ public final class BoardCanvas extends JComponent {
     return ub.standardFoot(gr, Math.min(shown(u), gr.length), faceMm, ccue.ui.LeaderMark.medal(faceMm, true))[1];
   }
   static boolean leaderAsBlock() { return ViewOptions.on(Opt.LEADER_BLOCKS) && !v4() && !ViewOptions.on(Opt.FIGURES); }
+  /** Leaders shown as their standard (core LeaderMark) in the GMT (multi-block) and figures views, flat or tilted: CCA
+   *  has no full-length Leader portrait (Mark, 30 Dec 2026: "the block or label alone is ok in a legacy view (v3 or v4
+   *  for ancients). but in "GMT" ("multiblock") & figure views, I want pennant when the leader isn't a full length
+   *  block"). The v4 counters and the one-block view keep his block. */
+  static boolean leaderPennant() { return !v4() && !single(); }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
     double sc = leaderScale(l, im, attached);
     double[] st = null;
-    if (im != null && l == groundLeader && leaderHex != null && leaderAsBlock() && groundStanding()) {   // tilted: his block on the ground, behind his unit at its left (core StandingBlocks)
+    if (im != null && l == groundLeader && leaderHex != null && leaderAsBlock() && groundStanding() && (attached || !leaderPennant())) {   // tilted: his block on the ground, behind his unit at its left (core StandingBlocks)
       BufferedImage ui = attached && leaderUnit != null ? art(leaderUnit) : null;
       double[] foot;
       if (ui != null) { double[][] gr = groundOf(leaderUnit, ui, true); foot = gr[gr.length - 1]; }
@@ -4616,11 +4621,24 @@ public final class BoardCanvas extends JComponent {
         return;
       }
     }
+    if (attached && st == null && leaderPennant() && !figures() && im != null && leaderUnit != null && leaderHex != null && art(leaderUnit) != null) {
+      // flat GMT view: his standard behind his unit, its staff hidden by the blocks, the medal just above their tops
+      // (core LeaderMark.stand, as the tilted view)
+      BufferedImage ui = art(leaderUnit); double usc = blockScale(leaderUnit, ui), uw = ui.getWidth() * usc, uh = ui.getHeight() * usc;
+      double minY = 0; for (double[] o : formation(leaderUnit, uw, uh)) minY = Math.min(minY, o[1]);
+      double dia = ccue.ui.LeaderMark.medal(uw * (1 - ART_DEPTH_SHARE), true);
+      double[] at = ccue.ui.LeaderMark.stand(p.getX(), leaderHex.getY(), dia, leaderHex.getY() + minY - uh / 2);
+      if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
+      ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
+      noteBox(l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2]);
+      if (ViewOptions.on(Opt.LEADER_NAMES) && l.named()) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
+      return;
+    }
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
       base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.4, 16, d);
-    if (figures() && im != null) paintLeaderBadge(g, l, im, attached ? p : new Point2D.Double(p.getX(), p.getY() - iw * 0.7), iw * (attached ? 1.22 : 1.35));   // figures: a badge, not a block
+    if ((figures() || leaderPennant()) && im != null) paintLeaderBadge(g, l, im, attached ? p : new Point2D.Double(p.getX(), p.getY() - iw * 0.7), iw * (attached ? 1.22 : 1.35));   // figures: a badge, not a block
     else {
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(iw, ih) * 0.62);
     if (st != null) { standing(im).shadow(g, im, p.getX() - iw / 2, p.getY() - ih / 2, sc); ccue.ui.StandingBlocks.drawArt(g, im, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih); }
