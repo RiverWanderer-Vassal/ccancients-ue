@@ -3659,3 +3659,4 @@ Next build - Solo Rules
   first, then blocks lost, which is now the only tie-break on by default; luck, objective banners and Leaders lost can be
   ticked (Mark, 30 Dec 2026). A Match begun before keeps the tie-breaks it began with.
 - The "How do you want to play?" tiles are now the shared ones that Napoleonics also uses (made from Ancients' own).
+- The module's description in Vassal's library reads "Taking Ancients fun to another level!".
