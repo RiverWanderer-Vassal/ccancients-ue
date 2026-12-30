@@ -3621,3 +3621,12 @@ Next build - Solo Rules
   inside its edge; the panel with the army's name and card count beside the cards is gone, so the cards have the room.
   When one player holds both hands, the title and band change as the hand shown switches.
 - Core v0.181.0 (no change: already in 0.1.364).
+
+0.1.366 (30 Dec 2026) - Done ordering, Finish movement and Finish combat keep a plain label; prompts name the real button
+- Done ordering, Finish movement and Finish combat always read just that. While units can still be ordered, move or battle the button is red
+  with its "!" and its hover says how many ("2 units can still battle: they are ringed on the battlefield"); when none
+  can, it is green with a tick (Mark, 30 Dec 2026).
+- The prompts name the button you press: "then Finish movement", "Finish combat to end the turn", "then Done ordering",
+  "or Done issuing cards" (they said "Done", which no button said). In all 11 languages.
+- Blocks are drawn at their real size against the hex (16, 21, 26 and 21x26 mm, as in the box); bigger units no longer
+  shrink.
