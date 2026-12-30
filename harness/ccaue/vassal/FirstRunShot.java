@@ -55,6 +55,19 @@ public class FirstRunShot {
     log.println("AFTER SKIP: START HERE open " + sh[0]);
     if (!sh[0]) ok[0] = false;
     shot(out + "/2_start_here.png");
+    // Start here ends in the battle (core v0.167.0): the first starter's button starts the game at once, vs Varrobot
+    SwingUtilities.invokeAndWait(() -> {
+      for (Window w : Window.getWindows()) if (w.isShowing() && w instanceof Dialog && ((Dialog) w).getTitle().contains("first battle")) {
+        AbstractButton b = find((Container) w, "<html><b>"); log.println("STARTER button " + (b == null ? "none" : b.getText()));
+        if (b != null) b.doClick();
+      }
+    });
+    boolean started = false;
+    for (int i = 0; i < 40 && !started; i++) { Thread.sleep(500); started = CCAUEModule.getInstance().game != null; }
+    log.println("GAME started " + started + (started ? " scenario " + CCAUEModule.getInstance().game.scenario.code : ""));
+    if (!started) ok[0] = false;
+    Thread.sleep(2000);
+    shot(out + "/3_battle.png");
     log.println(ok[0] ? "FIRSTRUN OK" : "FIRSTRUN FAIL");
     Runtime.getRuntime().halt(0);
   }
