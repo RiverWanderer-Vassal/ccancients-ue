@@ -3482,3 +3482,12 @@ Next build - Solo Rules
   on the Start Screen and in the scenario browser, where there is no chat.
 - The scenario browser's map buttons and Game pieces list are now the ones all the UE modules share (from Napoleonics):
   same buttons and list as before; the printed set-up sheet button now shows a sheet instead of "GMT".
+
+0.1.350 (30 Dec 2026) - Blocks standing on the tilted battlefield
+- In the tilted view each block now stands on its own place on the ground of its hex, foot units two up and mounted
+  units in one file, each with its own crisp shadow, smaller further back (as on the back of the GMT box, from
+  Napoleonics). A leader with a unit shows his standard rising behind its blocks, where his block would be hidden; a
+  leader on his own stands as his block. The flat view is unchanged.
+- The figures view's leader standard is now the one the UE modules share (same look).
+- The rule lessons now appear in the chosen language.
+- The Quick setup note no longer mentions voice recording, which no module does.

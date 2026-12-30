@@ -3940,6 +3940,39 @@ public final class BoardCanvas extends JComponent {
       return n == 0 ? sideColor(p.side) : new Color((int) (r / n), (int) (gg / n), (int) (b / n));
     });
   }
+  // ---------------------------------------------------------------- blocks standing on the tilted ground (core v0.159.0
+  // StandingBlocks, the GMT-box look of CCN UE: Mark, 30 Dec 2026, "CCM etc: have we got this look yet?")
+  /** The stickers' millimetres: 5 art px a mm, so a foot block's 90 px sticker is 18 mm; board units a mm follow from BLOCK. */
+  static final double ART_PX_PER_MM = 5, UNITS_PER_MM = BLOCK * ART_PX_PER_MM;
+  /** The block art's depth (its top and right faces, drawn at 45 degrees): this share of the picture's width. */
+  static final double ART_DEPTH_SHARE = 0.122;
+  /** An attached leader's block is drawn this wide (board units): a foot block, a little smaller (leaderScale). */
+  static final double LEADER_BLOCK_W = 90 * BLOCK * 0.92;
+  private static final Map<Long, ccue.ui.StandingBlocks> STANDING = new java.util.concurrent.ConcurrentHashMap<>();
+  /** The StandingBlocks for a picture of this size (CCA's stickers come in several sizes, each with its own depth in px). */
+  static ccue.ui.StandingBlocks standing(BufferedImage im) {
+    return STANDING.computeIfAbsent(im.getWidth() * 100000L + im.getHeight(), k -> {
+      ccue.ui.StandingBlocks.Spec s = new ccue.ui.StandingBlocks.Spec();
+      int dpx = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
+      s.hexR = R; s.unitsPerMm = UNITS_PER_MM; s.pxPerMm = ART_PX_PER_MM;
+      s.depthX = dpx; s.depthY = dpx; s.padW = dpx; s.padH = dpx; s.clear = 0;
+      s.depthMm = 2 * dpx * Math.sqrt(2) / ART_PX_PER_MM;   // the side face drawn half its depth, at 45 degrees
+      s.leaderMm = LEADER_BLOCK_W * (1 - ART_DEPTH_SHARE) / UNITS_PER_MM;
+      return new ccue.ui.StandingBlocks(s);
+    });
+  }
+  /** While paintPieces draws a hex tilted: the board point its upright graphics stands at; else null. */
+  Point2D uprightAt;
+  /** The unit being drawn has an attached leader drawn as a block behind it (tilted: his place on its ground). */
+  boolean unitWithLeader;
+  /** Blocks stand each on its own ground: the tilted battlefield, not the side panel's pictures. */
+  boolean groundStanding() { return tilting() && uprightAt != null && !panelPaint && !figures(); }
+  /** The unit's blocks' feet on the ground of its hex (mm from its centre, back first); with a leader, his place last. */
+  static double[][] groundOf(Piece u, BufferedImage im, boolean leader) {
+    ccue.ui.StandingBlocks sb = standing(im);
+    double faceMm = sb.spec.faceWidth(im) * (single() ? SINGLE_SIZE : BLOCK) / UNITS_PER_MM;
+    return sb.ground(shown(u), twoUp(u), faceMm, leader, 0, 1);
+  }
   /** Foot units stand two up (two files side by side); mounted units, chariots and elephants in one file. */
   static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4() && !single(); }
   /** The v4 counters (Mark, 24 Nov 2026: "the block icon option known from Vassal module v4.2"): one block for each unit,
@@ -4135,8 +4168,10 @@ public final class BoardCanvas extends JComponent {
       if (mv != null) p = mv;
       if (tilted) {   // tilted: this hex's pieces stand up, placed and sized as the board is where they stand
         if (g != g0) g.dispose();
-        g = (Graphics2D) g0.create(); g.transform(tilt.upright(p));
+        g = (Graphics2D) g0.create(); g.transform(tilt.upright(p)); uprightAt = p;
       }
+      unitWithLeader = u != null && l != null && !figures() && leaderAsBlock();
+      leaderUnit = u; leaderHex = p; groundLeader = l;
       Piece wm = gm.stackedMachine(h);   // X11: a war machine sharing the hex, drawn behind the unit, up and to the left
       if (wm != null) paintUnit(g, wm, new Point2D.Double(p.getX() - R * 0.45, p.getY() - R * 0.45), d);
       if (gone != null) paintUnit(g, gone, centre(h), d);   // under a unit moving in once it has fallen
@@ -4150,7 +4185,7 @@ public final class BoardCanvas extends JComponent {
       } else paintLeader(g, l, p, false, d);
       if (l != null) for (Piece l2 : gm.leadersAt(h)) if (l2 != l && !(gm.hidden(l2) && !c.canAct(l2.side))) { Point2D q = u != null ? leaderSpot(p, u) : p; paintLeader(g, l2, new Point2D.Double(q.getX() + R * 0.42, q.getY() + R * 0.14), u != null, d); }   // X45: a second leader on the hex
     }
-    } finally { if (g != g0) g.dispose(); }
+    } finally { if (g != g0) g.dispose(); uprightAt = null; unitWithLeader = false; leaderUnit = null; leaderHex = null; groundLeader = null; }
     // a leader lost escaping: on his way and in the enemy unit's hex until its dice have been read
     for (Iterator<Map.Entry<Integer, Piece>> it = escapeGhosts.entrySet().iterator(); it.hasNext(); ) {
       Piece l = it.next().getValue(); Point2D at = movingAt(l.id);
@@ -4222,6 +4257,27 @@ public final class BoardCanvas extends JComponent {
     Composite old = g.getComposite();
     double frontX = Double.NaN, frontY = 0;
     boolean one = single(); double dep = iw * 0.12;
+    double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader) : null;
+    if (gr != null) {   // tilted: each block stands on its own place on the ground of its hex, with its shadow (core StandingBlocks, as CCN UE)
+      ccue.ui.StandingBlocks sb = standing(im); double sc0 = one ? SINGLE_SIZE : BLOCK, fiw = iw, fih = ih;
+      for (int k = 0; k < shown(u) && k < gr.length; k++) {   // (with a leader, his place is the last entry: not a block of the unit)
+        double[] st = sb.standOn(tilt, uprightAt, p, gr[k], im, sc0);
+        double w = im.getWidth() * st[2], h = im.getHeight() * st[2], x = st[0] - w / 2, y = st[1] - h / 2;
+        sb.shadow(g, im, x, y, st[2]);
+        ccue.ui.StandingBlocks.drawArt(g, im, x, y, w, h);
+        noteBox(u.id, x, y, w, h);
+        if (Double.isNaN(frontX) || st[1] > frontY + 1 || (Math.abs(st[1] - frontY) <= 1 && st[0] > frontX)) { frontX = st[0]; frontY = st[1]; fiw = w; fih = h; }
+      }
+      iw = fiw; ih = fih; dep = iw * 0.12;
+      double frontLX = frontX;
+      if (one) {
+        if (ViewOptions.on(Opt.SINGLE_ICONS)) ccue.ui.PieceLook.strengthIcons(g, n, frontX - iw / 2 + iw * 0.88, frontY - ih / 2 + ih * 0.12, ih * 0.88, ih * 0.88, dep);
+        else ccue.ui.PieceLook.strengthDisc(g, n, frontX + iw / 2 + 2, frontY + ih / 2 + 2, Math.max(9, ih * 0.17));
+      }
+      paintUnitMarks(g, u, iw, ih, frontX, frontY, frontLX, n);
+      paintSpecialOnBlock(g, u, iw, ih, frontLX, frontY);
+      return;
+    }
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
@@ -4484,9 +4540,32 @@ public final class BoardCanvas extends JComponent {
     g.setColor(new Color(255, 205, 50)); g.fill(s); g.setColor(new Color(90, 60, 0)); g.setStroke(new BasicStroke(1.2f)); g.draw(s);
   }
 
+  /** While paintPieces draws a hex: its unit, the point it stands at and its (first) leader, for his place on the tilted ground. */
+  Piece leaderUnit, groundLeader; Point2D leaderHex;
+  /** Leaders shown as blocks (core LeaderMark.Look.BLOCK; the standard in the figures view, LeaderMark.Look.STANDARD). */
+  /** Tilted, an attached leader is shown as his standard (core LeaderMark) rising behind his unit, not his block hidden behind its blocks. */
+  static boolean TILT_LEADER_STANDARD = !"block".equals(System.getProperty("ccaue.tiltLeader"));
+  static boolean leaderAsBlock() { return ViewOptions.on(Opt.LEADER_BLOCKS) && !v4() && !ViewOptions.on(Opt.FIGURES); }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
     double sc = leaderScale(l, im, attached);
+    double[] st = null;
+    if (im != null && l == groundLeader && leaderHex != null && leaderAsBlock() && groundStanding()) {   // tilted: his block on the ground, behind his unit at its left (core StandingBlocks)
+      BufferedImage ui = attached && leaderUnit != null ? art(leaderUnit) : null;
+      double[] foot;
+      if (ui != null) { double[][] gr = groundOf(leaderUnit, ui, true); foot = gr[gr.length - 1]; }
+      else foot = standing(im).ground(1, false, standing(im).spec.faceWidth(im) * sc / UNITS_PER_MM, false, 0, 1)[0];
+      st = standing(im).standOn(tilt, uprightAt, leaderHex, foot, im, sc);
+      p = new Point2D.Double(st[0], st[1]); sc = st[2];
+      if (attached && ui != null && TILT_LEADER_STANDARD) {   // his block would stand hidden behind the unit's: his standard rises there instead (core LeaderMark)
+        double bw = standing(ui).spec.faceWidth(ui) * BLOCK * st[2] / leaderScale(l, im, attached), dia = ccue.ui.LeaderMark.medal(bw, true);
+        double fy = st[1] + im.getHeight() * st[2] / 2, cy = fy - bw * 1.3 - dia / 2;   // the medal clear above the blocks in front
+        paintLeaderBadge(g, l, im, new Point2D.Double(st[0], cy), dia);
+        double[] b = ccue.ui.LeaderMark.bounds(st[0], cy, dia); noteBox(l.id, b[0], b[1], b[2], b[3]);
+        if (ViewOptions.on(Opt.LEADER_NAMES) && l.named()) { g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, 13)); g.setColor(new Color(0x2a1d0a)); drawCentred(g, I18n.piece(g(), l), st[0], cy - dia / 2 - 3, 3); }
+        return;
+      }
+    }
     double iw = (im == null ? 57 : im.getWidth()) * sc, ih = (im == null ? 57 : im.getHeight()) * sc;
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + ih * 0.42), iw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
@@ -4494,9 +4573,12 @@ public final class BoardCanvas extends JComponent {
     if (figures() && im != null) paintLeaderBadge(g, l, im, attached ? p : new Point2D.Double(p.getX(), p.getY() - iw * 0.7), iw * (attached ? 1.22 : 1.35));   // figures: a badge, not a block
     else {
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(iw, ih) * 0.62);
+    if (st != null) { standing(im).shadow(g, im, p.getX() - iw / 2, p.getY() - ih / 2, sc); ccue.ui.StandingBlocks.drawArt(g, im, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih); }
+    else {
     g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2 + 3, p.getY() - ih / 2 + 3, iw, ih));
     if (im != null) g.drawImage(im, (int) (p.getX() - iw / 2), (int) (p.getY() - ih / 2), (int) iw, (int) ih, null);
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
+    }
     }
     noteBox(l.id, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih);
     if (!ViewOptions.on(Opt.LEADER_NAMES) || !l.named()) return;   // no label on a leader without a name of his own
@@ -4505,45 +4587,11 @@ public final class BoardCanvas extends JComponent {
   }
 
   /** The figures view's leader (Mark, 25 Nov 2026: "leader blocks as now when displayed with blocks but as a badge when
-   *  with figures"): his portrait in a round medal, a gold rim inside a ring of his army's colour, with a shadow, so he
-   *  is never taken for a unit; carried on a standard. */
-  private final Map<String, BufferedImage> badgeFaces = new HashMap<>();
-  void paintLeaderBadge(Graphics2D g0, Piece l, BufferedImage im, Point2D p, double dia) {
-    BufferedImage face = badgeFaces.computeIfAbsent(l.art, k -> {   // the portrait inside the block's bevel, as a disc
-      int n = 160, in = Math.round(im.getWidth() * 0.11f), w = im.getWidth() - 2 * in;
-      BufferedImage o = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB); Graphics2D q = o.createGraphics();
-      q.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-      q.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-      q.setClip(new Ellipse2D.Double(0, 0, n, n)); q.drawImage(im, 0, 0, n, n, in, in, in + w, in + w, null); q.dispose();
-      return o;
-    });
-    Graphics2D g = (Graphics2D) g0.create();
-    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-    double r = dia / 2, x = p.getX(), y = p.getY(), ring = Math.max(2.5, dia * 0.09), rim = Math.max(1.5, dia * 0.045);
-    // carried on a standard (Mark, 25 Nov 2026: "badge / standard"): a staff, a crossbar with two ribbons of the army's
-    // colour hanging from it, the medal on top
-    double staff = dia * 0.8, sw = Math.max(1.6, dia * 0.07), bar = dia * 0.62, by = y + r + dia * 0.12;
-    Color ac = armyColour(l);
-    g.setColor(new Color(0, 0, 0, 70)); g.fill(new Rectangle2D.Double(x - sw / 2 + 2, y + 3, sw, r + staff));             // its shadow
-    g.setColor(new Color(92, 62, 28)); g.fill(new Rectangle2D.Double(x - sw / 2, y, sw, r + staff));                         // the staff
-    g.setColor(new Color(60, 38, 14)); g.fill(new Ellipse2D.Double(x - sw * 0.9, y + r + staff - sw * 0.6, sw * 1.8, sw * 1.2));   // its butt
-    for (int k = -1; k <= 1; k += 2) {   // two ribbons, swallow-tailed
-      double rx = x + k * bar * 0.27, rw = bar * 0.30, rh = dia * 0.55;
-      Path2D rb = new Path2D.Double(); rb.moveTo(rx - rw / 2, by); rb.lineTo(rx + rw / 2, by); rb.lineTo(rx + rw / 2, by + rh); rb.lineTo(rx, by + rh * 0.8); rb.lineTo(rx - rw / 2, by + rh); rb.closePath();
-      g.setColor(ac.darker()); g.fill(rb); g.setColor(new Color(214, 172, 62)); g.setStroke(new BasicStroke(1f)); g.draw(rb);
-    }
-    g.setColor(new Color(214, 172, 62)); g.fill(new RoundRectangle2D.Double(x - bar / 2, by - sw * 0.7, bar, sw * 1.4, sw, sw));   // the gilt crossbar
-    if (spotlit(l)) paintSpotlight(g, x, y, r);   // his own dice on show: the leader lit, more than his hex
-    g.setColor(new Color(0, 0, 0, 80)); g.fill(new Ellipse2D.Double(x - r + 2.5, y - r + 3.5, dia, dia));          // shadow
-    g.setColor(armyColour(l)); g.fill(new Ellipse2D.Double(x - r, y - r, dia, dia));                                 // the army's ring
-    g.setColor(new Color(214, 172, 62)); g.fill(new Ellipse2D.Double(x - r + ring, y - r + ring, dia - 2 * ring, dia - 2 * ring));   // gold rim
-    double fr = r - ring - rim;
-    g.drawImage(face, (int) Math.round(x - fr), (int) Math.round(y - fr), (int) Math.round(2 * fr), (int) Math.round(2 * fr), null);
-    g.setStroke(new BasicStroke(1.2f)); g.setColor(new Color(60, 40, 10, 200)); g.draw(new Ellipse2D.Double(x - r, y - r, dia, dia));
-    g.setColor(new Color(255, 240, 190, 110)); g.setStroke(new BasicStroke((float) Math.max(1, rim * 0.6)));
-    g.draw(new Arc2D.Double(x - r + ring * 0.5, y - r + ring * 0.5, dia - ring, dia - ring, 95, 80, Arc2D.OPEN));     // a glint
-    g.dispose();
+   *  with figures"): core LeaderMark's standard (Look.STANDARD, drawn from this module's badge), his portrait in a round
+   *  medal of his army's colour on a staff with ribbons, so he is never taken for a unit. */
+  void paintLeaderBadge(Graphics2D g, Piece l, BufferedImage im, Point2D p, double dia) {
+    if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), dia / 2);   // his own dice on show: the leader lit, more than his hex
+    ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), p.getX(), p.getY(), dia);
   }
 
   void paintTargetsInfo(Graphics2D g) {
