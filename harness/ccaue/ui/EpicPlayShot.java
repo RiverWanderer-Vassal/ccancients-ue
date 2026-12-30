@@ -39,7 +39,7 @@ public final class EpicPlayShot {
       { p.hand.horizontal = !Boolean.getBoolean("column"); int w = p.hand.horizontal ? 1150 : 170, h = p.hand.horizontal ? 240 : 860; p.hand.setSize(w, h);
         java.awt.image.BufferedImage hi = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
         Graphics2D hg = hi.createGraphics(); p.hand.paint(hg); hg.dispose();
-        StringBuilder sb = new StringBuilder(); for (Component c : p.promptButtons.getComponents()) if (c instanceof JButton) sb.append('[').append(((JButton) c).getText()).append(c.isEnabled() ? "" : " (off)").append(']');
+        StringBuilder sb = new StringBuilder(); for (Component c : p.answers().toArray(new Component[0])) if (c instanceof JButton) sb.append('[').append(((JButton) c).getText()).append(c.isEnabled() ? "" : " (off)").append(']');
         System.out.println("prompt: " + p.promptText.getText() + "\nbuttons: " + sb);
         try { javax.imageio.ImageIO.write(hi, "png", new java.io.File(a[0].replace(".png", "-hand.png"))); } catch (java.io.IOException x) { throw new RuntimeException(x); } }
       int h0 = g.historySize();
