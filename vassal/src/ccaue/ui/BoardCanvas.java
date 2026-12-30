@@ -4289,7 +4289,7 @@ public final class BoardCanvas extends JComponent {
         double w = im.getWidth() * st[2], h = im.getHeight() * st[2], x = st[0] - w / 2, y = st[1] - h / 2;
         sb.shadow(g, im, x, y, st[2]);
         ccue.ui.StandingBlocks.drawArt(g, im, x, y, w, h);
-        if (one) oneBlockFace(g, im, x, y, w, h);
+        if (!v4()) oneBlockFace(g, im, x, y, w, h);
         noteBox(u.id, x, y, w, h);
         if (Double.isNaN(frontX) || st[1] > frontY + 1 || (Math.abs(st[1] - frontY) <= 1 && st[0] > frontX)) { frontX = st[0]; frontY = st[1]; fiw = w; fih = h; }
       }
@@ -4307,7 +4307,7 @@ public final class BoardCanvas extends JComponent {
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
-      if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (one) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
+      if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
@@ -4620,7 +4620,7 @@ public final class BoardCanvas extends JComponent {
     fr += 1;   // and the dark line round the picture
     return face.getSubimage(fr, fr, face.getWidth() - 2 * fr, face.getHeight() - 2 * fr);
   }
-  /** One block: the block art's face repainted as Mark asked (30 Dec 2026, 18:30: "labels should fill the block with a
+  /** One block and multi-block (core v0.198.1): the block art's face repainted as Mark asked (30 Dec 2026, 18:30: "labels should fill the block with a
    *  standard margin - there is no required for the label outline in this case, the margin should be real-scale 1mm
    *  around"): the block's own colour, then the picture filling it less PieceSizes.BLOCK_MARGIN_MM all round (core
    *  v0.198.0). x, y, w, h: where the whole art was drawn. */
@@ -4628,11 +4628,13 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceSizes.Kind k = sharedKind(im);
     double fw = w * (1 - ART_DEPTH_SHARE), fh = h * (1 - ART_DEPTH_SHARE), fx = x, fy = y + h - fh;
     int d = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
+    // the face's real size: One block's shared size, or (multi-block, core v0.198.1) the printed block's 16/21/26 mm
+    double wMm = single() ? k.wMm : blockMm(im), hMm = single() ? k.hMm : wMm * (im.getHeight() - d) / (double) (im.getWidth() - d);
     Color c = new Color(im.getRGB(1, d + (im.getHeight() - d) / 2), true);
     Graphics2D g2 = (Graphics2D) g.create(); g2.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue()));
     g2.fill(new Rectangle2D.Double(fx, fy, fw, fh)); g2.dispose();
-    double[] r = ccue.ui.PieceSizes.labelOnBlock(fx, fy, fw, fh, fw / k.wMm);
-    drawSmooth(g, ONBLOCK.computeIfAbsent(im.hashCode() + "/" + k, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);
+    double[] r = ccue.ui.PieceSizes.labelOnBlock(fx, fy, fw, fh, fw / wMm);
+    drawSmooth(g, ONBLOCK.computeIfAbsent(im.hashCode() + "/" + wMm + "x" + hMm, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), wMm, hMm)), r[0], r[1], r[2], r[3]);
   }
   static void drawSmooth(Graphics2D g0, BufferedImage im, double x, double y, double w, double h) {
     Graphics2D g = (Graphics2D) g0.create();
