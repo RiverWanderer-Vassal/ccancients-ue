@@ -17,6 +17,7 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd); V=${VASSAL_LIB:-$("$(dirname "$0")/vassal-lib.sh")}
 bash "$ROOT/tools/jdk-check.sh" engine vassal core || exit 1   # no JDK internals in what the module ships (core v0.39.6; cc-ue-issues #70)
+(cd "$ROOT" && python3 -I tools/standards_check.py) || exit 1   # core's register of checkable standards (v0.163.0); standards-owed.txt only shrinks
 VER=${1:-0.0.1}; GUEST=""; LITE=""; { [ "$2" = "--guest" ] || [ "$2" = "--guest-lite" ]; } && GUEST=1 && LITE=1
 # the scenarios the Guest lists (Mark, 16 Nov 2026): the first, and this season's MF Epic battles MF16-MF22
 GUEST_SCENARIOS='^(001|MF1[6-9]_.*|MF2[0-2]_.*)$'

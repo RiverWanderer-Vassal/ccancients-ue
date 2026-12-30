@@ -3520,3 +3520,12 @@ Next build - Solo Rules
   needs, if you have not answered it before.
 - "A person by email" and "By email" are now "Turn-based", the word all the modules use for games held online and
   played a turn at a time.
+
+0.1.354 (30 Dec 2026) - Core v0.164.0 and the shared words
+- Where reads Here / Real-time / Turn-based, the same words as the other modules.
+- Hover text stays up while the pointer is on a control, long enough to read.
+- The scenario browser takes a battle's year from the number next to BC or AD, so a date that starts with the day can
+  never show the day as the year (every Ancients date already gave the right year).
+- Core v0.164.0: the set-up sheets' Leader names never cover a unit's code, and the tournament parts every module will
+  share (no Ancients tournaments are published yet, so nothing shows).
+- Each build now checks the module against the core standards register; Confirmed rolls is the one still to come.

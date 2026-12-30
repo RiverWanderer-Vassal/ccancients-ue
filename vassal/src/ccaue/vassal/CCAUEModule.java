@@ -556,6 +556,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // folded to the typing line (core v0.46.0 ChatPlace; Mark, 24 Nov 2026: "I think we need detach and/or placement options")
     gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccaue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
     ccaue.ui.BoardCanvas.stepsWaiting = this::stepsWaiting;   // the board is busy while received steps wait their turn (cause before effect)
+    if (!GraphicsEnvironment.isHeadless()) ccaue.ui.TooltipStay.install();   // hover text stays while the pointer is on the control (core register tooltip.stays)
     ScreenLayoutsCca.install(this, gm);   // a layout for each set of screens (core v0.49.0; Mark, 26 Nov 2026)
     ccue.vassal.VassalHooks.guard("Discord status", this::startDiscord);   // the player's Discord status: "Playing Vassal · C&C Ancients · Issus (333 BC)" (core v0.50.0)
     ccaue.ui.GamePanel.comment = () -> TestReports.comment(this);   // F8, More… (test reports and comments)

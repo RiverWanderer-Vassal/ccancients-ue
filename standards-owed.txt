@@ -1,0 +1,3 @@
+# What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
+confirmRolls.option
+ruleTags.core

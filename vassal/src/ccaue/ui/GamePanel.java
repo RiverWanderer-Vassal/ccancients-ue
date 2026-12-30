@@ -1992,7 +1992,8 @@ public final class GamePanel extends JPanel {
     for (Component x : promptButtons.getComponents()) if (x instanceof JButton && I18n.t("ui.panel.finishCombat").equals(ccue.ui.PromptKit.text((JButton) x))) last = x;
     if (last == null) return;
     JButton b = (JButton) last;
-    // core v0.67.0 "Prompt buttons": Costly (red, "!") while units can still battle, Go with a tick when none can
+    // core v0.67.0 "Prompt buttons": Costly (red, "!") while units can still battle, Go with a tick when none can; PromptKit
+    // draws core EndTurnCue's octagon and tick for these roles (standard "End turn says what is left")
     if (left > 0) { ccue.ui.PromptKit.setText(b, I18n.t("ui.panel.finishCombatLeft", left)); ccue.ui.PromptKit.setRole(b, ccue.ui.PromptKit.Role.COSTLY, false); b.setToolTipText(I18n.t("ui.panel.finishCombatLeftTip", left)); }
     else { ccue.ui.PromptKit.setRole(b, ccue.ui.PromptKit.Role.GO, true); b.setToolTipText(I18n.t("ui.panel.finishCombatReadyTip")); }
   }

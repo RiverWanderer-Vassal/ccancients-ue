@@ -71,11 +71,21 @@ public final class Scenarios {
     return notes.computeIfAbsent(code, c -> { String n = read(DIR + c + ".notes.txt"); return n == null ? "" : n.trim(); });
   }
   /** The year of a date such as "406 BC" or "AD 9" (BC years negative), or 0. */
-  public static int year(Scenario s) {
-    java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,4})").matcher(s.date);
-    if (!m.find()) return 0;
-    int y = Integer.parseInt(m.group(1));
-    return s.date.toUpperCase(Locale.ROOT).contains("BC") ? -y : y;
+  public static int year(Scenario s) { return year(s.date); }
+  /** The year in a date: the number next to its era ("406 BC", "AD 9", "9AD"), else the last number, so a date that
+   *  starts with the day ("21 June 216 BC", "3 August 216") never gives the day as the year (review 30 Dec 2026, as
+   *  Medieval). BC years negative; 0 when there is none. */
+  public static int year(String date) {
+    if (date == null) return 0;
+    String d = date.toUpperCase(Locale.ROOT);
+    boolean bc = d.matches(".*\\bBC\\b.*|.*\\dBC\\b.*|.*\\bBCE\\b.*");
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d{1,4})\\s*(?:BCE?|AD|CE)\\b|\\bAD\\s*(\\d{1,4})").matcher(d);
+    String num = null;
+    if (m.find()) num = m.group(1) != null ? m.group(1) : m.group(2);
+    else { java.util.regex.Matcher l = java.util.regex.Pattern.compile("(\\d{1,4})").matcher(d); while (l.find()) num = l.group(1); }
+    if (num == null) return 0;
+    int y = Integer.parseInt(num);
+    return bc ? -y : y;
   }
   /** "406 BC" / "AD 9" for a year. */
   public static String yearText(int y) { return y < 0 ? (-y) + " BC" : "AD " + y; }

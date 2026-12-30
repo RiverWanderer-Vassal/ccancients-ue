@@ -44,8 +44,19 @@ def core_fallbacks(top='core'):
         src = open(f, encoding='utf-8').read()
         for m in PAIR.finditer(src):
             rest = src[m.start(2) - 1:]
-            mm = re.match(r'"((?:\\.|[^"\\])*)"(\s*\+\s*"((?:\\.|[^"\\])*)")*', rest)
-            v = json.loads('"' + ''.join(re.findall(r'"((?:\\.|[^"\\])*)"', mm.group(0))) + '"', strict=False)
+            # a joined text: literals and the settings window's name (Settings.name()/where(), said "Preferences" in the
+            # game's own text); anything else joined in would be cut off, so it stops the sync (review 30 Dec 2026:
+            # Medieval texts lost what followed a joined Settings.name())
+            part = r'(?:"(?:\\.|[^"\\])*"|(?:ccue\.setup\.)?Settings\.(?:name|where)\(\))'
+            mm = re.match(part + r'(?:\s*\+\s*' + part + r')*', rest)
+            tail = rest[mm.end():]
+            if re.match(r'\s*\+', tail):
+                raise SystemExit('core text %s in %s joins something other than text or Settings.name(): add its English by hand' % (m.group(1), f))
+            pieces = re.findall(r'"((?:\\.|[^"\\])*)"|Settings\.(?:name|where)\(\)', mm.group(0))
+            joined = ''.join(x if x else '' for x in pieces)
+            names = re.findall(r'"(?:\\.|[^"\\])*"|Settings\.(?:name|where)\(\)', mm.group(0))
+            joined = ''.join(x[1:-1] if x.startswith('"') else 'Preferences' for x in names)
+            v = json.loads('"' + joined + '"', strict=False)
             out.setdefault(m.group(1), v)
     return out
 
