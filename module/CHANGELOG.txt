@@ -3567,3 +3567,8 @@ Next build - Solo Rules
   other modules.
 - Settings are in four tabs, as in every module: Game Display, Game Manual, Game Setup and Game System.
 - Help › Community: the scenario's page comes first.
+
+0.1.360 (30 Dec 2026) - Shared fixed buttons
+- The question strip's buttons are now kept in place by the same code as in the other modules, and so is the choice
+  bubble beside a unit: its buttons no longer shift when an answer comes or goes.
+- "Finish combat" keeps one width whether or not units can still battle, so nothing beside it moves.
