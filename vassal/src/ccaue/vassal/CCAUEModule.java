@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.358";
+  public static final String VERSION = "0.1.359";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -506,8 +506,24 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   public static String getConfigureTypeName() { return "CCA Ultimate Edition rules engine"; }
   @Override public void removeFrom(Buildable parent) { }
 
-  /** The module's tab in VASSAL's Preferences. */
-  static String PREFS_TAB = "CCA Ultimate Edition";
+  /** The module's Settings tabs, the same four as every UE game (core SettingsTabs; Mark, 30 Dec 2026): Game Display,
+   *  Game Manual, Game Setup, Game System. No tab is named after the module. */
+  static String DISPLAY_TAB = "Game Display", MANUAL_TAB = "Game Manual", SETUP_TAB = "Game Setup", SYSTEM_TAB = "Game System";
+  /** Kept for callers that name one tab: what each new game starts with. */
+  static String PREFS_TAB = SETUP_TAB;
+  /** The settings (by key, without "ccaue.") that are not in Game Display. */
+  static final java.util.Set<String> MANUAL_KEYS = new java.util.HashSet<>(Arrays.asList("MANUAL_CLICKOMATIC", "MANUAL_HINTS", "MANUAL_HOVER"));
+  static final java.util.Set<String> SETUP_KEYS = new java.util.HashSet<>(Arrays.asList("QUICK_START", "SOLO_SHOW_HANDS", "PASS_AND_PLAY",
+      "SOLO_RANDOM_FIRST_STRIKE", "AUTO_END_PHASE", "ASK_BEFORE_WASTE", "TEST_REPORTS", "LOG_POINTERS", "LOG_POINTERS_EMAIL",
+      "MATCH_TB_LUCK", "MATCH_TB_LEADERS", "MATCH_TB_BLOCKS", "TOUR_MODE"));
+  static final java.util.Set<String> SYSTEM_KEYS = new java.util.HashSet<>(Arrays.asList("AUTO_LOG", "DICE_URL", "START_AT_BROWSER",
+      "UPDATE_CHECK", "DOCK_NAME"));
+  /** The tab a setting sits in (core SettingsTabs.Tab), by its key. */
+  static String tabOf(String key) {
+    String k = key == null ? "" : key.replaceFirst("^ccaue\\.", "").replaceFirst("\\.choice$", "");
+    if (key != null && key.equals(DOCK_NAME_PREF)) return SYSTEM_TAB;
+    return MANUAL_KEYS.contains(k) ? MANUAL_TAB : SETUP_KEYS.contains(k) ? SETUP_TAB : SYSTEM_KEYS.contains(k) ? SYSTEM_TAB : DISPLAY_TAB;
+  }
 
   /** The module's name in the Mac Dock (core DockName), on unless the player turns it off. */
   static final String DOCK_NAME_PREF = "ccaue.DOCK_NAME";
@@ -537,7 +553,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       try { return f.exists() ? new FileInputStream(f) : null; } catch (IOException e) { return null; }
     });
     I18n.setLanguage(VASSAL.i18n.Resources.getLocale().getLanguage());
-    PREFS_TAB = I18n.t("ui.prefs.tab");
+    DISPLAY_TAB = I18n.t("ui.prefs.tabUi"); MANUAL_TAB = I18n.t("ui.prefs.tabManual");   // core SettingsTabs' keys
+    SETUP_TAB = I18n.t("ui.prefs.tabGame"); SYSTEM_TAB = I18n.t("ui.prefs.tabSystem");
+    PREFS_TAB = SETUP_TAB;
     gm.addCommandEncoder(this);
     installTable();
     gm.getGameState().addGameComponent(this);
@@ -554,7 +572,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     holder.add(new JPanel(), "empty");
     // VASSAL's chat (server play, PBEM messages) where the player chose: below the game, beside it, in its own window or
     // folded to the typing line (core v0.46.0 ChatPlace; Mark, 24 Nov 2026: "I think we need detach and/or placement options")
-    gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccaue", PREFS_TAB, I18n::t, holder), BorderLayout.CENTER);
+    gm.getPlayerWindow().getControlPanel().add(ccue.vassal.ChatPlaceLink.install("ccaue", DISPLAY_TAB, I18n::t, holder), BorderLayout.CENTER);
     ccaue.ui.BoardCanvas.stepsWaiting = this::stepsWaiting;   // the board is busy while received steps wait their turn (cause before effect)
     if (!GraphicsEnvironment.isHeadless()) ccaue.ui.TooltipStay.install();   // hover text stays while the pointer is on the control (core register tooltip.stays)
     ScreenLayoutsCca.install(this, gm);   // a layout for each set of screens (core v0.49.0; Mark, 26 Nov 2026)
@@ -730,7 +748,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         firstNewPref.setValue(lessonsDone().isEmpty() && !anyGameLogged() ? "new" : "old");
       new javax.swing.Timer(200, e -> { try { watchFirstBattle(); } catch (RuntimeException ignored) { } }).start();   // the first battles' hints
     }
-    quickSetup = ccue.vassal.QuickSetupLink.install("ccaue", PREFS_TAB, I18n::t);   // core v0.40.0: the answers, and the names in games
+    quickSetup = ccue.vassal.QuickSetupLink.install("ccaue", SYSTEM_TAB, I18n::t);   // core v0.40.0: the answers, and the names in games
     { // the GMT boxes question (as CCN UE, Mark 24 Dec 2026): a player who set the module up before the question is never
       // locked and is asked only if they go back into Quick setup… ("testers only get asked if they go back into quick setup")
       boxesExemptPref = new VASSAL.configure.BooleanConfigurer("ccaue.BOXES_EXEMPT", "", Boolean.FALSE); gm.getPrefs().addOption(null, boxesExemptPref);
@@ -804,7 +822,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** A setting in this module's tab, or kept unseen in the Classic Vassal look when v4.3 had no such Game Option. */
   void addPref(GameModule gm, VASSAL.configure.Configurer c) {
     boolean shown = !classicPrefs(gm) || c instanceof ccue.vassal.ChangedSettings.Row || c.getKey() != null && V4_PREFS.contains(c.getKey());
-    gm.getPrefs().addOption(shown ? PREFS_TAB : null, c);
+    gm.getPrefs().addOption(shown ? (c instanceof ccue.vassal.ChangedSettings.Row ? DISPLAY_TAB : tabOf(c.getKey())) : null, c);
   }
 
   /** The Classic Vassal look this session (as Napoleonics' v4 style; Mark, 28 Nov 2026): the v4.3 module's toolbar, for a
@@ -874,7 +892,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   final ccue.vassal.ChangedSettings.Host CHANGED_HOST = new ccue.vassal.ChangedSettings.Host() {
     public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
-    public String where(String key) { return PREFS_TAB; }
+    public String where(String key) { return tabOf(key); }
     public String name(VASSAL.configure.Configurer c) { String n = restorableNames.get(c); return n != null ? n : c.getName() == null ? null : c.getName().replace(PREF_SUB_MARK, "").trim(); }
     public String prefix() { return "ccaue."; }
   };
@@ -1114,7 +1132,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       tl.item(I18n.t("ui.discord.notesMenu"), I18n.t("ui.discord.menuTip"), () -> server.discordNotes(GameModule.getGameModule().getPlayerWindow()));
       tl.item(I18n.t("ui.server.menu"), I18n.t("ui.server.menuTip"), () -> server.choose(GameModule.getGameModule().getPlayerWindow()));
       JMenuItem claim = tl.item(I18n.t("ui.server.claim"), null, () -> server.claim(GameModule.getGameModule().getPlayerWindow()));
-      tl.item(I18n.t("ui.report.fromLog"), I18n.t("ui.report.fromLogTip"), this::videoFromLog);
+      tl.gameReport(I18n::t, this::videoFromLog);   // Make a Game Report… in core's words (Mark, 30 Dec 2026)
       if (!Edition.LITE) tl.item(I18n.t("ui.v4.menu"), I18n.t("ui.v4.menuTip"), this::importV4);   // a v4.3 log into UE, straight to its video, and kept as a UE save (Mark, 27 Nov 2026)
       tl.install(tools);
       tools.addMenuListener(new javax.swing.event.MenuListener() {
@@ -1349,7 +1367,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         firstShown = !busy && offerFirstBattle();
         firstLabel = firstShown ? I18n.t("ui.first.buttonStep", ccaue.ui.FirstBattle.suggested(lessonsDone(), knowsBoardGame())) : null;
         if (firstShown) s.verbs.add(ccue.ui.FrontDoor.Action.staying(firstLabel, I18n.t("ui.first.buttonTip"), this::showFirstBattle));   // Start here: first, and the default, for a new player
-        s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.newGame"), I18n.t("ui.front.newGameTip"), this::newGame));
+        s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.browse"), st("start.browseTip"), this::newGame));
       }
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), Edition.GUEST ? this::guestJoin : this::joinGame));
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), Edition.GUEST ? this::guestOpen : () -> Lobby.showOpen(holder, AutoLog.folder("x").getParentFile())));
@@ -2389,7 +2407,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     c.discordAsset = DISCORD_ASSET;
     c.libraryProject = LIBRARY_PROJECT;
     c.moduleUrl = ccue.vassal.UeDiscordStatus.releasesPage("cca");   // Get the module: the Guest's releases page in cc-ue-issues (core v0.52.0; Mark, 27 Nov 2026)
-    c.prefsTab = PREFS_TAB;
+    c.prefsTab = SYSTEM_TAB;
     c.strings = I18n::t;
     c.game = new ccue.vassal.UeDiscordStatus.Game() {
       boolean inBattle() { return game != null && panel != null && panel.isShowing(); }

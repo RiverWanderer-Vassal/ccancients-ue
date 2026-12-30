@@ -3557,3 +3557,13 @@ Next build - Solo Rules
   game. Your side, your opponent and any settings the round presets are fixed, with a padlock note.
 - The module downloads the tournament schedules from GitHub once a day. Nothing about you is sent with it, and the
   privacy notice now says so.
+
+0.1.359 (30 Dec 2026) - Buttons that stay put, the question above the armies
+- The question strip now sits above the two army bars.
+- Its buttons stay in fixed places at the end of the strip. During a tour, Back, Next and Start game (or End tour) never
+  move between pages: Back is greyed on the first page, Next on the last. During a run of the same question each answer
+  keeps its place, and one that no longer applies stays greyed in it, so a quick second press never hits the wrong button.
+- The Start Screen's first choice is now "Browse scenarios", and the Tools item is "Make a Game Report…", as in the
+  other modules.
+- Settings are in four tabs, as in every module: Game Display, Game Manual, Game Setup and Game System.
+- Help › Community: the scenario's page comes first.

@@ -24,7 +24,7 @@ final class Tours {
     for (int i = 0; i < MODES.length; i++) labels[i] = I18n.t("ui.tour.mode." + MODES[i]);
     mode = new StringEnumConfigurer("ccaue.TOUR_MODE", I18n.t("ui.tour.mode"), labels);
     mode.setValue(labels[2]);   // default: not played in the last month
-    gm.getPrefs().addOption(CCAUEModule.PREFS_TAB, mode);
+    gm.getPrefs().addOption(CCAUEModule.tabOf("ccaue.TOUR_MODE"), mode);
     played = new StringConfigurer("ccaue.TOUR_PLAYED", "", "");
     gm.getPrefs().addOption(null, played);   // hidden: when each scenario was last started
   }
