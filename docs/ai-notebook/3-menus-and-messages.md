@@ -1508,7 +1508,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## setup.share
 
 - What may the module send? [setup.share.head]
-- With online dice, every roll is made online and recorded with the game. Voice recording for feedback is asked in each test game. [setup.share.note]
 - Game results [setup.share.results]
 - The scenario, sides and score of each finished game, for the ladder and statistics. [setup.share.results.text]
 - Put my commandsandcolors.net name on my results [setup.share.resultsName]
@@ -1777,16 +1776,28 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.aids
 
+- EPIC command cards [ui.aids.epicCards]
 - Expansion 1 [ui.aids.exp1]
 - Expansion 2 [ui.aids.exp2]
+- Expansion 3 [ui.aids.exp3]
 - Expansion 4 [ui.aids.exp4]
 - Expansion 6 [ui.aids.exp6]
-- The Heavy Chariot also ignores 1 sword hit in Close Combat (rule book p.10); this sheet leaves it out. [ui.aids.exp6Note]
 - Foot units [ui.aids.foot]
 - Mouse wheel scrolls; Ctrl + wheel (or + / −) zooms; double-click fits to the width. [ui.aids.hint]
 - The player aid pages are not in this module. [ui.aids.missing]
 - Mounted units [ui.aids.mounted]
 - Page {0} [ui.aids.page]
+- Army sheets (Community) [ui.aids.qrs]
+- Barbarians (Exp 2, 4) [ui.aids.qrs.bar]
+- Carthaginians [ui.aids.qrs.car]
+- Eastern (Exp 1, 4) [ui.aids.qrs.eas]
+- Greeks (Exp 1) [ui.aids.qrs.grk]
+- Imperial Romans (Exp 4) [ui.aids.qrs.imp]
+- Romans [ui.aids.qrs.rom]
+- Romans (Exp 2, 3) [ui.aids.qrs.romLate]
+- Terrain 1 [ui.aids.qrs.terrain1]
+- Terrain 2 [ui.aids.qrs.terrain2]
+- Community quick reference sheets by {0}: one per army, and two terrain charts. Not GMT's; the module follows the rule book where they differ. [ui.aids.qrsNote]
 - Reference sheet [ui.aids.reference]
 - for enemy camps [ui.aids.stats.banner.camp]
 - for captures [ui.aids.stats.banner.capture]
@@ -1853,6 +1864,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Module ruling (rule book p.19): a unit that moves onto a fordable river or marsh hex this turn, or advances onto it, may not Momentum Advance out of it this turn; only a unit that started the turn there may. [ui.aids.terrainNote]
 - Player Aids — Commands & Colors: Ancients [ui.aids.title]
 - Units [ui.aids.units]
+
+## ui.aidview
+
+- Wheel to zoom at the pointer, drag to move, double-click for the whole sheet. [ui.aidview.hint]
+- Zoom in [ui.aidview.in]
+- Zoom out [ui.aidview.out]
+- Whole sheet [ui.aidview.whole]
+- Full width [ui.aidview.width]
 
 ## ui.alpha
 
@@ -2195,6 +2214,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - The chat in a window you can put anywhere, on another screen too. Close it to put the chat back. [ui.chat.detachTip]
 - Back into the main window [ui.chat.dock]
 - Chat [ui.chat.heading]
+- Chat [ui.chat.menu]
+- Show the chat, ready to type in, wherever it sits (F4) [ui.chat.menuTip]
 - {0} new [ui.chat.new]
 - Where the chat sits [ui.chat.place]
 - Below the battlefield [ui.chat.place.BELOW]
@@ -2445,6 +2466,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 - Online dice: your Discord account is banned from the Vassal Integration Services Discord, so it can't use online dice. Your rolls are made on this computer and marked ⚠ in the log. Ask the module's maintainer if you think this is a mistake. [ui.fairplay.banned]
 - this Discord account is banned from online dice [ui.fairplay.bannedWhy]
+- Each roll is made online, so neither player can change it. [ui.fairplay.onlineTip]
 - Online dice [ui.fairplay.secureTitle]
 - Online dice in this module need you to sign in with Discord (Tools › Sign in with Discord…). For now this game's rolls are made on this computer and marked ⚠ in the log. Sign in now, and your next games use online dice again. [ui.fairplay.signInAsk]
 - Not now (roll on this computer, marked ⚠) [ui.fairplay.signInNo]
@@ -2729,6 +2751,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.flags
 
 - {0} ignores {1|one:# flag|other:# flags}: retreating would have cost blocks. [ui.flags.auto]
+- {0} must ignore at least {1|one:# flag|other:# flags} to keep its blocks. Ignoring more is your choice. [ui.flags.least]
 
 ## ui.flow
 
@@ -2785,11 +2808,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Restart [ui.flow.restartTitle]
 - Victory Banners ({0} to win) [ui.flow.row.banners]
 - Blocks lost [ui.flow.row.blocks]
+- Dice rolled [ui.flow.row.dice]
 - Leaders lost [ui.flow.row.leaders]
 - Leaders lost [ui.flow.row.leadersOnly]
 - Dice: hits / expected (luck) [ui.flow.row.luck]
 - Hits rolled against the hits expected from the dice thrown (each face's chance), as the results summary counts them. Over 100%: luckier than average. [ui.flow.row.luckTip]
 - Objective banners [ui.flow.row.objective]
+- Orders used [ui.flow.row.ordersUsed]
+- Units and Leaders ordered that then moved or battled, out of all those ordered. [ui.flow.row.ordersUsedTipCca]
+- {0} of {1} [ui.flow.row.ordersUsedVal]
 - Could not save {0}: {1} [ui.flow.saveFailed]
 - Saved: {0} [ui.flow.saved]
 - 3. Blocks lost: fewer wins [ui.flow.tie.BLOCKS]
@@ -2900,10 +2927,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - ◀ Back [ui.lessons.back]
 - Close [ui.lessons.close]
 - Course 2: the other Command cards [ui.lessons.courseCards]
+- Using the module [ui.lessons.courseModule]
 - Reference: units, Leaders, terrain and cards [ui.lessons.courseReference]
 - Course 1: the basics, with Section cards [ui.lessons.courseRules]
 - Finish [ui.lessons.finish]
-- Two courses of lessons on small battlefields of their own, each ending with a "Try it yourself": the basics, played with Section cards only, then the other Command cards and what they change; then the reference sections: every unit type, the Leaders, every kind of terrain and the Command cards of both decks. Nothing is saved or logged. [ui.lessons.intro]
+- First a short course on the module itself: the Start Screen, choosing a battle, the game window, saving and getting help. Then two courses of lessons on small battlefields of their own, each ending with a "Try it yourself": the basics, played with Section cards only, then the other Command cards and what they change; then the reference sections: every unit type, the Leaders, every kind of terrain and the Command cards of both decks. Nothing is saved or logged. [ui.lessons.intro]
 - Next ▶ [ui.lessons.next]
 - In this lesson: {0} [ui.lessons.notNow]
 - Not this time: the turn is over. Try again, or finish the lesson. [ui.lessons.notThisTime]
@@ -3604,7 +3632,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Server records [ui.privacy.serverHead]
 - Our server forgets your internet address within 3 days. [ui.privacy.sum.address]
 - Questions about your data? Ask through Help › Report an issue (choose "Request"). [ui.privacy.sum.ask]
-- Online dice: each game's rolls are kept for 12 months, without your name, so the players can check them. [ui.privacy.sum.dice]
+- Online dice: each game's rolls are kept for 12 months. Players can check them from the Dice record in their game. No names are shown. [ui.privacy.sum.dice]
 - Turn-based games: you sign in with Discord. Your Discord name and number are kept while you play, and forgotten after a year without use. A game is deleted 60 days after its last move. [ui.privacy.sum.discord]
 - Game files you send for support are kept privately, seen only by those fixing the modules. [ui.privacy.sum.files]
 - Your progress and the GMT boxes you say you own are kept with your Discord sign-in, and deleted once a year passes without use. [ui.privacy.sum.kept]
@@ -3729,6 +3757,17 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Nothing done in this phase yet: take back the previous phase's steps, as far as allowed, so it starts again. [ui.reset.prevTip]
 - Undo takes back one step; Reset the whole phase. Neither goes past dice, a card draw or the other side's answer. [ui.reset.rule]
 - Take back every step of this phase: it starts again. [ui.reset.tip]
+
+## ui.review
+
+- {0} cannot be opened as a review game: {1} [ui.review.cannot]
+- Review games (.game) [ui.review.files]
+- No comments yet. Send the review anyway? [ui.review.noComments]
+- Open a review game… [ui.review.open]
+- A game the computer played against itself (.game), to step through and comment on; the comments are sent as a review. [ui.review.openTip]
+- Send review… [ui.review.send]
+- Action {0} of {1} [ui.review.step]
+- Review [ui.review.title]
 
 ## ui.roll
 
@@ -4319,6 +4358,40 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - The attack's dice are the v4.3 player's: they come with their roll. [ui.v4room.theirDice]
 - Legacy (v4.3) rooms [ui.v4room.title]
 - The Vassal server's room list could not be reached. Type the room's name below. [ui.v4room.unreachable]
+
+## ui.v4tb
+
+- Charts (F1): the player aids [ui.v4tb.charts]
+- Game clocks: hold both clocks or start them again [ui.v4tb.clocks]
+- This game keeps no clocks. [ui.v4tb.clocksNone]
+- Card [ui.v4tb.colCard]
+- Copies [ui.v4tb.colCopies]
+- Discarded [ui.v4tb.colDiscards]
+- In play [ui.v4tb.colInPlay]
+- Still to come [ui.v4tb.colToCome]
+- In your hand [ui.v4tb.colYours]
+- Combat by hand: hits, banners and dice (Manual) [ui.v4tb.combat]
+- Nothing to do by hand yet: the battle has not started. [ui.v4tb.combatNone]
+- {0} dice (rolled by hand in Manual) [ui.v4tb.dice]
+- 7 or more dice [ui.v4tb.diceMore]
+- The module rolls each attack's dice when you pick the target. These buttons roll by hand in Manual. [ui.v4tb.diceRules]
+- Draw & end turn (F12): the phase's finish button [ui.v4tb.drawEnd]
+- Player 2 (bottom edge): show or hide the hand [ui.v4tb.handBottom]
+- Player 1 (top edge): show or hide the hand [ui.v4tb.handTop]
+- Look [ui.v4tb.look]
+- Classic Vassal (as the v4.3 module) [ui.v4tb.lookClassic]
+- Ultimate Edition [ui.v4tb.lookUe]
+- Lost blocks: the game's figures (blocks, units and Leaders lost) [ui.v4tb.lost]
+- Player aid: card manifest [ui.v4tb.manifest]
+- Deck: {0} cards. Discards: {1}. [ui.v4tb.manifestFoot]
+- Card manifest [ui.v4tb.manifestTitle]
+- Notes: the battle's notes [ui.v4tb.notes]
+- Game Options [ui.v4tb.options]
+- Game Options: display, Manual, video and more [ui.v4tb.optionsTip]
+- Terrain, units and markers off the battlefield (Manual) [ui.v4tb.palette]
+- The pieces off the battlefield are a palette in Manual (More… › Manual). [ui.v4tb.paletteManual]
+- The settings list follows the new look when the module next opens. [ui.v4tb.prefsNext]
+- Ultimate Edition features (this module's own toolbar) [ui.v4tb.ueFeatures]
 
 ## ui.v4watch
 

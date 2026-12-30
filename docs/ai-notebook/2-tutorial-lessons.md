@@ -47,6 +47,90 @@ Rules: Rule book: Command cards (Clash of Shields, Darken the Sky)
 - Fire with your Light Bow Infantry, then fire with it again. Your other missile units may fire twice too. Then press Done.
 - Play Clash of Shields again and remove at least 3 Carthaginian blocks.
 
+## Lesson module-01 (module course): The Start Screen
+Rules: Using the module
+- Welcome to Commands &amp; Colors: Ancients, Ultimate Edition. This short course shows you round the module itself: how to start a battle, find your way on the battlefield, and keep, report and share your games.
+- This coach stays at the right of the screen. A step that asks you to do something goes on by itself once you have done it; otherwise press Next. The part of the module a step is about is outlined in blue.
+- New game opens the scenario browser: every battle in the module, with a preview of its battlefield, its special rules and the ways to play it. The next lesson walks through it.
+- Join takes you to Vassal's own server to play someone online: find a game room, take a seat, and the battle is set up for you both.
+- Open opens a saved game or a log: a game you saved earlier, a turn sent to you by email, or a finished game to play through step by step.
+- Report… makes a battle report of a finished game: the result, pictures of the battlefield and the story of the battle, ready to share.
+- Learn is where you found this tutorial. It also has the How to play video, the rules FAQ and the player aids. The tutorial holds this course, the two courses on the rules and the reference sections.
+- Quick setup… asks a few questions about how you like to play and sets the module up to suit you; you can run it again at any time. About… has the version, the credits, and where to buy the game.
+- Open the About page, have a look, then come back here and press Finish.
+
+## Lesson module-02 (module course): Choosing a battle
+Rules: Using the module
+- This is the scenario browser. The list on the left holds every battle, in groups (by box at first; Group by above the list changes that).
+- Open a group with the small triangle beside its name, and click a battle in it to see it.
+- To find a battle quickly, type part of its name, its code, a year or a commander in the Search box: try Cannae.
+- A search stays until you clear it, and while it is there the list hides every other battle. Clear the Search box now.
+- The format bar and the Length filter narrow the list. Choose a length.
+- Like a search, a filter stays until you set it back. Set Length back to Any.
+- The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press Objectives.
+- Under Play as, choose your side, or both sides to play solo. Below are the battle's optional rules and the ways to play it, such as against Varrobot, the computer opponent.
+- Play in Manual turns the rules checking off from the first move: you move the pieces and roll the dice yourself, as at the table. Leave it off to have the module check every rule for you.
+- Start the battle, at the foot, sets the battle out. You don't need to start one now.
+- Type Can in the Search box, click a battle that matches, take its Objectives tour, then press Finish.
+
+## Lesson module-03 (module course): How much the module does for you
+Rules: Using the module
+- The module knows the rules, so it can do as much or as little of the work as you like. You choose a play level:
+- Hands on: you do every step yourself; the module only stops what the rules forbid. Standard: the module does the obvious book-keeping, such as hits and retreats with only one way to go. Full auto: more of the routine is done for you, so the game moves at the pace of your decisions.
+- There is also Manual: the rules checking is off and you play as at the table, by drag and drop and the right-click menus.
+- The Quick setup asks how you like to play and sets the module up to suit you: your name, how much the module does, how the battlefield looks and sounds. Open it now.
+- You can change everything later. In a game, More… holds the display options for that game and the rest. The defaults for new games are this module's own settings, in {settings}.
+- In a game, More… also lets you turn the rules off for a moment (Manual), to fix something by hand, and on again. Online, your opponent is asked first.
+- Open the Quick setup once more and go through it to the end, then press Finish.
+
+## Lesson module-04 (module course): The game window
+Rules: Using the module
+- This is a game window, with a small practice battlefield. You command the Romans at the bottom; the Carthaginians are at the top. The battlefield is the large area in the middle.
+- The line above the battlefield always says what to do next.
+- Your Command cards are in your hand at the foot of the window. Hover over any unit on the battlefield: its pop-up shows how it moves and battles.
+- The buttons down the right edge of the battlefield are the map buttons. Zoom in with + (or Ctrl/Cmd + scroll wheel; drag the battlefield to move it).
+- The third button shows the whole battlefield again.
+- The eye is the line of sight tool: click it, then drag from one hex to another. The line is clear where the view is open and red where it is blocked. Try it.
+- More… holds the rest: the display options (blocks or figures, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
+- The curly arrows under the battle log: the left one takes back your last action (Ctrl/Cmd + Z does the same, and so does ◀ Back among the action buttons); the right one puts it back. An action that showed something new, such as a dice roll or a card drawn, can't be taken back.
+- Battle notes and Player Aids are under the battle log too; in a game, so is the Scenario tour.
+- Look round as long as you like: hover over the units and terrain, zoom, open the menus. Then press Finish.
+
+## Lesson module-05 (module course): Rules and player aids
+Rules: Using the module
+- Everything you might look up at the table is in the module. The Help menu, at the top of the screen (on a Mac, in the menu bar), holds the Rules: GMT's rule book, the EPIC rules and the solo rules.
+- Open Help › Rules and choose any rule book.
+- The Player Aids (also in the Help menu) are the reference sheets: GMT's reference card, the Terrain chart, the army sheets and each expansion's cards. Each opens as a whole sheet: the wheel zooms, a drag moves it. Open them.
+- In a game, the Scenario tour button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and Player Aids beside it opens the aids as well.
+- A battle's own special rules are also in the pop-up of each objective and in Battle notes.
+- Open a rule book and the player aids once more, then press Finish.
+
+## Lesson module-06 (module course): Saving, logs and reports
+Rules: Using the module
+- You never need to save by hand. Every game is logged as it goes, in your Documents folder under C&amp;C Ultimate Edition for Vassal › Ancients, one folder for each battle and game: the log, the chat, the battle report and pictures.
+- When a battle ends, Save and exit… saves the game, a picture of the battlefield and a battle report beside the log, then closes it.
+- Open opens any saved game or log. A log can be played through step by step, to see how a battle went. Logs of the classic v4.3 module can be opened too.
+- Report… turns a finished game into a battle report: the result, the story of the battle and pictures, or a video. Open it now.
+- Open Report… once more, then press Finish.
+
+## Lesson module-07 (module course): Chat and playing online
+Rules: Using the module
+- In a game, the chat sits beside the battlefield (More… lets you choose where, or give it its own window). Type a line and press Enter to send it to everyone at the table.
+- A line that begins with # is a comment on the game: it is kept with the game's log, so you, your opponent and the module's developers can find it later.
+- Join connects to Vassal's own server. In the Main Room, join or create a game room; take a seat in it, and the module sets the battle up for both players.
+- Players of the classic v4.3 module can play you too: the module talks to theirs.
+- You can also play by email: open the file your opponent sent (Open), play your turn, and send the saved file back. The module may answer some of the absent player's choices for them, such as a retreat with only one way to go.
+- Press Finish. The last lesson of this course shows where to get help, and how to tell us what you find.
+
+## Lesson module-08 (module course): Getting help, and telling us
+Rules: Using the module
+- Stuck on a rule, or on the module? Help › Rules opens GMT's rule books, and Help › Ask AI opens an AI notebook in your web browser (a Google account is needed): one knows the rules of the game, the other knows this module. Each copies a line saying what you are playing: paste it ahead of your question.
+- Something looks wrong in a game? Press the speech bubble among the map buttons and say what is wrong with the action just made. It is reported at once, and its number comes back into the chat.
+- Help › Report an issue… works at any time: say what happened, and tick what goes with it.
+- The Feedback… button, in this window and in the scenario browser, tells us what is unclear, wrong or missing in what you are looking at. When you close a game, press Send to give us its test report.
+- One last thing. Players of the classic v4.3 module can keep the look they know: the Quick setup offers the classic Vassal look, with its toolbar and windows, and the rules still checked. Give the new screens a few games first, please: that is what we most want to hear about.
+- Press Finish. The rules courses come next if you are new to the game; otherwise, start a battle.
+
 ## Lesson rules-01 (rules course): The battlefield
 Rules: Rule book: Introduction, The Battlefield, Units
 - Welcome. You command the Romans, at the bottom of the battlefield; the Carthaginians are at the top.
