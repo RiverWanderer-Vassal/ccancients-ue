@@ -1,7 +1,4 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
-logResult.core
-logResult.luck
-browser.mapFit
 pieces.trueSize
 handWindow.core
 backReset.core

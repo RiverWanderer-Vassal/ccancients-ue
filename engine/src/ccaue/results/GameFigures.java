@@ -24,6 +24,7 @@ public final class GameFigures {
       f.banners[i] = g.banners(s);
       f.leaders[i] = leadersLost(g, s);
       f.blocksLost[i] = blocksLost(g, s);
+      f.objective[i] = objectiveBanners(g, s);
     }
     double[][] luck = luck(g);
     for (int i = 0; i < 2; i++) { f.hits[i] = luck[i][0]; f.expected[i] = luck[i][1]; }
@@ -31,6 +32,15 @@ public final class GameFigures {
     f.reason = g.phase() == Game.Phase.OVER ? (g.endReason() != null ? g.endReason() : "banners") : null;
     return f;
   }
+  /** Banners side s won other than for enemy units and Leaders lost (objectives held or seized, camps, exits, a
+   *  flanking force's arrival...): core's "Objective banners" row and Match tie-break. */
+  public static int objectiveBanners(Game g, Side s) {
+    int n = 0;
+    for (ccue.engine.Msg m : g.bannerLog(s)) if (m != null && !LOSSES.contains(m.key)) n++;
+    return n;
+  }
+  static final java.util.Set<String> LOSSES = new java.util.HashSet<>(java.util.Arrays.asList("banner.piece", "banner.block", "banner.blockBonus",
+      "banner.leaderBoth", "banner.leaderOff", "banner.epicInitiative", "banner.waver", "banner.devotio", "banner.wagon", "banner.manual"));
   /** Leaders of side s lost to the enemy (each gave the enemy a banner; one evading off the battlefield is not lost). */
   public static int leadersLost(Game g, Side s) {
     int n = 0; Set<Integer> seen = new HashSet<>();

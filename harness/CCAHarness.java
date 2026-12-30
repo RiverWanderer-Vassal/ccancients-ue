@@ -245,7 +245,23 @@ public class CCAHarness {
     if (Boolean.getBoolean("undoTest")) undoTest(m, out);
     if (Boolean.getBoolean("bgLogTest")) bgLogTest(m, out);
     if (Boolean.getBoolean("overTest") && m.game().phase() == Game.Phase.OVER) {   // game over: the window, then Swap sides (a Match) and Play again
+      keepTitle = "Game over";
       Thread.sleep(1500); idle();
+      SwingUtilities.invokeAndWait(() -> { for (Window uw : Window.getWindows()) if (uw.isShowing() && uw.getClass().getSimpleName().equals("UsernameAndPasswordDialog")) uw.dispose(); });
+      try { java.lang.reflect.Field ff0 = CCAUEModule.class.getDeclaredField("flow"); ff0.setAccessible(true); Object fl0 = ff0.get(m);
+        java.lang.reflect.Field ov = fl0.getClass().getDeclaredField("over"); ov.setAccessible(true); Object go = ov.get(fl0);
+        java.lang.reflect.Field sf = go.getClass().getDeclaredField("shownFor"); sf.setAccessible(true); java.lang.reflect.Field op = go.getClass().getDeclaredField("open"); op.setAccessible(true);
+        log.println("OVERSTATE shownFor " + sf.get(go) + " open " + op.get(go) + " headless " + GraphicsEnvironment.isHeadless());
+        if (op.get(go) == null || !((Window) op.get(go)).isVisible()) { java.lang.reflect.Method so = fl0.getClass().getDeclaredMethod("showOver"); so.setAccessible(true); SwingUtilities.invokeAndWait(() -> { try { so.invoke(fl0); } catch (Exception e) { e.printStackTrace(log); } }); log.println("OVERSTATE after showOver open " + op.get(go)); }
+      } catch (Exception e) { e.printStackTrace(log); }
+      Thread.sleep(9000); idle();   // core GameOver reads the scenario's page (8 s at most) before the Log result button settles
+      SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) log.println("WINDOW " + tw.getClass().getSimpleName() + " " + (tw instanceof Dialog ? ((Dialog) tw).getTitle() : "") + " visible " + tw.isVisible()); });
+      SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible() && !String.valueOf(((JDialog) tw).getTitle()).contains("username")) {
+        String t = String.valueOf(((JDialog) tw).getTitle()); List<String> bs = new ArrayList<>();
+        for (Component c : allComponents(((JDialog) tw).getContentPane())) if (c instanceof AbstractButton && c.isShowing()) bs.add(((AbstractButton) c).getText() + (c.isEnabled() ? "" : " (greyed)") + (((JComponent) c).getToolTipText() == null ? "" : " tip=" + ((JComponent) c).getToolTipText()));
+        log.println("OVERWINDOW " + t + " buttons " + bs);
+        BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getContentPane().paint(g2); g2.dispose();
+        try { ImageIO.write(im, "png", new File(out + "/game_over.png")); } catch (Exception e) { } } });
       // a finished game's log holds no player's Vassal password (core RosterScrub; Fable's Medieval review, 29 Dec 2026):
       // a seat is taken now, so the log's roster gets a line carrying this player's password, which must not stay
       try {

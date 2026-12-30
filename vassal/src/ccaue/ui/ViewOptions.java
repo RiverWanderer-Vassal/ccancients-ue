@@ -115,6 +115,7 @@ public final class ViewOptions {
     LOG_POINTERS_EMAIL(true),   // email games' flashes: on (Mark, 22 Nov 2026: "on by default for PBEM logs")
     /** The Match tie-breaks used (Game set-up; core standards, "Game over and what next"), in the Match's order. */
     MATCH_TB_LUCK(true),
+    MATCH_TB_OBJECTIVES(false),   // core's objective banners: offered, off unless chosen (CCA's three: Mark, 16 Nov 2026)
     MATCH_TB_LEADERS(true),
     MATCH_TB_BLOCKS(true);
     public final boolean def;

@@ -254,6 +254,19 @@ public final class ScenarioBrowser extends JPanel {
     WrapLayout(int align, int h, int v) { super(align, h, v); }
     @Override public Dimension preferredLayoutSize(Container t) { return size(t, true); }
     @Override public Dimension minimumLayoutSize(Container t) { Dimension d = size(t, false); d.width -= getHgap() + 1; return d; }
+    /** Laid out at a new width, the rows may need another height than the one asked for at the old width: ask again
+     *  (Mark's screenshot, 30 Dec 2026: the tour buttons' row kept its two-row height on a wide window, an empty band under it). */
+    @Override public void layoutContainer(Container t) {
+      super.layoutContainer(t);
+      int want = size(t, true).height;
+      if (!(t instanceof JComponent)) return;
+      JComponent j = (JComponent) t;
+      if (want != t.getHeight() && t.getWidth() > 0 && j.getClientProperty(ASKED) == null) {
+        j.putClientProperty(ASKED, Boolean.TRUE);
+        SwingUtilities.invokeLater(() -> { j.revalidate(); SwingUtilities.invokeLater(() -> j.putClientProperty(ASKED, null)); });
+      }
+    }
+    private static final String ASKED = "ccaue.wrapAsked";
     Dimension size(Container t, boolean pref) {
       synchronized (t.getTreeLock()) {
         int tw = t.getSize().width; Container c = t;
@@ -372,16 +385,21 @@ public final class ScenarioBrowser extends JPanel {
     }
     /** The width the battlefield is fitted to: the pane less the card's room, when the map can still be read beside it. */
     int viewW() {
+      int full = getWidth() - keepRight;
       int cw = reserveW > 0 ? reserveW : card == null ? 0 : card.getWidth() / 2;
-      if (cw == 0 || im == null) return getWidth();
+      if (cw == 0 || im == null) return full;
       int natural = (int) Math.min(getWidth(), (getHeight() - 2.0) * im.getWidth() / im.getHeight()) + 2;
       int v = Math.max((int) (natural * 0.85), getWidth() - (cw + CARD_GAP + BUTTONS));
-      return getWidth() - v >= 160 + CARD_GAP + BUTTONS ? v : getWidth();
+      return getWidth() - v >= 160 + CARD_GAP + BUTTONS ? v : full;
     }
+    /** The strip kept clear at the right for the map buttons over the pane (core BrowserMapFit: the map is fitted to the
+     *  column less the buttons, so the buttons stand beside it, not over it). */
+    int keepRight;
+    boolean cardBeside() { return viewW() < getWidth() - keepRight; }
     /** Where the card is drawn: centred in the gap between the battlefield and the pane's edge, scaled down only to fit. */
     Rectangle cardBounds() {
       if (card == null) return null;
-      boolean beside = viewW() < getWidth();
+      boolean beside = cardBeside();
       int left = 6, right = getWidth() - 6;
       if (beside) {
         double fs = im == null ? 1 : Math.min((viewW() - 2.0) / im.getWidth(), (getHeight() - 2.0) / im.getHeight());
@@ -433,7 +451,7 @@ public final class ScenarioBrowser extends JPanel {
       double s = scale();
       int w = (int) (im.getWidth() * s), h = (int) (im.getHeight() * s);
       int x = (int) Math.round(viewW() / 2.0 - cx * w), y = (int) Math.round(getHeight() / 2.0 - cy * h);
-      g.setClip(0, 0, viewW() < getWidth() ? viewW() : getWidth(), getHeight());
+      g.setClip(0, 0, cardBeside() ? viewW() : getWidth(), getHeight());
       g.drawImage(im, x, y, w, h, null);
       java.awt.geom.AffineTransform tf = new java.awt.geom.AffineTransform(); tf.translate(x, y); tf.scale((double) w / im.getWidth(), (double) h / im.getHeight());
       if (probe != null && !shade.isEmpty()) {   // team play: the hexes outside the chosen seat's sections
@@ -782,7 +800,7 @@ public final class ScenarioBrowser extends JPanel {
       @Override public Dimension getPreferredSize() { return previewCards.getPreferredSize(); }
       @Override public Dimension getMinimumSize() { return previewCards.getMinimumSize(); }
     };
-    preview.cardOnTop = true;
+    preview.cardOnTop = true; if (!Edition.GUEST) preview.keepRight = ccue.ui.MapButtons.W + 12;
     ps.setOpaque(false); ps.add(cardLayer); ps.add(mapButtons); ps.add(listZoom); ps.add(previewCards);
     if (Edition.GUEST) { mapButtons.setVisible(false); listOn = false; }   // the Guest's maps are pictures from the site
     listZoom.setVisible(listOn);
@@ -795,10 +813,14 @@ public final class ScenarioBrowser extends JPanel {
     JPanel lower = new JPanel(new BorderLayout(10, 8)); lower.setOpaque(false);
     sideCards.setOpaque(false);
     lower.add(sideCards, BorderLayout.NORTH); lower.add(ds, BorderLayout.CENTER);
-    lower.setPreferredSize(new Dimension(400, 250)); lower.setMinimumSize(new Dimension(200, 90));   // the map takes the room; the divider gives it back
+    lower.setMinimumSize(new Dimension(200, 90));
     boxPanel.setOpaque(false); lower.add(boxPanel, BorderLayout.EAST);   // the GMT box the scenario comes from (Mark, 15 Nov 2026)
     JSplitPane split = new JSplitPane(JSplitPane.VERTICAL_SPLIT, ps, lower);
-    split.setResizeWeight(0.65); split.setOneTouchExpandable(true); split.setBorder(null); split.setOpaque(false); split.setDividerSize(8);
+    // the map as large as the column allows, the armies and three lines of details kept (core BrowserMapFit, v0.178.0;
+    // Mark, 30 Dec 2026: "CCA poor use of space to display the map as large a possible. CCN bang on.")
+    mapSplit = split;
+    ccue.ui.BrowserMapFit.install(split, ps, () -> preview.im, () -> sideCards.getPreferredSize().height,
+        () -> details.getFontMetrics(details.getFont()).getHeight(), () -> factLines);
     right.add(split, BorderLayout.CENTER);
     heading.setVerticalAlignment(SwingConstants.TOP);
     { JPanel north = new JPanel(new BorderLayout(0, 4)); north.setOpaque(false);   // the tournament bar above the battlefield (core TournamentBar), then the heading
@@ -1022,7 +1044,7 @@ public final class ScenarioBrowser extends JPanel {
   void battleWindow() {
     if (!isShowing()) return;
     if (bigPreview == null) {
-      bigPreview = new FitImage();
+      bigPreview = new FitImage(); bigPreview.keepRight = ccue.ui.MapButtons.W + 12;
       winButtons = mapButtons(true); bigPreview.onFollow = winButtons::repaint;
       bigPane = new JPanel(null) {   // as the chooser's map: the buttons over it at the right, under the zoom buttons
         @Override public void doLayout() { bigPreview.setBounds(0, 0, getWidth(), getHeight()); winButtons.setBounds(getWidth() - ccue.ui.MapButtons.W - 6, ccue.ui.MapButtons.TOP, ccue.ui.MapButtons.W, winButtons.height()); }
@@ -1624,6 +1646,10 @@ public final class ScenarioBrowser extends JPanel {
     if (tourItem != null && tourItem.r.page != null) return tourItem.r.page;
     return selected == null ? null : BattleNotes.scenarioUrl(selected);
   }
+  /** The middle column's split (map above, armies and details below) and how many lines the details' first facts take. */
+  JSplitPane mapSplit; int factLines = 3;
+  void fitMapSplit() { if (mapSplit != null) ccue.ui.BrowserMapFit.fit(mapSplit); }
+
   void select(Scenario s) {
     if (tourStep >= 0 && s != selected) tour(-1);
     boolean changed = s != selected;
@@ -1635,7 +1661,7 @@ public final class ScenarioBrowser extends JPanel {
     applyLock();
     for (Map.Entry<String, JRadioButton> e : sideButtons.entrySet()) e.getValue().setText(sideText(e.getKey(), s));
     if (changed) swapView = false;   // each scenario opens on the chosen army's view
-    preview.setImage(previewImage(s));
+    preview.setImage(previewImage(s)); SwingUtilities.invokeLater(this::fitMapSplit);
     if (listOn) pieces.show(previewGame);
     if (ccue.ui.BattlefieldWindow.isOpen()) battleWindow();
     tour(-1);   // the tour buttons as the scenario has them (no Leaders tour without Leaders)
@@ -1652,6 +1678,7 @@ public final class ScenarioBrowser extends JPanel {
       sb.append("</ul>");
     }
     sb.append("<b>").append(I18n.t("ui.notes.victory")).append(":</b> ").append(I18n.t("ui.notes.banners", s.banners));
+    factLines = 1 + (Ccnet.present() ? 1 + (Ccnet.games(s.code) > 0 ? 2 : 0) : 0);   // the figures' line often takes two
     if (Ccnet.present()) {   // how even it plays, by the site's games (as CCN)
       Ccnet.Band band = Ccnet.band(s.code); String bn = I18n.t("ui.browser.bal." + (band == Ccnet.Band.INDETERMINATE ? "unknown" : band.name().toLowerCase(Locale.ROOT)), Ccnet.MIN_GAMES);
       int games = Ccnet.games(s.code); String[] r = Ccnet.row(s.code);   // games played there and each side's wins (as Medieval)
