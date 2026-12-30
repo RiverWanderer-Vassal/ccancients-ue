@@ -3677,3 +3677,11 @@ Next build - Solo Rules
 - Earlier today (no build of their own): blocks at the rule book's printed sizes in every view (small 16, medium 21,
   large 26 mm, Leaders on the 21 x 26 mm block); in the flat Blocks view a Leader without a block of his own shows his
   pennant (Mark, 30 Dec 2026).
+
+Next build - One set of Match tie-breaks for both players (Mark, 30 Dec 2026)
+- A Match has one set of tie-breaks for both players: those ticked by whoever starts it. They are fixed when it
+  begins, and the Match window shows the same ones to both.
+- If they differ from the standard tie-break (blocks lost only), both players are told before the start: the starter
+  above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
+  Match.
+- A Match already under way is decided as it was going to be.
