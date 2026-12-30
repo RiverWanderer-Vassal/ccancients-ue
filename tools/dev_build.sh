@@ -4,6 +4,7 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd); V=${VASSAL_LIB:-$("$(dirname "$0")/vassal-lib.sh")}
 rm -rf $ROOT/build/mod && mkdir -p $ROOT/build/mod
+(cd "$ROOT" && python3 -I tools/standards_check.py) || exit 1   # core's register of checkable standards (v0.163.0); standards-owed.txt only shrinks
 javac -Xlint:-options --release 11 -cp "$V/*" -d $ROOT/build/mod $(find $ROOT/engine/src $ROOT/core $ROOT/vassal/src -name '*.java') 2>&1 | grep -v "Picked up\|^Note" || true
 # the silent sound stand-ins for the hidden v4.3 player (core's vassal/hush, copied to vassal/hush), kept in the module
 # as ccaue/vassal/hush/*.bin so the player's own Vassal never loads them
