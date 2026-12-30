@@ -2694,7 +2694,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Skipped {0|one:one turn|other:# turns} of {3}, from {1}: now {2}. [ui.film.segueTurns]
 - Show in folder [ui.film.show]
 - Vassal (vassalengine.org) and FFmpeg (ffmpeg.org) [ui.film.softwareTools]
-- Commands & Colors: Ancients Ultimate Edition for Vassal, by Mark Benson [ui.film.softwareUe]
+- Commands & Colors: Ancients - Ultimate Edition for Vassal, by Mark Benson [ui.film.softwareUe]
 - After {0}: {1} {2} banners, {3} {4} [ui.film.stands]
 - Recording: every step from now on goes into the video (More… › Record video to stop). [ui.film.started]
 - as expected [ui.film.statAsExpected]
