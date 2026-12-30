@@ -2331,6 +2331,7 @@ public final class Game {
     for (int i = 0; i < scenario.specialRules.size(); i++) log("log.specialRule", Msg.k("@scen.rule." + (i + 1)));
     if (!scenario.optionals.isEmpty() && options.contains(OPTIONAL_RULES)) log("log.optionalRulesOn");
     if (option(TOUCH_MOVE)) log("log.optTouchMove");
+    if (confirmRolls()) log("log.optConfirmRolls");
     if (Seats.players(this) > 2) { log("log.teamGuide", Seats.players(this)); if (option("HISTORICAL_COMMAND")) log("log.teamHistorical"); }
     for (String o : options) if (o.startsWith(Starter.BY)) {   // who pressed Start (games from 0.1.27; #30)
       String[] b = o.substring(Starter.BY.length()).split(":", 3);
@@ -3036,6 +3037,11 @@ public final class Game {
   /** Touch move (core PlayFlow.undoAllowed, standard "Touch move"; CCN, Mark, 3 Nov 2026): nothing can be taken back,
    *  Command card play included; said in the log at the start. A tick in the browser for a game against a person. */
   public static final String TOUCH_MOVE = "TOUCH_MOVE";
+  /** Confirmed rolls (core docs/confirmed-rolls.md, as CCN and Medieval UE): before each roll the side about to roll
+   *  presses Ready, and the other side sees each roll coming (the defender stands or answers, and sees a fire, a First
+   *  Strike or a Battle Back) before the dice fall. A tick in the browser for a game against a person. */
+  public static final String CONFIRM_ROLLS = "CONFIRM_ROLLS";
+  public boolean confirmRolls() { return options.contains(CONFIRM_ROLLS); }
   /** END_CONFIRM: this turn's player has ended it. */
   boolean endHeld;
   void endTurn() {

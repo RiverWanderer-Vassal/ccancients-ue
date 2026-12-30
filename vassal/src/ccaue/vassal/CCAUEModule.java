@@ -2049,6 +2049,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(Game.EP4)) v = max(v, "0.1.96");
         else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.1.331");   // End turn before the draw (core PlayFlow)
         else if (o.equals(Game.TOUCH_MOVE)) v = max(v, "0.1.331");
+        else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.1.357");   // Confirmed rolls
         else if (o.startsWith("AI:")) v = max(v, "0.1.23");
         else if (o.startsWith(Starter.BY)) v = max(v, "0.1.27");
       }

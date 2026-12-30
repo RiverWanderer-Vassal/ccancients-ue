@@ -24,6 +24,7 @@ public final class ScriptedRules {
     retreatOntoLoneLeader();
     retreatRoutes();
     battleBack();
+    confirmedRolls();
     evade();
     momentumAndBonus();
     hillAndForest();
@@ -56,6 +57,53 @@ public final class ScriptedRules {
     xSeriesRules();
     System.out.println(fail == 0 ? "ALL " + pass + " RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed");
     if (fail > 0) System.exit(1);
+  }
+
+  /** Confirmed rolls (CONFIRM_ROLLS, core docs/confirmed-rolls.md): the attacker's Ready, the defender's answer, the
+   *  Battle Back seen; a fire seen by the target's side; the bot goes on at once; a replay plays alike. */
+  static void confirmedRolls() {
+    String sc = "code: T\nname: Test\nboard: 13 9\nside: TOP Carthaginian cards=4\nside: BOTTOM Roman cards=4 first\nbanners: 9\nunit: BOTTOM MI 6,6\nunit: TOP HI 6,5\nunit: BOTTOM LI 2,6\nunit: TOP HI 2,4\n";
+    Game g = new Game(Scenario.parse(sc), new Random(1));
+    g.applyRecorded(Action.decode("CONCEDE|START|CONFIRM_ROLLS"));
+    for (Side sd : Side.values()) g.hands.get(sd).removeIf(c -> c == Card.FIRST_STRIKE);
+    while (g.hands.get(Side.TOP).size() < 4) { Card c = g.deck.remove(0); if (c != Card.FIRST_STRIKE) g.hands.get(Side.TOP).add(c); else g.deck.add(c); }
+    play(g, Card.ORDER_2_CENTER); order(g, at(g, "6,6")); movesDone(g);
+    attack(g, at(g, "6,6"), "6,5", "");
+    eq("Confirmed rolls: the attacker is asked first: Ready", Collections.singletonList("READY"), g.decision().options);
+    eq("Confirmed rolls: the attacker's Ready", Side.BOTTOM, g.decision().side);
+    eq("Confirmed rolls: the attacker's dice shown", Combat.diceByRules(g, at(g, "6,6"), at(g, "6,5")), ((Number) g.decision().msg.args[2]).intValue());
+    yes("Confirmed rolls: no dice before Ready", g.rolls.isEmpty());
+    eq("Confirmed rolls: the bot presses Ready at once", "READY", new HeuristicBot().choose(g, new Random(1)).arg(0));
+    act(g, "RESPOND|READY");
+    eq("Confirmed rolls: then the defender answers, even with only Stand", Collections.singletonList("STAND"), g.decision().options);
+    eq("Confirmed rolls: the defender's answer", Side.TOP, g.decision().side);
+    act(g, "RESPOND|STAND", "LLLL");
+    eq("Confirmed rolls: the Battle Back seen by the attacker", Collections.singletonList("SEEN"), g.decision().options);
+    eq("Confirmed rolls: seen by the attacking side", Side.BOTTOM, g.decision().side);
+    int bb = ((Number) g.decision().msg.args[2]).intValue();
+    int before = g.rolls.size();
+    StringBuilder ls = new StringBuilder(); for (int i = 0; i < bb; i++) ls.append('L');
+    act(g, "RESPOND|SEEN", ls.toString());
+    eq("Confirmed rolls: the Battle Back rolls the dice shown", bb, g.rolls.get(before).faces.size());
+    Game back = Game.replay(g.scenario, g.encodedHistory());
+    eq("Confirmed rolls: replayed alike", g.encodedHistory(), back.encodedHistory());
+    // a fire: Ready, then the target's side sees it coming
+    Game f = new Game(Scenario.parse("code: T\nname: Test\nboard: 13 9\nside: TOP Carthaginian cards=4\nside: BOTTOM Roman cards=4 first\nbanners: 9\nunit: BOTTOM LI 6,6\nunit: TOP HI 6,4\n"), new Random(1));
+    f.applyRecorded(Action.decode("CONCEDE|START|CONFIRM_ROLLS"));
+    play(f, Card.ORDER_2_CENTER); order(f, at(f, "6,6")); movesDone(f);
+    attack(f, at(f, "6,6"), "6,4", "");
+    eq("Confirmed rolls: Ready before a fire", Collections.singletonList("READY"), f.decision().options);
+    act(f, "RESPOND|READY");
+    eq("Confirmed rolls: the fire seen by the target's side", Collections.singletonList("SEEN"), f.decision().options);
+    eq("Confirmed rolls: seen by the target's side", Side.TOP, f.decision().side);
+    eq("Confirmed rolls: the bot sees it at once", "SEEN", new HeuristicBot().choose(f, new Random(1)).arg(0));
+    act(f, "RESPOND|SEEN", "HH");
+    eq("Confirmed rolls: the fire rolled", 2, f.rolls.get(f.rolls.size() - 1).faces.size());
+    // without the option nothing changes
+    Game n = game("unit: BOTTOM LI 6,6", "unit: TOP HI 6,4");
+    play(n, Card.ORDER_2_CENTER); order(n, at(n, "6,6")); movesDone(n);
+    attack(n, at(n, "6,6"), "6,4", "HH");
+    yes("Confirmed rolls off: the fire rolls at once", !n.rolls.isEmpty());
   }
 
   // ------------------------------------------------------------------ helpers
