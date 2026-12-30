@@ -3694,3 +3694,8 @@ Next build - Solo Rules
   The strength number sits as far from the picture's corner as in every UE module. Blocks are unchanged.
 - Figures: a Leader's standard stands in the centre of the hex, at its top above his unit, behind the figures (Mark,
   30 Dec 2026: "centre for figures (in the apex)").
+
+0.1.373 (30 Dec 2026) - A unit's strength is the small black disc in every view
+- A unit's strength is the small black disc with its white number, the same in every Ultimate Edition module and in
+  every view (Blocks, One block, Labels, Figures, flat and tilted), on the edge banners and on the Banner track (Mark,
+  30 Dec 2026: "let's make the existing small number icon standard"). The v4 counters keep their block icons.
