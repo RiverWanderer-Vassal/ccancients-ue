@@ -1569,9 +1569,9 @@ public final class GamePanel extends JPanel {
         if (c.canFinish(d)) { int movable = 0; for (int id : d.pieces) { Piece mp = g.piece(id); if (mp != null && !mp.isLeader()) movable++; }
           endCue("ui.panel.finishMovement", movable, "ui.panel.finishMovementLeftTip", "ui.panel.finishMovementTip"); }
         backAndReset();   // Reset then Back in place of the Un-order button (core BackReset; a second click on the unit still takes its order back)
-        if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.exit"), () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }, false); }
-        if (board.selected != null && g.canDig(g.piece(board.selected))) { int id = board.selected; button(I18n.t("ui.panel.dig"), () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "DIG")); }, false); }   // X68
-        if (board.selected != null && g.canTestudo(g.piece(board.selected))) { int id = board.selected; button(I18n.t(g.piece(id).testudo ? "ui.panel.testudoBreak" : "ui.panel.testudoForm"), () -> act(new Action(Action.Type.MOVE, String.valueOf(id), "TESTUDO")), false); }   // GC04
+        if (board.selected != null && g.canExit(g.piece(board.selected))) { int id = board.selected; ccue.ui.UnitMenu.forUnit(button(I18n.t("ui.panel.exit"), () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "OFF")); }, false)); }
+        if (board.selected != null && g.canDig(g.piece(board.selected))) { int id = board.selected; ccue.ui.UnitMenu.forUnit(button(I18n.t("ui.panel.dig"), () -> { board.selected = null; act(new Action(Action.Type.MOVE, String.valueOf(id), "DIG")); }, false)); }   // X68
+        if (board.selected != null && g.canTestudo(g.piece(board.selected))) { int id = board.selected; ccue.ui.UnitMenu.forUnit(button(I18n.t(g.piece(id).testudo ? "ui.panel.testudoBreak" : "ui.panel.testudoForm"), () -> act(new Action(Action.Type.MOVE, String.valueOf(id), "TESTUDO")), false)); }   // GC04
         for (int id : d.pieces) { Piece r = g.piece(id); if (r.hex == null) button(I18n.t("ui.panel.enter", I18n.piece(g, r)), () -> { board.selected = id; board.repaint(); refresh(); }, false); }
         break;
       case COMBAT: {
@@ -1586,7 +1586,7 @@ public final class GamePanel extends JPanel {
         else readyButton(g, d);
         if (c.canFinish(d)) endTurnCue(d.pieces.size());
         backAndReset();   // Reset then Back in place of the Un-order button (core BackReset; a second click on the unit still takes its order back)
-        if (due != null && c.canActPiece(d, due)) button(I18n.t("ui.panel.dsCancel", I18n.piece(g, due)), () -> { board.selected = null; act(new Action(Action.Type.DECLINE)); }, false);
+        if (due != null && c.canActPiece(d, due)) ccue.ui.UnitMenu.forUnit(button(I18n.t("ui.panel.dsCancel", I18n.piece(g, due)), () -> { board.selected = null; act(new Action(Action.Type.DECLINE)); }, false));
         if (board.selected != null && c.canActPiece(d, g.piece(board.selected)) && !g.rollingPaths(g.piece(board.selected)).isEmpty()) {   // 210 Rolling Fire: a button, then the path
           int id = board.selected;
           java.util.List<java.util.List<ccaue.engine.Board.Hex>> paths = g.rollingPaths(g.piece(id));
@@ -1603,6 +1603,7 @@ public final class GamePanel extends JPanel {
             if (paths.size() == 1) { board.selected = null; java.util.List<String> args = new java.util.ArrayList<>(java.util.Arrays.asList(String.valueOf(id), "ROLLING")); for (ccaue.engine.Board.Hex h : paths.get(0)) args.add(h.toString()); act(new Action(Action.Type.ATTACK, args.toArray(new String[0]))); return; }
             m.show(rb[0], 0, rb[0].getHeight());
           }, false);
+          ccue.ui.UnitMenu.forUnit(rb[0]);   // also in the unit's right-click menu (core UnitMenu)
         }
         break;
       }

@@ -1,4 +1,4 @@
-Commands & Colors: Ancients - Ultimate Edition - change log
+Commands & Colors: Ancients - Ultimate Edition for Vassal - change log
 
 0.0.1 (3 Nov 2026) - first build
 - Fully rules-enforced Standard game (CCA rule book, 5th edition): all 60 Command cards, Evade, First Strike,
@@ -3634,3 +3634,16 @@ Next build - Solo Rules
 0.1.367 (30 Dec 2026) - Leaders as their standard in the GMT view
 - Leaders show as their standard in the GMT and figures views, flat or tilted; the v4 and one-block views keep the Leader
   block.
+
+0.1.368 (30 Dec 2026) - The scenario browser's map fills its column on every screen; right-click for a unit's actions
+- Scenario browser: the middle column is now laid out the same way as Napoleonics' (core). On a MacBook the map could
+  shrink to a strip with an empty band under the Tutorial / Objectives buttons, because the buttons' row kept the height
+  it had been given while the window was still narrow. Every height is now worked out at the window's real width. The
+  set-up column on the right and the box picture stay as they were (Mark, 30 Dec 2026).
+- Double-click on one of your units ends the movement whenever your army can still battle, even if that unit has no
+  target (Mark, 30 Dec 2026: "End movement anyway"). Ending the orders by double-click always goes ahead.
+- Right-click on one of your units while moving or battling: the unit is selected and its actions (Exit, Dig in camp-works,
+  Form or break testudo, Rolling fire, Cancel a second round) are in the menu. Right-click, choose, release.
+- Privacy notice: a section on commandsandcolors.net (the module reads its scenario pages for Log result).
+- The module is now called "Commands & Colors: Ancients - Ultimate Edition for Vassal", like the other Ultimate Edition
+  modules. Your settings are carried over the first time it starts.

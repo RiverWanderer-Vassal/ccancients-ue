@@ -2332,7 +2332,7 @@
  "ui.film.segueTurns": "{0|one:Eén beurt|other:# beurten} van {3} overgeslagen, vanaf {1}: nu {2}.",
  "ui.film.show": "Tonen in map",
  "ui.film.softwareTools": "Vassal (vassalengine.org) en FFmpeg (ffmpeg.org)",
- "ui.film.softwareUe": "Commands & Colors: Ancients Ultimate Edition voor Vassal, door Mark Benson",
+ "ui.film.softwareUe": "Commands & Colors: Ancients - Ultimate Edition voor Vassal, door Mark Benson",
  "ui.film.stands": "Na {0}: {1} {2} banieren, {3} {4}",
  "ui.film.started": "Opname: elke stap vanaf nu komt in de video (Meer… › Video opnemen om te stoppen).",
  "ui.film.statAsExpected": "zoals verwacht",
