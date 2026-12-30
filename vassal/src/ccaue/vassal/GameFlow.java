@@ -141,10 +141,10 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
    *  Mark 30 Dec 2026; before that luck, leaders and blocks were on, Mark 16 Nov 2026). */
   static ViewOptions.Opt opt(Tie t) {
     switch (t) {
-      case LUCK: return ViewOptions.Opt.MATCH_TB_LUCK;
-      case OBJECTIVES: return ViewOptions.Opt.MATCH_TB_OBJECTIVES;
-      case LEADERS: return ViewOptions.Opt.MATCH_TB_LEADERS;
-      default: return ViewOptions.Opt.MATCH_TB_BLOCKS;
+      case LUCK: return ViewOptions.Opt.MATCH_BY_LUCK;
+      case OBJECTIVES: return ViewOptions.Opt.MATCH_BY_OBJECTIVES;
+      case LEADERS: return ViewOptions.Opt.MATCH_BY_LEADERS;
+      default: return ViewOptions.Opt.MATCH_BY_BLOCKS;
     }
   }
 
@@ -226,7 +226,7 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
     }
     if (asMatch) {
       String id = Integer.toHexString(g.encodedHistory().get(0).hashCode() & 0x7fffffff);
-      o.add(ccue.ui.GameOver.nextMatchOption(g.options(), id, GameFigures.of(g)));   // core v0.189.0: a new Match's id marks it as begun now
+      o.add(ccue.ui.GameOver.nextMatchOption(g.options(), id, GameFigures.of(g)));
     }
     if (swap && mySwap && m.mySide() != null) swapMySeat();
     over.close();
