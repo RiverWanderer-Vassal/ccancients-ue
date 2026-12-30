@@ -3498,3 +3498,10 @@ Next build - Solo Rules
 - Tilted view: a leader's standard stands beside his unit's blocks where the hex has room, otherwise behind them with
   his whole medal above their tops; his name is beside the medal, not above it.
 - Community scenario special rules now appear in the chosen language.
+
+0.1.352 (30 Dec 2026) - Set-up sheets printed as GMT does
+- The scenario browser's set-up sheet view now draws the battlefield as GMT prints it, for every scenario, Community
+  ones included: white hexes with grey outlines, the official terrain tiles on them and dashed section lines (the core
+  drawing all the UE modules share). The title, the armies' strips, the labels and the names are as before.
+- The privacy notice's online dice section now matches its summary line, and the note under the start button reads
+  "This game uses online dice."

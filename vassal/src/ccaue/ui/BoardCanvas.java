@@ -3089,6 +3089,12 @@ public final class BoardCanvas extends JComponent {
       g.setColor(new Color(0x8a7a50)); g.setStroke(new BasicStroke(1.5f));
       for (Hex h : b.allHexes()) g.draw(hexPath(centre(h), R));
     }
+    paintTerrainTiles(g);
+  }
+  /** The battlefield's terrain tiles, rivers, bridges, ramparts and hedges, over the board art (the GMT sheet draws them
+   *  on white hexes, core SheetMap). */
+  void paintTerrainTiles(Graphics2D g) {
+    Game gm = g(); Board b = gm.board;
     Scenario sc = gm.scenario;
     for (Hex h : b.allHexes()) {
       Terrain t = b.terrain(h);
