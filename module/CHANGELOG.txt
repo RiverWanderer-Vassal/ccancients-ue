@@ -3645,3 +3645,5 @@ Next build - Solo Rules
 - Right-click on one of your units while moving or battling: the unit is selected and its actions (Exit, Dig in camp-works,
   Form or break testudo, Rolling fire, Cancel a second round) are in the menu. Right-click, choose, release.
 - Privacy notice: a section on commandsandcolors.net (the module reads its scenario pages for Log result).
+- The module is now called "Commands & Colors: Ancients - Ultimate Edition for Vassal", like the other Ultimate Edition
+  modules. Your settings are carried over the first time it starts.
