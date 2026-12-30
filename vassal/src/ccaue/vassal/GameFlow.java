@@ -92,6 +92,7 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
   }
   @Override public int worstDeficit(int side) { int[] w = m.game == null ? null : worstScore(m.game, SIDES[side]); return w == null ? -1 : w[1] - w[0]; }
   @Override public int[] worstScore(int side) { return m.game == null ? null : worstScore(m.game, SIDES[side]); }
+  @Override public ccue.ui.GameOver.Finish finish() { return m.game == null ? null : finish(m.game); }
   @Override public String gameKey() { return m.game == null || m.game.historySize() == 0 ? "" : m.game.encodedHistory().get(0); }
 
   /** The log's closing line (who won and how), in the player's language, or null. */
@@ -99,6 +100,73 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
     List<Msg> l = g.logMsgs();
     for (int i = l.size() - 1; i >= 0; i--) if (BattleReport.END.contains(l.get(i).key)) return I18n.r(g, l.get(i));
     return null;
+  }
+  /** Banner lines that mean a unit could not retreat (as Napoleonics' NO_RETREAT). */
+  static final Set<String> NO_RETREAT = new HashSet<>(Arrays.asList("log.retreatBlocked"));
+  /** Ranged attacks; any other attack roll is close combat. */
+  static final Set<String> RANGED = new HashSet<>(Arrays.asList("roll.ranged", "roll.rolling", "roll.parthian"));
+  /** How the last banner came, for the game-over window's first line (core GameOver.Host#finish, v0.177.0; as
+   *  Napoleonics' GameFlow.finish): several banners in the winner's last turn, a Leader lost, a unit that could not
+   *  retreat, a unit down to its last block picked off, or an objective taken; with the deciding attack and its chance.
+   *  Null when the last banner did not come in the game's final turn (held objectives counted at the turn's start). */
+  static ccue.ui.GameOver.Finish finish(Game g) {
+    Side w = g.winner(); if (w == null) return null;
+    List<Msg> why = g.bannerLog(w); List<int[]> info = g.bannerInfo(w);
+    if (why.isEmpty() || info.size() != why.size()) return null;
+    Msg last = why.get(why.size() - 1); int lastTurn = info.get(info.size() - 1)[0];
+    if (last == null || lastTurn != g.turn()) return null;
+    int inTurn = 0; for (int[] x : info) if (x[0] == lastTurn) inTurn++;
+    ccue.ui.GameOver.Finish f;
+    if (("banner.seize".equals(last.key) || "banner.capture".equals(last.key)) && last.args.length > 0 && last.args[0] instanceof ccaue.engine.Board.Hex) {
+      f = new ccue.ui.GameOver.Finish(inTurn >= 3 ? ccue.ui.GameOver.Finish.Kind.STORM : ccue.ui.GameOver.Finish.Kind.OBJECTIVE);
+      f.banners = inTurn; f.place = I18n.place(g, (ccaue.engine.Board.Hex) last.args[0]);
+      return f.kind == ccue.ui.GameOver.Finish.Kind.OBJECTIVE && f.place == null ? null : f;
+    }
+    ccaue.engine.Piece lost = null;
+    if ("banner.piece".equals(last.key) && last.args.length > 0 && last.args[0] instanceof Msg.P) {
+      try { lost = g.piece(((Msg.P) last.args[0]).id); } catch (RuntimeException e) { lost = null; }
+    }
+    int before = info.get(info.size() - 1)[1];   // the unit's blocks before the hit that eliminated it
+    boolean noRetreat = false;
+    if (lost != null) {
+      List<Msg> l = g.logMsgs();
+      int b = -1;
+      for (int i = l.size() - 1; i >= 0; i--) if ("log.banner".equals(l.get(i).key) && l.get(i).args.length > 0 && l.get(i).args[0] == w) { b = i; break; }
+      for (int i = b - 1; i >= 0 && !"log.banner".equals(l.get(i).key); i--) {
+        Msg x = l.get(i);
+        if (NO_RETREAT.contains(x.key) && x.args.length > 0 && x.args[0] instanceof Msg.P && ((Msg.P) x.args[0]).id == lost.id) { noRetreat = true; break; }
+      }
+    }
+    ccue.ui.GameOver.Finish.Kind k = inTurn >= 3 ? ccue.ui.GameOver.Finish.Kind.STORM
+        : lost == null ? ccue.ui.GameOver.Finish.Kind.OTHER
+        : lost.isLeader() ? ccue.ui.GameOver.Finish.Kind.LEADER
+        : noRetreat ? ccue.ui.GameOver.Finish.Kind.NO_RETREAT
+        : before == 1 ? ccue.ui.GameOver.Finish.Kind.PICKED_OFF : ccue.ui.GameOver.Finish.Kind.OTHER;
+    f = new ccue.ui.GameOver.Finish(k);
+    f.banners = inTurn;
+    if (lost != null) f.unit = lost.isLeader() ? I18n.piece(g, lost) : unitPhrase(g, lost);
+    if (lost != null) {   // the deciding attack: the winner's last roll at that unit
+      for (int i = g.rolls.size() - 1; i >= 0; i--) {
+        Game.Roll r = g.rolls.get(i);
+        if (r.side != w || r.targetId != lost.id || r.title == null || r.title.args.length < 2 || !(r.title.args[0] instanceof Msg.P)) continue;
+        if (!r.title.key.startsWith("roll.")) continue;
+        ccaue.engine.Piece a; try { a = g.piece(((Msg.P) r.title.args[0]).id); } catch (RuntimeException e) { break; }
+        if (a.isLeader() || a.kind == null) break;
+        f.attackers = I18n.t(RANGED.contains(r.title.key) ? "ui.flow.lead.byFire" : "ui.flow.lead.byMelee", unitPhrase(g, a));
+        if (!noRetreat && !lost.isLeader() && r.hitFaces != null && !r.hitFaces.isEmpty() && !r.faces.isEmpty()) {
+          double[] d = new double[r.faces.size()]; Arrays.fill(d, r.hitFaces.size() / 6.0);
+          f.chance = ccue.results.LuckShare.atLeast(d, Math.max(1, before));
+        }
+        break;
+      }
+    }
+    return f;
+  }
+  /** "a Roman Light Infantry unit": the game's formal unit name with its article (Mark, 30 Dec 2026). */
+  static String unitPhrase(Game g, ccaue.engine.Piece p) {
+    String n = I18n.t("unit.named", I18n.side(g, p.side), I18n.t("kind." + p.kind.name()));
+    boolean vowel = !n.isEmpty() && "AEIOUaeiou".indexOf(n.charAt(0)) >= 0;
+    return I18n.t(vowel ? "ui.flow.lead.unitAn" : "ui.flow.lead.unit", n);
   }
   /** CCA's rows after core's: the dice rolled and the orders used, side by side (as Napoleonics; Mark, 18 Nov and 2 Dec 2026). */
   static List<EndDialog.Row> extraRows(Game g) {
