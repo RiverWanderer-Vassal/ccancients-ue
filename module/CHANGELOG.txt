@@ -3630,3 +3630,7 @@ Next build - Solo Rules
   "or Done issuing cards" (they said "Done", which no button said). In all 11 languages.
 - Blocks are drawn at their real size against the hex (16, 21, 26 and 21x26 mm, as in the box); bigger units no longer
   shrink.
+
+0.1.367 (30 Dec 2026) - Leaders as their standard in the GMT view
+- Leaders show as their standard in the GMT and figures views, flat or tilted; the v4 and one-block views keep the Leader
+  block.
