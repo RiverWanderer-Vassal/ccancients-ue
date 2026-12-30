@@ -1,4 +1,4 @@
-Commands & Colors: Ancients Ultimate Edition (CCA UE) - credits (licence terms: LICENSE.txt)
+Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE) - credits (licence terms: LICENSE.txt)
 
 Game
 - Commands & Colors: Ancients is designed by Richard Borg and published by GMT Games (c) GMT Games.

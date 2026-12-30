@@ -1,4 +1,4 @@
-Commands & Colors: Ancients - Ultimate Edition - change log
+Commands & Colors: Ancients - Ultimate Edition for Vassal - change log
 
 0.0.1 (3 Nov 2026) - first build
 - Fully rules-enforced Standard game (CCA rule book, 5th edition): all 60 Command cards, Evade, First Strike,

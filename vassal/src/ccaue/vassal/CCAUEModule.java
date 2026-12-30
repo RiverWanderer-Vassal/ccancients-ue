@@ -28,7 +28,7 @@ import VASSAL.command.CommandEncoder;
 import VASSAL.command.NullCommand;
 
 /**
- * Commands & Colors: Ancients Ultimate Edition — the rules-enforced game, hosted in VASSAL.
+ * Commands & Colors: Ancients - Ultimate Edition for Vassal — the rules-enforced game, hosted in VASSAL.
  *
  * VASSAL provides the window, chat, server play, PBEM logs and save files; the rules engine (ccaue.engine) holds the
  * game. Every player input is one engine Action, carried in an {@link ActionCmd} with the dice and draws its
@@ -1703,9 +1703,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   /** Names the module had before (VASSAL keeps each module's preferences under its name), newest first. */
-  static final String[] OLD_NAMES = { "Commands & Colors: Ancients UE", "Commands & Colors: Ancients - UE" };
+  static final String[] OLD_NAMES = { "Commands & Colors: Ancients Ultimate Edition", "Commands & Colors: Ancients UE", "Commands & Colors: Ancients - UE" };
   /**
-   * The module was renamed "Commands & Colors: Ancients Ultimate Edition" (0.1.15, core v0.6.4 names; Mark, 12 Nov
+   * The module was renamed "Commands & Colors: Ancients - Ultimate Edition for Vassal" (Mark, 30 Dec 2026; before that "… Ultimate Edition", 0.1.15, core v0.6.4 names; Mark, 12 Nov
    * 2026: "app name in full like CCN"): once, its preferences (player name and password, display settings) are carried
    * over from the old name, so nothing has to be set again. As CCN UE's CCNUEModule.migratePrefs.
    */
@@ -1713,19 +1713,26 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     try {
       VASSAL.preferences.Prefs prefs = gm.getPrefs();
       File now = prefs.getFile();
-      if (now == null || now.exists() && prefs.getStoredValue("ccaue.QUICK_START") != null) return;   // already has this module's settings
+      if (now == null) return;
+      Properties mine = new Properties();   // what is saved under the module's name now
+      if (now.exists()) try (FileInputStream in = new FileInputStream(now)) { mine.load(in); }
+      for (String k : mine.stringPropertyNames()) if (k.startsWith("ccaue.")) return;   // already has this module's settings
       for (String old : OLD_NAMES) {
         File f = new File(now.getParentFile(), VASSAL.preferences.Prefs.sanitize(old));
         if (!f.exists() || f.equals(now)) continue;
         Properties p = new Properties();
         try (FileInputStream in = new FileInputStream(f)) { p.load(in); }
+        // written to the new file at once: Vassal's Prefs.save() reads the file again and keeps only what is in it or
+        // registered by then, so values held only in memory would be lost; anything already saved under the new name wins
+        Properties merged = new Properties(); merged.putAll(p); merged.putAll(mine);
+        try (java.io.FileOutputStream out = new java.io.FileOutputStream(now)) { merged.store(out, null); }
         Properties stored = ccue.vassal.VassalHooks.storedPrefs(prefs);
-        if (stored == null) return;
         for (String k : p.stringPropertyNames()) {
+          if (mine.containsKey(k)) continue;
           VASSAL.configure.Configurer c = prefs.getOption(k);
-          if (c != null) c.setValue(p.getProperty(k)); else stored.setProperty(k, p.getProperty(k));
+          if (c != null) c.setValue(p.getProperty(k)); else if (stored != null) stored.setProperty(k, p.getProperty(k));
         }
-        return;
+        return;   // the old file is left as it was, so an older build still finds its settings
       }
     } catch (Exception | LinkageError e) { /* the settings start afresh */ }
   }
