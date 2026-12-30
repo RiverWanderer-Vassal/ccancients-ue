@@ -1026,6 +1026,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is caught in the wetlands: its retreat ends there and it loses a block. [log.wetlands]
 - {0} wins the battle! [log.wins]
 - {0} pulls down the camp-works at {1}. [log.worksRemoved]
+- {0} orders 1 unit of their choice instead of a Leader's group. [log.oneUnitChosen]
 
 ## log.dice
 
@@ -3633,6 +3634,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - waiting [ui.panel.waiting]
 - Waiting for {0}: {1} [ui.panel.waitingFor]
 - You are playing: {0} [ui.panel.youArePlaying]
+- Order 1 unit of your choice [ui.panel.oneUnit]
+- The card's other choice: order any 1 unit instead of a Leader and the units around him. [ui.panel.oneUnitTip]
 
 ## ui.photo
 
