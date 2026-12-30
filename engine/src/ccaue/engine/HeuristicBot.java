@@ -92,7 +92,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       case ORDER: return order(g, d);
       case MOVE: return move(g, d);
       case COMBAT: return combat(g, d);
-      case RESPOND: return respond(g, d);
+      case RESPOND: if (d.options.size() == 1 && (d.options.contains("READY") || d.options.contains("SEEN"))) return new Action(Action.Type.RESPOND, d.options.get(0)); return respond(g, d);   // Confirmed rolls: the bot goes on at once
       case BATTLE_BACK: reason = "battles back"; return new Action(Action.Type.RESPOND, "BATTLE_BACK");
       case FIRE_OR_CLOSE: { Piece fa = g.piece(d.subject); boolean fire = fa != null && (fa.kind == Kind.LI || fa.kind == Kind.LB || fa.kind == Kind.LS || fa.kind == Kind.LC); reason = fire ? "fires at close range" : "closes"; return new Action(Action.Type.RESPOND, fire ? "FIRE" : "CLOSE"); }   // X53: light troops fire, auxilia close   // RV1 (game thread, 18 Nov 2026): always, for now
       case CARD_AS: {   // BS08: a Mounted Charge when most of the units it could order are mounted

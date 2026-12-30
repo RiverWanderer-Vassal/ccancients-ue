@@ -463,6 +463,10 @@ public final class ScenarioBrowser extends JPanel {
   final JCheckBox secureDice = new JCheckBox(I18n.t("ui.browser.secureDice"), false);
   /** Touch move (core standard, PlayFlow.undoAllowed): nothing can be taken back; for a game against a person. */
   final JCheckBox touchMove = new JCheckBox(I18n.t("ui.browser.touchMove"), false);
+  /** Confirmed rolls (Game.CONFIRM_ROLLS; core docs/confirmed-rolls.md): for a game between people; on by default for a
+   *  new game online (until the player sets it himself). */
+  final JCheckBox confirmRolls = new JCheckBox(I18n.t("ui.browser.confirmRolls"), false);
+  boolean confirmRollsSet;
   /** Offered since core v0.2.0: the module uses core's Fair Play client (ccue.vassal.DiceService), which matches the
    *  live service (hidden from 0.1.4 until then; Mark, 4 and 6 Nov 2026). */
   static final boolean SERVICE_DICE_OFFERED = true;
@@ -554,6 +558,7 @@ public final class ScenarioBrowser extends JPanel {
     Set<String> o = new TreeSet<>();
     if (SERVICE_DICE_OFFERED && secureDice.isSelected() && secureDice.isEnabled()) o.add("SECURE_DICE");
     if (touchMove.isVisible() && touchMove.isSelected() && mode == Mode.TWO) o.add(Game.TOUCH_MOVE);
+    if (confirmRolls.isVisible() && confirmRolls.isSelected() && mode == Mode.TWO) o.add(Game.CONFIRM_ROLLS);
     if (hiddenHandsOffered && !hiddenHands.isSelected()) o.add("NO_HIDDEN_HANDS");
     if (soloSystem.isEnabled()) {
       int i = soloSystem.getSelectedIndex();
@@ -790,8 +795,10 @@ public final class ScenarioBrowser extends JPanel {
     secureDice.addActionListener(e -> hiddenHands.setEnabled(secureDice.isSelected() && secureDice.isEnabled()));
     JPanel opts = new Tight(null); opts.setLayout(new BoxLayout(opts, BoxLayout.Y_AXIS)); opts.setOpaque(false);
     JPanel soloRow = row(soloLabel, soloSystem), fogRow = row(new JLabel("  "), fsFog);
-    for (JComponent r : new JComponent[] { SERVICE_DICE_OFFERED ? (hiddenHandsOffered ? row(secureDice, hiddenHands) : row(secureDice)) : row(), soloRow, fogRow, row(touchMove), row(optionalRules), row(playManual) }) { r.setAlignmentX(0f); opts.add(r); }
+    for (JComponent r : new JComponent[] { SERVICE_DICE_OFFERED ? (hiddenHandsOffered ? row(secureDice, hiddenHands) : row(secureDice)) : row(), soloRow, fogRow, row(touchMove, confirmRolls), row(optionalRules), row(playManual) }) { r.setAlignmentX(0f); opts.add(r); }
     touchMove.setOpaque(false); touchMove.setToolTipText(tip(I18n.t("ui.browser.touchMoveTip")));
+    confirmRolls.setOpaque(false); confirmRolls.setToolTipText(tip(I18n.t("ui.browser.confirmRollsTip")));
+    confirmRolls.addActionListener(e -> confirmRollsSet = true);
     JPanel teamRow = row(new JLabel(I18n.t("ui.browser.players")), players, new JLabel(I18n.t("ui.browser.seat")), seat);
     players.setToolTipText(tip(I18n.t("ui.browser.playersTip")));
     historical.setOpaque(false); historical.setToolTipText(tip(I18n.t("ui.browser.historicalTip")));
@@ -811,7 +818,7 @@ public final class ScenarioBrowser extends JPanel {
       JRadioButton rb = new Segment(I18n.t("ui.browser.where." + w), firstW, (offerable != null ? OFFER : EMAIL).equals(w), INK); firstW = false;
       rb.setToolTipText(tip(I18n.t("ui.browser.where." + w + ".tip")));
       whereGroup.add(rb); whereButtons.put(w, rb); whereRow.add(rb);
-      rb.addActionListener(e -> { opponentEnable(); start.setText(I18n.t(HERE.equals(where()) ? "ui.browser.start" : "ui.browser.start." + where())); updateStart(); });
+      rb.addActionListener(e -> { if (!confirmRollsSet) confirmRolls.setSelected(ONLINE.equals(where())); opponentEnable(); start.setText(I18n.t(HERE.equals(where()) ? "ui.browser.start" : "ui.browser.start." + where())); updateStart(); });
     }
     whereButtons.get(HERE).setSelected(true);
     for (JRadioButton rb : sideButtons.values()) rb.addActionListener(e -> { whereEnable(); start.setText(I18n.t(HERE.equals(where()) ? "ui.browser.start" : "ui.browser.start." + where())); });
@@ -1175,7 +1182,7 @@ public final class ScenarioBrowser extends JPanel {
     botRow.setVisible(m == Mode.COMPUTER);
     whereRow.setVisible(m == Mode.TWO);
     secureDice.setVisible(m == Mode.TWO); hiddenHands.setVisible(m == Mode.TWO && hiddenHandsOffered);
-    touchMove.setVisible(m == Mode.TWO); if (touchMove.getParent() != null) touchMove.getParent().setVisible(m == Mode.TWO);
+    touchMove.setVisible(m == Mode.TWO); confirmRolls.setVisible(m == Mode.TWO); if (touchMove.getParent() != null) touchMove.getParent().setVisible(m == Mode.TWO);
     boolean soloShown = m == Mode.SOLO;
     soloSystem.setVisible(soloShown); fsFog.setVisible(soloShown); soloLabel.setVisible(soloShown);
     // their rows too, so no empty line is left in Options

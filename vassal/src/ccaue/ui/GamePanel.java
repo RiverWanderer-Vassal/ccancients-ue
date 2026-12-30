@@ -1492,6 +1492,10 @@ public final class GamePanel extends JPanel {
           break;
         }
         // solo: the side not on turn plays a First Strike it holds by chance (one roll per decision), if chosen
+        if (d.options.size() == 1 && (d.options.contains("READY") || d.options.contains("SEEN"))) {   // Confirmed rolls: Ready / Seen, always asked (hot seat too)
+          String o = d.options.get(0); button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), ccue.ui.PromptKit.Role.GO, null);
+          break;
+        }
         boolean solo = c.canAct(Side.TOP) && c.canAct(Side.BOTTOM);
         boolean hideFs = false;
         if (solo && g.solo == null && d.options.contains("FIRST_STRIKE") && ViewOptions.on(ViewOptions.Opt.SOLO_RANDOM_FIRST_STRIKE)) {

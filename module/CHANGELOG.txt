@@ -3543,3 +3543,9 @@ Next build - Solo Rules
   stopping in the battle browser.
 - Starter battles are chosen by the same rule in every module: playable against the computer, never a tournament
   round, and only from boxes you own.
+
+0.1.357 (30 Dec 2026) - Confirmed rolls
+- New game option for games between people: Confirmed rolls. Before each roll the side about to roll presses Ready,
+  with the dice it will roll shown to both players. The defender always answers (stand, evade or First Strike), even
+  with nothing to play, so the pause gives nothing away. The other side then presses Seen for each fire, First Strike
+  or Battle Back before its dice fall. It is on by default for a new game online. Varrobot answers at once.
