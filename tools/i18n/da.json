@@ -1955,6 +1955,7 @@
  "ui.chat.title": "Chat",
  "ui.chat.titleNew": "Chat ({0} nye)",
  "ui.chat.unfoldTip": "Vis chatten",
+ "ui.chat.minimiseTip": "Minimer chatten. Vindue › Chat, eller F4, henter den tilbage.",
  "ui.chooser.cancel": "Annullér",
  "ui.chooser.counterPrompt": "Modangreb: vælg kortet, der skal kopieres, derefter hvor det spilles (Annuller lægger det tilbage).",
  "ui.chooser.counterTitle": "Modangreb",

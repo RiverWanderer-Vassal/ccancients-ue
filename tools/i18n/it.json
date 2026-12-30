@@ -1955,6 +1955,7 @@
  "ui.chat.title": "Chat",
  "ui.chat.titleNew": "Chat ({0} nuovi)",
  "ui.chat.unfoldTip": "Mostra la chat",
+ "ui.chat.minimiseTip": "Riduci la chat. Finestra › Chat, o F4, la riporta.",
  "ui.chooser.cancel": "Annulla",
  "ui.chooser.counterPrompt": "Contrattacco: scegli la carta da copiare, poi dove giocarla (Annulla la rimette).",
  "ui.chooser.counterTitle": "Contrattacco",

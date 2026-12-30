@@ -1955,6 +1955,7 @@
  "ui.chat.title": "チャット",
  "ui.chat.titleNew": "チャット（新着 {0}）",
  "ui.chat.unfoldTip": "チャットを表示",
+ "ui.chat.minimiseTip": "チャットを最小化します。「ウインドウ」›「チャット」または F4 で元に戻ります。",
  "ui.chooser.cancel": "キャンセル",
  "ui.chooser.counterPrompt": "反撃：コピーするカードを選び、次にどこでプレイするか選んでください（キャンセルで戻す）。",
  "ui.chooser.counterTitle": "逆襲",
