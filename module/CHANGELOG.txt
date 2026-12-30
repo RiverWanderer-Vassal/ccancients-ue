@@ -3685,3 +3685,8 @@ Next build - One set of Match tie-breaks for both players (Mark, 30 Dec 2026)
   above the Match button, the opponent in the question they agree to, or in a window when they open a turn-based
   Match.
 - A Match already under way is decided as it was going to be.
+- Labels and One block at GMT's block sizes, the same in every UE module (Mark, 30 Dec 2026: "put the leader behind
+  the unit. and scale to match GMT relative dimensions"): small 16, medium 21, large 26 mm, the Leader's tall block
+  21 x 26 mm. A unit with its Leader: the Leader stands behind the unit at its upper right, most of him showing, both
+  well inside the hex ("right for the single block / label"); his frame is as wide as his unit's; his name above him.
+  The strength number sits as far from the picture's corner as in every UE module. Blocks and Figures are unchanged.
