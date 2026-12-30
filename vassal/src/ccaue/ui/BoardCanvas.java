@@ -4289,6 +4289,7 @@ public final class BoardCanvas extends JComponent {
         double w = im.getWidth() * st[2], h = im.getHeight() * st[2], x = st[0] - w / 2, y = st[1] - h / 2;
         sb.shadow(g, im, x, y, st[2]);
         ccue.ui.StandingBlocks.drawArt(g, im, x, y, w, h);
+        if (one) oneBlockFace(g, im, x, y, w, h);
         noteBox(u.id, x, y, w, h);
         if (Double.isNaN(frontX) || st[1] > frontY + 1 || (Math.abs(st[1] - frontY) <= 1 && st[0] > frontX)) { frontX = st[0]; frontY = st[1]; fiw = w; fih = h; }
       }
@@ -4306,7 +4307,7 @@ public final class BoardCanvas extends JComponent {
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       g.setColor(new Color(0, 0, 0, 55)); g.fill(new Rectangle2D.Double(bx - iw / 2 + 3, by - ih / 2 + 4, iw, ih));   // shadow on the ground
-      if (im != null) g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null);
+      if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (one) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
@@ -4593,7 +4594,7 @@ public final class BoardCanvas extends JComponent {
    *  black disc. The art's front face is its left and lower (1 - ART_DEPTH_SHARE). */
   static void numeral(Graphics2D g, int n, double cx, double cy, double iw, double ih) {
     double fw = iw * (1 - ART_DEPTH_SHARE), fh = ih * (1 - ART_DEPTH_SHARE), fx = cx - iw / 2, fy = cy + ih / 2 - fh;
-    double fr = fw * ART_FRAME_SHARE;   // the picture inside the frame drawn into the sticker: the number as far from its corner as in every game (core v0.195.0)
+    double fr = single() ? ccue.ui.PieceSizes.BLOCK_MARGIN_MM * UNITS_PER_MM : fw * ART_FRAME_SHARE;   // the picture inside the margin (One block, core v0.198.0) or the frame drawn into the sticker
     ccue.ui.PieceSizes.numeralOn(g, n, fx + fr, fy + fr, fw - 2 * fr, fh - 2 * fr, fh, !v4());   // Medieval's numeral (core v0.197.0; Mark, 30 Dec 2026, 17:38: "keep to the other labelling for single label and block displays")
   }
   /** The frame drawn round a unit sticker's picture: 5 of its 88 px face. */
@@ -4608,6 +4609,36 @@ public final class BoardCanvas extends JComponent {
       BufferedImage face = im.getSubimage(0, d, im.getWidth() - d, im.getHeight() - d);
       return ccue.ui.PieceSizes.tallFace(face, ccue.ui.PieceSizes.Kind.LEADER, true, null, frameMm);   // his frame as wide as his unit's (Mark, 30 Dec 2026)
     });
+  }
+  private static final Map<String, BufferedImage> ONBLOCK = new java.util.concurrent.ConcurrentHashMap<>();
+  /** The picture on a block art's front face, without the block's colour round it or the frame drawn into it. */
+  static BufferedImage facePicture(BufferedImage im) {
+    int d = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
+    BufferedImage face = im.getSubimage(0, d, im.getWidth() - d, im.getHeight() - d);
+    int fr = ccue.ui.PieceSizes.frameWidth(face);
+    if (fr <= 0 || fr > Math.min(face.getWidth(), face.getHeight()) / 8) fr = (int) Math.round(face.getWidth() * ART_FRAME_SHARE);
+    fr += 1;   // and the dark line round the picture
+    return face.getSubimage(fr, fr, face.getWidth() - 2 * fr, face.getHeight() - 2 * fr);
+  }
+  /** One block: the block art's face repainted as Mark asked (30 Dec 2026, 18:30: "labels should fill the block with a
+   *  standard margin - there is no required for the label outline in this case, the margin should be real-scale 1mm
+   *  around"): the block's own colour, then the picture filling it less PieceSizes.BLOCK_MARGIN_MM all round (core
+   *  v0.198.0). x, y, w, h: where the whole art was drawn. */
+  void oneBlockFace(Graphics2D g, BufferedImage im, double x, double y, double w, double h) {
+    ccue.ui.PieceSizes.Kind k = sharedKind(im);
+    double fw = w * (1 - ART_DEPTH_SHARE), fh = h * (1 - ART_DEPTH_SHARE), fx = x, fy = y + h - fh;
+    int d = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
+    Color c = new Color(im.getRGB(1, d + (im.getHeight() - d) / 2), true);
+    Graphics2D g2 = (Graphics2D) g.create(); g2.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue()));
+    g2.fill(new Rectangle2D.Double(fx, fy, fw, fh)); g2.dispose();
+    double[] r = ccue.ui.PieceSizes.labelOnBlock(fx, fy, fw, fh, fw / k.wMm);
+    drawSmooth(g, ONBLOCK.computeIfAbsent(im.hashCode() + "/" + k, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);
+  }
+  static void drawSmooth(Graphics2D g0, BufferedImage im, double x, double y, double w, double h) {
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    g.drawImage(im, (int) Math.round(x), (int) Math.round(y), (int) Math.round(w), (int) Math.round(h), null);
+    g.dispose();
   }
   /** The Labels and One block views' Leader: a tall block (One block) or label (v4 counters), at the shared Leader size,
    *  behind his unit at the upper right (core v0.195.0), never a pennant (Mark, 30 Dec 2026: "leaders are on the rectangular blocks
@@ -4624,7 +4655,10 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.PieceLook.classicBlock(g, armyColour(l), x, y, fw, fh, dep);
     BufferedImage ua = leaderOf != null ? art(leaderOf) : null;
     double frameMm = ART_FRAME_SHARE * (ua != null ? sharedKind(ua) : ccue.ui.PieceSizes.Kind.MOUNTED).wMm;
-    g.drawImage(tallArt(l, im, frameMm), (int) Math.round(x), (int) Math.round(y), (int) Math.round(fw), (int) Math.round(fh), null);
+    if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
+      double[] r = ccue.ui.PieceSizes.labelOnBlock(x, y, fw, fh, f);
+      drawSmooth(g, ONBLOCK.computeIfAbsent("L/" + l.art, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);
+    } else g.drawImage(tallArt(l, im, frameMm), (int) Math.round(x), (int) Math.round(y), (int) Math.round(fw), (int) Math.round(fh), null);
     noteBox(l.id, x, y - dep, fw + dep, fh + dep);
     if (!ViewOptions.on(Opt.LEADER_NAMES) || !l.named()) return;
     g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, attached ? 13 : 15)); g.setColor(new Color(0x2a1d0a));
