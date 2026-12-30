@@ -1,0 +1,2 @@
+# Standards Ancients does not follow, by Mark's own decision: "<item id> | <reason> | <Mark's words, date>"
+ruleTags.core | commandsandcolors.net's Ancients site tags battles only by armies, authors and boxes, not special rules, so there is no data for rule tags | "if they do not existing on cca .net then we shan't have them, shall we ?" (Mark, 30 Dec 2026)
