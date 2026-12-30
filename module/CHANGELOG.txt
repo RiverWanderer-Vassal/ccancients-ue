@@ -3726,3 +3726,11 @@ Next build - Solo Rules
 - Leader names: off by default in a game (setting "Leader names", a new setting as the old one was on), and when on,
   on a cream plate just above his piece; a standard keeps his name beside it. The scenario browser's pictures name
   every Leader on a plate in his army's colour.
+
+0.1.378 (30 Dec 2026) - Leader names stay small and inside his hex; Leader blocks placed at their own size
+- Leader names (when the setting is on): the plate stays inside the Leader's own hex, shrinking and sliding sideways
+  as needed, so it never covers another hex's pieces (core v0.199.2; Mark, 30 Dec 2026: "those leader label are too
+  big. they should not impinge on other pieces").
+- Blocks view: units make room for their Leader's block at its own 21 mm width, flat and tilted (core v0.199.3). The
+  tilted view shows his block, and his standard only with "Leaders as standards". (Ancients has no mounted unit of four
+  blocks, so the new echelon for one does not arise.)

@@ -3977,7 +3977,7 @@ public final class BoardCanvas extends JComponent {
       s.hexR = R; s.unitsPerMm = UNITS_PER_MM; s.pxPerMm = im.getWidth() * (1 - ART_DEPTH_SHARE) / blockMm(im);
       s.depthX = dpx; s.depthY = dpx; s.padW = dpx; s.padH = dpx; s.clear = 0;
       s.depthMm = 2 * dpx * Math.sqrt(2) / s.pxPerMm;   // the side face drawn half its depth, at 45 degrees
-      s.leaderMm = LEADER_MM * LEADER_ATTACHED_SHARE;
+      s.leaderMm = LEADER_MM;   // his tall block, 21 mm across (core v0.199.3)
       return new ccue.ui.StandingBlocks(s);
     });
   }
@@ -3993,8 +3993,8 @@ public final class BoardCanvas extends JComponent {
     double faceMm = blockMm(im);
     // a mounted single file at the core spacing (core v0.181.0 StandingBlocks.mountedFile, Napoleonics' cavalry; Mark,
     // 30 Dec 2026: "the spacing of the blocks is too mean. See CCN for an established standard"; "should be core")
-    if (mountedFile(u)) return sb.mountedFile(shown(u), faceMm, leader);
-    return sb.ground(shown(u), twoUp(u), faceMm, leader, 0, 1);
+    if (mountedFile(u)) return sb.mountedFile(shown(u), faceMm, leader, LEADER_MM);   // with his block: Napoleonics' echelon (core v0.199.3)
+    return sb.ground(shown(u), twoUp(u), faceMm, leader, 0, 1, LEADER_MM);
   }
   /** Mounted units (cavalry, chariots, elephants) in their single file of blocks. */
   static boolean mountedFile(Piece u) { return !u.kind.foot && !twoUp(u) && !single() && !v4() && shown(u) >= 2; }
@@ -4702,7 +4702,8 @@ public final class BoardCanvas extends JComponent {
   boolean showLeaderName(Piece l) { return l.named() && (preGame() || ViewOptions.on(Opt.LEADER_NAME_PLATES)); }
   /** His name on a plate just above his piece (core LeaderName): the cream plate in game, his army's colour pre-game. */
   void namePlate(Graphics2D g, Piece l, double cx, double pieceTop) {
-    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), cx, pieceTop, UNITS_PER_MM, preGame() ? armyColour(l) : null);
+    ccue.ui.LeaderName.plate(g, I18n.piece(g(), l), cx, pieceTop, UNITS_PER_MM, preGame() ? armyColour(l) : null,
+        l.hex == null ? null : hexPath(centre(l.hex), R));   // kept inside his own hex, never over another's pieces (core v0.199.2; Mark, 30 Dec 2026, 19:56)
   }
   void paintLeader(Graphics2D g, Piece l, Point2D p, boolean attached, Decision d) {
     BufferedImage im = art(l);
@@ -4731,7 +4732,7 @@ public final class BoardCanvas extends JComponent {
           fx = sa[0]; fy = sa[1]; dia = sa[2]; top = sa[3];
         } else {   // two files (foot): his place behind them, the medal whole above their tops unless he stands beside them
           double[][] gr = groundOf(leaderUnit, ui, true); int n = Math.min(shown(leaderUnit), gr.length - 1);
-          if (!ub.leaderBeside(gr, n, faceMm))
+          if (!ub.leaderBeside(gr, n, faceMm, LEADER_MM))
             for (int k = 0; k < n; k++) { double[] bs = ub.standOn(tilt, uprightAt, leaderHex, gr[k], ui, usc); double t = bs[1] - ui.getHeight() * bs[2] / 2; if (Double.isNaN(top) || t < top) top = t; }
           dia = ccue.ui.LeaderMark.medal(ub.spec.faceWidth(ui) * usc * st[2] / sc, true);
           fx = st[0]; fy = st[1] + im.getHeight() * st[2] / 2;
