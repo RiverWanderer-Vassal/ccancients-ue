@@ -33,6 +33,8 @@ public final class Ccnet {
     return r == null && u > 0 ? rows().get(code.substring(0, u)) : r;
   }
   static int num(String[] r, int i) { try { return r != null && r.length > i ? (int) Math.round(Double.parseDouble(r[i].replace("%", "").trim())) : -1; } catch (RuntimeException e) { return -1; } }
+  /** A percentage column of the site's row (4: Top Army wins, 5: Bottom Army wins), or -1. */
+  public static int pct(String[] r, int i) { return num(r, i); }
   public static int games(String code) { return num(row(code), 3); }
   /** The band from the games and the top side's win %. */
   public static Band band(String code) {

@@ -246,6 +246,13 @@ public class CCAHarness {
     if (Boolean.getBoolean("bgLogTest")) bgLogTest(m, out);
     if (Boolean.getBoolean("overTest") && m.game().phase() == Game.Phase.OVER) {   // game over: the window, then Swap sides (a Match) and Play again
       Thread.sleep(1500); idle();
+      Thread.sleep(9000); idle();   // core GameOver reads the scenario's page (8 s at most) before the Log result button settles
+      SwingUtilities.invokeAndWait(() -> { for (Window tw : Window.getWindows()) if (tw instanceof JDialog && tw.isVisible()) {
+        String t = String.valueOf(((JDialog) tw).getTitle()); List<String> bs = new ArrayList<>();
+        for (Component c : allComponents(((JDialog) tw).getContentPane())) if (c instanceof AbstractButton && c.isShowing()) bs.add(((AbstractButton) c).getText() + (c.isEnabled() ? "" : " (greyed)") + (((JComponent) c).getToolTipText() == null ? "" : " tip=" + ((JComponent) c).getToolTipText()));
+        log.println("OVERWINDOW " + t + " buttons " + bs);
+        BufferedImage im = new BufferedImage(tw.getWidth(), tw.getHeight(), BufferedImage.TYPE_INT_RGB); Graphics2D g2 = im.createGraphics(); ((JDialog) tw).getContentPane().paint(g2); g2.dispose();
+        try { ImageIO.write(im, "png", new File(out + "/game_over.png")); } catch (Exception e) { } } });
       // a finished game's log holds no player's Vassal password (core RosterScrub; Fable's Medieval review, 29 Dec 2026):
       // a seat is taken now, so the log's roster gets a line carrying this player's password, which must not stay
       try {
