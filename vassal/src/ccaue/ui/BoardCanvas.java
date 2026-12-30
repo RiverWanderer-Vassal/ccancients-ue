@@ -4557,12 +4557,22 @@ public final class BoardCanvas extends JComponent {
       else foot = standing(im).ground(1, false, standing(im).spec.faceWidth(im) * sc / UNITS_PER_MM, false, 0, 1)[0];
       st = standing(im).standOn(tilt, uprightAt, leaderHex, foot, im, sc);
       p = new Point2D.Double(st[0], st[1]); sc = st[2];
-      if (attached && ui != null && TILT_LEADER_STANDARD) {   // his block would stand hidden behind the unit's: his standard rises there instead (core LeaderMark)
-        double bw = standing(ui).spec.faceWidth(ui) * BLOCK * st[2] / leaderScale(l, im, attached), dia = ccue.ui.LeaderMark.medal(bw, true);
-        double fy = st[1] + im.getHeight() * st[2] / 2, cy = fy - bw * 1.3 - dia / 2;   // the medal clear above the blocks in front
-        paintLeaderBadge(g, l, im, new Point2D.Double(st[0], cy), dia);
-        double[] b = ccue.ui.LeaderMark.bounds(st[0], cy, dia); noteBox(l.id, b[0], b[1], b[2], b[3]);
-        if (ViewOptions.on(Opt.LEADER_NAMES) && l.named()) { g.setFont(new Font("Serif", Font.BOLD | Font.ITALIC, 13)); g.setColor(new Color(0x2a1d0a)); drawCentred(g, I18n.piece(g(), l), st[0], cy - dia / 2 - 3, 3); }
+      if (attached && ui != null && TILT_LEADER_STANDARD) {   // his standard (core LeaderMark): beside the unit's blocks where the hex has room,
+        // else behind them with the whole medal above their tops; the name to the side (Mark, 30 Dec 2026: "needs to be in the
+        // background poking up above blocks (if there's too many to stand besides) icon fully above, name to the side")
+        double[][] gr = groundOf(leaderUnit, ui, true); int n = Math.min(shown(leaderUnit), gr.length - 1);
+        ccue.ui.StandingBlocks ub = standing(ui); double usc = single() ? SINGLE_SIZE : BLOCK;
+        double faceMm = ub.spec.faceWidth(ui) * usc / UNITS_PER_MM;
+        double top = Double.NaN;
+        if (!ub.leaderBeside(gr, n, faceMm))
+          for (int k = 0; k < n; k++) { double[] bs = ub.standOn(tilt, uprightAt, leaderHex, gr[k], ui, usc); double t = bs[1] - ui.getHeight() * bs[2] / 2; if (Double.isNaN(top) || t < top) top = t; }
+        double bw = ub.spec.faceWidth(ui) * usc * st[2] / sc, dia = ccue.ui.LeaderMark.medal(bw, true);
+        double fx = st[0], fy = st[1] + im.getHeight() * st[2] / 2;
+        double[] at = ccue.ui.LeaderMark.stand(fx, fy, dia, top);
+        if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
+        ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
+        noteBox(l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2]);
+        if (ViewOptions.on(Opt.LEADER_NAMES) && l.named()) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
         return;
       }
     }
