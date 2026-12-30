@@ -3144,13 +3144,8 @@ public final class BoardCanvas extends JComponent {
           double w = im.getWidth() * sc, h = im.getHeight() * sc;
           Graphics2D gi = (Graphics2D) g.create(); gi.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
           gi.drawImage(im, (int) Math.round(r.getCenterX() - w / 2), (int) Math.round(r.getCenterY() - h / 2), (int) Math.round(w), (int) Math.round(h), null);
-          if (p != null && !p.isLeader() && in != null && in[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH)) {   // the strength it had, on a small disc at its lower right
-            String t = String.valueOf(in[1]); gi.setFont(bf); FontMetrics fm = gi.getFontMetrics(); double d = fm.getAscent() + 4;
-            double dx = r.getCenterX() + w / 2 - d * 0.7, dy = r.getCenterY() + h / 2 - d * 0.7;
-            gi.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            gi.setColor(new Color(20, 22, 18, 220)); gi.fill(new Ellipse2D.Double(dx, dy, d, d));
-            gi.setColor(Color.WHITE); gi.drawString(t, (float) (dx + (d - fm.stringWidth(t)) / 2), (float) (dy + (d + fm.getAscent() - fm.getDescent()) / 2));
-          }
+          if (p != null && !p.isLeader() && in != null && in[1] > 0 && ViewOptions.on(Opt.EDGE_BANNER_STRENGTH))   // the strength it had, as the view in use shows it (core v0.197.0)
+            ccue.ui.BannerTrack.badge(gi, String.valueOf(in[1]), new Rectangle((int) Math.round(r.getCenterX() - w / 2), (int) Math.round(r.getCenterY() - h / 2), (int) Math.round(w), (int) Math.round(h)), bf, sharedView());
           gi.dispose();
         }
         String under = in != null && in[0] > 0 ? " (" + I18n.t("ui.track.turn", (in[0] + 1) / 2) + ")" : "";
@@ -4593,13 +4588,13 @@ public final class BoardCanvas extends JComponent {
    *  for ancients). but in "GMT" ("multiblock") & figure views, I want pennant when the leader isn't a full length
    *  block"). The v4 counters and the one-block view keep his block. */
   static boolean leaderPennant() { return !v4() && !single(); }
-  /** The strength on a block's front face: the small black disc, the standard in every game (core v0.196.0 strengthOn;
-   *  Mark, 30 Dec 2026: "let's make the existing small number icon standard"). The art's front face is its left and
-   *  lower (1 - ART_DEPTH_SHARE). */
+  /** The strength on a block's front face in Labels and One block: Medieval's numeral (core numeralOn; Mark, 30 Dec
+   *  2026: "keep to the other labelling for single label and block displays"); multi-block and Figures have the small
+   *  black disc. The art's front face is its left and lower (1 - ART_DEPTH_SHARE). */
   static void numeral(Graphics2D g, int n, double cx, double cy, double iw, double ih) {
     double fw = iw * (1 - ART_DEPTH_SHARE), fh = ih * (1 - ART_DEPTH_SHARE), fx = cx - iw / 2, fy = cy + ih / 2 - fh;
     double fr = fw * ART_FRAME_SHARE;   // the picture inside the frame drawn into the sticker: the number as far from its corner as in every game (core v0.195.0)
-    ccue.ui.PieceSizes.strengthOn(g, n, fx + fr, fy + fr, fw - 2 * fr, fh - 2 * fr, UNITS_PER_MM);   // the small black disc (core v0.196.0)
+    ccue.ui.PieceSizes.numeralOn(g, n, fx + fr, fy + fr, fw - 2 * fr, fh - 2 * fr, fh, !v4());   // Medieval's numeral (core v0.197.0; Mark, 30 Dec 2026, 17:38: "keep to the other labelling for single label and block displays")
   }
   /** The frame drawn round a unit sticker's picture: 5 of its 88 px face. */
   static final double ART_FRAME_SHARE = 5 / 88.0;
