@@ -4053,7 +4053,7 @@ public final class BoardCanvas extends JComponent {
   }
   Point2D leaderSpot(Point2D p, Piece u) {
     if (u == null) return p;
-    if (figures()) return new Point2D.Double(p.getX() - R * 0.58, p.getY() - R * 0.50);   // figures: the leader stands above the unit, to the left
+    if (figures()) return new Point2D.Double(p.getX(), p.getY() - R * 0.58);   // figures: the leader in the centre, at the hex's apex above his unit (Mark, 30 Dec 2026: "centre for figures (in the apex)")
     Point2D o = leaderOffset(u);
     return new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY());
   }
@@ -4202,7 +4202,7 @@ public final class BoardCanvas extends JComponent {
       if (gone != null) paintUnit(g, gone, centre(h), d);   // under a unit moving in once it has fallen
       boolean standardAfter = tilted && standardOnGround(u);   // tilted, his standard stands on open ground in front of the rear blocks: drawn after them
       boolean leaderFront = sharedView();   // the Labels and One block views: the Leader's tall block behind his unit, at its upper right (core v0.195.0)
-      if (u != null && l != null && !figures() && !standardAfter) { leaderOf = u; paintLeader(g, l, leaderSpot(p, u), true, d); leaderOf = null; }   // behind the unit's blocks
+      if (u != null && l != null && !standardAfter) { leaderOf = u; paintLeader(g, l, leaderSpot(p, u), true, d); leaderOf = null; }   // behind the unit's blocks (figures: his standard at the apex, behind them)
       if (u != null) {
         Point2D pu = p;
         if (l != null && leaderFront && art(u) != null) { Point2D o = ccue.ui.PieceSizes.places(sharedKind(art(u)), ccue.ui.PieceSizes.Kind.LEADER, single()).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
@@ -4210,7 +4210,6 @@ public final class BoardCanvas extends JComponent {
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
         if (l != null && standardAfter) { final Graphics2D gl = g; final Point2D ls = leaderSpot(p, u); final Piece fl = l; standardFootY = standardFootOf(u); standardHook = () -> paintLeader(gl, fl, ls, true, d); }
         try { paintUnit(g, u, pu, d); } finally { if (standardHook != null) { Runnable r = standardHook; standardHook = null; r.run(); } }
-        if (l != null && figures()) paintLeader(g, l, leaderSpot(p, u), true, d);   // figures: the leader stands above the unit
       } else paintLeader(g, l, p, false, d);
       if (l != null) for (Piece l2 : gm.leadersAt(h)) if (l2 != l && !(gm.hidden(l2) && !c.canAct(l2.side))) { Point2D q = u != null ? leaderSpot(p, u) : p; paintLeader(g, l2, new Point2D.Double(q.getX() + R * 0.42, q.getY() + R * 0.14), u != null, d); }   // X45: a second leader on the hex
     }
