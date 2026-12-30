@@ -4526,10 +4526,7 @@ public final class BoardCanvas extends JComponent {
       if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
     }
     if (ViewOptions.on(Opt.STRENGTH) && !v4() && !(single() && !figures()) && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right (a v4 counter has its block icons)
-      double px = frontX + iw / 2 - 8, py = frontY + ih / 2 - 8;
-      g.setFont(new Font("SansSerif", Font.BOLD, 12));
-      g.setColor(new Color(0, 0, 0, 175)); g.fill(new Ellipse2D.Double(px - 9, py - 9, 18, 18));
-      g.setColor(Color.WHITE); drawCentred(g, String.valueOf(n), px, py + 4, 0);
+      ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, UNITS_PER_MM);   // the standard small black disc (core v0.196.0; Mark, 30 Dec 2026)
     }
   }
   /**
@@ -4596,13 +4593,13 @@ public final class BoardCanvas extends JComponent {
    *  for ancients). but in "GMT" ("multiblock") & figure views, I want pennant when the leader isn't a full length
    *  block"). The v4 counters and the one-block view keep his block. */
   static boolean leaderPennant() { return !v4() && !single(); }
-  /** Medieval's strength numeral on a block's front face (core PieceSizes.numeral; Mark, 30 Dec 2026: "Strength numbers -
-   *  you had a great one at one point in medieval. I'd like to see that rolled out to all others"). The art's front face
-   *  is its left and lower (1 - ART_DEPTH_SHARE). */
+  /** The strength on a block's front face: the small black disc, the standard in every game (core v0.196.0 strengthOn;
+   *  Mark, 30 Dec 2026: "let's make the existing small number icon standard"). The art's front face is its left and
+   *  lower (1 - ART_DEPTH_SHARE). */
   static void numeral(Graphics2D g, int n, double cx, double cy, double iw, double ih) {
     double fw = iw * (1 - ART_DEPTH_SHARE), fh = ih * (1 - ART_DEPTH_SHARE), fx = cx - iw / 2, fy = cy + ih / 2 - fh;
     double fr = fw * ART_FRAME_SHARE;   // the picture inside the frame drawn into the sticker: the number as far from its corner as in every game (core v0.195.0)
-    ccue.ui.PieceSizes.numeralOn(g, n, fx + fr, fy + fr, fw - 2 * fr, fh - 2 * fr, fh, !v4());
+    ccue.ui.PieceSizes.strengthOn(g, n, fx + fr, fy + fr, fw - 2 * fr, fh - 2 * fr, UNITS_PER_MM);   // the small black disc (core v0.196.0)
   }
   /** The frame drawn round a unit sticker's picture: 5 of its 88 px face. */
   static final double ART_FRAME_SHARE = 5 / 88.0;
