@@ -3648,6 +3648,10 @@ Next build - Solo Rules
 - The module is now called "Commands & Colors: Ancients - Ultimate Edition for Vassal", like the other Ultimate Edition
   modules. Your settings are carried over the first time it starts.
 
+0.1.369 (30 Dec 2026) - Settings carried over safely to the new module name
+- When your settings move to the new module name, a setting that is empty under the new name no longer wipes the one you
+  had (for example the password that keeps your seats in games under way).
+
 Next build - Match tie-breaks
 - Match tie-breaks: every option now says that it is one ("Match tie-break 1. Blocks lost: fewer wins"), in the module's
   settings and in the Match window, in all 11 languages.
