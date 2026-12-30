@@ -58,6 +58,8 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
   @Override public Component owner() { return m.holder; }
   @Override public String sideName(int side) { return m.game == null ? "" : I18n.side(m.game, SIDES[side]); }
   @Override public String player(int side) { return m.playerName(SIDES[side]); }
+  /** The lead-in's sentences read "the {0} have won...": "the Syracusan army" in English (CCA's side names are adjectives). */
+  @Override public String armyName(int side) { return I18n.t("ui.flow.armyName", sideName(side)); }
   @Override public String winsLine(int side) { return I18n.t("ui.flow.over.wins", sideName(side)); }
   @Override public String endLine() { return m.game == null ? null : endLine(m.game); }
   @Override public int turns() { return m.game == null ? 0 : (m.game.turn() + 1) / 2; }

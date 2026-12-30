@@ -2408,6 +2408,7 @@
  "ui.first.title": "Tu primera batalla",
  "ui.flags.auto": "{0} ignora {1|one:# bandera|other:# banderas}: retirarse habría costado bloques.",
  "ui.flags.least": "{0} debe ignorar al menos {1|one:# bandera|other:# banderas} para conservar sus bloques. Ignorar más es decisión tuya.",
+ "ui.flow.armyName": "{0}",
  "ui.flow.askMatch": "{0} pide jugar la vuelta de un encuentro: la batalla otra vez con los bandos cambiados, decidida por los estandartes de las dos partidas. ¿De acuerdo?",
  "ui.flow.askRestart": "{0} pide empezar la batalla de nuevo, con los mismos bandos. ¿De acuerdo?",
  "ui.flow.askSwap": "{0} pide empezar la batalla de nuevo con los bandos cambiados: jugarás el otro bando. ¿De acuerdo?",
