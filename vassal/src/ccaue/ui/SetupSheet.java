@@ -69,9 +69,16 @@ final class SetupSheet {
     Graphics2D bf = (Graphics2D) gr.create();
     bf.clip(new Rectangle2D.Double(0, HEAD + STRIP, W, fieldH));
     bf.translate(0, HEAD + STRIP - BoardCanvas.BAND);
-    terrain.paintBoard(bf);
-    terrain.paintLabels(bf);
-    paintPieces(bf, bc, g);
+    // as GMT prints it (core SheetMap, v0.160.0; Mark, 30 Dec 2026: GMT-style maps for every scenario): white hexes with
+    // grey outlines, the official terrain tiles on them, the dashed section lines; the books' labels and names over them
+    ccue.ui.SheetMap.Sheet sh = new ccue.ui.SheetMap.Sheet(R);
+    sh.frame = new Rectangle2D.Double(0, BoardCanvas.BAND, W, fieldH);
+    for (Hex h : g.board.allHexes()) sh.hexes.add(terrain.centre(h));
+    sh.terrain = q -> terrain.paintTerrainTiles(q);
+    double secTop = BoardCanvas.BAND + R * 0.15, secBot = BoardCanvas.BAND + fieldH - R * 0.15;
+    for (int ex : g.board.sectionLines()) sh.sections.add(new double[] { (terrain.x0() + ex * BoardCanvas.XSTEP) * BoardCanvas.S, secTop, secBot, 0 });
+    sh.over = q -> { terrain.paintLabels(q); paintPieces(q, bc, g); };
+    ccue.ui.SheetMap.paint(bf, sh);
     bf.dispose();
     title(gr, g, W);
     Side top = Side.TOP, bottom = Side.BOTTOM;
