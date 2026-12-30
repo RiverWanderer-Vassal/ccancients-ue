@@ -2873,8 +2873,8 @@ public final class GamePanel extends JPanel {
     void paintRow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
       // whose hand it is: the window's title and a band of the army's colour inside its edge, no panel beside the cards
       // (core v0.180.0 HandWindow; Mark, 30 Dec 2026, "French hand (not French: cards). ok."): the side bar shows the count
-      Container cp = handWin.getContentPane();
-      ccue.ui.HandWindow.show(handWin, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s));
+      JDialog hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
+      if (hw != null) { Container cp = hw.getContentPane(); ccue.ui.HandWindow.show(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
       int H = getHeight(), Wd = getWidth(), head = 0;
       int CH = Math.max(40, Math.min(ZOOM_W * this.CH / CW, H - 12 - BTN_H / 2)), CW = CH * HandBar.CW / HandBar.CH;
       cw = CW; ch = CH;
@@ -2908,8 +2908,8 @@ public final class GamePanel extends JPanel {
     void paintWindow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
       // whose hand it is: the window's title and a band of the army's colour inside its edge, no panel beside the cards
       // (core v0.180.0 HandWindow; Mark, 30 Dec 2026, "French hand (not French: cards). ok."): the side bar shows the count
-      Container cp = handWin.getContentPane();
-      ccue.ui.HandWindow.show(handWin, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s));
+      JDialog hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
+      if (hw != null) { Container cp = hw.getContentPane(); ccue.ui.HandWindow.show(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
       int H = getHeight(), Wd = getWidth(), head = 0;
       final int rowExtra = 8 + BTN_H / 2, gapX = 6, gapY = 6;
       int n = h.size(), x0 = head + 6, w = Wd - x0 - 8, hh = H - 8;

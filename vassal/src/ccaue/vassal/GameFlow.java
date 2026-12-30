@@ -73,6 +73,9 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
   @Override public boolean busy() { return m.panel != null && m.panel.board().showingResults(); }
   @Override public boolean tie(Tie t) { return ViewOptions.on(opt(t)); }
   @Override public void setTie(Tie t, boolean on) { ViewOptions.set(opt(t), on); }
+  /** A Match begun before 0.1.370 keeps the tie-breaks it began with: luck, leaders and blocks on (Mark, 16 Nov 2026),
+   *  objective banners as set. */
+  @Override public boolean tieBefore(Tie t) { return t == Tie.OBJECTIVES ? tie(t) : true; }
   // Log result (core v0.177.0; Mark, 30 Dec 2026: "providing that it is also offered as a button on the game finish as
   // "log result", along with a clear indication in the results list as to which is the official "top army" side")
   @Override public boolean sitePages() { return true; }
@@ -134,8 +137,8 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
 
   // ---------------------------------------------------------------- Match tie-breaks
 
-  /** The Match tie-breaks: luck, leaders lost, blocks lost on by default (Mark, 16 Nov 2026); core's objective banners
-   *  offered too, off unless ticked. */
+  /** The Match tie-breaks: blocks lost on by default, luck, objective banners and leaders lost offered (core v0.189.0,
+   *  Mark 30 Dec 2026; before that luck, leaders and blocks were on, Mark 16 Nov 2026). */
   static ViewOptions.Opt opt(Tie t) {
     switch (t) {
       case LUCK: return ViewOptions.Opt.MATCH_BY_LUCK;
