@@ -100,7 +100,7 @@ public final class Epic implements java.io.Serializable {
           if (!out.contains(p)) out.add(p);
         }
       }
-      return out;
+      return named(g, c, out);
     }
     if (first && c.epicArmy() && c != Card.COUNTER_ATTACK) out.add("A");
     if (first && c.epicArmy() && g.reinforceArmed != null) for (Flank fl : g.reinforceFlanks()) out.add("R:" + SECS[fl.ordinal()]);   // C3i19: a reinforcement brought in as the whole play
@@ -112,6 +112,25 @@ public final class Epic implements java.io.Serializable {
     Flank nf = c.namedFlank();
     int copies = cdg(g) ? g.solo.faceUpCopies(g.active, c) : Collections.frequency(hand, c);   // CDG solo: a second face-up copy on the display
     if (nf != null && left >= 2 && !used.contains(nf) && copies >= 2) out.add("F:" + SECS[nf.ordinal()] + ":I");
+    return named(g, c, out);
+  }
+  /** OB1 (Mark, 30 Dec 2026): a card naming a kind of unit is not issued to sections holding none of them while the side
+   *  has any on the battlefield. */
+  private List<String> named(Game g, Card c, List<String> plays) {
+    if (!g.option(Game.OB1)) return plays;
+    List<String> out = new ArrayList<>();
+    for (String p : plays) {
+      String[] f = p.split(":");
+      if (!f[0].equals("F")) { out.add(p); continue; }
+      Card e = c;
+      if (f.length > 2 && f[2].startsWith("C")) { List<Issue> opp = lastIssues.getOrDefault(g.active.other(), Collections.emptyList()); int i = Integer.parseInt(f[2].substring(1)); e = i < opp.size() ? opp.get(i).eff.mirrored() : null; }
+      java.util.function.Predicate<Piece> nm = e == null ? null : Orders.named(g, e);
+      if (nm == null || Orders.noneOnBoard(g, nm)) { out.add(p); continue; }
+      EnumSet<Flank> secs = secs(f[1]);
+      boolean any = false;
+      for (Piece u : g.own(g.active)) if (u.hex != null && !u.gone && nm.test(u) && !Collections.disjoint(g.board.flanks(u.hex, g.active), secs)) { any = true; break; }
+      if (any) out.add(p);
+    }
     return out;
   }
   /** The ways to offer as buttons on the card: a card that may span sections is played to one section (it widens as

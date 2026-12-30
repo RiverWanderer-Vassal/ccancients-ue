@@ -1488,6 +1488,10 @@ public final class Game {
    *  player"): of a leader's evade paths to one hex, the one he is least likely to be lost on (escapes, marsh checks,
    *  entrenchments, the River of Death weighed as chances). Older games keep fewest escapes, then fewest dice. */
   public static final String LR1 = "LR1";
+  /** Start marker (games from 0.1.383; Mark, 30 Dec 2026, all games): a card that orders a named kind of unit ("if you
+   *  have none, order 1 unit of your choice") cannot be played to a section with none of them while the side has any on
+   *  the battlefield, and "order 1 unit" applies only when it has none on the battlefield, in every format. */
+  public static final String OB1 = "OB1";
   /** DS2: the unit that has its second Darken the Sky round to fire before any other unit battles, or null. */
   public Piece secondRoundDue() { return phase == Phase.COMBAT ? Combat.secondRoundDue(this) : null; }
   /** MF20: a named leader lost reduces his army's Command by one card. In his own army's turn it draws one card fewer at
@@ -1528,6 +1532,7 @@ public final class Game {
     o.add(OA1);          // games from 0.1.91: ordering ends once nothing more can be ordered (Mark, 19 Nov 2026)
     o.add(EP3);          // games from 0.1.94: Epic initiative, line units and Double Time as Mark ruled (Issus Game 010)
     o.add(EP4);          // games from 0.1.96: Manual dice count leader hits (Issus Game 011)
+    o.add(OB1);          // games from 0.1.383: "if you have none, order 1 unit" counts the whole battlefield (Mark, 30 Dec 2026)
     o.add(LR1);          // games from 0.1.298: a leader evades by the way he is least likely to be lost (Mark, 7 Dec 2026)
     o.add(RV1);          // games from 0.1.71: Mark's rulings on the rules review of 18 Nov 2026
     if (o.contains("SOLO:PO3")) o.add(Solo.PO3_FS_BB);   // games from 0.1.62: Power of Three's First Strike rolls Battle Back dice

@@ -32,6 +32,7 @@ final class Orders {
       case DARKEN_THE_SKY: {
         int n = 0;
         for (Piece u : g.units(s)) if ((u.missile() || XRules.fireNear(g, u)) && epicOk(g, u)) { u.ordered = true; n++; }
+        if (n == 0 && g.option(Game.OB1) && !noneOnBoard(g, named(g, c))) { g.noOrdersPossible(); return; }   // OB1: missile units elsewhere, never 1 unit of choice
         if (n == 0) { g.oneUnitChoice = true; g.log("log.oneUnitChoice"); break; }
         g.log("log.darkenOrders", n);
         if (g.epic != null) { done(g); return; }
@@ -176,6 +177,7 @@ final class Orders {
 
   /** Cards that order a kind of unit: if the side has none of them, it may order 1 unit of its choice. */
   private static boolean needsFallback(Game g, Card c) {
+    if (g.option(Game.OB1) && c.inspiredFlank() == null && !(g.epic == null && g.played == Card.COUNTER_ATTACK && c == Card.LEADERSHIP_ANY)) { java.util.function.Predicate<Piece> f = named(g, c); if (f != null) return noneOnBoard(g, f); }   // OB1: the whole battlefield, in every format
     switch (c) {
       case ORDER_LIGHT: case MOVE_FIRE_MOVE: return none(g, u -> u.kind.weight == Weight.LIGHT);
       case ORDER_MEDIUM: return none(g, u -> u.kind.weight == Weight.MEDIUM);
@@ -187,6 +189,24 @@ final class Orders {
       default: return false;
     }
   }
+  /** The units a card names ("if you have none of them, order 1 unit of your choice"), or null: the card names none, or
+   *  (Line Command) can order any 2 units here. Inspired Leadership is left out: its printed text gives the fallback for
+   *  no Leader in its own section. */
+  static java.util.function.Predicate<Piece> named(Game g, Card c) {
+    switch (c) {
+      case ORDER_LIGHT: case MOVE_FIRE_MOVE: return u -> !u.isLeader() && u.kind != null && u.kind.weight == Weight.LIGHT;
+      case ORDER_MEDIUM: return u -> !u.isLeader() && u.kind != null && u.kind.weight == Weight.MEDIUM;
+      case ORDER_HEAVY: return u -> !u.isLeader() && u.kind != null && u.kind.weight == Weight.HEAVY;
+      case ORDER_MOUNTED: case MOUNTED_CHARGE: return u -> !u.isLeader() && u.kind != null && (u.kind.mounted() || u.hoplite);
+      case DOUBLE_TIME: return u -> !u.isLeader() && u.kind != null && u.kind.foot && !XRules.noDoubleTime(g, u);
+      case LINE_COMMAND: return XRules.lineAny2(g, g.active) ? null : u -> !u.isLeader() && u.kind != null && (u.kind.foot || XRules.cmdLed(g, u));
+      case DARKEN_THE_SKY: return u -> !u.isLeader() && (u.missile() || XRules.fireNear(g, u));
+      case LEADERSHIP_ANY: return p -> p.isLeader() && !g.druid(p) && !g.asleep(p) && p.hex != null;
+      default: return null;
+    }
+  }
+  /** None of these on the battlefield for the active side (any section). */
+  static boolean noneOnBoard(Game g, java.util.function.Predicate<Piece> f) { for (Piece u : g.own(g.active)) if (u.hex != null && !u.gone && f.test(u)) return false; return true; }
   private static boolean none(Game g, java.util.function.Predicate<Piece> f) { for (Piece u : g.units(g.active)) if (f.test(u) && epicOk(g, u)) return false; return true; }
   /** Epic: the piece is in the sections of the card being issued (always true in the standard game). */
   static boolean epicOk(Game g, Piece p) { return g.epic == null || g.epic.allows(g, p); }
