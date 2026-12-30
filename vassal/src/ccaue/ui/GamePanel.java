@@ -1531,6 +1531,7 @@ public final class GamePanel extends JPanel {
               .setToolTipText(I18n.t("ui.panel.cardCancelTip", I18n.card(pc)));
           } else if (!Epic.sim(g)) backAndReset(); }
         if (d.options.contains("FLANK")) button(I18n.t("ui.panel.flankMarch"), () -> act(new Action(Action.Type.CHOOSE_CARD, "FLANK")), false);   // DC03
+        if (d.options.contains("ONE_UNIT")) button(I18n.t("ui.panel.oneUnit"), () -> act(new Action(Action.Type.CHOOSE_CARD, "ONE_UNIT")), false).setToolTipText(I18n.t("ui.panel.oneUnitTip"));   // the Leadership card's printed other choice
         if (Epic.sim(g)) {   // EPIC_SIM: each general's own Done, and the Initiative dice beside the ordering
           String held = c.seats(d.side); boolean any = false; Epic.Issue cur = g.epic.current(g);
           for (Epic.Issue is : g.epic.finishable(g)) {
