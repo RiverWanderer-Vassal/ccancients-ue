@@ -1973,6 +1973,7 @@ public final class BoardCanvas extends JComponent {
     MouseAdapter m = new MouseAdapter() {
       @Override public void mouseMoved(MouseEvent e) {
         lastMouse = e.getPoint();
+        landing.pointer(e.getPoint());   // a played card pointed at: its put-away hint, enlarged when too small to read (core v0.207.0)
         boolean strip = onRulesStrip(e.getPoint());   // the Rules OFF strip: a hand, and its hover
         setCursor(strip ? Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) : losMode ? Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR) : Cursor.getDefaultCursor());
         String bt = strip ? null : buttonTip(e.getPoint());   // the map's buttons, + and - too (Mark, 22 Nov 2026)
@@ -1985,7 +1986,7 @@ public final class BoardCanvas extends JComponent {
         { String rn = ruleNoteAt(h); setToolTipText(rn != null ? rn : objectiveTipAt(h)); }   // a picked unit over a hex the rules refuse it: why not (core RulesNote); else an objective's hover
         if (!Objects.equals(h, hover)) { hover = h; Magnifier.hide(); hoverTimer.setInitialDelay(ViewOptions.hoverDelay()); hoverTimer.restart(); repaint(); }
       }
-      @Override public void mouseExited(MouseEvent e) { if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
+      @Override public void mouseExited(MouseEvent e) { landing.pointer(null); if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
       @Override public void mousePressed(MouseEvent e) {
         hoverTimer.stop(); Magnifier.hide();
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back

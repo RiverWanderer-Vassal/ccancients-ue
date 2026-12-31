@@ -74,7 +74,8 @@ final class CcaQuickSetup implements QuickSetupGame {
     ViewOptions.set(Opt.DRAG_MOVES, table);   // and drags the pieces
     ViewOptions.set(Opt.MOVE_SIGNS, full);
     ViewOptions.set(Opt.ARROWS, full);
-    ViewOptions.set(Opt.CARD_HINT, full);
+    { ccue.ui.CardLanding.Hint hm = clean ? ccue.ui.CardLanding.Hint.OFF : ccue.ui.CardLanding.Hint.HOVER;   // the put-away hint: on hover, none on a clean board
+      ccue.ui.CardLanding.hint = hm; if (ccaue.ui.GamePanel.cardHintSaver != null) ccaue.ui.GamePanel.cardHintSaver.accept(hm); }
     ViewOptions.set(Opt.TOOLTIPS, !clean);
     ccue.ui.CardZoom.set(ccue.ui.CardZoom.Mode.AUTO); if (ccaue.ui.GamePanel.cardZoomSaver != null) ccaue.ui.GamePanel.cardZoomSaver.accept(ccue.ui.CardZoom.Mode.AUTO);   // Enlarge cards on hover: Automatic, clean or not (core CardZoom: a card too small to read is still shown large)
     // Show (the close-up's own parts, vignette, duel and pair, stay as they are: they pick the kind, not how much)
