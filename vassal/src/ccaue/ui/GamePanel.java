@@ -1479,7 +1479,7 @@ public final class GamePanel extends JPanel {
         if (d.options.contains("TURN_FIGHT")) button(I18n.t("ui.panel.turnFight"), () -> act(new Action(Action.Type.CHOOSE_CARD, "TURN_FIGHT")), false);   // JD149
         if (d.options.contains("ARRIVE")) button(I18n.t("ui.panel.arrive"), () -> act(new Action(Action.Type.CHOOSE_CARD, "ARRIVE")), false);   // JD110
         if (d.options.contains("DEVOTIO")) button(I18n.t("ui.panel.devotio"), () -> act(new Action(Action.Type.CHOOSE_CARD, "DEVOTIO")), false);   // JD19, JD23
-        if (d.options.contains("PASS")) button(I18n.t("ui.panel.passTurn"), () -> act(new Action(Action.Type.CHOOSE_CARD, "PASS")), false);   // X02
+        if (d.options.contains("PASS")) button(c.game() != null && c.game().passCards(d.side) != 3 ? I18n.t("ui.panel.passTurnN", c.game().passCards(d.side)) : I18n.t("ui.panel.passTurn"), () -> act(new Action(Action.Type.CHOOSE_CARD, "PASS")), false);   // X02
         if (d.options.contains("SKIP_CARD")) button(I18n.t("ui.panel.skipCard"), () -> act(new Action(Action.Type.CHOOSE_CARD, "SKIP_CARD")), d.cards.isEmpty());   // X50
         if (d.options.contains("ENTER")) button(I18n.t("ui.panel.enterOffMap"), () -> act(new Action(Action.Type.CHOOSE_CARD, "ENTER")), false);   // X57
         if (d.options.contains("REINF")) button(I18n.t("ui.panel.reinf"), () -> act(new Action(Action.Type.CHOOSE_CARD, "REINF")), false);   // X68
@@ -2196,7 +2196,7 @@ public final class GamePanel extends JPanel {
     return b;
   }
   static final String[] DECLINE_KEYS = { "ui.chooser.cancel", "ui.panel.tourBack", "ui.panel.epicClear", "ui.panel.epicPass", "ui.panel.epicSkip",
-      "ui.panel.epicNoOrder", "ui.panel.dsCancel", "ui.panel.passTurn", "ui.panel.skipCard",
+      "ui.panel.epicNoOrder", "ui.panel.dsCancel", "ui.panel.passTurn", "ui.panel.passTurnN", "ui.panel.skipCard",
       "ui.panel.stay", "ui.panel.retreatStop", "ui.panel.noBonusAttack", "ui.panel.firstConcede", "ui.panel.retreatInFull" };
   private java.util.Set<String> declines;
   java.util.Set<String> declines() {

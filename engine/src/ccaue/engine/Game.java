@@ -1640,8 +1640,12 @@ public final class Game {
     log("log.lands", Msg.p(n), n.hex);
   }
   /** FIRE_ADJ:special (JB02 the marines) or a missile foot unit in a temple (JB11): fires at adjacent enemy units instead of Close Combat. */
-  public boolean adjFire(Piece a) { return a != null && !a.isLeader() && a.missile() && (a.specialOpt(this, "FIRE_ADJ") || XRules.fireAdj2(this, a) || (a.kind.foot && temple(a.hex)) || ship(a)); }
+  public boolean adjFire(Piece a) { return a != null && !a.isLeader() && a.missile() && (a.specialOpt(this, "FIRE_ADJ") || XRules.fireAdj2(this, a) || (a.kind.foot && temple(a.hex)) || ship(a) || XRules.nileShip(this, a)); }
   /** NO_SUPPORT:SIDE=n (JB03 the surprise): during that side's first n turns its units give each other no support. */
+  /** Cards a pass turn discards and draws for that side (PASS_CARDS, 3 otherwise). */
+  public int passCards(Side s) { return XRules.passCards(this, s); }
+  /** A Nile ship (NILE_SHIP, JB18): sails the water hexes. */
+  public boolean nileShip(Piece p) { return XRules.nileShip(this, p); }
   public boolean noSupport(Piece d) {
     String k = "NO_SUPPORT:" + d.side + "=";
     for (String o : rules()) if (o.startsWith(k)) { String v = o.substring(k.length()); if (v.contains(":")) return sideTurns(Side.valueOf(v.substring(0, v.indexOf(':')))) < Integer.parseInt(v.substring(v.indexOf(':') + 1)); return sideTurns(d.side) < Integer.parseInt(v); }   // X26: =SIDE:n, until that side's n-th turn is over
@@ -3190,6 +3194,7 @@ public final class Game {
     return k;
   }
   void eliminate(Piece p, Msg why) {
+    if (XRules.shipAway(this, p)) return;   // JB18: a Nile ship's last block: away, no banner
     int left = p.blocks;
     p.gone = true; p.blocks = 0;
     log(p.isLeader() ? "log.leaderEliminated" : "log.eliminated", Msg.p(p));

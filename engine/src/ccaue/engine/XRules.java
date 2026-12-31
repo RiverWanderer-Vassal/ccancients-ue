@@ -199,7 +199,7 @@ final class XRules {
         return used < Integer.parseInt(w[0]) && dayTurns(g, s) >= (w.length > 3 ? Integer.parseInt(w[3]) : 0) && g.hands.get(s).size() >= 3 && g.passTurn.getOrDefault(s, -9) != g.turn - 2;
       }
       if (w.length > 3 && g.sideTurns(s) < Integer.parseInt(w[3])) return false;   // X66: =n:leader:free:m, not in the side's first m turns
-      if (g.passes.getOrDefault(s, 0) >= Integer.parseInt(w[0]) || (g.sideTurns(s) == 0 && !(w.length > 2 && w[2].equals("free"))) || g.hands.get(s).size() < 3) return false;
+      if (g.passes.getOrDefault(s, 0) >= Integer.parseInt(w[0]) || (g.sideTurns(s) == 0 && !(w.length > 2 && w[2].equals("free"))) || g.hands.get(s).size() < passCards(g, s)) return false;
       int mine = g.passTurn.getOrDefault(s, -9), theirs = g.passTurn.getOrDefault(s.other(), -9);
       boolean free = w.length > 2 && w[2].equals("free");   // X77: =n:leader:free, at any turn of its own
       if (!free && (theirs == g.turn - 1 || mine == g.turn - 2)) return false;
@@ -209,15 +209,15 @@ final class XRules {
     return false;
   }
   static final class Pass implements Game.Proc {
-    int left = 3;
+    int left = 3, draw = 3;
     @Override public Decision run(Game g) {
       if (left > 0) {
         Decision d = g.dec(Decision.Kind.PASS_DISCARD, g.active, "prompt.passDiscard", left);
         d.cards.addAll(new LinkedHashSet<>(g.hands.get(g.active))); d.max = left;
         return d;
       }
-      for (int i = 0; i < 3; i++) g.hands.get(g.active).add(g.drawCard(g.active, 3 - i));
-      g.log("log.passDraws", g.active);
+      for (int i = 0; i < draw; i++) g.hands.get(g.active).add(g.drawCard(g.active, draw - i));
+      if (draw == 3) g.log("log.passDraws", g.active); else g.log("log.passDrawsN", g.active, draw);
       g.played = null; g.effective = null;
       g.phase = Phase.END;
       g.finishEndTurn();
@@ -238,7 +238,7 @@ final class XRules {
     g.passes.merge(g.active, 1, Integer::sum); g.passTurn.put(g.active, g.turn);
     { int d = day(g), k = 1; while (!g.scored.add("dayPass:" + d + ":" + g.active + ":" + k)) k++; }   // X26: counted by battle day
     g.log("log.passTurn", g.active, g.passes.get(g.active));
-    g.push(new Pass());
+    { Pass ps = new Pass(); ps.left = ps.draw = passCards(g, g.active); g.push(ps); }
   }
 
   /** 3: three dice; each colour rallies a unit of that colour, a helmet any unit, a sword two medium or heavy infantry
@@ -626,7 +626,7 @@ final class XRules {
   }
   /** SWORDS_FIRE:special=KIND/KIND: that special unit's fire hits on swords against those kinds (any range). */
   static boolean swordsFire(Game g, Piece a, Piece d) {
-    if (a.isLeader() || d.isLeader() || a.special == null) return false;
+    if (a.isLeader() || d.isLeader() || a.special == null || nileShip(g, d)) return false;   // JB18: never at the ships
     for (String o : g.rules()) if (o.startsWith("SWORDS_FIRE:") && a.specialIs(o.substring(12, o.indexOf('=')).replace('_', ' ')) && (o.endsWith("=*") || Arrays.asList(o.substring(o.indexOf('=') + 1).split("/")).contains(d.kind.name()))) return true;   // X21: =* any target
     return false;
   }
@@ -951,6 +951,7 @@ final class XRules {
    *  is the main army). */
   static boolean leaderHelps(Game g, Piece l, Piece u) {
     if (l != null && u != null && !u.isLeader() && l.name != null) for (String o : g.rules()) if (o.startsWith("LEADER_KINDS:" + l.name.replace(' ', '_') + "=") && !Arrays.asList(o.substring(o.indexOf('=') + 1).split("/")).contains(u.kind.name())) return false;   // X37: King Bogus helps only horse and light troops
+    if (l != null && u != null && !u.isLeader() && l.name != null) for (String o : g.rules()) if (o.startsWith("LEADER_HELPS:" + l.name.replace(' ', '_') + "=") && !Arrays.asList(o.substring(o.indexOf('=') + 1).split("/")).contains(u.kind.name())) return false;   // JB18: Mithridates helps all but the heavy infantry
     if (l == null || u == null || !g.option("ARMY_INTEGRITY")) return true;
     return Objects.equals(l.army, u.army);
   }
@@ -977,6 +978,7 @@ final class XRules {
     List<Hex> ns = g.board.neighbours(u.hex);
     if (ns.size() < 6) return false;
     if (g.option("PALM_BACK1") && g.board.terrain(u.hex) == Terrain.PALM) return false;   // X78: never outflanked in the palms
+    for (String o : g.rules()) if (o.startsWith("OUTFLANK_SAFE_AT=") && hexes(o.substring(17)).contains(u.hex)) return false;   // JB18: never in the villages
     if (refuge(g, u)) return false;   // X72: a unit in refuge is never outflanked
     for (String o : g.rules()) if (o.startsWith("OUTFLANK_SAFE:") && hexes(o.substring(14)).contains(u.hex) && g.board.hasRamparts(u.hex)) return false;   // X73: the special ramparts
     for (Hex n : ns) { Piece e = g.unitAt(n); if (!((e != null && e.side != u.side) || g.adjacentEnemyUnit(n, u.side))) return false; }
@@ -2280,6 +2282,65 @@ final class XRules {
     for (String o : g.rules()) if (o.startsWith("THROUGH_FOOT:" + mover.side + "=") && Arrays.asList(o.substring(o.indexOf('=') + 1).split("/")).contains(mover.kind.name())) return true;
     return false;
   }
+  // ------------------------------------------------------------------ JB18: the Nile
+  /** NILE_SHIP:special=shooter (JB18 the Egyptian ships): those units sail only the water hexes and through each other,
+   *  never close-combat and are never close-combated; only a unit with the shooter special may fire at them. A flag, or
+   *  the last block lost, takes the ship out of play with no banner; once every such ship of a side is gone, the enemy
+   *  gains a banner. */
+  static boolean nileShip(Game g, Piece p) {
+    if (p == null || p.isLeader() || p.special == null) return false;
+    for (String o : g.rules()) if (o.startsWith("NILE_SHIP:") && o.indexOf('=') > 0 && p.specialIs(o.substring(10, o.indexOf('=')).replace('_', ' '))) return true;
+    return false;
+  }
+  private static String shipShooter(Game g, Piece p) {
+    for (String o : g.rules()) if (o.startsWith("NILE_SHIP:") && o.indexOf('=') > 0 && p.specialIs(o.substring(10, o.indexOf('=')).replace('_', ' '))) return o.substring(o.indexOf('=') + 1).replace('_', ' ');
+    return null;
+  }
+  /** May a not attack e (ranged or not)? A Nile ship is attacked only by fire from the shooter special. */
+  static boolean shipBars(Game g, Piece a, Piece e, boolean ranged) {
+    if (!nileShip(g, e)) return false;
+    if (!ranged || a == null || a.isLeader() || a.special == null) return true;
+    String s = shipShooter(g, e); return s == null || !a.specialIs(s);
+  }
+  /** Every enemy unit next to p is a Nile ship (p may still fire, the ships do not pin it). */
+  static boolean shipsOnlyNear(Game g, Piece p) {
+    boolean any = false;
+    for (Hex n : g.board.neighbours(p.hex)) { Piece u = g.unitAt(n); if (u != null && u.side != p.side) { if (!nileShip(g, u)) return false; any = true; } }
+    return any;
+  }
+  /** A flag on a Nile ship: it leaves play, no banner. True when handled. */
+  static boolean shipFlag(Game g, Piece d, int flags) {
+    if (flags <= 0 || !nileShip(g, d) || d.gone) return false;
+    shipAway(g, d);
+    return true;
+  }
+  /** A Nile ship leaves play (a flag or its last block): no banner; the enemy gains one when all of them have gone. */
+  static boolean shipAway(Game g, Piece d) {
+    if (!nileShip(g, d)) return false;
+    d.gone = true; d.blocks = 0; d.hex = null;
+    g.log("log.shipAway", Msg.p(d));
+    for (Piece p : g.pieces) if (!p.gone && p.side == d.side && nileShip(g, p)) return true;
+    if (g.scored.add("shipsAway:" + d.side) && g.phase != Phase.OVER) g.gainBanner(d.side.other(), Msg.of("banner.shipsAway"));
+    return true;
+  }
+  /** RAMPART_SWORDS:SIDE (JB18 the Egyptians): that side's units whose swords miss (SWORDS_MISS) still hit on swords
+   *  battling back behind a rampart facing the attacker, if they normally hit on swords and are not outflanked. */
+  static boolean rampartSwords(Game g, Piece a, Piece d, boolean back) {
+    if (!back || a.isLeader() || !g.option("RAMPART_SWORDS:" + a.side) || !a.kind.swordHits() || outflanked(g, a)) return false;
+    return a.hex != null && d.hex != null && g.board.hasRamparts(a.hex) && Board.distance(a.hex, d.hex) == 1 && g.board.rampartsBetween(a.hex, d.hex);
+  }
+  /** CAMP_PLAIN_AT=hexes (JB18 the Egyptian camp): the camp in those hexes has no combat effect (it still blocks sight). */
+  static boolean campPlain(Game g, Hex h) {
+    if (g.option("CAMP_PLAIN")) return true;
+    if (h != null) for (String o : g.rules()) if (o.startsWith("CAMP_PLAIN_AT=") && hexes(o.substring(14)).contains(h)) return true;
+    return false;
+  }
+  /** PASS_CARDS:SIDE=n (JB18 the Egyptians): that side's pass turn discards and draws n cards instead of 3. */
+  public static int passCards(Game g, Side s) {
+    for (String o : g.rules()) if (o.startsWith("PASS_CARDS:" + s + "=")) return Integer.parseInt(o.substring(o.indexOf('=') + 1));
+    return 3;
+  }
+
   /** NO_EVADE_EARLY:SIDE=n: that side's units never evade during the enemy's first n turns. */
   static boolean noEvadeEarly(Game g, Piece d) { int n = ruleN(g, "NO_EVADE_EARLY:" + d.side, 0); return n > 0 && g.active == d.side.other() && g.sideTurns(g.active) < n; }
 
