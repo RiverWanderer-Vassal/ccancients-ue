@@ -593,6 +593,7 @@ public final class Game {
     if (scored.remove("devotioTurn:" + active + ":" + sideTurns(active))) { commandGained.merge(active, 1, Integer::sum); if (solo != null) solo.levelChanged(this, active, solo.level.get(active) + 1); else hands.get(active).add(drawCard(active)); log("log.bannerCards", active, 1); }   // JD19: the Devotio turn ends, a card more
     for (Piece q : pieces) if (q.side == active && q.ordered && q.special != null && option("FOREST_BAR:" + active.other() + "=" + q.special)) scored.add("wasOrdered:" + q.id);   // JD17
     XRules.attackImperative(this);   // X41
+    XRules.cavAttackFirst(this);   // JB20
   }
   /** HAND_GROW:SIDE=n/m (JB14 Hanno's growing army, JB03, JB05): at the end of that side's n-th (and m-th...) turn it draws
    *  an extra Command card, its hand one card larger from then on (the scenario line handgrow: grows it every turn instead). */
@@ -1493,6 +1494,10 @@ public final class Game {
    *  have none, order 1 unit of your choice") cannot be played to a section with none of them while the side has any on
    *  the battlefield, and "order 1 unit" applies only when it has none on the battlefield, in every format. */
   public static final String OB1 = "OB1";
+  /** Start marker (games from 0.1.393; core v0.202.3/v0.203.0, known and unknown cards): the First Strike pause counts
+   *  only the cards both players see (the discard pile and face-up cards), never the attacker's hand. Older games keep
+   *  counting the attacker's hand too, so they replay as they were played. */
+  public static final String RS1 = "RS1";
   /** DS2: the unit that has its second Darken the Sky round to fire before any other unit battles, or null. */
   public Piece secondRoundDue() { return phase == Phase.COMBAT ? Combat.secondRoundDue(this) : null; }
   /** MF20: a named leader lost reduces his army's Command by one card. In his own army's turn it draws one card fewer at
@@ -1533,6 +1538,7 @@ public final class Game {
     o.add(OA1);          // games from 0.1.91: ordering ends once nothing more can be ordered (Mark, 19 Nov 2026)
     o.add(EP3);          // games from 0.1.94: Epic initiative, line units and Double Time as Mark ruled (Issus Game 010)
     o.add(EP4);          // games from 0.1.96: Manual dice count leader hits (Issus Game 011)
+    o.add(RS1);          // games from 0.1.393: the First Strike pause counts only cards both players see (core v0.203.0)
     o.add(OB1);          // games from 0.1.383: "if you have none, order 1 unit" counts the whole battlefield (Mark, 30 Dec 2026)
     o.add(LR1);          // games from 0.1.298: a leader evades by the way he is least likely to be lost (Mark, 7 Dec 2026)
     o.add(RV1);          // games from 0.1.71: Mark's rulings on the rules review of 18 Nov 2026
