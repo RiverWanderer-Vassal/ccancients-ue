@@ -61,12 +61,57 @@ public final class BoardCanvas extends JComponent {
   BufferedImage boardArt() {
     if (customBoard()) {
       Game gm = g(); String key = gm.board.cols + "x" + gm.board.rows;
-      if (customArt == null || !key.equals(customKey)) { BufferedImage std = Art.get(BOARD_ART); customArt = std == null ? null : customArt(std, gm.board, (int) Math.round(artW()), (int) Math.round(artH())); customKey = key; }
+      if (customArt == null || !key.equals(customKey)) { BufferedImage std = stdArt(); customArt = std == null ? null : customArt(std, gm.board, (int) Math.round(artW()), (int) Math.round(artH())); customKey = key; }
       return customArt;
     }
-    if (!epicBoard()) return Art.get(BOARD_ART);
-    if (epicCrop == null) { BufferedImage full = Art.get(EPIC_ART); if (full != null) epicCrop = full.getSubimage(0, 150, Math.min(3533, full.getWidth()), Math.min(1222, full.getHeight() - 150)); }
+    if (!epicBoard()) return stdArt();
+    if (epicCrop == null) { BufferedImage full = noLetters(Art.get(EPIC_ART), EPIC_LETTERS, 3533); if (full != null) epicCrop = full.getSubimage(0, 150, Math.min(3533, full.getWidth()), Math.min(1222, full.getHeight() - 150)); }
     return epicCrop;
+  }
+  /** The standard board's painted art without its printed flank letters (Mark, 31 Dec 2026, yes to "taking the L and R
+   *  flank letters off", as Medieval 0.0.141). */
+  static BufferedImage stdArt() { BufferedImage src = Art.get(BOARD_ART); if (src != stdSrc) { stdSrc = src; stdClean = noLetters(src, STD_LETTERS, 1800); } return stdClean; }
+  private static BufferedImage stdSrc, stdClean;
+  /** The big grey L and R in each side border (art pixels of the full picture: x0, y0, x1, y1). */
+  static final int[][] STD_LETTERS = { { 32, 222, 93, 289 }, { 34, 914, 102, 981 }, { 1720, 225, 1769, 291 }, { 1714, 920, 1776, 987 } },
+    EPIC_LETTERS = { { 32, 379, 94, 448 }, { 35, 1070, 100, 1140 }, { 3449, 381, 3498, 450 }, { 3432, 1074, 3514, 1144 } };
+  /** A copy of the picture with each letter's grey strokes filled in from the border round them (smoothed in from the
+   *  edges, with a faint grain): the CCA border is drawn, not a repeating pattern, so no patch from elsewhere fits. */
+  static BufferedImage noLetters(BufferedImage src, int[][] boxes, double artW) {
+    if (src == null) return null;
+    double k = src.getWidth() / artW;
+    BufferedImage im = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_RGB);
+    Graphics2D g = im.createGraphics(); g.drawImage(src, 0, 0, null); g.dispose();
+    Random grain = new Random(1);
+    for (int[] b : boxes) {
+      int pad = (int) Math.max(3, Math.round(6 * k));
+      int x0 = Math.max(0, (int) Math.round(b[0] * k) - pad), y0 = Math.max(0, (int) Math.round(b[1] * k) - pad);
+      int x1 = Math.min(im.getWidth(), (int) Math.round(b[2] * k) + pad), y1 = Math.min(im.getHeight(), (int) Math.round(b[3] * k) + pad);
+      int w = x1 - x0, h = y1 - y0; if (w < 3 || h < 3) continue;
+      double[][] c = new double[3][w * h]; boolean[] m = new boolean[w * h];
+      for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+        int rgb = im.getRGB(x0 + x, y0 + y), r = rgb >> 16 & 255, gg = rgb >> 8 & 255, bb = rgb & 255, i = y * w + x;
+        c[0][i] = r; c[1][i] = gg; c[2][i] = bb;
+        m[i] = Math.abs(r - gg) < 14 && Math.abs(gg - bb) < 14 && r > 140;   // the letters' light grey
+      }
+      for (int d = 0; d < 3; d++) { boolean[] n = m.clone(); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (m[y * w + x]) { if (x > 0) n[y * w + x - 1] = true; if (x < w - 1) n[y * w + x + 1] = true; if (y > 0) n[(y - 1) * w + x] = true; if (y < h - 1) n[(y + 1) * w + x] = true; } m = n; }
+      for (int x = 0; x < w; x++) { m[x] = false; m[(h - 1) * w + x] = false; }
+      for (int y = 0; y < h; y++) { m[y * w] = false; m[y * w + w - 1] = false; }
+      double[] mean = new double[3]; int nOut = 0;
+      for (int i = 0; i < w * h; i++) if (!m[i]) { for (int ch = 0; ch < 3; ch++) mean[ch] += c[ch][i]; nOut++; }
+      for (int i = 0; i < w * h; i++) if (m[i]) for (int ch = 0; ch < 3; ch++) c[ch][i] = nOut == 0 ? 128 : mean[ch] / nOut;
+      for (int it = 0; it < 400; it++) for (int ch = 0; ch < 3; ch++) {
+        double[] v = c[ch], nv = v.clone();
+        for (int y = 1; y < h - 1; y++) for (int x = 1; x < w - 1; x++) { int i = y * w + x; if (m[i]) nv[i] = (v[i - 1] + v[i + 1] + v[i - w] + v[i + w]) / 4; }
+        c[ch] = nv;
+      }
+      for (int i = 0; i < w * h; i++) if (m[i]) {
+        double n = grain.nextGaussian() * 4; int[] o = new int[3];
+        for (int ch = 0; ch < 3; ch++) o[ch] = (int) Math.max(0, Math.min(255, Math.round(c[ch][i] + n)));
+        im.setRGB(x0 + i % w, y0 + i / w, o[0] << 16 | o[1] << 8 | o[2]);
+      }
+    }
+    return im;
   }
   /** Plain hexes of the standard map (art pixels) that a custom board's hexes are cut from, away from the section lines,
    *  the logo and the flank letters. */
