@@ -494,6 +494,7 @@ final class Combat {
           boolean volley = XRules.pilumVolley(g, a) && Board.distance(a.hex, target) == 1;   // X19
           ranged = Board.distance(a.hex, target) > 1 || Siege.across(g, a.hex, target) || volley || XRules.wallFire(g, a, target) || g.templeFire(a, target) || fireAdj;   // X53: chosen fire at an adjacent enemy   // JB11   // X38: fire off the walls   // GC04 6.4: over the wall, only fire
           a.battled = true;
+          if (!ranged) XRules.cavAttacked(g, a, d);   // JB20: the Albanian first attack
           if (ranged && !machineReady(g, a)) { stage = 9; return null; }   // JB16: the engine not ready, the order wasted
           if (ranged) { a.fires++; seq.full(a); if (!d.isLeader()) seq.full(d); g.log("log.fires", Msg.p(a), Msg.p(d)); strike = new Strike(seq, a, d, Strike.Type.RANGED);
             if (volley) { strike.pilumDice = 2; XRules.pilumUsed(g, a); g.log("log.pilumThrown", Msg.p(a), Msg.p(d)); }
@@ -705,12 +706,23 @@ final class Combat {
      *  cards): never from the attacker's hand or the deck, which would tell the defender where the copies are (core
      *  v0.202.3, reactions row). */
     private boolean respondPossible(Game g, Piece a, Piece d) {
+      if (g.options.contains(Game.RS1) && ambushPossible(g, a, d)) return true;   // C3i21: the ambush too, from what both players see
       if (!g.options.contains("FS_PAUSE") || g.solo != null || g.hands.get(d.side).isEmpty() || g.surprise(d.side)) return false;   // JD41: no First Strike when surprised
       int fs = g.board.isEpic() ? Card.FIRST_STRIKE.epicCount : Card.FIRST_STRIKE.count;
       for (Card c : g.discard) if (c == Card.FIRST_STRIKE) fs--;
+      if (!g.options.contains(Game.RS1)) for (Card c : g.hands.get(a.side)) if (c == Card.FIRST_STRIKE) fs--;   // games before 0.1.393 replay as they were played
       if (g.epic != null) { for (Card c : g.epic.playedCards) if (c == Card.FIRST_STRIKE) fs--; }
       else if (g.played == Card.FIRST_STRIKE) fs--;
       return fs > 0;
+    }
+    /** C3i21: whether the hidden light infantry could spring, judged from what both players see: an Order Light Troops
+     *  copy not in the discard pile or face up, and room beside both units (never from the defender's own hand). */
+    private static boolean ambushPossible(Game g, Piece a, Piece d) {
+      if (g.solo != null || g.hands.get(d.side).isEmpty() || d.isLeader() || a.isLeader() || d.kind != Kind.LC || !a.kind.mounted() || !g.option("AMBUSH:" + d.side) || g.ambusher(d.side) == null) return false;
+      int n = Card.ORDER_LIGHT.count - Collections.frequency(g.discard, Card.ORDER_LIGHT) - (g.played == Card.ORDER_LIGHT ? 1 : 0);
+      if (n <= 0) return false;
+      for (Hex h : g.board.neighbours(d.hex)) if (g.board.adjacent(h, a.hex) && g.unitAt(h) == null && g.leaderAt(h) == null && Moves.enterable(g, g.ambusher(d.side), h)) return true;
+      return false;
     }
     private List<String> responses(Game g, Piece a, Piece d) {
       List<String> o = new ArrayList<>(); o.add("STAND");

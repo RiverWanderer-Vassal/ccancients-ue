@@ -3049,6 +3049,19 @@ public final class ScriptedRules {
     play(j19e, Card.LEADERSHIP_ANY); act(j19e, "ORDER|" + j19c.id); order(j19e);
     java.util.Map<Board.Hex, Integer> j19d = Moves.destinations(j19e, j19c, null);
     yes("reserve steps=2: an arriving unit moves the entry hex and one more; EL_RETREAT_FOE: the enemy picks the elephant's path", j19d.containsKey(Board.parse("1,5")) && java.util.Collections.max(j19d.values()) == 2 && XRules.elephantRetreatChooser(j19e, at(j19e, "13,1")) == Side.BOTTOM);
+    // JB20: Albania
+    String[] j20s = { "unit: BOTTOM MC 6,8", "unit: BOTTOM MI 6,7", "unit: BOTTOM MI 7,7", "unit: BOTTOM MI 5,7", "unit: TOP MI 1,1" };
+    Game j20 = game(concat(new String[] { "option: THROUGH_FOOT:BOTTOM=MC/LC" }, j20s)), j20n = game(j20s);
+    java.util.Map<Board.Hex, Integer> j20d = Moves.destinations(j20, at(j20, "6,8"), null), j20e = Moves.destinations(j20n, at(j20n, "6,8"), null);
+    yes("THROUGH_FOOT: the side's horse of those kinds moves through friendly foot, never ending there", Integer.valueOf(2).equals(j20d.get(Board.parse("6,6"))) && !j20d.containsKey(Board.parse("6,7")) && !Integer.valueOf(2).equals(j20e.get(Board.parse("6,6"))));
+    Game j20a = game("option: CAV_ATTACK_FIRST:BOTTOM=2:2", "unit: BOTTOM MI 6,8", "unit: TOP MC 6,7", "unit: TOP LC 9,7", "unit: TOP MI 1,1");
+    XRules.cavAttacked(j20a, at(j20a, "6,8"), at(j20a, "6,7")); XRules.cavAttacked(j20a, at(j20a, "6,8"), at(j20a, "6,7")); XRules.cavAttacked(j20a, at(j20a, "6,8"), at(j20a, "1,1"));
+    XRules.cavAttackFirst(j20a);
+    boolean j20one = j20a.banners(Side.TOP) == 2;
+    Game j20b = game("option: CAV_ATTACK_FIRST:BOTTOM=2:2", "unit: BOTTOM MI 6,8", "unit: TOP MC 6,7", "unit: TOP LC 9,7", "unit: TOP MI 1,1");
+    XRules.cavAttacked(j20b, at(j20b, "6,8"), at(j20b, "6,7")); XRules.cavAttacked(j20b, at(j20b, "6,8"), at(j20b, "9,7"));
+    XRules.cavAttackFirst(j20b);
+    yes("CAV_ATTACK_FIRST: in its first turn the side must attack two different enemy cavalry units, or the enemy gains 2 banners", j20one && j20b.banners(Side.TOP) == 0);
     // X28: Ruspina
     Game x28 = game("option: BATTLE_DAYS=1 EXIT_AFTER_SHUFFLE:TOP EXIT_NEAR:TOP=2", "exit: TOP start banners=1 hexes=9,1/10,1", "unit: TOP HI 9,4", "unit: BOTTOM MI 1,8");
     Piece x28u = at(x28, "9,4");
@@ -3305,4 +3318,5 @@ public final class ScriptedRules {
     eq("handgrow every 2: the hand grows at the end of every second own turn", java.util.List.of(4, 5), hgs44);
   }
 
+  static String[] concat(String[] a, String[] b) { String[] r = java.util.Arrays.copyOf(a, a.length + b.length); System.arraycopy(b, 0, r, a.length, b.length); return r; }
 }

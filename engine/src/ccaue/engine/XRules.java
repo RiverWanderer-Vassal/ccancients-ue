@@ -2255,6 +2255,31 @@ final class XRules {
     g.log("log.noAttack", g.active);
     g.gainBanner(g.active.other(), Msg.of("banner.noAttack"));
   }
+  /** CAV_ATTACK_FIRST:SIDE=n:m (JB20, optional): in its first turn that side must close-combat at least n different enemy
+   *  cavalry units (an attack the defender evades counts too), or the enemy gains m banners. */
+  static void cavAttacked(Game g, Piece a, Piece d) {
+    if (a == null || d == null || d.isLeader() || !d.kind.cavalry() || a.side != g.active || g.sideTurns(a.side) != 0) return;
+    if (cavAttackRule(g, a.side) != null) g.scored.add("cavAttacked:" + a.side + ":" + d.id);
+  }
+  static int[] cavAttackRule(Game g, Side s) {
+    for (String o : g.rules()) if (o.startsWith("CAV_ATTACK_FIRST:" + s + "=")) { String[] q = o.substring(o.indexOf('=') + 1).split(":"); return new int[] { Integer.parseInt(q[0]), q.length > 1 ? Integer.parseInt(q[1]) : 1 }; }
+    return null;
+  }
+  static void cavAttackFirst(Game g) {
+    int[] r = cavAttackRule(g, g.active);
+    if (r == null || g.sideTurns(g.active) != 0) return;
+    int n = 0; for (String k : g.scored) if (k.startsWith("cavAttacked:" + g.active + ":")) n++;
+    if (n >= r[0]) return;
+    g.log("log.cavAttackFailed", g.active, r[0]);
+    for (int i = 0; i < r[1] && g.phase != Phase.OVER; i++) g.gainBanner(g.active.other(), Msg.of("banner.cavAttack"));
+  }
+  /** THROUGH_FOOT:SIDE=KIND/KIND (JB20, the Roman horse): those units of that side may move through friendly foot units
+   *  (never ending there). */
+  static boolean throughFoot(Game g, Piece mover, Piece u) {
+    if (mover == null || u == null || mover.isLeader() || u.isLeader() || u == mover || u.side != mover.side || !u.kind.foot) return false;
+    for (String o : g.rules()) if (o.startsWith("THROUGH_FOOT:" + mover.side + "=") && Arrays.asList(o.substring(o.indexOf('=') + 1).split("/")).contains(mover.kind.name())) return true;
+    return false;
+  }
   /** NO_EVADE_EARLY:SIDE=n: that side's units never evade during the enemy's first n turns. */
   static boolean noEvadeEarly(Game g, Piece d) { int n = ruleN(g, "NO_EVADE_EARLY:" + d.side, 0); return n > 0 && g.active == d.side.other() && g.sideTurns(g.active) < n; }
 

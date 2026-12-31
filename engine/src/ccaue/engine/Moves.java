@@ -323,7 +323,7 @@ final class Moves {
         if (u != null && u.emplaced && u.side == p.side && !p.emplaced) u = null;   // X11: a friendly unit may share a war machine's hex
         if (hedge && u != null) continue;
         if (u != null) {
-          if (u.side == p.side && (through || XRules.passUnit(g, p, u)) && d + step < max && !(g.cardOf(p) == Card.PART_RANKS && u.ordered)) { dist.put(n, d + step); if (prev != null) prev.put(n, h); q.add(n); }   // X45: through the Spanish oxen carts   // pass through, may not stop (Part Ranks: not through an ordered unit)
+          if (u.side == p.side && (through || XRules.passUnit(g, p, u) || XRules.throughFoot(g, p, u)) && d + step < max && !(g.cardOf(p) == Card.PART_RANKS && u.ordered)) { dist.put(n, d + step); if (prev != null) prev.put(n, h); q.add(n); }   // X45: through the Spanish oxen carts   // pass through, may not stop (Part Ranks: not through an ordered unit)
           continue;
         }
         if (l != null) {
