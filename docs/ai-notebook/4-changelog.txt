@@ -3975,3 +3975,22 @@ Next build - Solo Rules
   window as the Classic toolbar's button. The window can be minimised like the chat window and keeps its size and place.
 - The list is rebuilt at once, with every entry folded, whenever who is looking changes: a hand-over in pass and play, a
   change of side, an observer. It closes with the game.
+
+0.1.407 (31 Dec 2026) - Philippi's four-player game
+- Philippi can now be played as its own four-player game: Brutus and Cassius against Antony and Octavian, each player
+  with his own army, his own hand (5, 5, 6 and 4 cards) and his own Victory Banners. Choose four players in the
+  scenario's set-up. Four-player Philippi games started with an earlier module carry on as they were (the team game).
+- Each side's joint turn: a die roll decides which of the two plays first; each plays one card for his own army only,
+  then his partner plays his; both draw back up at the end. Then the two may swap one card each, and either may lend
+  units in the Center that stand beside his partner's units and have no leader with them.
+- From a side's fourth turn a player may discard three cards and draw three instead of playing a card (three times a
+  game, never two turns running, and not once his leader is lost).
+- The game ends as usual; each player then scores his own banners, 2 more if his side won and 2 fewer if he lost his
+  leader, and the highest total wins.
+- Each hand is shown only to its own player, his partner included: in the hand, the card manifest and pass and play
+  (each army's player presses for his own cards). In an online game the second army's player now sees his own hand.
+- Varrobot can take the whole other side (both its armies).
+- Readings of points the scenario leaves open (easy to change if they read otherwise): one die roll each joint turn;
+  a lent unit is ordered by the player who borrowed it and its banners count for the player who lent it; a banner won
+  with no unit striking (an objective, a battle back) counts for the army whose card it is; a First Strike card is
+  replaced at once from its own side's deck; a unit only relieves units of its own army.

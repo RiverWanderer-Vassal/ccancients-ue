@@ -136,6 +136,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - the shield roof [dice.shieldRoof]
 - the shore [dice.shore]
 - very steep hills [dice.steepHills]
+- in a stream [dice.stream]
 - the surprise attack [dice.surprise]
 - surprised [dice.surprised]
 - Tactical Flexibility [dice.tacticalFlex]
@@ -146,7 +147,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - wall [dice.wall]
 - war carts against chariots [dice.warCarts]
 - the camp-works [dice.works]
-- in a stream [dice.stream]
 
 ## discord
 
@@ -600,6 +600,20 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Every {0} unit is across the river: {0} wins. [log.acrossWin]
 - {0} is activated: it may battle this turn but not move. [log.activated]
 - {0} takes another opening turn. [log.againFirst]
+- {0} plays {1}. [log.allyCard]
+- {0} plays {1} as an Army Command (Command {2}). [log.allyCardArmy]
+- {0} discards three cards and draws three; his army does nothing this turn ({1} left). [log.allyDiscard]
+- {0} draws {1} to fill his hand again. [log.allyDraws]
+- {0} gives {1} a card. [log.allyGive]
+- {0} gives {1} a card back. [log.allyGiveBack]
+- {1} passes from {0}'s army to {2}'s: his leader is with it. [log.allyJoins]
+- {0} lends {1} to {2}. [log.allyLend]
+- {0}: no cards traded. [log.allyNoTrade]
+- {0}'s card. [log.allyPlays]
+- {0} rolls {1} and {2} rolls {3}: {4} plays first. [log.allyRoll]
+- {0}: {1} banners won, {2} in all. [log.allyScore]
+- {0} share the four-player win with {1}. [log.allyTie]
+- {0} wins the four-player game with {1}. [log.allyWinner]
 - {0} springs the ambush: {1} appears at {2} and strikes first. [log.ambush]
 - {0} was Megacles in the king's armour: Pyrrhus lives. [log.armourMegacles]
 - {0} was Pyrrhus in Megacles' armour: worth 2 banners, and the phalanx wavers. [log.armourPyrrhus]
@@ -631,6 +645,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} loses the {1} banners held until the camp was built. [log.campBannersLost]
 - {0} builds its camp at {1}. [log.campBuilt]
 - The camp at {0} becomes a hill. [log.campHill]
+- {0} holds the enemy camp and wins the battle. [log.campHoldWin]
 - {0} removes the camp at {1}. [log.campRemoved]
 - {0} captures the camp at {1}. [log.campTaken]
 - {0} is removed from play in the camp. [log.campUnitRemoved]
@@ -675,10 +690,13 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Battle day {0}: both armies set up again. [log.dayStarts]
 - The last card of the deck is drawn: {0} win the battle. [log.deckEndWin]
 - The deck is exhausted: the discards are reshuffled. [log.deckExhausted]
+- {0}'s deck is exhausted: its discards are reshuffled into it. [log.deckExhaustedSide]
 - {0} stays loyal ({1}). [log.defectHolds]
 - {0} takes command of {1}. [log.defectLeaderJoins]
 - {0} is killed by the defectors and counts as a banner. [log.defectLeaderLost]
 - {0} changes sides at {1}. [log.defects]
+- {0} holds his nerve. [log.despairHolds]
+- {0}, alone and believing all is lost, takes his own life. [log.despairLost]
 - {0} makes the Act of Devotio. [log.devotio]
 - {0} gives his life; no banner to the enemy. [log.devotioGone]
 - The flag: {0} retreats a full move ({1|one:# hex|other:# hexes}). [log.diceFlag]
@@ -798,6 +816,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} draw no card: {1} in hand, down towards their command. [log.handShrinks]
 - The game is over: both hands are now shown, checked against the cards as they were dealt. [log.handsPublished]
 - {0} card draw(s) had been asked for and not used: taken back, or asked for early. [log.handsUnused]
+- {0} clears the hedgehog at {1}. [log.hedgehogGone]
 - {0} may count only {1|one:# helmet|other:# helmets} with its leader's support. [log.helmetCap]
 - {0} win: {1} did not reach a hill in time. [log.hillBy]
 - {0} no longer holds the hills: its two hill Victory Banners are lost. [log.hillsLost]
@@ -811,6 +830,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is lost in pursuit (no banner). [log.impetuousLost]
 - Infighting: {0} loses a block to the retreating warriors. [log.infight]
 - {0}: the {1} join the army. [log.joined]
+- {0} knocks down the rampart at {1}. [log.knocksRampart]
 - {0} destroys the wagon laager at {1}. [log.laagerDestroyed]
 - {0} lands at {1}. [log.lands]
 - {0} has its banners: {1} has until the end of its next turn to reach its own for a draw. [log.lastChance]
@@ -932,6 +952,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} rampages! [log.rampage]
 - Rampage against {0}: {1}. [log.rampageRoll]
 - {0} takes the rampart at {1}: the tile is removed. [log.rampartRemoved]
+- {0} retreats over a rampart in the dark and loses a block. [log.rampartRetreatLoss]
 - {0} tears down the rampart at {1}. [log.rampartTorn]
 - {0} is cut off from the rear and lost. [log.rearCut]
 - {0} is eliminated, but may come back to the battlefield later. [log.recycleWait]
@@ -1037,14 +1058,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is caught in the wetlands: its retreat ends there and it loses a block. [log.wetlands]
 - {0} wins the battle! [log.wins]
 - {0} pulls down the camp-works at {1}. [log.worksRemoved]
-- {0} clears the hedgehog at {1}. [log.hedgehogGone]
-- {0} retreats over a rampart in the dark and loses a block. [log.rampartRetreatLoss]
-- {0} holds the enemy camp and wins the battle. [log.campHoldWin]
-- {0} knocks down the rampart at {1}. [log.knocksRampart]
 - {0} takes the enemy works at {1}. [log.worksTaken]
-- {0}'s deck is exhausted: its discards are reshuffled into it. [log.deckExhaustedSide]
-- {0}, alone and believing all is lost, takes his own life. [log.despairLost]
-- {0} holds his nerve. [log.despairHolds]
 
 ## log.dice
 
@@ -1106,6 +1120,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## prompt
 
 - {0} may make a Momentum Advance into {1}: click that hex, or click the unit (or the next unit to fight) to stay. [prompt.advance]
+- {0}: choose a card to discard ({1} more). [prompt.allyDiscard]
+- {0}: choose the card to give {1}. [prompt.allyGive]
+- {0}: choose a card to give back to {1}. [prompt.allyGiveBack]
+- {0}: lend up to {1} more units in the Center to a partner (click them), or finish. [prompt.allyLend]
+- {0} and {1}: one of you may give the other a card, who then gives one back. [prompt.allyTrade]
 - {0} holds against {1}: battle back? [prompt.battleBack]
 - {0} may make a bonus Close Combat: click the enemy, or click the unit (or the next unit to fight) to go on. [prompt.bonus]
 - Use {0} as it is, or to build your camp instead of ordering units? [prompt.campBuild]
@@ -1246,6 +1265,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - a banner [result.bannerRoll]
 - Breach [result.breach]
 - Rolled {0} [result.d6]
+- he holds on [result.despairHolds]
+- a sword: he takes his own life [result.despairLost]
 - Drowned [result.drowned]
 - Flags ignored [result.elFlagsIgnored]
 - Flags apply [result.elFlagsKept]
@@ -1274,8 +1295,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - they leave the field [result.waverGone]
 - they hold back [result.waverHold]
 - they obey [result.waverObey]
-- a sword: he takes his own life [result.despairLost]
-- he holds on [result.despairHolds]
 
 ## roll
 
@@ -1290,6 +1309,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Champions [roll.champions]
 - {0} attacks {1} [roll.close]
 - Will {0} change sides? [roll.defect]
+- {0} is alone as the enemy comes near [roll.despair]
 - Orders by dice [roll.diceOrders]
 - Dositheus charges {0} [roll.dositheus]
 - Drowning roll: {0} [roll.drown]
@@ -1332,7 +1352,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Uphill: is {0} saved? [roll.uphillSave]
 - Will the waiting army move? [roll.wake]
 - Will the Numidians obey? [roll.waver]
-- {0} is alone as the enemy comes near [roll.despair]
 
 ## ruletype
 
@@ -1732,10 +1751,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## terrain.rule
 
+- Crags [terrain.rule.crag]
 - Ditch [terrain.rule.ditch]
 - Hedgehog [terrain.rule.hedgehog]
 - Stream [terrain.rule.stream]
-- Crags [terrain.rule.crag]
 
 ## tools
 
@@ -1818,16 +1837,16 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Impassable. [ui.aid.terrain.RIVER]
 - Impassable. [ui.aid.terrain.SEACOAST]
 - Impassable. [ui.aid.terrain.WATER]
-- Moves or battles, not both [ui.aid.warMachine]
-- Ditch: every unit that enters stops. No other effect on battle. [ui.aid.terrainRule.ditch]
 - In this battle the camp has no effect on combat. [ui.aid.terrainRule.campPlain]
+- Crags: impassable. No unit or leader may enter them. [ui.aid.terrainRule.crag]
+- Ditch: every unit that enters stops. No other effect on battle. [ui.aid.terrainRule.ditch]
+- Hedgehog: cancels a sword hit on foot inside, as a rampart, but no flag. No effect on movement. Gone once an enemy unit enters it. [ui.aid.terrainRule.hedgehog]
 - In this battle hills are impassable. [ui.aid.terrainRule.impassable]
 - In this battle only light foot units may cross; impassable to all others. [ui.aid.terrainRule.lightFord]
 - In this battle only light foot and light mounted units may cross; impassable to all others. [ui.aid.terrainRule.lightFordMounted]
 - A special rule changes this terrain in this battle: see the Battle notes. [ui.aid.terrainRule.seeNotes]
-- Hedgehog: cancels a sword hit on foot inside, as a rampart, but no flag. No effect on movement. Gone once an enemy unit enters it. [ui.aid.terrainRule.hedgehog]
 - Stream: no effect on movement. A medium or heavy unit in it rolls 1 die fewer in Close Combat and Battle Back. [ui.aid.terrainRule.stream]
-- Crags: impassable. No unit or leader may enter them. [ui.aid.terrainRule.crag]
+- Moves or battles, not both [ui.aid.warMachine]
 
 ## ui.aids
 
@@ -1986,9 +2005,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - ; now with the {0} [ui.board.hover.nowWith]
 - Ordered [ui.board.hover.ordered]
 - by the {0} [ui.board.hover.orderedBy]
+- Click it again to take its order back. [ui.board.noBattleUnorder]
 - No dice to roll [ui.board.noDice]
 - None of your ordered units can battle {0}. [ui.board.noneCanBattle]
-- Click it again to take its order back. [ui.board.noBattleUnorder]
 - {0} evades… [ui.board.off.evade]
 - off the battlefield. [ui.board.off.evadeBody]
 - {0} exits… [ui.board.off.exit]
@@ -2315,12 +2334,24 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Keep a card [ui.chooser.keepTitle]
 - Show the cards… [ui.chooser.show]
 
+## ui.classic
+
+- the v4.3 module [ui.classic.earlierModule]
+
+## ui.classicLook
+
+- Classic Vassal (as {0}) [ui.classicLook.classic]
+- Look [ui.classicLook.label]
+- The settings list follows the new look when the module next opens. [ui.classicLook.next]
+- Ultimate Edition [ui.classicLook.ue]
+- Ultimate Edition features (this module's own toolbar and settings) [ui.classicLook.ueFeatures]
+
 ## ui.clock
 
+- This game has no clocks: they run in online games from their start. Ctrl/Cmd+J comments on the last action. [ui.clock.noneF8]
 - {0} (paused) [ui.clock.paused]
 - Clocks paused by {0}. [ui.clock.pausedBy]
 - Clocks started again by {0}. [ui.clock.resumedBy]
-- This game has no clocks: they run in online games from their start. Ctrl/Cmd+J comments on the last action. [ui.clock.noneF8]
 - Thinking time {0}: it runs while the game waits on this army. Click the clock to pause both clocks for a break. [ui.clock.tip]
 - Thinking time {0}. Clocks paused by {1}: click the clock, or play on, to start them again. [ui.clock.tipPaused]
 
@@ -2347,6 +2378,15 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Two pictures, each beside its own unit, clear of the dice [ui.closeUpStyle.PAIR]
 - A circle beside the battle, the map left as it is [ui.closeUpStyle.VIGNETTE]
 - The map zooms in [ui.closeUpStyle.ZOOM]
+
+## ui.coach
+
+- Show a hint [ui.coach.hint]
+- Hint: {0} [ui.coach.hintText]
+- The next step needs something you have changed or hidden since: put it back to go on. [ui.coach.nextBlocked]
+- Score: {0} (tries: {1}, hints: {2}) [ui.coach.score]
+- Can't find it on the screen? Press Next to go on. [ui.coach.unreachable]
+- Do it in the module: this step goes on by itself once you have. [ui.coach.waiting]
 
 ## ui.collection
 
@@ -3071,17 +3111,17 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.hidden
 
 - Another computer already holds your side's cards in this game, so your hand can't be shown here. [ui.hidden.claimRefused]
+- The card deck in this game is not the deck this battle should have. Stop this game, ask your opponent about it, and start a new one. [ui.hidden.deck]
+- The card deck in this game is not the deck this battle should have. [ui.hidden.deckLine]
+- A card was asked for before it was due, and then never dealt. This can happen when a turn is taken back, when an older save is opened, or when both players act at the same moment. It also happens when someone looks at their next card early. If none of the first three fits, ask your opponent about it. [ui.hidden.early]
 - Hidden hands could not be set up just now, so this game shows both hands as before. [ui.hidden.notUsed]
+- Another computer now holds {0}'s hand in this game. [ui.hidden.seatLine]
 - Another computer now holds your hand in this game, so new cards are sent there and not here. If that was not you, stop the game and ask your opponent. [ui.hidden.seatTaken]
+- The player on the other side held your seat earlier in this game, so they have seen some of your cards. [ui.hidden.seen]
+- The player on the other side held {0}'s seat earlier in this game and has seen some of those cards. [ui.hidden.seenLine]
 - The cards could not be dealt just now ({0}). Try the step again in a moment. [ui.hidden.serviceDown]
 - Your opponent's computer had one of your cards shown ({0}), and nothing in the game called for it. Ask your opponent about it. [ui.hidden.shownEarly]
 - A card of {0}'s ({1}) was shown to the opponent's computer, and nothing in the game called for it. [ui.hidden.shownLine]
-- Another computer now holds {0}'s hand in this game. [ui.hidden.seatLine]
-- The player on the other side held your seat earlier in this game, so they have seen some of your cards. [ui.hidden.seen]
-- The player on the other side held {0}'s seat earlier in this game and has seen some of those cards. [ui.hidden.seenLine]
-- A card was asked for before it was due, and then never dealt. This can happen when a turn is taken back, when an older save is opened, or when both players act at the same moment. It also happens when someone looks at their next card early. If none of the first three fits, ask your opponent about it. [ui.hidden.early]
-- The card deck in this game is not the deck this battle should have. Stop this game, ask your opponent about it, and start a new one. [ui.hidden.deck]
-- The card deck in this game is not the deck this battle should have. [ui.hidden.deckLine]
 - Sign in with Discord to see your hand in this game. [ui.hidden.signIn]
 
 ## ui.join
@@ -3106,6 +3146,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Next ▶ [ui.lessons.next]
 - In this lesson: {0} [ui.lessons.notNow]
 - Not this time: the turn is over. Try again, or finish the lesson. [ui.lessons.notThisTime]
+- Nothing to take back in this step. [ui.lessons.nothingBack]
 - Press Next to go on. [ui.lessons.pressNext]
 - Restart the lesson [ui.lessons.restartLesson]
 - Restart this step [ui.lessons.restartStep]
@@ -3114,7 +3155,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Tutorial [ui.lessons.title]
 - Try it yourself [ui.lessons.try]
 - Try again [ui.lessons.tryAgain]
-- Nothing to take back in this step. [ui.lessons.nothingBack]
 
 ## ui.light
 
@@ -3178,6 +3218,18 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Shown to your opponent [ui.los.shared]
 - Not in front of its fortifications: no cover [ui.los.worksNot]
 - In front of its fortifications: they cover against it [ui.los.worksProtect]
+
+## ui.manifest
+
+- Discarded [ui.manifest.DISCARDED]
+- Hidden [ui.manifest.HIDDEN]
+- In hand [ui.manifest.IN_HAND]
+- In play [ui.manifest.IN_PLAY]
+- Elsewhere [ui.manifest.OTHER]
+- Set aside [ui.manifest.SET_ASIDE]
+- {0} ({1}) [ui.manifest.count]
+- {0}: {1} [ui.manifest.line]
+- Card manifest [ui.manifest.title]
 
 ## ui.manual
 
@@ -3496,6 +3548,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 - Adjust Victory Banners [ui.panel.adjustBanners]
 - Advance [ui.panel.advance]
+- Discard three [ui.panel.allyDiscard3]
+- Discard three cards and draw three; your army does nothing this turn ({0} left this game). [ui.panel.allyDiscard3Tip]
+- Give {0} [ui.panel.allyGiveCard]
+- {0} gives a card [ui.panel.allyGives]
+- Finish lending [ui.panel.allyLendDone]
+- No trade [ui.panel.allyNoTrade]
 - Call in the reserve [ui.panel.arrive]
 - On: you are asked about First Strike only when you hold one, and you are always asked when you do. Your opponent may learn from the pause whether you hold one. Off: you are asked whenever you could hold one. [ui.panel.askOnlyTip]
 - Can't go back: dice were rolled, a card drawn or the other side answered since then. [ui.panel.backLimit]
@@ -3602,6 +3660,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Command cards in hand: {0} [ui.panel.handIcon]
 - Ignore {0|one:# flag|other:# flags} [ui.panel.ignoreFlags]
 - IN PLAY [ui.panel.inPlay]
+- Knock down the rampart [ui.panel.knockRampart]
 - African infantry march [ui.panel.march]
 - More… [ui.panel.more]
 - {0} — click a green hex to move {1} [ui.panel.moveHint]
@@ -3705,7 +3764,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - waiting [ui.panel.waiting]
 - Waiting for {0}: {1} [ui.panel.waitingFor]
 - You are playing: {0} [ui.panel.youArePlaying]
-- Knock down the rampart [ui.panel.knockRampart]
 
 ## ui.photo
 
@@ -4034,6 +4092,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Overall Commander [ui.seat.O]
 - Right Field General [ui.seat.R]
 - This game's {1} seat was taken by {0}, and your Vassal password matches theirs. Are you {0}? [ui.seat.areYou]
+- army of {0} [ui.seat.army]
 - This game's {1} seat is {0}'s; Vassal gave it to you only because your password matches theirs. You are watching. To play, choose a password of your own in Preferences (where your name is set), then open the game again and take your seat. [ui.seat.notYours]
 
 ## ui.server
@@ -4058,6 +4117,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Open which game? [ui.server.pick]
 - Playing back {0} moves made since you last had this game. [ui.server.playBack]
 - Playing back 1 move made since you last had this game. [ui.server.playBack1]
+- One moment: the moves made since you last had this game are still being shown. [ui.server.playBackWait]
 - A move was not accepted ({0}). This game is brought back in line with the game kept online. [ui.server.refused]
 - This game was removed after a long time with no move, so it has left your list. [ui.server.removed]
 - Removed after a long time with no move, and from your list: {0}. [ui.server.removedChat]
@@ -4076,7 +4136,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Your move in 1 turn-based game: Tools › Turn-based games… [ui.server.waitingChat1]
 - Turn-based games where the next decision is yours: [ui.server.waitingTip]
 - Games waiting for you [ui.server.waitingTitle]
-- One moment: the moves made since you last had this game are still being shown. [ui.server.playBackWait]
 
 ## ui.signin
 
@@ -4087,16 +4146,16 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Sign in with Discord [ui.signin.link]
 - Sign in with Discord… [ui.signin.menu]
 - Sign in with Discord: online dice know who started a game, as the Vassal Integration Services rules need. [ui.signin.menuTip]
+- Not now [ui.signin.notNow]
 - Discord sign-in is not available yet. [ui.signin.notSetUp]
 - Not signed in with Discord. [ui.signin.notSignedIn]
 - Approve in your browser. This window sees it by itself and closes. [ui.signin.opened]
 - Refresh [ui.signin.refresh]
 - Signed in with Discord as {0}. [ui.signin.signedInAs]
 - Sign in with Discord [ui.signin.title]
+- To play other people, sign in with Discord first. Solo games and games against the computer don't need it. [ui.signin.twoPlayers]
 - Unlink [ui.signin.unlink]
 - Online dice use your Discord account to know who started a game. Only your Discord name and id are kept, never your Vassal name or password. Unlink signs this account out on every computer. [ui.signin.why]
-- To play other people, sign in with Discord first. Solo games and games against the computer don't need it. [ui.signin.twoPlayers]
-- Not now [ui.signin.notNow]
 
 ## ui.singleStrength
 
@@ -4402,6 +4461,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Waiting [ui.tag.waiting]
 - Your choice [ui.tag.yourChoice]
 - Your move [ui.tag.yourMove]
+
+## ui.terrainRule
+
+- Plays as {0} [ui.terrainRule.playsAs]
+- Plays as {0}, changed in this battle [ui.terrainRule.playsAsChanged]
+- In this battle [ui.terrainRule.thisBattle]
 
 ## ui.test
 
@@ -4768,42 +4833,3 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Scalable City Walls: cavalry and war machines may close combat a unit on a wall hex only if they began the turn next to it [why.wallHorseCombat]
 - Scalable City Walls: a unit leaving a wall hex may only move onto an adjacent hex [why.wallOff]
 - Scalable City Walls: entering a wall hex ends the move [why.wallStop]
-
-## ui.classicLook
-
-- Look [ui.classicLook.label]
-- Ultimate Edition [ui.classicLook.ue]
-- Classic Vassal (as {0}) [ui.classicLook.classic]
-- Ultimate Edition features (this module's own toolbar and settings) [ui.classicLook.ueFeatures]
-- The settings list follows the new look when the module next opens. [ui.classicLook.next]
-
-## ui.classic
-
-- the v4.3 module [ui.classic.earlierModule]
-
-## ui.manifest
-
-- Discarded [ui.manifest.DISCARDED]
-- Hidden [ui.manifest.HIDDEN]
-- In hand [ui.manifest.IN_HAND]
-- In play [ui.manifest.IN_PLAY]
-- Elsewhere [ui.manifest.OTHER]
-- Set aside [ui.manifest.SET_ASIDE]
-- {0} ({1}) [ui.manifest.count]
-- {0}: {1} [ui.manifest.line]
-- Card manifest [ui.manifest.title]
-
-## ui.terrainRule
-
-- Plays as {0} [ui.terrainRule.playsAs]
-- Plays as {0}, changed in this battle [ui.terrainRule.playsAsChanged]
-- In this battle [ui.terrainRule.thisBattle]
-
-## ui.coach
-
-- Show a hint [ui.coach.hint]
-- Hint: {0} [ui.coach.hintText]
-- The next step needs something you have changed or hidden since: put it back to go on. [ui.coach.nextBlocked]
-- Score: {0} (tries: {1}, hints: {2}) [ui.coach.score]
-- Can't find it on the screen? Press Next to go on. [ui.coach.unreachable]
-- Do it in the module: this step goes on by itself once you have. [ui.coach.waiting]
