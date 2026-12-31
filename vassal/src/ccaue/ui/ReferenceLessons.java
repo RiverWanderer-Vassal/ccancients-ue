@@ -4,7 +4,7 @@ package ccaue.ui;
 import ccaue.engine.Card;
 import ccaue.engine.Types.Kind;
 import ccaue.engine.Types.Weight;
-import ccaue.lessons.Lesson;
+import ccue.lesson.Lesson;
 import java.util.*;
 
 /**

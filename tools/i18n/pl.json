@@ -2684,6 +2684,7 @@
  "ui.lessons.title": "Samouczek",
  "ui.lessons.try": "Spróbuj sam",
  "ui.lessons.tryAgain": "Spróbuj ponownie",
+ "ui.lessons.nothingBack": "W tym kroku nie ma nic do cofnięcia.",
  "ui.light.AUTO": "Automatycznie (lekka na wolnym komputerze)",
  "ui.light.FULL": "Pełna",
  "ui.light.LIGHT": "Lekka (bez pola bitwy 3D, figurek, zbliżeń, dymków walki, rzucanych kości i animacji)",
@@ -4168,5 +4169,11 @@
  "ui.manifest.title": "Spis kart",
  "ui.terrainRule.playsAs": "Liczy się jako {0}",
  "ui.terrainRule.playsAsChanged": "Liczy się jako {0}, zmienione w tej bitwie",
- "ui.terrainRule.thisBattle": "W tej bitwie"
+ "ui.terrainRule.thisBattle": "W tej bitwie",
+ "ui.coach.hint": "Pokaż podpowiedź",
+ "ui.coach.hintText": "<b>Podpowiedź:</b> {0}",
+ "ui.coach.nextBlocked": "Następny krok potrzebuje czegoś, co od tego czasu zmieniłeś lub ukryłeś: przywróć to, aby kontynuować.",
+ "ui.coach.score": "Wynik: {0}   (próby: {1}, podpowiedzi: {2})",
+ "ui.coach.unreachable": "Nie możesz znaleźć tego na ekranie? Naciśnij Dalej, aby kontynuować.",
+ "ui.coach.waiting": "Zrób to w module: krok sam przejdzie dalej, gdy to zrobisz."
 }

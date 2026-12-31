@@ -3919,3 +3919,11 @@ Next build - Solo Rules
 - Lessons: three rules lessons (Ranged combat, Close Combat, Terrain and line of sight) could not be finished in 0.1.399
   and 0.1.400. Their last step asks you to press Finish combat, and combat now ended without it. Lessons keep the Finish
   combat press as written; ordinary games still end combat by themselves.
+
+0.1.402 (31 Dec 2026)
+- Lessons now run on the lesson coach shared by every Ultimate Edition module. The coach window, its Hint, Back and Next,
+  the score and the list of lessons look and behave as in the other games. Doing what the next step asks before pressing
+  Next now moves the lesson on.
+- Lessons: in Leaders, a Momentum Advance after your last battle no longer stops the step.
+- A card played in a lesson stays in the lesson's window instead of flying onto the battlefield.
+- In every language.

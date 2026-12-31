@@ -1,2 +1,1 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
-lessons.core  # core lessons (v0.211.0): Ancients moves onto core Lesson/LessonRun/LessonCoach after Samurai Battles and Napoleonics

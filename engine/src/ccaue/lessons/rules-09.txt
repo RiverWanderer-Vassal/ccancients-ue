@@ -85,7 +85,7 @@ done: Leaders win battles, and are lost in them.
 
 step:
 say: Battle with your other ordered units if you wish, then press <b>Done</b>.
-do: ATTACK|* x+
+do: ATTACK|* or ADVANCE|* or DECLINE or ROLL or IGNORE_FLAGS|* or RETREAT|* x+
 do: COMBAT_DONE
 
 try:

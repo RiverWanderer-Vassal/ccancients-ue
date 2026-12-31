@@ -2684,6 +2684,7 @@
  "ui.lessons.title": "Tutorial",
  "ui.lessons.try": "Probeer het zelf",
  "ui.lessons.tryAgain": "Opnieuw proberen",
+ "ui.lessons.nothingBack": "In deze stap valt niets terug te nemen.",
  "ui.light.AUTO": "Automatisch (licht op een trage computer)",
  "ui.light.FULL": "Volledig",
  "ui.light.LIGHT": "Licht (geen 3D-slagveld, figuren, close-ups, gevechtsballonnen, gegooide dobbelstenen of animatie)",
@@ -4168,5 +4169,11 @@
  "ui.manifest.title": "Kaartoverzicht",
  "ui.terrainRule.playsAs": "Telt als {0}",
  "ui.terrainRule.playsAsChanged": "Telt als {0}, veranderd in deze slag",
- "ui.terrainRule.thisBattle": "In deze slag"
+ "ui.terrainRule.thisBattle": "In deze slag",
+ "ui.coach.hint": "Toon een tip",
+ "ui.coach.hintText": "<b>Tip:</b> {0}",
+ "ui.coach.nextBlocked": "De volgende stap heeft iets nodig dat je sindsdien hebt veranderd of verborgen: zet het terug om verder te gaan.",
+ "ui.coach.score": "Score: {0}   (pogingen: {1}, tips: {2})",
+ "ui.coach.unreachable": "Niet te vinden op het scherm? Druk op Volgende om verder te gaan.",
+ "ui.coach.waiting": "Doe het in de module: deze stap gaat vanzelf verder zodra het gebeurd is."
 }

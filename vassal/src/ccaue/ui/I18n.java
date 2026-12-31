@@ -17,8 +17,8 @@ public final class I18n {
   private I18n() {}
   private static Text T = Text.of(System.getProperty("ccaue.lang", Locale.getDefault().getLanguage()));
 
-  static { ccaue.engine.LessonGame.language = T.lang; }
-  public static void setLanguage(String lang) { T = Text.of(lang); ccaue.engine.LessonGame.language = T.lang; }   // the lessons follow it
+  static { ccaue.engine.LessonGame.TEXT.language = T.lang; }
+  public static void setLanguage(String lang) { T = Text.of(lang); ccaue.engine.LessonGame.TEXT.language = T.lang; }   // the lessons follow it
   public static String language() { return T.lang; }
   public static Text text() { return T; }
 

@@ -2684,6 +2684,7 @@
  "ui.lessons.title": "Tutoriel",
  "ui.lessons.try": "À vous de jouer",
  "ui.lessons.tryAgain": "Réessayer",
+ "ui.lessons.nothingBack": "Rien à annuler dans cette étape.",
  "ui.light.AUTO": "Automatique (allégé sur un ordinateur lent)",
  "ui.light.FULL": "Complets",
  "ui.light.LIGHT": "Léger (ni champ de bataille 3D, ni figurines, gros plans, bulles de combat, dés lancés ou animation)",
@@ -4168,5 +4169,11 @@
  "ui.manifest.title": "Liste des cartes",
  "ui.terrainRule.playsAs": "Compte comme {0}",
  "ui.terrainRule.playsAsChanged": "Compte comme {0}, modifié dans cette bataille",
- "ui.terrainRule.thisBattle": "Dans cette bataille"
+ "ui.terrainRule.thisBattle": "Dans cette bataille",
+ "ui.coach.hint": "Afficher un indice",
+ "ui.coach.hintText": "<b>Indice :</b> {0}",
+ "ui.coach.nextBlocked": "L'étape suivante a besoin de quelque chose que vous avez modifié ou masqué depuis : rétablissez-le pour continuer.",
+ "ui.coach.score": "Score : {0}   (essais : {1}, indices : {2})",
+ "ui.coach.unreachable": "Introuvable à l'écran ? Appuyez sur Suivant pour continuer.",
+ "ui.coach.waiting": "Faites-le dans le module : l’étape continue d’elle-même dès que c’est fait."
 }
