@@ -36,6 +36,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - the Numidians gone [banner.waver]
 - camp not yet built [banner.campUnbuilt]
 - the camp taken [banner.campTaken]
+- the cavalry not attacked [banner.cavAttack]
 
 ## card
 
@@ -1031,6 +1032,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} orders 1 unit of their choice instead of a Leader's group. [log.oneUnitChosen]
 - {0} builds its camp at {1}. [log.campBuilt]
 - {0} loses the {1} banners held until the camp was built. [log.campBannersLost]
+- {0} did not attack {1} different cavalry units in its first turn: the enemy gains the banners. [log.cavAttackFailed]
 
 ## log.dice
 
