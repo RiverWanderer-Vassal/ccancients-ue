@@ -852,7 +852,7 @@ public final class ScenarioBrowser extends JPanel {
     JButton feedback = new Flat(ccue.vassal.Feedback.t("ui.feedback.button")); feedback.setBorder(new EmptyBorder(6, 9, 6, 9));
     feedback.setToolTipText(tip(ccue.vassal.Feedback.t("ui.feedback.buttonTip")));
     feedback.addActionListener(e -> ccue.vassal.Feedback.open(SwingUtilities.getWindowAncestor(feedback), ccue.vassal.Feedback.CATALOGUE, feedbackWhere()));
-    LessonWindow.feedbackKey(feedback);   // Ctrl/Cmd+J (core v0.206.0)
+    ccue.ui.LessonCoach.feedbackKey(feedback);   // Ctrl/Cmd+J (core v0.206.0)
     onlineAt.add(feedback); onlineAt.add(Box.createHorizontalStrut(10)); onlineAt.add(online);
     right.add(tourBar, ccue.ui.BrowserColumn.BAR); right.add(ob, ccue.ui.BrowserColumn.TOURS); right.add(onlineAt, ccue.ui.BrowserColumn.ENDS);
     add(right, BorderLayout.CENTER);

@@ -2690,6 +2690,7 @@
  "ui.lessons.title": "Tutorial",
  "ui.lessons.try": "Prova tu",
  "ui.lessons.tryAgain": "Riprova",
+ "ui.lessons.nothingBack": "Niente da annullare in questo passaggio.",
  "ui.light.AUTO": "Automatica (leggera su un computer lento)",
  "ui.light.FULL": "Completa",
  "ui.light.LIGHT": "Leggero (niente campo 3D, miniature, primi piani, fumetti di combattimento, dadi lanciati o animazioni)",
@@ -4176,5 +4177,11 @@
  "ui.manifest.title": "Elenco delle carte",
  "ui.terrainRule.playsAs": "Vale come {0}",
  "ui.terrainRule.playsAsChanged": "Vale come {0}, cambiato in questa battaglia",
- "ui.terrainRule.thisBattle": "In questa battaglia"
+ "ui.terrainRule.thisBattle": "In questa battaglia",
+ "ui.coach.hint": "Mostra un suggerimento",
+ "ui.coach.hintText": "<b>Suggerimento:</b> {0}",
+ "ui.coach.nextBlocked": "Il passo successivo ha bisogno di qualcosa che hai cambiato o nascosto nel frattempo: rimettilo com'era per continuare.",
+ "ui.coach.score": "Punteggio: {0}   (tentativi: {1}, suggerimenti: {2})",
+ "ui.coach.unreachable": "Non lo trovi sullo schermo? Premi Avanti per proseguire.",
+ "ui.coach.waiting": "Fallo nel modulo: il passo prosegue da solo appena l’hai fatto."
 }

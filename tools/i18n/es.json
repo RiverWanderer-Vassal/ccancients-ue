@@ -2690,6 +2690,7 @@
  "ui.lessons.title": "Tutorial",
  "ui.lessons.try": "Pruébalo tú",
  "ui.lessons.tryAgain": "Otra vez",
+ "ui.lessons.nothingBack": "No hay nada que deshacer en este paso.",
  "ui.light.AUTO": "Automático (ligero en un ordenador lento)",
  "ui.light.FULL": "Completos",
  "ui.light.LIGHT": "Ligero (sin campo de batalla 3D, figuras, primeros planos, globos de combate, dados lanzados ni animación)",
@@ -4176,5 +4177,11 @@
  "ui.manifest.title": "Lista de cartas",
  "ui.terrainRule.playsAs": "Cuenta como {0}",
  "ui.terrainRule.playsAsChanged": "Cuenta como {0}, cambiado en esta batalla",
- "ui.terrainRule.thisBattle": "En esta batalla"
+ "ui.terrainRule.thisBattle": "En esta batalla",
+ "ui.coach.hint": "Mostrar una pista",
+ "ui.coach.hintText": "<b>Pista:</b> {0}",
+ "ui.coach.nextBlocked": "El siguiente paso necesita algo que has cambiado u ocultado desde entonces: vuelve a ponerlo para continuar.",
+ "ui.coach.score": "Puntuación: {0}   (intentos: {1}, pistas: {2})",
+ "ui.coach.unreachable": "¿No lo encuentras en la pantalla? Pulsa Siguiente para seguir.",
+ "ui.coach.waiting": "Hazlo en el módulo: este paso continúa solo en cuanto lo hagas."
 }

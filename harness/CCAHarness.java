@@ -885,8 +885,8 @@ public class CCAHarness {
     SwingUtilities.invokeAndWait(() -> { for (Window ww : Window.getWindows()) if (ww instanceof Dialog && ww.isShowing() && ((Dialog) ww).isModal()) ww.dispose(); });   // Vassal's first-run name dialog
     java.lang.reflect.Method open = CCAUEModule.class.getDeclaredMethod("coachOpen", String.class); open.setAccessible(true);
     ccaue.ui.LessonWindow.opener = w -> { try { open.invoke(m, w); } catch (Exception e) { e.printStackTrace(log); } };
-    java.util.Map<String, ccaue.lessons.Lesson> by = new java.util.HashMap<>();
-    for (ccaue.lessons.Lesson l : ccaue.engine.LessonGame.library()) by.put(l.id, l);
+    java.util.Map<String, ccue.lesson.Lesson> by = new java.util.HashMap<>();
+    for (ccue.lesson.Lesson l : ccaue.engine.LessonGame.library()) by.put(l.id, l);
     java.lang.reflect.Field lgf = ccaue.ui.LessonWindow.class.getDeclaredField("lg"); lgf.setAccessible(true);
     java.lang.reflect.Field wf = ccaue.ui.LessonWindow.class.getDeclaredField("win"); wf.setAccessible(true);
     final ccaue.ui.LessonWindow[] lw = new ccaue.ui.LessonWindow[1];

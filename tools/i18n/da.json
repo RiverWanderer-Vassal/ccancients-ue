@@ -2690,6 +2690,7 @@
  "ui.lessons.title": "Vejledning",
  "ui.lessons.try": "Prøv selv",
  "ui.lessons.tryAgain": "Prøv igen",
+ "ui.lessons.nothingBack": "Der er intet at fortryde i dette trin.",
  "ui.light.AUTO": "Automatisk (let på en langsom computer)",
  "ui.light.FULL": "Fuld",
  "ui.light.LIGHT": "Let (ingen 3D-slagmark, figurer, nærbilleder, kampbobler, kastede terninger eller animation)",
@@ -4176,5 +4177,11 @@
  "ui.manifest.title": "Kortoversigt",
  "ui.terrainRule.playsAs": "Spilles som {0}",
  "ui.terrainRule.playsAsChanged": "Spilles som {0}, ændret i dette slag",
- "ui.terrainRule.thisBattle": "I dette slag"
+ "ui.terrainRule.thisBattle": "I dette slag",
+ "ui.coach.hint": "Vis et tip",
+ "ui.coach.hintText": "<b>Tip:</b> {0}",
+ "ui.coach.nextBlocked": "Næste trin har brug for noget, du har ændret eller skjult siden: sæt det tilbage for at fortsætte.",
+ "ui.coach.score": "Point: {0}   (forsøg: {1}, tip: {2})",
+ "ui.coach.unreachable": "Kan du ikke finde det på skærmen? Tryk på Næste for at fortsætte.",
+ "ui.coach.waiting": "Gør det i modulet: trinnet fortsætter af sig selv, når du har gjort det."
 }

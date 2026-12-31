@@ -2690,6 +2690,7 @@
  "ui.lessons.title": "Tutorial",
  "ui.lessons.try": "Selbst ausprobieren",
  "ui.lessons.tryAgain": "Noch einmal",
+ "ui.lessons.nothingBack": "In diesem Schritt gibt es nichts zurückzunehmen.",
  "ui.light.AUTO": "Automatisch (leicht auf einem langsamen Computer)",
  "ui.light.FULL": "Voll",
  "ui.light.LIGHT": "Leicht (kein 3D-Schlachtfeld, keine Figuren, Nahaufnahmen, Kampfblasen, geworfenen Würfel oder Animation)",
@@ -4176,5 +4177,11 @@
  "ui.manifest.title": "Kartenübersicht",
  "ui.terrainRule.playsAs": "Gilt als {0}",
  "ui.terrainRule.playsAsChanged": "Gilt als {0}, in dieser Schlacht geändert",
- "ui.terrainRule.thisBattle": "In dieser Schlacht"
+ "ui.terrainRule.thisBattle": "In dieser Schlacht",
+ "ui.coach.hint": "Einen Hinweis zeigen",
+ "ui.coach.hintText": "<b>Hinweis:</b> {0}",
+ "ui.coach.nextBlocked": "Der nächste Schritt braucht etwas, das du seitdem geändert oder ausgeblendet hast: stelle es wieder her, um weiterzumachen.",
+ "ui.coach.score": "Wertung: {0}   (Versuche: {1}, Hinweise: {2})",
+ "ui.coach.unreachable": "Nicht auf dem Bildschirm zu finden? Drücke Weiter.",
+ "ui.coach.waiting": "Tu es im Modul: Der Schritt geht von selbst weiter, sobald es geschehen ist."
 }

@@ -2690,6 +2690,7 @@
  "ui.lessons.title": "Tutorial",
  "ui.lessons.try": "Try it yourself",
  "ui.lessons.tryAgain": "Try again",
+ "ui.lessons.nothingBack": "Nothing to take back in this step.",
  "ui.light.AUTO": "Automatic (light on a slow computer)",
  "ui.light.FULL": "Full",
  "ui.light.LIGHT": "Light (no 3D battlefield, figures, close-ups, combat balloons, thrown dice or animation)",
@@ -4176,5 +4177,11 @@
  "ui.manifest.title": "Card manifest",
  "ui.terrainRule.playsAs": "Plays as {0}",
  "ui.terrainRule.playsAsChanged": "Plays as {0}, changed in this battle",
- "ui.terrainRule.thisBattle": "In this battle"
+ "ui.terrainRule.thisBattle": "In this battle",
+ "ui.coach.hint": "Show a hint",
+ "ui.coach.hintText": "<b>Hint:</b> {0}",
+ "ui.coach.nextBlocked": "The next step needs something you have changed or hidden since: put it back to go on.",
+ "ui.coach.score": "Score: {0}   (tries: {1}, hints: {2})",
+ "ui.coach.unreachable": "Can't find it on the screen? Press Next to go on.",
+ "ui.coach.waiting": "Do it in the module: this step goes on by itself once you have."
 }

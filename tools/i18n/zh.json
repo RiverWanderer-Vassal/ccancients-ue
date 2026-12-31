@@ -2690,6 +2690,7 @@
  "ui.lessons.title": "教程",
  "ui.lessons.try": "自己试试",
  "ui.lessons.tryAgain": "再试一次",
+ "ui.lessons.nothingBack": "此步骤中没有可撤销的操作。",
  "ui.light.AUTO": "自动（慢速电脑上使用轻量）",
  "ui.light.FULL": "完整",
  "ui.light.LIGHT": "轻量（无3D战场、人偶、特写、战斗气泡、掷骰动画或其他动画）",
@@ -4176,5 +4177,11 @@
  "ui.manifest.title": "卡牌清单",
  "ui.terrainRule.playsAs": "按{0}处理",
  "ui.terrainRule.playsAsChanged": "按{0}处理，本场战役有改动",
- "ui.terrainRule.thisBattle": "本场战役中"
+ "ui.terrainRule.thisBattle": "本场战役中",
+ "ui.coach.hint": "显示提示",
+ "ui.coach.hintText": "<b>提示：</b>{0}",
+ "ui.coach.nextBlocked": "下一步需要你之后更改或隐藏的内容：将其恢复即可继续。",
+ "ui.coach.score": "得分：{0}　（尝试：{1}，提示：{2}）",
+ "ui.coach.unreachable": "在屏幕上找不到？按“下一步”继续。",
+ "ui.coach.waiting": "请在模块中实际操作：完成后此步骤会自动继续。"
 }

@@ -3,7 +3,7 @@ package ccaue.ui;
 
 import VASSAL.build.GameModule;
 import ccaue.engine.LessonGame;
-import ccaue.lessons.Lesson;
+import ccue.lesson.Lesson;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.*;
@@ -61,7 +61,7 @@ public class TutorialCheck {
           if (Arrays.stream(want).anyMatch(x -> x == k)) { Thread.sleep(300); idle(); snap(w[0].win, out + "/" + l.id + "_" + (s + 1) + ".png"); }
           seen++;
           boolean[] moved = { false };
-          SwingUtilities.invokeAndWait(() -> { if (w[0].next.isVisible() && !ccue.ui.FrontDoor.suppressed(w[0].next)) { w[0].next.doClick(); moved[0] = true; } });
+          SwingUtilities.invokeAndWait(() -> { if (w[0].coach.nextButton().isVisible() && !ccue.ui.FrontDoor.suppressed(w[0].coach.nextButton())) { w[0].coach.nextButton().doClick(); moved[0] = true; } });
           idle();
           if (!moved[0]) break;   // a step to play: the lesson tests play these
         }
