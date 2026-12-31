@@ -2692,6 +2692,7 @@
  "ui.lessons.title": "チュートリアル",
  "ui.lessons.try": "やってみよう",
  "ui.lessons.tryAgain": "もう一度",
+ "ui.lessons.nothingBack": "このステップで取り消せる操作はありません。",
  "ui.light.AUTO": "自動（遅いコンピューターでは軽量）",
  "ui.light.FULL": "フル",
  "ui.light.LIGHT": "ライト（3D戦場、フィギュア、クローズアップ、戦闘吹き出し、投げるダイス、アニメーションなし）",
@@ -4178,5 +4179,11 @@
  "ui.manifest.title": "カード一覧",
  "ui.terrainRule.playsAs": "{0}として扱う",
  "ui.terrainRule.playsAsChanged": "{0}として扱う（この戦闘で変更）",
- "ui.terrainRule.thisBattle": "この戦闘では"
+ "ui.terrainRule.thisBattle": "この戦闘では",
+ "ui.coach.hint": "ヒントを見る",
+ "ui.coach.hintText": "<b>ヒント：</b>{0}",
+ "ui.coach.nextBlocked": "次のステップには、その後に変更したか隠したものが必要です。元に戻すと先に進めます。",
+ "ui.coach.score": "評価：{0}　（挑戦：{1}、ヒント：{2}）",
+ "ui.coach.unreachable": "画面に見つからない場合は「次へ」を押して進んでください。",
+ "ui.coach.waiting": "モジュールで実際に操作してください。操作するとこの手順は自動的に進みます。"
 }

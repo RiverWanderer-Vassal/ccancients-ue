@@ -3057,6 +3057,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Another computer now holds your hand in this game, so new cards are sent there and not here. If that was not you, stop the game and ask your opponent. [ui.hidden.seatTaken]
 - The cards could not be dealt just now ({0}). Try the step again in a moment. [ui.hidden.serviceDown]
 - Your opponent's computer had one of your cards shown ({0}), and nothing in the game called for it. Ask your opponent about it. [ui.hidden.shownEarly]
+- A card of {0}'s ({1}) was shown to the opponent's computer, and nothing in the game called for it. [ui.hidden.shownLine]
+- Another computer now holds {0}'s hand in this game. [ui.hidden.seatLine]
+- A card was asked for before it was due, and then never dealt. This can happen when a turn is taken back, when an older save is opened, or when both players act at the same moment. It also happens when someone looks at their next card early. If none of the first three fits, ask your opponent about it. [ui.hidden.early]
+- The card deck in this game is not the deck this battle should have. Stop this game, ask your opponent about it, and start a new one. [ui.hidden.deck]
+- The card deck in this game is not the deck this battle should have. [ui.hidden.deckLine]
+- Sign in with Discord to see your hand in this game. [ui.hidden.signIn]
 
 ## ui.join
 
@@ -3088,6 +3094,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Tutorial [ui.lessons.title]
 - Try it yourself [ui.lessons.try]
 - Try again [ui.lessons.tryAgain]
+- Nothing to take back in this step. [ui.lessons.nothingBack]
 
 ## ui.light
 
@@ -4067,6 +4074,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Sign in with Discord [ui.signin.title]
 - Unlink [ui.signin.unlink]
 - Online dice use your Discord account to know who started a game. Only your Discord name and id are kept, never your Vassal name or password. Unlink signs this account out on every computer. [ui.signin.why]
+- To play other people, sign in with Discord first. Solo games and games against the computer don't need it. [ui.signin.twoPlayers]
+- Not now [ui.signin.notNow]
 
 ## ui.singleStrength
 
@@ -4768,3 +4777,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Plays as {0} [ui.terrainRule.playsAs]
 - Plays as {0}, changed in this battle [ui.terrainRule.playsAsChanged]
 - In this battle [ui.terrainRule.thisBattle]
+
+## ui.coach
+
+- Show a hint [ui.coach.hint]
+- Hint: {0} [ui.coach.hintText]
+- The next step needs something you have changed or hidden since: put it back to go on. [ui.coach.nextBlocked]
+- Score: {0} (tries: {1}, hints: {2}) [ui.coach.score]
+- Can't find it on the screen? Press Next to go on. [ui.coach.unreachable]
+- Do it in the module: this step goes on by itself once you have. [ui.coach.waiting]

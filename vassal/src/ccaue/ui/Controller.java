@@ -68,6 +68,8 @@ public interface Controller {
   default void setToursOff(boolean off) { }
   /** The tutorial's Units and Leaders sections: hover cards about the piece alone (UnitStudy), no terrain. */
   default boolean studyPieces() { return false; }
+  /** Whether a played card flies to the board (core CardLanding); a lesson keeps its own window still. */
+  default boolean landCards() { return true; }
   /** True when the local player controls both sides. */
   default boolean isHotSeat() { return true; }
   /** Watching, not playing (the only case where the battlefield may be turned by hand). */

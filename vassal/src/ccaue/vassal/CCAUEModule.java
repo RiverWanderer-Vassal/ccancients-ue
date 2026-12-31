@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.401";
+  public static final String VERSION = "0.1.402";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2112,6 +2112,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(Game.TOUCH_MOVE)) v = max(v, "0.1.331");
         else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.1.357");   // Confirmed rolls
         else if (o.equals(Game.CE1)) v = max(v, "0.1.399");   // combat ends by itself (core combat.endsItself)
+        else if (o.equals(ccue.vassal.FairPlaySignIn.OPTION)) v = max(v, "0.1.402");   // two-player games need Discord sign-in: an older module would let a player in without it
         else if (o.equals(Game.OB1)) v = max(v, "0.1.383");   // "order 1 unit" counts the whole battlefield
         else if (o.startsWith("AI:")) v = max(v, "0.1.23");
         else if (o.startsWith(Starter.BY)) v = max(v, "0.1.27");
