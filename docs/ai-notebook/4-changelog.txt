@@ -3969,3 +3969,9 @@ Next build - Solo Rules
   army, firing up to 4 hexes and never next to the marsh. Only the four-player game is still not played (the Battle
   notes say so).
 - In every language.
+
+0.1.406 (31 Dec 2026) - Card manifest button in the card table
+- A small list button at the top right of the card table (beside the Command cards) opens the card manifest, the same
+  window as the Classic toolbar's button. The window can be minimised like the chat window and keeps its size and place.
+- The list is rebuilt at once, with every entry folded, whenever who is looking changes: a hand-over in pass and play, a
+  change of side, an observer. It closes with the game.

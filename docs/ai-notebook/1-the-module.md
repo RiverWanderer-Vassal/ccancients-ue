@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.405: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.406: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.213.0 (8645cc5)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.214.1 (ce700bc)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.405; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.213.0 (8645cc5))
+- **Version:** 0.1.406; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.214.1 (ce700bc))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,20 +20,14 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.405
+### What is new in 0.1.406
 
 ```
-0.1.405 (31 Dec 2026) - Philippi played under all its own rules but the four-player game; CDG slot safety net
-- Solo card display (CDG): a slot that is doubled again after losing its second card never gets a third card. In games
-  started since 0.1.71 the second card was already discarded when a slot stopped being doubled, so this is a safety net.
-- Philippi (JB21): the scenario's own rules that were left out in 0.1.404 are now played. Each side draws from its own
-  deck, with its own discards shuffled back in. The armies set up in turn, Cassius, Antony, Octavian, then Brutus, each
-  piece in the area the scenario gives it, with Cassius alone by his camp, Octavian alone in his, and Antony's legions on
-  the three ramparts by the marsh. While Cassius stands alone, each enemy unit that comes within 2 hexes of him makes
-  him roll a die: on a sword he takes his own life. The optional war machines can be chosen at the start: two for each
-  army, firing up to 4 hexes and never next to the marsh. Only the four-player game is still not played (the Battle
-  notes say so).
-- In every language.
+0.1.406 (31 Dec 2026) - Card manifest button in the card table
+- A small list button at the top right of the card table (beside the Command cards) opens the card manifest, the same
+  window as the Classic toolbar's button. The window can be minimised like the chat window and keeps its size and place.
+- The list is rebuilt at once, with every entry folded, whenever who is looking changes: a hand-over in pass and play, a
+  change of side, an observer. It closes with the game.
 ```
 
 ### Materials in the module
