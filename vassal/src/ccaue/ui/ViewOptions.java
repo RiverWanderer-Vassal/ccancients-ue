@@ -177,7 +177,7 @@ public final class ViewOptions {
    *  the close-up's style (two pictures / duel panel / circle / map zoom: three ticks that overrode each other), and
    *  sound (on / key moments only / off). */
   public enum Several {
-    PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS, Opt.SINGLE_NUMBER, Opt.SINGLE_ICONS }, "BLOCKS", "BLOCK_NUMBER", "BLOCK_ICONS", "FIGURES", "LABELS"),
+    PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS, Opt.SINGLE_NUMBER, Opt.SINGLE_ICONS }, "BLOCKS", "FIGURES", "BLOCK_NUMBER", "BLOCK_ICONS", "LABELS"),
     FIGHTS("ui.fights", new Opt[] { Opt.BATTLE_CLOSEUP, Opt.COMBAT_BALLOONS }, "MAP", "CLOSEUP", "BALLOONS"),
     CLOSEUP_STYLE("ui.closeUpStyle", new Opt[] { Opt.CLOSEUP_PAIR, Opt.CLOSEUP_DUEL, Opt.CLOSEUP_VIGNETTE }, "PAIR", "DUEL", "VIGNETTE", "ZOOM"),
     SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF"),
