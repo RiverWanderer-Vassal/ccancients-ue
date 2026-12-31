@@ -713,6 +713,7 @@ public final class GamePanel extends JPanel {
     c.beforeRefresh();
     Game g = c.game();
     if (g == null) return;
+    if (SwingUtilities.isEventDispatchThread()) ccue.ui.CardManifest.refreshAll(); else SwingUtilities.invokeLater(ccue.ui.CardManifest::refreshAll);   // a change of side, seat or hand-over: an open card manifest follows at once
     board.offBoard.refresh();
     {   // a step taken: a hand card's enlargement goes, as the card may have left the hand under a pointer that has not
         // moved (core standard "A card's enlargement goes with the card"; CCN UE #310); moving the pointer brings it back
@@ -823,7 +824,14 @@ public final class GamePanel extends JPanel {
   /** Classic Vassal's Draw 1 &amp; end turn (F12): the phase's finish button, as F12. */
   public void classicFinish() { finishKey(); }
   /** Classic Vassal's Card Manifest: the Command cards, where each copy is. */
-  public void classicManifest() { CardManifest.toggle(this, c::game, this::faceUp); }
+  public void classicManifest() { CardManifest.toggle(this, c::game, this::faceUp, this::manifestViewer); }
+  /** Who is looking, for the card manifest (core v0.214.0): the sides this computer plays, observer, pass and play, and which
+   *  hands show face up now. Any change rebuilds the list at once, so nothing of the last viewer's list stays on screen. */
+  String manifestViewer() {
+    if (c.game() == null) return "";
+    return (c.isObserver() ? "observer" : (c.canAct(Side.TOP) ? "T" : "") + (c.canAct(Side.BOTTOM) ? "B" : ""))
+        + "|pp=" + passPlay() + "|up=" + faceUp(Side.TOP, null) + "," + faceUp(Side.BOTTOM, null);
+  }
   /** Classic Vassal's Charts: the player aids (F1). */
   public void classicCharts() { PlayerAids.toggle(this); }
   /** Classic Vassal's Lost Blocks button: the game's figures (blocks, units and Leaders lost), in the player aids. */
@@ -843,7 +851,7 @@ public final class GamePanel extends JPanel {
     }
   }
   @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(undoKeys); }
-  @Override public void removeNotify() { if (ccue.ui.BattlefieldWindow.holds(centre)) ccue.ui.BattlefieldWindow.close(false); if (fnKeys != null) fnKeys.stop(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(undoKeys); if (handOver != null) handOver.dispose(); super.removeNotify(); }
+  @Override public void removeNotify() { if (ccue.ui.BattlefieldWindow.holds(centre)) ccue.ui.BattlefieldWindow.close(false); if (fnKeys != null) fnKeys.stop(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(undoKeys); if (handOver != null) handOver.dispose(); ccue.ui.CardManifest.closeAll(); super.removeNotify(); }
   /** A message in the prompt bar for a few seconds, without the error beep. */
   /** F8 (core v0.206.0 "F8 holds the clocks"): pause or resume the player clocks, told to the table; a game without
    *  clocks says so. The comment is on Ctrl/Cmd+J and Shift+F8. */
@@ -3082,7 +3090,7 @@ public final class GamePanel extends JPanel {
         public String sideName(String side) { Game g = c.game(); return g == null ? side : I18n.side(g, Side.valueOf(side)); }
         public Color sideColour(String side) { return board.sideColor(Side.valueOf(side)); }
         public boolean busy() { return board.busy(); }
-        public void revealed(String side) { GamePanel.this.refresh(); repaintAll(); }
+        public void revealed(String side) { GamePanel.this.refresh(); repaintAll(); ccue.ui.CardManifest.refreshAll(); }
         public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
       });
       ViewOptions.addListener(() -> SwingUtilities.invokeLater(() -> { if (handOver != null) { handOver.refresh(); repaintAll(); } }));   // ticked or unticked mid-game
@@ -3120,7 +3128,13 @@ public final class GamePanel extends JPanel {
     final int px = 140, mw = 36, mh = 53;
     Rectangle deckR() { return new Rectangle(px, 26, mw, mh); }
     Rectangle discR() { return new Rectangle(px + mw + 8, 26, mw, mh); }
+    /** The card manifest's small button (core v0.214.0; Mark, 31 Dec 2026: "a small button within the played cards/decks
+     *  area"): laid over the top right corner, beside the Command cards heading, so nothing moves or resizes. */
+    static final int MB = 22;
+    final ccue.ui.ReadableButton manifest = ccue.ui.CardManifest.button(CardManifest.host(() -> c.game(), GamePanel.this::faceUp, GamePanel.this::manifestViewer), MB, GamePanel.this::classicManifest);
+    @Override public void doLayout() { int m = (int) Math.round(8 * k); manifest.setBounds(getWidth() - m - MB, (int) Math.round(3 * k), MB, MB); }   // above the discards (they start 26 down)
     CardTable() {
+      setLayout(null); add(manifest);
       setPreferredSize(new Dimension(EAST_W, H));
       setToolTipText("");
       MouseAdapter zoom = new MouseAdapter() {
@@ -3185,7 +3199,7 @@ public final class GamePanel extends JPanel {
         if (eff != null && eff != p && p != Card.COUNTER_ATTACK) { gr.setColor(GOLD); label(gr, "= " + I18n.card(eff), play.x, play.y + play.height + 14, play.width + 8); }
       } else { gr.setColor(new Color(255, 255, 255, 60)); gr.drawRoundRect(play.x, play.y, play.width, play.height, 10, 10); }
       gr.setColor(Color.WHITE);
-      label(gr, I18n.t("ui.panel.commandCards"), px, 18, lw() - px - 8);
+      label(gr, I18n.t("ui.panel.commandCards"), px, 18, lw() - px - 8 - (int) Math.ceil((MB + 4) / k));   // room for the manifest button
       List<Card> disc = g.discardPile();
       pile(gr, deckR(), CardFaces.back(), g.deckSize(), true);
       pile(gr, discR(), disc.isEmpty() ? null : CardFaces.image(disc.get(disc.size() - 1)), g.discardSize(), false);
