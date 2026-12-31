@@ -74,7 +74,7 @@ public final class ManifestPrivacyCheck {
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false);
     int views = 0, soloViews = 0, coverViews = 0, reshuffles = 0; List<String> problems = new ArrayList<>();
     String[] codes = System.getProperty("codes", "001,002,003,004,005,EPIC01,EPIC02,JB21").split(",");
-    for (boolean pass : new boolean[] { false, true }) {
+    for (boolean pass : Boolean.getBoolean("noPass") ? new boolean[] { false } : new boolean[] { false, true }) {
       ViewOptions.setQuiet(ViewOptions.Opt.PASS_AND_PLAY, pass);
       for (String code : codes) {
         String text; try { text = Scenarios.text(code); } catch (Exception e) { text = null; }
@@ -89,7 +89,7 @@ public final class ManifestPrivacyCheck {
                 public void act(Action x) { } public void requestUndo() { } public void requestOverride(Action x) { } }),
               solo = new GamePanel(seat(s, null, true));
           int lastDiscard = 0;
-          for (int i = 0; i < 1500 && g.phase() != Game.Phase.OVER && g.decision() != null; i++) {
+          for (int i = 0; i < Integer.getInteger("steps", 1500) && g.phase() != Game.Phase.OVER && g.decision() != null; i++) {
             Action x = null;
             for (int t = 0; t < 20 && x == null; t++) { Action y = new RandomPlayer(new Random(r.nextLong())).choose(g); if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
             if (x == null) break;
