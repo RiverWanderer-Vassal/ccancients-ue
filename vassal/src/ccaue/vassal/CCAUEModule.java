@@ -625,6 +625,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       cfg.addPropertyChangeListener(e -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
       optCfgs.put(o, cfg);
     }
+    { // Unit details (core UnitDetails, v0.208.0; Mark, 31 Dec 2026): once, Full and Summary move to With Shift key; None stays Off
+      VASSAL.configure.StringConfigurer moved = new VASSAL.configure.StringConfigurer("ccaue." + ccue.ui.UnitDetails.MOVED, null, "");
+      gm.getPrefs().addOption(null, moved);
+      if (moved.getValueString() == null || moved.getValueString().isEmpty()) {
+        VASSAL.configure.Configurer min = gm.getPrefs().getOption("ccaue." + ViewOptions.Opt.HOVER_MINIMAL.name());
+        if (ViewOptions.raw(ViewOptions.Opt.TOOLTIPS) && min != null) min.setValue(Boolean.TRUE);
+        moved.setValue("1");
+      }
+    }
     for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) {   // greyed while the parent is off
       VASSAL.configure.Configurer child = optCfgs.get(e.getKey()), up = optCfgs.get(e.getValue());
       if (child == null || !(up instanceof VASSAL.configure.BooleanConfigurer)) continue;
