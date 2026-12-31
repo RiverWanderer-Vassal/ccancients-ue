@@ -146,6 +146,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - wall [dice.wall]
 - war carts against chariots [dice.warCarts]
 - the camp-works [dice.works]
+- in a stream [dice.stream]
 
 ## discord
 
@@ -1036,6 +1037,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is caught in the wetlands: its retreat ends there and it loses a block. [log.wetlands]
 - {0} wins the battle! [log.wins]
 - {0} pulls down the camp-works at {1}. [log.worksRemoved]
+- {0} clears the hedgehog at {1}. [log.hedgehogGone]
+- {0} retreats over a rampart in the dark and loses a block. [log.rampartRetreatLoss]
+- {0} holds the enemy camp and wins the battle. [log.campHoldWin]
+- {0} knocks down the rampart at {1}. [log.knocksRampart]
 
 ## log.dice
 
@@ -1721,6 +1726,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## terrain.rule
 
 - Ditch [terrain.rule.ditch]
+- Hedgehog [terrain.rule.hedgehog]
+- Stream [terrain.rule.stream]
 
 ## tools
 
@@ -1810,6 +1817,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - In this battle only light foot units may cross; impassable to all others. [ui.aid.terrainRule.lightFord]
 - In this battle only light foot and light mounted units may cross; impassable to all others. [ui.aid.terrainRule.lightFordMounted]
 - A special rule changes this terrain in this battle: see the Battle notes. [ui.aid.terrainRule.seeNotes]
+- Hedgehog: cancels a sword hit on foot inside, as a rampart, but no flag. No effect on movement. Gone once an enemy unit enters it. [ui.aid.terrainRule.hedgehog]
+- Stream: no effect on movement. A medium or heavy unit in it rolls 1 die fewer in Close Combat and Battle Back. [ui.aid.terrainRule.stream]
 
 ## ui.aids
 
@@ -3685,6 +3694,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - waiting [ui.panel.waiting]
 - Waiting for {0}: {1} [ui.panel.waitingFor]
 - You are playing: {0} [ui.panel.youArePlaying]
+- Knock down the rampart [ui.panel.knockRampart]
 
 ## ui.photo
 
