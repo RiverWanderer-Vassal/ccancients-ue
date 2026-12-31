@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Te toca en 1 partida por turnos: Herramientas › Partidas por turnos…",
  "ui.server.waitingTip": "Partidas por turnos en las que la siguiente decisión es tuya:",
  "ui.server.waitingTitle": "Partidas que te esperan",
+ "ui.server.playBackWait": "Un momento: todavía se están mostrando las jugadas hechas desde la última vez que tuviste esta partida.",
  "ui.signin.browser": "<html><body style='width:420px'>La página de inicio de sesión de Discord se abre en tu <b>navegador web</b>, no en la aplicación de Discord. Si te pide la contraseña de Discord y no la tienes a mano, elige allí <b>Iniciar sesión con código QR</b> y escanea el código con la aplicación de Discord de tu teléfono.</body></html>",
  "ui.signin.checking": "Comprobando…",
  "ui.signin.close": "Cerrar",

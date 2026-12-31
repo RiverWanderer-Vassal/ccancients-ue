@@ -3875,3 +3875,5 @@ Next build - Solo Rules
   them, so the cards were never shown).
 - Battle back or decline (core v0.209.2): Ancients already asks at every battle back in new games (the rule book's
   "may"); "Don't battle back" is now a red button.
+- By email: while the opponent's moves since your last visit are still being shown, the module asks you to wait a moment
+  instead of taking your step (a step taken then could be lost; found by Neptune's test).

@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "ターン制の対局1件であなたの番です: ツール › ターン制の対局…",
  "ui.server.waitingTip": "次の判断があなたの番になっているターン制の対局:",
  "ui.server.waitingTitle": "あなたを待っている対戦",
+ "ui.server.playBackWait": "少しお待ちください。前回この対局を開いてから指された手をまだ再生しています。",
  "ui.signin.browser": "<html><body style='width:420px'>Discord のサインインページは Discord アプリではなく <b>ウェブブラウザー</b>で開きます。Discord のパスワードを求められて手元にない場合は、そのページで<b>QRコードでログイン</b>を選び、スマートフォンの Discord アプリでコードを読み取ってください。</body></html>",
  "ui.signin.checking": "確認中…",
  "ui.signin.close": "閉じる",

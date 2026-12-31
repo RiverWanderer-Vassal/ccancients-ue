@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.395";
+  public static final String VERSION = "0.1.396";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -3785,6 +3785,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   @Override public void act(Action a) {
+    // by email: nothing until the opponent's moves since the last visit have all been shown (Neptune's two-copy test,
+    // 31 Dec 2026: an action made mid-replay was applied to a part-replayed game and then lost in the resync)
+    if (server.playingBack()) { panelFlash(I18n.t("ui.server.playBackWait")); return; }
     showAll();   // never on a position missing a step already received
     Decision d = game.decision();
     boolean concede = a.type == Action.Type.CONCEDE && canAct(Side.valueOf(a.arg(0))) && canSeeHand(Side.valueOf(a.arg(0)));

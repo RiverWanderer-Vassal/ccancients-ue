@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Twój ruch w 1 partii turowej: Narzędzia › Partie turowe…",
  "ui.server.waitingTip": "Partie turowe, w których następna decyzja należy do ciebie:",
  "ui.server.waitingTitle": "Partie czekające na ciebie",
+ "ui.server.playBackWait": "Chwila: ruchy wykonane od twojej ostatniej wizyty w tej partii są jeszcze odtwarzane.",
  "ui.signin.browser": "<html><body style='width:420px'>Strona logowania Discorda otwiera się w twojej <b>przeglądarce internetowej</b>, a nie w aplikacji Discord. Jeśli poprosi o hasło do Discorda, a nie masz go pod ręką, wybierz tam <b>Zaloguj się kodem QR</b> i zeskanuj kod aplikacją Discord w telefonie.</body></html>",
  "ui.signin.checking": "Sprawdzanie…",
  "ui.signin.close": "Zamknij",
