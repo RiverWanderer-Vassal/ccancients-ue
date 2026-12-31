@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.395: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.396: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.208.0 (6aa71c7)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.395; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.396; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.208.0 (6aa71c7))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,24 +20,25 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.395
+### What is new in 0.1.396
 
 ```
-0.1.395 (31 Dec 2026)
-- Core v0.206.0 for Ancients: F8 holds both player clocks and presses again to resume (a game without clocks says so);
-  a comment on the last action is now Ctrl/Cmd+J (Shift+F8 too), and Ctrl/Cmd+J opens Feedback… in the scenario
-  browser and the lessons.
-- Clicking an ordered unit that can't battle says why (moved too far, battled already, no enemy in reach, or the rule
-  for the nearest enemy) and that a second click takes its order back.
-- One click on First Strike in the hand plays it while its button shows; a double click plays it once.
-- A lesson closed with its window's own close button ends as Close does, and the list of lessons comes back.
-- Report debug details carry the hover-card line.
-- The number on an eliminated unit's banner (edge badges and Banner track) is its strength as the combat that eliminated
-  it began, before that combat's hits and any retreat losses (core v0.206.3).
-- Not applied: the Community rules Battle notes tab (Ancients has no Community rules window; its battle notes already
-  link the battle's page).
-- Unit details with the Shift key (core v0.208.0, from main): hover over a piece is now a setting, With Shift key (the
-  default), On hover or Off; holding Shift shows the full card beside the unit.
+0.1.396 (31 Dec 2026)
+- Hidden hands are on for new games between two players (ticked in the browser; untick for a casual game). The Command
+  cards are dealt online, so neither computer holds the other player's hand. Not used against Varrobot, in solo or Epic
+  games, or in battles whose special rules look into a hand. Both players need 0.1.396 or later.
+- Tested with random play on two simulated computers against a local copy of the online dice: 2,400 steps over four
+  battles, every deal, reveal and reshuffle checked.
+- Fixes found by Napoleonics' test and ported: a hidden-hands game can now be copied in a moment, so each check and
+  each card asked for no longer replays the whole game; trial moves on screen use this computer's own view of its cards;
+  in a game by email, the finished game's cards are recorded on each computer, not sent to the closed room (which refused
+  them, so the cards were never shown).
+- Battle back or decline (core v0.209.2): Ancients already asks at every battle back in new games (the rule book's
+  "may"); "Don't battle back" is now a red button.
+- By email: while the opponent's moves since your last visit are still being shown, the module asks you to wait a moment
+  instead of taking your step (a step taken then could be lost; found by Neptune's test).
+- Privacy notice (from main; Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody
+  plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
 ```
 
 ### Materials in the module
@@ -79,7 +80,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1308
 
-**Translations (keys per language):** da 4144, de 4144, en 4144, es 4144, fr 4144, it 4144, ja 4144, ko 4144, nl 4144, pl 4144, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4144
+**Translations (keys per language):** da 4145, de 4145, en 4145, es 4145, fr 4145, it 4145, ja 4145, ko 4145, nl 4145, pl 4145, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4145
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 657 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
