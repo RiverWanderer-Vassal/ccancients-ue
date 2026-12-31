@@ -131,6 +131,20 @@ final class Combat {
     return null;
   }
 
+  /** Why an ordered unit has nothing to battle now, as a rule key ("why.battled"), or null when it has a target (core
+   *  v0.206.0 "A unit that can't battle says why"): moved too far, battled already, else the reason for the nearest
+   *  enemy unit, else none in range and sight. */
+  static String whyNoBattle(Game g, Piece p) {
+    if (p == null || p.hex == null || p.isLeader()) return null;
+    if (p.noBattle) return "why.movedFar:" + p.kind.moveBattle;
+    if (p.battled) return "why.battled";
+    if (!targets(g, p).isEmpty()) return null;
+    Piece near = null; int best = 99;
+    for (Piece e : g.pieces) if (!e.gone && e.hex != null && e.side != p.side && !e.isLeader() && !g.hidden(e)) { int d = Board.distance(p.hex, e.hex); if (d < best) { best = d; near = e; } }
+    String w = near == null ? null : whyNoAttack(g, p, near.hex);
+    return w != null ? w : "why.noTarget";
+  }
+
   /** Legal target hexes for an ordered unit: adjacent enemies (Close Combat), or enemies in range and sight (Ranged). */
   static List<Hex> targets(Game g, Piece p) {
     Piece due = secondRoundDue(g);
@@ -400,7 +414,7 @@ final class Combat {
     g.need(a.side == g.active && !a.isLeader(), "err.notYours");
     g.need(targets(g, a).contains(t), "err.badTarget", Msg.p(a), t);
     g.reveal(a);   // a hidden unit that battles is seen
-    g.battleRollStart = g.rolls.size();
+    g.battleRollStart = g.rolls.size(); g.strengthAtCombat.clear();
     if (Siege.batters(g, a, t)) { g.push(new Siege.Batter(a, t)); return; }   // GC04: a ram at the wall
     if (assaultTargets(g, a).contains(t) && g.unitAt(t) == null) { g.push(new Assault(a, t)); return; }   // BS09
     Piece d = g.unitAt(t);
@@ -915,6 +929,7 @@ final class Combat {
           int swordHits = 0, weightHits = 0, leaderHits = 0, caltropHits = 0; flags = 0;
           int swordsIgnored = 0, helmetsMissed = 0;   // why a symbol did not count, for the log (from Medieval, Mark 29 Dec 2026)
           boolean elephantRolls = close() && !d.isLeader() && ((a.kind.elephant() && !(d.kind.elephant() && g.option("EL_VS_EL_RETREAT:" + a.side))) || (a.specialOpt(g, "SWORD_REROLL") && type != Type.BATTLE_BACK && type != Type.EVADE));   // JB04: the scythed chariots roll their swords again when attacking
+          if (!d.isLeader()) g.strengthAtCombat.putIfAbsent(d.id, d.blocks);   // its strength as this combat began (banners.strengthAtStart)
           List<Face> roll = g.rollDice(n);
           if (type == Type.RANGED && a.emplaced && !d.isLeader() && d.kind.elephant()) g.scored.add("machineElephant:" + a.id);   // X11: its first shot at an elephant is made
           if (close()) g.scored.add("fought:" + a.id);   // X05: the first fight is over

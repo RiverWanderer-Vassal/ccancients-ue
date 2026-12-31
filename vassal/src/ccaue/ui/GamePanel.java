@@ -301,7 +301,7 @@ public final class GamePanel extends JPanel {
     }, I18n::t);
     undo = undoRedo.undo; redo = undoRedo.redo;
     // Undo, Redo and F8 from any of the module's windows (core UndoRedo.keys)
-    undoKeys = undoRedo.keys(this, () -> c.game() == null || c.game().historySize() == 0 || tourStep >= 0 || (handOver != null && handOver.covered()), w -> ccue.ui.BattlefieldWindow.isActive() || w instanceof JDialog && ((JDialog) w).getOwner() == SwingUtilities.getWindowAncestor(this) && !((JDialog) w).isModal(), () -> { if (comment != null) comment.run(); });
+    undoKeys = undoRedo.keys(this, () -> c.game() == null || c.game().historySize() == 0 || tourStep >= 0 || (handOver != null && handOver.covered()), w -> ccue.ui.BattlefieldWindow.isActive() || w instanceof JDialog && ((JDialog) w).getOwner() == SwingUtilities.getWindowAncestor(this) && !((JDialog) w).isModal(), () -> { if (comment != null) comment.run(); }, this::holdClocks);
     { // the keyboard standard (cc-ue-core v0.8.0, Mark 13 Nov 2026): Undo on Ctrl+Z (Cmd+Z on a Mac) and PgUp, Player
       // Aids on Esc; nothing else (PgDn is VASSAL's, stepping forward through a log)
       InputMap im = getInputMap(WHEN_IN_FOCUSED_WINDOW); ActionMap am = getActionMap();
@@ -845,12 +845,19 @@ public final class GamePanel extends JPanel {
   @Override public void addNotify() { super.addNotify(); if (fnKeys != null) fnKeys.start(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(undoKeys); }
   @Override public void removeNotify() { if (ccue.ui.BattlefieldWindow.holds(centre)) ccue.ui.BattlefieldWindow.close(false); if (fnKeys != null) fnKeys.stop(); if (undoKeys != null) KeyboardFocusManager.getCurrentKeyboardFocusManager().removeKeyEventDispatcher(undoKeys); if (handOver != null) handOver.dispose(); super.removeNotify(); }
   /** A message in the prompt bar for a few seconds, without the error beep. */
+  /** F8 (core v0.206.0 "F8 holds the clocks"): pause or resume the player clocks, told to the table; a game without
+   *  clocks says so. The comment is on Ctrl/Cmd+J and Shift+F8. */
+  void holdClocks() {
+    Game g = c.game(); if (g == null) return;
+    Side any = g.active() == null ? Side.BOTTOM : g.active();
+    if (c.clockText(any) != null) { c.toggleClocks(); repaint(); } else note(I18n.t("ui.clock.noneF8"));
+  }
   public void note(String s) { flashText = s; flashUntil = System.currentTimeMillis() + 5000; if (c.game() != null) refreshPrompt(); }
   /** The host's header for the debug details (VASSAL: module, VASSAL, Java and OS versions). */
   public static java.util.function.Supplier<String> debugHeader = () -> "CCA UE (stand-alone)";
   static final int DEBUG_LINES = 25;
   /** Debug details: what the module and the game are, the decision in hand, the last log lines and every action. */
-  /** The comment window (F8, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
+  /** The comment window (Ctrl/Cmd+J, More…): set by the module (test reports and comments; Mark, 16 Nov 2026). */
   public static Runnable comment;
   /** Opens What I've changed (set by the module). */
   public static Runnable changedSettings;
@@ -867,6 +874,7 @@ public final class GamePanel extends JPanel {
     sb.append("Options: ").append(new TreeSet<>(g.options())).append("\n");
     sb.append("Turn ").append(g.turn()).append(", ").append(g.active()).append(", phase ").append(g.phase()).append("\n");
     if (dec != null) sb.append("Decision: ").append(dec).append("\n");
+    sb.append(Magnifier.debugLine()).append("\n");   // core v0.206.0: what the hover box last showed and painted
     sb.append("\nLast ").append(last.size()).append(" log lines:\n");
     for (String l : last) sb.append("  ").append(l).append("\n");
     List<String> h = g.encodedHistory();
@@ -2596,6 +2604,7 @@ public final class GamePanel extends JPanel {
       m.add(item(I18n.t("ui.manual.discardCard", I18n.card(cd)), () -> act(manualAction("DISCARDC", s.name(), cd.name()))));
       m.show(this, e.getX(), e.getY());
     }
+    long reactionAt;   // when one click last played a reaction card
     void press(Point pt, int clickCount) {
       Magnifier.hide();
       Game g = c.game(); if (g == null) return; Decision d = g.decision();
@@ -2608,6 +2617,7 @@ public final class GamePanel extends JPanel {
       int i = hit(pt);
       if (i < 0) { if (selectedCard != null) { selectedCard = null; refresh(); } return; }
       if (d == null || !c.canActOn(d)) return;
+      if (clickCount >= 2 && System.currentTimeMillis() - reactionAt < 800) return;   // a double click on the reaction card plays it once
       Card cd = cards.get(i);
       int at = i < handIdx.size() ? handIdx.get(i) : i;
       if (cd == selectedCard && at == selectedAt) { selectedCard = null; refresh(); return; }   // the card again (not a button): back in the hand
@@ -2648,7 +2658,7 @@ public final class GamePanel extends JPanel {
       if (d.kind == Kind.PLAY_CARD && d.side == handSide()) {
         if (!d.cards.contains(cd)) { flash(I18n.t("ui.panel.cannotPlay", I18n.card(cd))); return; }
         selectedCard = null; act(new Action(Action.Type.PLAY_CARD, cd.name()));
-      } else if (d.kind == Kind.RESPOND && cd == Card.FIRST_STRIKE && d.options.contains("FIRST_STRIKE") && d.side == handSide()) act(new Action(Action.Type.RESPOND, "FIRST_STRIKE"));
+      } else if (d.kind == Kind.RESPOND && cd == Card.FIRST_STRIKE && d.options.contains("FIRST_STRIKE") && d.side == handSide()) { reactionAt = System.currentTimeMillis(); act(new Action(Action.Type.RESPOND, "FIRST_STRIKE")); }   // one click plays it (core v0.206.0 reactions.oneClick)
     }
     /** The card played at once when it has one way, else lifted with its play buttons (Counter Attack: those of its copy). */
     void playOrLift(Game g, Card cd, int at) {

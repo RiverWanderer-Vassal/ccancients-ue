@@ -3073,6 +3073,15 @@ public final class ScriptedRules {
     String[] j18o2 = { "unit: BOTTOM LC 6,5", "unit: TOP MI 6,4", "unit: TOP MI 4,5", "unit: TOP MI 8,5", "unit: TOP MI 6,7", "unit: BOTTOM LC 2,8" };
     Game j18h = game(concat(new String[] { "option: OUTFLANKED" }, j18o2)), j18k = game(concat(new String[] { "option: OUTFLANKED OUTFLANK_SAFE_AT=6,5" }, j18o2));
     yes("OUTFLANK_SAFE_AT: never outflanked in those hexes (the villages)", XRules.outflanked(j18h, at(j18h, "6,5")) && !XRules.outflanked(j18k, at(j18k, "6,5")));
+    // core v0.206.0 battle.whyNot, v0.206.3 banners.strengthAtStart
+    Game wn = game("unit: BOTTOM MI 6,8", "unit: TOP MI 1,1");
+    Piece wnu = at(wn, "6,8");
+    String wn1 = Combat.whyNoBattle(wn, wnu); wnu.battled = true; String wn2 = Combat.whyNoBattle(wn, wnu);
+    yes("whyNoBattle: no enemy in reach says so; a unit that has battled says it battles once a turn", "why.noTarget".equals(wn1) && "why.battled".equals(wn2));
+    Game sa = game("unit: BOTTOM MI 6,8", "unit: TOP MI 1,1");
+    Piece sau = at(sa, "1,1"); sa.strengthAtCombat.put(sau.id, 4); sau.blocks = 2; sa.removeBlocks(sau, 2, Msg.of("banner.piece", Msg.p(sau)));
+    java.util.List<int[]> sai = sa.bannerInfo(Side.BOTTOM);
+    yes("banners.strengthAtStart: an eliminated unit's banner shows its strength as the combat began, before its retreat losses", sau.gone && !sai.isEmpty() && sai.get(sai.size() - 1)[1] == 4);
     // JB20: Albania
     String[] j20s = { "unit: BOTTOM MC 6,8", "unit: BOTTOM MI 6,7", "unit: BOTTOM MI 7,7", "unit: BOTTOM MI 5,7", "unit: TOP MI 1,1" };
     Game j20 = game(concat(new String[] { "option: THROUGH_FOOT:BOTTOM=MC/LC" }, j20s)), j20n = game(j20s);

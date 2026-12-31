@@ -38,6 +38,8 @@ public final class LessonWindow implements Controller {
   static JButton button(String t) { JButton b = new ccue.ui.ReadableButton(t); b.setFocusable(true); return b; }
   /** What the module shows when a step asks for it ("open: front", "browser"...): set by the module. */
   public static Consumer<String> opener;
+  /** Run when the lesson's window has closed, by any button (the list of lessons comes back). */
+  public Runnable onClosed;
   /** Stops listening to the module's signals (the window closed). */
   Runnable unlisten;
   /** A key's words for the coach: its text, with any "{0}" and what follows matched as "anything" (as CCN UE). */
@@ -72,7 +74,7 @@ public final class LessonWindow implements Controller {
     JScrollPane sp = new JScrollPane(text); sp.setBorder(null); sp.setOpaque(false); sp.getViewport().setOpaque(false);
     JPanel buttons = new JPanel(); buttons.setLayout(new BoxLayout(buttons, BoxLayout.Y_AXIS)); buttons.setOpaque(false);   // hidden buttons take no room
     // Feedback… (cc-ue-core Feedback; Mark, 23 Nov 2026: "in tutorials ... have the comment button for feedback - via github issues")
-    JButton feedback = ccue.vassal.Feedback.button(ccue.vassal.Feedback.TUTORIAL, this::where);
+    JButton feedback = ccue.vassal.Feedback.button(ccue.vassal.Feedback.TUTORIAL, this::where); feedbackKey(feedback);
     for (JButton b : new JButton[] { next, back, tryAgain, finish, restartStep, restartLesson, close, feedback }) {
       b.setAlignmentX(Component.LEFT_ALIGNMENT); b.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30)); buttons.add(b); buttons.add(Box.createVerticalStrut(6));
     }
@@ -100,8 +102,10 @@ public final class LessonWindow implements Controller {
       if (r != LessonGame.Result.REFUSED) refresh();
     }));
     if (panel == null) ccue.ui.Coach.coachWindow = win;   // the module course: the coach steps aside from what it points at
+    // the window's own close button ends the lesson as Close does (core v0.206.0 lessons.backNext; a hidden lesson kept listening)
+    win.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     win.addWindowListener(new java.awt.event.WindowAdapter() {
-      @Override public void windowClosed(java.awt.event.WindowEvent e) { if (unlisten != null) unlisten.run(); unlisten = null; ccue.ui.Coach.clear(); if (ccue.ui.Coach.coachWindow == win) ccue.ui.Coach.coachWindow = null; }
+      @Override public void windowClosed(java.awt.event.WindowEvent e) { if (unlisten != null) unlisten.run(); unlisten = null; ccue.ui.Coach.clear(); if (ccue.ui.Coach.coachWindow == win) ccue.ui.Coach.coachWindow = null; if (onClosed != null) onClosed.run(); }
     });
     // keys: Right arrow or Page Down is Next, Left arrow or Page Up is Back (the reference sections)
     JRootPane rp = win.getRootPane();
@@ -114,6 +118,14 @@ public final class LessonWindow implements Controller {
   /** (tests) Next, as the button would, when it is offered. */
   public void nextForTest() { if (lg.canNext()) { lg.next(); outcome = 0; refresh(); } }
   public void show() { ccue.ui.OneWindow.track("cca.lesson", win); win.setVisible(true); }
+
+  /** Ctrl/Cmd+J presses a Feedback… button in its window, as it comments on the last action in a game (core v0.206.0
+   *  keys.f8Clocks, as CCN UE; F8 holds the clocks). */
+  public static void feedbackKey(javax.swing.AbstractButton b) {
+    KeyStroke k = KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_J, java.awt.Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx());
+    b.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(k, "ccue.feedback");
+    b.getActionMap().put("ccue.feedback", new AbstractAction() { @Override public void actionPerformed(java.awt.event.ActionEvent e) { if (b.isShowing() && b.isEnabled()) b.doClick(); } });
+  }
   /** A lesson with nothing to do but read (the reference sections): Back is offered, Restart is not. */
   boolean readOnly() { for (Lesson.Step s : lg.lesson.steps) if (!s.isRead()) return false; return lg.lesson.tryIt == null || "none".equals(lg.lesson.tryIt.goal); }
 
@@ -275,12 +287,14 @@ public final class LessonWindow implements Controller {
         return;
       }
       if (ccue.ui.OneWindow.front("cca.lesson")) return;   // one lesson at a time: the open one comes to the front
-      new LessonWindow(owner, (Lesson) v, id -> {
+      LessonWindow lw = new LessonWindow(owner, (Lesson) v, id -> {
         done.add(id); if (markDone != null) markDone.accept(id);
         int at = -1; for (int i = 0; i < m.size(); i++) if (m.get(i) instanceof Lesson && ((Lesson) m.get(i)).id.equals(id)) at = i;
         for (int i = at + 1; at >= 0 && i < m.size(); i++) if (m.get(i) instanceof Lesson) { list.setSelectedIndex(i); list.ensureIndexIsVisible(i); break; }
         list.repaint(); d.toFront(); start.requestFocusInWindow();
-      }).show();
+      });
+      lw.onClosed = () -> { if (d.isDisplayable()) { d.toFront(); start.requestFocusInWindow(); } };
+      lw.show();
     };
     start.addActionListener(e -> go.run()); close.addActionListener(e -> d.dispose());
     if (startAmong != null) {   // Start here: its lessons, the first not yet done
@@ -290,7 +304,7 @@ public final class LessonWindow implements Controller {
       SwingUtilities.invokeLater(go);
     }
     list.addMouseListener(new java.awt.event.MouseAdapter() { @Override public void mouseClicked(java.awt.event.MouseEvent e) { if (e.getClickCount() == 2) go.run(); } });
-    JPanel bs = new JPanel(new FlowLayout(FlowLayout.RIGHT)); bs.add(ccue.vassal.Feedback.button(ccue.vassal.Feedback.TUTORIAL, () -> "the list of lessons")); bs.add(start); bs.add(close);
+    JPanel bs = new JPanel(new FlowLayout(FlowLayout.RIGHT)); JButton fb = ccue.vassal.Feedback.button(ccue.vassal.Feedback.TUTORIAL, () -> "the list of lessons"); feedbackKey(fb); bs.add(fb); bs.add(start); bs.add(close);
     JPanel p = new JPanel(new BorderLayout(0, 8)); p.setBorder(new EmptyBorder(10, 10, 10, 10));
     JLabel intro = new JLabel("<html><body style='width:350px'>" + I18n.t("ui.lessons.intro") + "</body></html>");
     p.add(intro, BorderLayout.NORTH); p.add(new JScrollPane(list), BorderLayout.CENTER); p.add(bs, BorderLayout.SOUTH);

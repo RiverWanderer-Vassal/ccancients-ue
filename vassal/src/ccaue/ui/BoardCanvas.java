@@ -5507,6 +5507,7 @@ public final class BoardCanvas extends JComponent {
     pendingUnorder.stop(); pendingUnorder = null; Runnable r = pendingUnorderRun; pendingUnorderRun = null;
     if (run && r != null) r.run();
   }
+  int noBattleWarned = -1;   // the ordered unit whose "can't battle" reason was just shown (a second click picks it)
   void click(Hex h, MouseEvent e) {
     flushUnorder(e.getClickCount() < 2);   // a second click of a double-click: the order stays
     Game gm = g(); Decision d = gm.decision();
@@ -5598,6 +5599,11 @@ public final class BoardCanvas extends JComponent {
         if (due != null && u != null && u != due && u.side == due.side && u.ordered && !gm.canUnorder(u)) { panel.flash(I18n.t("ui.panel.dsFirst", I18n.piece(gm, due))); return; }
         Piece wmc = gm.stackedMachine(h);   // X11: the war machine under the unit fires when the unit cannot, or on a second click
         if (wmc != null && d.pieces.contains(wmc.id) && (!d.pieces.contains(u.id) || Objects.equals(selected, u.id))) { selected = Objects.equals(selected, wmc.id) ? null : wmc.id; repaint(); panel.refresh(); return; }
+        if (u != null && u.side == d.side && u.ordered && !d.pieces.contains(u.id) && c.canActPiece(d, u) && noBattleWarned != u.id) {   // core v0.206.0: an ordered unit that can't battle says why first
+          String why = StoryReader.rule(gm.whyNoBattle(u));
+          if (why != null) { noBattleWarned = u.id; selected = null; panel.flash(why + "." + (gm.canUnorder(u) ? " " + I18n.t("ui.board.noBattleUnorder") : "")); repaint(); panel.refresh(); return; }
+        }
+        if (u == null || u.id != noBattleWarned) noBattleWarned = -1;
         selected = (u != null && (d.pieces.contains(u.id) || gm.canUnorder(u)) && !Objects.equals(selected, u.id)) ? u.id : null;   // an ordered unit may be picked to take its order back
         if (selected != null && !c.canActPiece(d, u)) { panel.flash(I18n.t("ui.panel.notYourSection")); selected = null; }
         repaint(); panel.refresh(); return;
