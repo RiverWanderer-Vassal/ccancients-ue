@@ -3807,3 +3807,8 @@ Next build - Solo Rules
   is nothing to hide, so a defender without First Strike is no longer asked. Still no question when every First Strike
   has been played (core v0.202.2; Mark, 31 Dec 2026: "just follow the memoir 44 pattern").
 - New harness/ccaue/ui/ReactionAskCheck.
+
+0.1.391 (31 Dec 2026) - Reaction pause tells nothing
+- Whether the battle pauses for First Strike now depends only on cards both players can see (the discard pile and cards
+  in play), never on the attacker's hand or the deck: before, a defender could learn that the attacker held the last
+  copies (core v0.202.3, reactions row).
