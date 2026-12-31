@@ -1681,6 +1681,7 @@ final class XRules {
       boolean sec = w.length > 1 && w[1].equals("SEC");
       if (c != Card.LINE_COMMAND && c != Card.ORDER_HEAVY && !(sec && c != null && c.section())) return false;
       if (w.length > 1 && w[1].equals("OH") && c != Card.ORDER_HEAVY) return false;
+      if (w.length > 1 && w[1].equals("ELITE") && !p.specialIs("Elite")) return false;   // JB21: the elite heavy infantry only
       int n = 0; for (Piece q : g.pieces) if (q != p && q.side == p.side && !q.isLeader() && q.kind == Kind.HI && q.ordered && q.moved >= 2 && !q.noBattle) n++;   // X63: a legion's 2-hex march (no battle) is not a veteran's move
       return n < Integer.parseInt(w[0]);
     }
@@ -4313,5 +4314,30 @@ final class XRules {
     g.board.removeRamparts(p.hex);
     g.scored.add("knocked:" + p.side + ":" + g.turn);
     g.log("log.knocksRampart", Msg.p(p), p.hex);
+  }
+
+  // ------------------------------------------------------------------ JB21 Philippi (31 Dec 2026)
+
+  /** CRAG=hexes (JB21): impassable crags (drawn as broken ground). */
+  static boolean crag(Game g, Hex h) { for (String o : g.rules()) if (o.startsWith("CRAG=") && hexes(o.substring(5)).contains(h)) return true; return false; }
+  /** WORKS_BANNER:SIDE=hexes=halves[=TERRAIN] (JB21): the first unit of that side to enter one of the hexes takes the works
+   *  there: their ramparts are removed, a camp becomes the terrain named (clear ground when none), and the side gains
+   *  that many half banners (2 = a banner). */
+  static void worksTaken(Game g, Piece p, Hex h) {
+    if (p == null || p.isLeader() || h == null || g.phase == Phase.OVER) return;
+    for (String o : g.rules()) if (o.startsWith("WORKS_BANNER:" + p.side + "=")) {
+      String[] w = o.substring(o.indexOf('=') + 1).split("=");
+      if (w.length < 2 || !hexes(w[0]).contains(h) || !g.scored.add("worksTaken:" + h)) continue;
+      g.board.removeRamparts(h);
+      if (g.board.terrain(h) == Terrain.CAMP) g.board.setTerrain(h, w.length > 2 ? Terrain.valueOf(w[2]) : Terrain.CLEAR);
+      g.log("log.worksTaken", Msg.p(p), h);
+      int halves = Integer.parseInt(w[1]);
+      for (int i = 0; i < halves / 2 && g.phase != Phase.OVER; i++) g.gainBanner(p.side, Msg.of("banner.capture", h));
+      if (halves % 2 == 1 && g.phase != Phase.OVER) {
+        if (g.scored.remove("half:" + p.side)) g.gainBanner(p.side, Msg.of("banner.capture", h));
+        else g.scored.add("half:" + p.side);
+      }
+      return;
+    }
   }
 }

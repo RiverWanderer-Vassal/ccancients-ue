@@ -789,6 +789,7 @@ final class Combat {
       if (g.option("STEEP_HILLS") && g.board.terrain(to) == Terrain.HILL && g.board.terrain(from) != Terrain.HILL) a.climbed = true;   // 223: no bonus combat after advancing up
       Moves.tearRampart(g, a, to);
       XRules.hedgehogEntered(g, a, to);   // JB17
+      XRules.worksTaken(g, a, to);   // JB21
       XRules.palisadeAdvance(g, a, from, to);   // X14
       g.entrenchLeft(a, from, to);   // TT49
       Piece lone = g.leaderAt(to);

@@ -3160,6 +3160,19 @@ public final class ScriptedRules {
     yes("FIRE_ADJ_FRONT: the war machine fires at an adjacent unit only in front of its rampart", j17tg.contains(Board.parse("6,5")) && !j17tg.contains(Board.parse("5,4")) && XRules.kindMove(j17f, at(j17f, "6,4"), 1) == 0);
     Game j17l = game("option: LEADER_DIE:Labienus=MC/LC/HC", "unit: BOTTOM MC 6,8", "leader: BOTTOM Labienus 6,8", "unit: BOTTOM MI 8,8", "leader: BOTTOM Labienus 8,8", "unit: TOP MI 1,1");
     yes("LEADER_DIE:name=KINDS: the leader adds a die only to units of those kinds", j17l.leaderDie(at(j17l, "6,8")) && !j17l.leaderDie(at(j17l, "8,8")));
+    // JB21: Philippi
+    Game j21 = game("option: CRAG=5,5 WORKS_BANNER:BOTTOM=6,4=2=HILL WORKS_BANNER:BOTTOM=8,4=1", "terrain: BROKEN 5,5", "terrain: CAMP 6,4", "rampart: 8,4 SW SE", "unit: BOTTOM MI 6,5", "unit: BOTTOM MI 8,5", "unit: TOP MI 1,1");
+    yes("CRAG: crags are impassable and named as crags", !Moves.enterable(j21, at(j21, "6,5"), Board.parse("5,5")) && TerrainRule.of(j21, Board.parse("5,5")).nameKey.equals("terrain.rule.crag"));
+    Piece j21a = at(j21, "6,5"), j21b = at(j21, "8,5");
+    j21a.hex = Board.parse("6,4"); XRules.worksTaken(j21, j21a, j21a.hex);
+    boolean j21camp = j21.banners(Side.BOTTOM) == 1 && j21.board.terrain(Board.parse("6,4")) == Board.Terrain.HILL;
+    j21b.hex = Board.parse("8,4"); XRules.worksTaken(j21, j21b, j21b.hex);
+    boolean j21half = j21.banners(Side.BOTTOM) == 1 && !j21.board.hasRamparts(Board.parse("8,4"));
+    j21a.hex = Board.parse("6,5"); j21a.hex = Board.parse("6,4"); XRules.worksTaken(j21, j21a, j21a.hex);
+    yes("WORKS_BANNER: taking an enemy camp hex scores a banner and turns it to the terrain named; a rampart scores half and is removed; each only once", j21camp && j21half && j21.banners(Side.BOTTOM) == 1);
+    Game j21v = game("option: VET_INIT:BOTTOM=99:ELITE", "unit: BOTTOM HI 6,8 blocks=5 special=Elite", "unit: BOTTOM HI 7,8", "unit: TOP MI 1,1");
+    play(j21v, Card.LINE_COMMAND); order(j21v, at(j21v, "6,8"), at(j21v, "7,8"));
+    yes("VET_INIT =n:ELITE: only the elite heavy infantry move 2 and battle", Moves.allowance(j21v, at(j21v, "6,8")) == 2 && Moves.allowance(j21v, at(j21v, "7,8")) == 1);
     // X28: Ruspina
     Game x28 = game("option: BATTLE_DAYS=1 EXIT_AFTER_SHUFFLE:TOP EXIT_NEAR:TOP=2", "exit: TOP start banners=1 hexes=9,1/10,1", "unit: TOP HI 9,4", "unit: BOTTOM MI 1,8");
     Piece x28u = at(x28, "9,4");

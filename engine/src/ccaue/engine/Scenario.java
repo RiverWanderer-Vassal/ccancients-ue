@@ -311,6 +311,7 @@ public final class Scenario {
     if (option("IMPASSABLE_HILLS")) for (Map.Entry<Hex, Terrain> e : terrain.entrySet()) if (e.getValue() == Terrain.HILL) b.block(e.getKey());   // "The hill hexes are impassable"
     for (Map.Entry<Hex, String> e : labels.entrySet()) b.setLabel(e.getKey(), e.getValue());
     for (Hex h : impassable) b.block(h);
+    for (String o : options) if (o.startsWith("CRAG=")) for (String x : o.substring(5).split("/")) b.block(Board.parse(x));   // JB21: the crags (drawn as broken ground)
     if (option("COAST_OPEN")) for (Map.Entry<Hex, Terrain> e : terrain.entrySet()) if (e.getValue() == Terrain.SEACOAST) b.open(e.getKey());   // JB02: the seacoast may be entered
     for (Hex h : scalable) if (terrain.get(h) == Terrain.CITY_WALL) b.open(h);   // a scalable city wall tile
     for (Map.Entry<Hex, List<String>> e : ramparts.entrySet()) for (String d : e.getValue()) { Hex n = Board.step(e.getKey(), d); if (n != null) b.addRampart(e.getKey(), n); }

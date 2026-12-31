@@ -3940,3 +3940,13 @@ Next build - Solo Rules
   coming on two for each order given up.
 - Hovering over a hedgehog or a stream says what it does in this battle; streams are drawn as streams.
 - In every language.
+
+0.1.404 (31 Dec 2026)
+- New Community scenario: JB21 Philippi (42 BC), Joe Bisio's Epic battle on a double board between Brutus and Cassius
+  and the Triumvirs Antony and Octavian. Its special rules are played as written: impassable crags, the marsh, camps that
+  help only in Battle Back, banners for taking the enemy's camps and works (a taken camp becomes a hill or clear ground),
+  elite legions that move 2 and still battle, longer retreats, and the named leaders worth 2 banners.
+- The armies start as drawn on the scenario map. Not played: the free set-up, separate decks for each army, the
+  four-player game, Cassius' suicide rule and the optional war machines.
+- Hovering over a crag says it is impassable.
+- In every language.
