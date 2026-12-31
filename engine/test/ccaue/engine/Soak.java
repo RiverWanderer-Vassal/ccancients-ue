@@ -71,7 +71,7 @@ public final class Soak {
     for (Piece p : g.pieces()) {
       if (p.gone || (p.hex == null && p.reserve != null)) continue;
       if (p.hex == null || !g.board.onBoard(p.hex)) throw new IllegalStateException("off board " + p);
-      if (g.board.impassable(p.hex) && !g.ship(p) && !p.fixed) throw new IllegalStateException("on impassable " + p);
+      if (g.board.impassable(p.hex) && !g.ship(p) && !g.nileShip(p) && !p.fixed) throw new IllegalStateException("on impassable " + p);
       if (p.isLeader()) { if (!leaders.add(p.hex) && !(XRules.pairOn(g) && g.leadersAt(p.hex).size() == 2)) throw new IllegalStateException("two leaders " + p.hex); }   // X45: LEADER_PAIR allows two
       else { if (!p.emplaced && !units.add(p.hex) && !(XRules.passHex(g, p.hex) && g.phase == Game.Phase.COMBAT)) throw new IllegalStateException("two units " + p.hex); if (p.blocks < 1 || p.blocks > p.startBlocks) throw new IllegalStateException("blocks " + p); }
     }

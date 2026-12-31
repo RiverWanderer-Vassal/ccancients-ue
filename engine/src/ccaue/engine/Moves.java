@@ -176,6 +176,7 @@ final class Moves {
   }
   static boolean enterable(Game g, Piece p, Hex h) {
     Terrain t = g.board.terrain(h);
+    if (XRules.nileShip(g, p)) return g.board.onBoard(h) && g.board.terrain(h) == Terrain.WATER;   // JB18: the Nile ships sail the river only
     if (g.ship(p)) { Terrain st = g.board.terrain(h); return g.board.onBoard(h) && !g.board.blocked(h) && (st == Terrain.WATER || (st == Terrain.SEACOAST && p.hex != null && Board.distance(p.hex, h) == 1 && p.moved == 0 && !p.battled && g.unitAt(h) == null && g.leaderAt(h) == null)); }   // JB02: a ship sails the sea, and lands its infantry on the coast
     if (!g.board.onBoard(h) || g.board.impassable(h)) return false;
     if (XRules.barred(g, p, h) || XRules.flankBarred(g, p, h)) return false;
@@ -323,7 +324,7 @@ final class Moves {
         if (u != null && u.emplaced && u.side == p.side && !p.emplaced) u = null;   // X11: a friendly unit may share a war machine's hex
         if (hedge && u != null) continue;
         if (u != null) {
-          if (u.side == p.side && (through || XRules.passUnit(g, p, u) || XRules.throughFoot(g, p, u)) && d + step < max && !(g.cardOf(p) == Card.PART_RANKS && u.ordered)) { dist.put(n, d + step); if (prev != null) prev.put(n, h); q.add(n); }   // X45: through the Spanish oxen carts   // pass through, may not stop (Part Ranks: not through an ordered unit)
+          if (u.side == p.side && (through || XRules.passUnit(g, p, u) || XRules.throughFoot(g, p, u) || (XRules.nileShip(g, p) && XRules.nileShip(g, u))) && d + step < max && !(g.cardOf(p) == Card.PART_RANKS && u.ordered)) { dist.put(n, d + step); if (prev != null) prev.put(n, h); q.add(n); }   // X45: through the Spanish oxen carts   // pass through, may not stop (Part Ranks: not through an ordered unit)
           continue;
         }
         if (l != null) {

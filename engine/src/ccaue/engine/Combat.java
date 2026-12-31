@@ -101,7 +101,7 @@ final class Combat {
     return c != Card.CLASH_OF_SHIELDS && c != Card.DOUBLE_TIME && c != Card.MOUNTED_CHARGE;
   }
   static boolean closeAllowed(Game g, Piece p) {
-    if (g.tower(p) || p.emplaced || g.baggage(p) || g.ship(p) || XRules.cmdChariot(g, p) || XRules.noClose(g, p)) return false;   // X26: NO_ATTACK_KIND   // RH: chariots only fire (and duel)
+    if (g.tower(p) || p.emplaced || g.baggage(p) || g.ship(p) || XRules.nileShip(g, p) || XRules.cmdChariot(g, p) || XRules.noClose(g, p)) return false;   // X26: NO_ATTACK_KIND   // RH: chariots only fire (and duel)
     // JB02: a ship never close-combats   // TT28: range only; X11: the war machines too; TT14: the baggage only battles back
     if (g.oneUnit(p)) return true;
     Card c = g.cardOf(p);
@@ -140,12 +140,12 @@ final class Combat {
   private static List<Hex> targets0(Game g, Piece p) {
     List<Hex> l = new ArrayList<>();
     if (!canBattle(g, p)) return l;
-    boolean adjUnit = Siege.adjacentFoe(g, p.hex, p.side);
+    boolean adjUnit = Siege.adjacentFoe(g, p.hex, p.side) && !XRules.shipsOnlyNear(g, p);   // JB18: the ships do not pin a unit
     l.addAll(XRules.duelTargets(g, p));   // RH: a challenge to the enemy commander next to it
     l.addAll(Siege.batterTargets(g, p));   // GC04 4.1: a ram batters the wall next to it
     l.addAll(assaultTargets(g, p));   // BS09: a siege engine assaults the wall next to it
-    if (closeAllowed(g, p)) for (Hex n : g.board.neighbours(p.hex)) if (enemyAt(g, n, p.side) != null && !XRules.clearOnly(g, p, n) && !g.hidden(enemyAt(g, n, p.side)) && !g.untouchable(enemyAt(g, n, p.side)) && !Siege.across(g, p.hex, n) && !XRules.bridgeCut(g, p.hex, n) && !XRules.cavBars(g, p, p.hex, n) && !XRules.gateBars(g, p, p.hex, n) && !XRules.noBroken(g, p, n) && !XRules.cavNoFort(g, p, n) && !XRules.untouchable(g, enemyAt(g, n, p.side), false) && !XRules.barred(g, p, n) && !g.hillBar(p, n) && !g.noClose(p.hex, n) && !g.roughBars(p, n) && !g.teethBar(p, p.hex, n) && !(g.temple(n) && p.kind.cavalry()) && !XRules.aecBars(g, p, enemyAt(g, n, p.side)) && !XRules.wetBarred(g, p, n) && !(XRules.lineForward(g, p) && !XRules.forward(p, p.hex, n)) && !l.contains(n) && !(XRules.frontOnly(g, p) && !XRules.front(g, p, p.hex).contains(n) && !XRules.ditch(g, n)) && !(p.ditchOnly && !XRules.ditch(g, n)) && !XRules.hillSafe(g, enemyAt(g, n, p.side)) && !XRules.palisadeFrontBars(g, p, p.hex, n) && !XRules.elephantFirstBars(g, p, enemyAt(g, n, p.side)) && !g.steepForestHill(n, p.hex) && !g.steepForestHill(p.hex, n) && !(g.hillCut(n, p.hex) && !XRules.cliffClose(g, p.hex, n)) && !(g.wall(n) && !p.isLeader() && (p.kind.mounted() || p.kind.warMachine()) && !(p.turnHex != null && g.board.adjacent(p.turnHex, n))) && !g.gateNoBattle(n) && !g.gateNoBattle(p.hex) && !XRules.mireRoad(g, p.hex, n)) l.add(n);   // horse and war machines attack a wall hex only if they began the turn next to it (Scalable City Walls; Fable, 30 Nov 2026: a move from one adjacent hex to another is allowed); RV1: no battle at a fortified city's gate
-    if (XRules.pilumVolley(g, p)) for (Hex n : g.board.neighbours(p.hex)) { Piece e = enemyAt(g, n, p.side); if (e != null && !e.isLeader() && !g.hidden(e) && !XRules.untouchable(g, e, false) && !l.contains(n)) l.add(n); }   // X19: the pilum thrown with Darken the Sky
+    if (closeAllowed(g, p)) for (Hex n : g.board.neighbours(p.hex)) if (enemyAt(g, n, p.side) != null && !XRules.clearOnly(g, p, n) && !g.hidden(enemyAt(g, n, p.side)) && !g.untouchable(enemyAt(g, n, p.side)) && !XRules.shipBars(g, p, enemyAt(g, n, p.side), false) && !Siege.across(g, p.hex, n) && !XRules.bridgeCut(g, p.hex, n) && !XRules.cavBars(g, p, p.hex, n) && !XRules.gateBars(g, p, p.hex, n) && !XRules.noBroken(g, p, n) && !XRules.cavNoFort(g, p, n) && !XRules.untouchable(g, enemyAt(g, n, p.side), false) && !XRules.barred(g, p, n) && !g.hillBar(p, n) && !g.noClose(p.hex, n) && !g.roughBars(p, n) && !g.teethBar(p, p.hex, n) && !(g.temple(n) && p.kind.cavalry()) && !XRules.aecBars(g, p, enemyAt(g, n, p.side)) && !XRules.wetBarred(g, p, n) && !(XRules.lineForward(g, p) && !XRules.forward(p, p.hex, n)) && !l.contains(n) && !(XRules.frontOnly(g, p) && !XRules.front(g, p, p.hex).contains(n) && !XRules.ditch(g, n)) && !(p.ditchOnly && !XRules.ditch(g, n)) && !XRules.hillSafe(g, enemyAt(g, n, p.side)) && !XRules.palisadeFrontBars(g, p, p.hex, n) && !XRules.elephantFirstBars(g, p, enemyAt(g, n, p.side)) && !g.steepForestHill(n, p.hex) && !g.steepForestHill(p.hex, n) && !(g.hillCut(n, p.hex) && !XRules.cliffClose(g, p.hex, n)) && !(g.wall(n) && !p.isLeader() && (p.kind.mounted() || p.kind.warMachine()) && !(p.turnHex != null && g.board.adjacent(p.turnHex, n))) && !g.gateNoBattle(n) && !g.gateNoBattle(p.hex) && !XRules.mireRoad(g, p.hex, n)) l.add(n);   // horse and war machines attack a wall hex only if they began the turn next to it (Scalable City Walls; Fable, 30 Nov 2026: a move from one adjacent hex to another is allowed); RV1: no battle at a fortified city's gate
+    if (XRules.pilumVolley(g, p)) for (Hex n : g.board.neighbours(p.hex)) { Piece e = enemyAt(g, n, p.side); if (e != null && !e.isLeader() && !g.hidden(e) && !XRules.untouchable(g, e, false) && !XRules.shipBars(g, p, e, false) && !l.contains(n)) l.add(n); }   // X19: the pilum thrown with Darken the Sky
     boolean wallFire = XRules.wallSortie(g, p) && rangedAllowed(g, p);   // X38: the Pontic missile units fire off the walls of Nicopolis
     boolean tFire = g.adjFire(p) && rangedAllowed(g, p);   // JB02: the marines and the ships too   // JB11: fire out of a temple at an adjacent enemy
     if (tFire && adjUnit) l.removeIf(n -> Board.distance(p.hex, n) == 1 && enemyAt(g, n, p.side) != null && !enemyAt(g, n, p.side).isLeader());
@@ -157,7 +157,7 @@ final class Combat {
     for (Piece e : g.pieces) {
       if (e.gone || e.hex == null || e.side == p.side || (e.isLeader() && !g.isLoneLeader(e)) || g.hidden(e) || g.untouchable(e) || g.noFire(e)) continue;   // hidden: no target; JD42: nor a sleeping unit; JD45: nor across the Rhone
       int d = Board.distance(p.hex, e.hex);
-      if (XRules.barred(g, p, e.hex) || XRules.chariotWall(g, e) || XRules.aec(g, e) || XRules.untouchable(g, e, true)) continue;
+      if (XRules.barred(g, p, e.hex) || XRules.shipBars(g, p, e, true) || XRules.chariotWall(g, e) || XRules.aec(g, e) || XRules.untouchable(g, e, true)) continue;
       if ((XRules.refuge(g, e) && p.moved > 0) || XRules.cavNoFort(g, p, e.hex)) continue;   // X72: only unmoved units fire at a unit in refuge; no Roman horse fire into the stronghold   // X19: the sheltered Helvetii, and wagons never fired on   // X10: nor the anti-elephant chariots   // X05: no fire into the safe zone; X07: the chariots are immune to fire
       if (XRules.seaSafe(g, e) || XRules.cliffShield(g, p, e.hex) || XRules.noLoneLeader(g, p, e)) continue;   // X36: the ships' crews, the cliffs, no war machine at a lone chief
       if (g.village(e.hex) && p.moved > 0) continue;
@@ -279,7 +279,7 @@ final class Combat {
    *  facing the attack, as footCover; a scalable wall)? Null when target has none. */
   public static Boolean fortificationsProtect(Game g, Hex target, Hex from) {
     if (target == null || from == null) return null;
-    if ((g.board.terrain(target) == Terrain.CAMP && !XRules.campOpen(g) && !g.option("CAMP_PLAIN")) || g.wall(target)) return true;   // JB14: CAMP_PLAIN, a camp with no combat effect
+    if ((g.board.terrain(target) == Terrain.CAMP && !XRules.campOpen(g) && !XRules.campPlain(g, target)) || g.wall(target)) return true;   // JB14: CAMP_PLAIN, a camp with no combat effect
     if (!g.board.hasRamparts(target) || XRules.gate(g) || g.option("CLIFFS")) return null;   // X18: the Middle Gate and the open camp give no cover
     return Board.distance(from, target) == 1 ? g.board.rampartsBetween(target, from) : g.board.rampartsBetween(target, towards(g, target, from));
   }
@@ -952,7 +952,7 @@ final class Combat {
               if (reroll && faces.size() <= rolled) q.add(g.rollDie());   // the re-roll may hit again (once)
             } else if (f == Face.SWORD) {
               if (type == Type.RANGED && XRules.skirmishing(g, a)) { q.add(g.rollDie()); continue; }   // X36: the chariot skirmish rolls a sword again
-              if (close() && XRules.swordsMiss(g, a)) continue;   // X18: the Persian horde's swords miss
+              if (close() && XRules.swordsMiss(g, a) && !XRules.rampartSwords(g, a, d, type == Type.BATTLE_BACK)) continue;   // X18: the Persian horde's swords miss
               if (close() ? !(a.kind.swordHits() || ambush || (g.cutter(a, d) && swordHits == 0) || (type == Type.BATTLE_BACK && XRules.swordsBack(g, a)) || XRules.swordsClose(g, a) || XRules.armsSwords(g, a)) : !(oil || (pilumDice > 0 && !XRules.pilumNoSword(g, a)) || Siege.swordsDown(g, a, d) || XRules.slingSwords(g, a, d) || XRules.swordsFire(g, a, d) || XRules.swordsNear(g, a, d))) continue;   // X12: the Balearic slingers and the Numidians   // GC04: oil, and fire down off the wall, hit on swords
               if (rawMiss) { rawMiss = false; continue; }
               if (nat && faces.size() <= rolled) { q.add(g.rollDie()); continue; }
@@ -1012,7 +1012,7 @@ final class Combat {
           }
           if (helmetsHit && leaderHits > 0) { int cap = g.helmetCap(a); if (leaderHits > cap) { g.log("log.helmetCap", Msg.p(a), cap); r.hits -= leaderHits - cap; leaderHits = cap; } }   // X series: one helmet with a leader's support
           Piece cover = XRules.coverLeader(g, d);   // X63: or the tribune beside the Roman horse
-          if (close() && swordHits > 0 && (g.option("LEADER_SWORD:" + d.side) || XRules.swordAndFlag(g, cover)) && cover != null && !d.kind.elephant() && XRules.leaderHelps(g, cover, d)) {   // X series: the leader cancels a sword instead of a flag
+          if ((close() || (pilumDice > 0 && g.option("PILUM_LEADER_SWORD") && cover == g.attachedLeader(d))) && swordHits > 0 && (g.option("LEADER_SWORD:" + d.side) || XRules.swordAndFlag(g, cover) || pilumDice > 0) && cover != null && !d.kind.elephant() && XRules.leaderHelps(g, cover, d)) {   // X series: the leader cancels a sword instead of a flag
             swordHits--; r.hits--; leaderSword = !XRules.swordAndFlag(g, cover); g.log("log.leaderSword", Msg.p(cover), Msg.p(d));
           }
           if (leaderHits > 0 && XRules.elHelmetSafe(g, d)) { r.hits -= leaderHits; leaderHits = 0; g.log("log.elHelmetSafe", Msg.p(d)); }   // X73: the Celtiberians cannot yet hurt the elephants
@@ -1057,6 +1057,7 @@ final class Combat {
           if (flags > 0 && XRules.elFirstFlag(g, d)) { flags--; g.log("log.elFirstFlag", Msg.p(d)); }   // X73: the elephants' first flag of the game
           if (flags == 0) { stage = 9; return null; }
           if (XRules.refuge(g, d)) { g.log("log.refugeFlags", Msg.p(d), flags); stage = 9; return null; }   // X72: a unit in refuge ignores every flag
+          if (XRules.shipFlag(g, d, flags)) { stage = 9; return null; }   // JB18: a flag sends a Nile ship away
           maxIgnore = ambush ? 0 : Math.min(flags, bolster(g, a, d));
           if (flags > 0 && g.mustTakeFlag(a, d)) maxIgnore = Math.min(maxIgnore, flags - 1);   // TT38: Aristomenes   // C3i21: the ambush's flags may not be ignored
           stage = 2;
@@ -1191,7 +1192,7 @@ final class Combat {
         if (g.option("TOWN_DICE") && ta == Terrain.BUILDINGS && 2 < cap) { cap = 2; capWhy = Terrain.BUILDINGS; }   // TT36: fire out of a town, 2 dice
         if (g.option("TOWN_DICE") && td == Terrain.BUILDINGS) { n--; why.add(Msg.of("dice.minus", 1, Terrain.BUILDINGS)); }   // TT36: fire at a town hex, 1 die fewer
       }
-      boolean campMinus = ta == Terrain.CAMP && !XRules.campOpen(g) && !g.option("CAMP_PLAIN") && !(!close() && g.option("CAMP_RANGE_FULL")) && !g.option("CAMP_FULL:" + a.side);
+      boolean campMinus = ta == Terrain.CAMP && !XRules.campOpen(g) && !XRules.campPlain(g, a.hex) && !(!close() && g.option("CAMP_RANGE_FULL")) && !g.option("CAMP_FULL:" + a.side);
       if (campMinus && !g.option("CAMP_AFTER_CAP")) { n--; why.add(Msg.of("dice.minus", 1, Terrain.CAMP)); }   // the fortified camp's die comes off before the terrain maximum (Units FAQ, Warrior); TT04: CAMP_FULL, the Carians at full strength on their shrine
       if ((type == Type.CLOSE || type == Type.BONUS) && XRules.swollen(g, d.hex)) { n--; why.add(Msg.of("dice.minus", 1, Terrain.FORDABLE_RIVER)); }   // X45: into the swollen river
       if (close() && type != Type.BATTLE_BACK && XRules.campAttackMinus(g, a, d)) { n--; why.add(Msg.of("dice.minus", 1, Terrain.CAMP)); }   // X14: attacking into the Spartan camp
@@ -1294,7 +1295,7 @@ final class Combat {
     /** Foot cover: a fortified camp, or a rampart side between the defender and the attack. */
     private boolean footCover(Game g, Piece a, Piece d) {
       Terrain t = g.board.terrain(d.hex);
-      if (t == Terrain.CAMP) return !XRules.campOpen(g) && !g.option("CAMP_PLAIN") && !(g.option("CAMP_VS_CAMP") && g.board.terrain(a.hex) == Terrain.CAMP);   // X18: the open Greek camp; X20: no cover against an attack out of another camp
+      if (t == Terrain.CAMP) return !XRules.campOpen(g) && !XRules.campPlain(g, d.hex) && !(g.option("CAMP_VS_CAMP") && g.board.terrain(a.hex) == Terrain.CAMP);   // X18: the open Greek camp; X20: no cover against an attack out of another camp
       if (g.board.hasRamparts(d.hex) && !XRules.gate(g) && !XRules.palisade(g, a.side) && !g.option("NO_RAMPART_COVER") && !g.option("CLIFFS") && !g.rampartsOff(d)) {   // JD77: not yet manned   // X25: the walls of Mantinea give no rampart cover   // X21: the palisades give no cover   // X18: the Middle Gate's own rules instead
         if (Board.distance(a.hex, d.hex) == 1) return g.board.rampartsBetween(d.hex, a.hex);
         return g.board.rampartsBetween(d.hex, towards(g, d.hex, a.hex));

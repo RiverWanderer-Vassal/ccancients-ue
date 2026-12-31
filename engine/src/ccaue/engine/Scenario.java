@@ -249,7 +249,7 @@ public final class Scenario {
     for (UnitDef u : s.units) {
       if (u.hex == null) { if (u.reserve == null || (s.reserve(u.reserve) == null && !(PLACE.equals(u.reserve) && u.placeAt != null) && !"Ambush".equals(u.reserve) && !"Offmap".equals(u.reserve))) s.problems.add("unit off the battlefield without a reserve rule"); continue; }
       Terrain t = s.terrain.get(u.hex);
-      if (t != null && t.impassable() && !(t == Terrain.CITY_WALL && s.scalable.contains(u.hex)) && !(t == Terrain.WATER && "Ship".equals(u.special)) && !(t == Terrain.SEACOAST && (s.options.contains("COAST_OPEN") || u.fixed))) s.problems.add("unit on " + t + " at " + u.hex);   // a scalable wall may be held
+      if (t != null && t.impassable() && !(t == Terrain.CITY_WALL && s.scalable.contains(u.hex)) && !(t == Terrain.WATER && ("Ship".equals(u.special) || s.options.stream().anyMatch(o -> o.startsWith("NILE_SHIP:" + u.special.replace(' ', '_') + "=")))) && !(t == Terrain.SEACOAST && (s.options.contains("COAST_OPEN") || u.fixed))) s.problems.add("unit on " + t + " at " + u.hex);   // a scalable wall may be held
       if (!u.emplaced && !seen.add(u.hex)) s.problems.add("two units at " + u.hex);   // (an emplaced war machine or X19 wagon shares its hex)
     }
     s.autoRiverTiles();

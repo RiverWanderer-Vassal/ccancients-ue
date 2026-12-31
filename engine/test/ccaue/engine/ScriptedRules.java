@@ -3049,6 +3049,30 @@ public final class ScriptedRules {
     play(j19e, Card.LEADERSHIP_ANY); act(j19e, "ORDER|" + j19c.id); order(j19e);
     java.util.Map<Board.Hex, Integer> j19d = Moves.destinations(j19e, j19c, null);
     yes("reserve steps=2: an arriving unit moves the entry hex and one more; EL_RETREAT_FOE: the enemy picks the elephant's path", j19d.containsKey(Board.parse("1,5")) && java.util.Collections.max(j19d.values()) == 2 && XRules.elephantRetreatChooser(j19e, at(j19e, "13,1")) == Side.BOTTOM);
+    // JB18: Nile
+    Game j18 = game("option: NILE_SHIP:NS=Cretan", "terrain: WATER 12,5 12,6 12,7", "unit: BOTTOM LB 12,5 blocks=2 special=NS", "unit: BOTTOM LS 12,6 blocks=2 special=NS", "unit: TOP MI 1,1");
+    java.util.Map<Board.Hex, Integer> j18d = Moves.destinations(j18, at(j18, "12,5"), null);
+    yes("NILE_SHIP: a ship sails only the water hexes, through the other ships", j18d.containsKey(Board.parse("12,7")) && !j18d.containsKey(Board.parse("11,5")) && !j18d.containsKey(Board.parse("12,6")) && !Combat.closeAllowed(j18, at(j18, "12,5")));
+    Game j18f = game("option: NILE_SHIP:NS=Cretan", "terrain: WATER 12,5 12,6", "unit: TOP LB 12,5 blocks=2 special=NS", "unit: TOP LS 12,6 blocks=2 special=NS", "unit: BOTTOM LB 10,5 special=Cretan", "unit: BOTTOM LB 10,6", "unit: TOP MI 1,1");
+    Piece j18c = at(j18f, "10,5"), j18o = at(j18f, "10,6");
+    play(j18f, Card.ORDER_LIGHT); order(j18f, j18c, j18o); movesDone(j18f);
+    boolean j18fire = Combat.targets(j18f, j18c).contains(Board.parse("12,5")) && !Combat.targets(j18f, j18o).contains(Board.parse("12,5")) && !Combat.targets(j18f, j18o).contains(Board.parse("12,6"));
+    yes("NILE_SHIP: only the shooter special may fire at the ships", j18fire);
+    Piece j18s1 = at(j18f, "12,5"), j18s2 = at(j18f, "12,6");
+    XRules.shipFlag(j18f, j18s1, 1);
+    boolean j18first = j18s1.gone && j18f.banners(Side.BOTTOM) == 0;
+    j18f.eliminate(j18s2, null);
+    yes("NILE_SHIP: a flag or the last block sends a ship away with no banner; the enemy gains 1 when all are gone", j18first && j18s2.gone && j18f.banners(Side.BOTTOM) == 1);
+    Game j18r = game("option: SWORDS_MISS:TOP RAMPART_SWORDS:TOP CAMP_PLAIN_AT=3,3/4,3 OUTFLANKED OUTFLANK_SAFE_AT=2,8 PASS_CARDS:TOP=2 LEADER_HELPS:Mith=MI/LC", "rampart: 6,4 SW SE", "unit: TOP MI 6,4", "unit: TOP LI 7,4", "unit: BOTTOM MI 6,5", "unit: BOTTOM MI 7,5",
+        "leader: BOTTOM Mith 8,8", "unit: BOTTOM HI 8,8", "unit: BOTTOM MI 9,8");
+    Piece j18m = at(j18r, "6,4"), j18l = at(j18r, "7,4");
+    yes("RAMPART_SWORDS: the side's swords hit only battling back behind a rampart facing the attacker", XRules.rampartSwords(j18r, j18m, at(j18r, "6,5"), true) && !XRules.rampartSwords(j18r, j18m, at(j18r, "6,5"), false) && !XRules.rampartSwords(j18r, j18l, at(j18r, "7,5"), true));
+    Piece j18ldr = j18r.leaderAt(Board.parse("8,8"));
+    yes("CAMP_PLAIN_AT, PASS_CARDS, LEADER_HELPS: a plain camp in those hexes only; 2 cards for the pass turn; Mithridates helps only the kinds named", XRules.campPlain(j18r, Board.parse("3,3")) && !XRules.campPlain(j18r, Board.parse("5,3")) && j18r.passCards(Side.TOP) == 2 && j18r.passCards(Side.BOTTOM) == 3
+        && !XRules.leaderHelps(j18r, j18ldr, at(j18r, "8,8")) && XRules.leaderHelps(j18r, j18ldr, at(j18r, "9,8")));
+    String[] j18o2 = { "unit: BOTTOM LC 6,5", "unit: TOP MI 6,4", "unit: TOP MI 4,5", "unit: TOP MI 8,5", "unit: TOP MI 6,7", "unit: BOTTOM LC 2,8" };
+    Game j18h = game(concat(new String[] { "option: OUTFLANKED" }, j18o2)), j18k = game(concat(new String[] { "option: OUTFLANKED OUTFLANK_SAFE_AT=6,5" }, j18o2));
+    yes("OUTFLANK_SAFE_AT: never outflanked in those hexes (the villages)", XRules.outflanked(j18h, at(j18h, "6,5")) && !XRules.outflanked(j18k, at(j18k, "6,5")));
     // JB20: Albania
     String[] j20s = { "unit: BOTTOM MC 6,8", "unit: BOTTOM MI 6,7", "unit: BOTTOM MI 7,7", "unit: BOTTOM MI 5,7", "unit: TOP MI 1,1" };
     Game j20 = game(concat(new String[] { "option: THROUGH_FOOT:BOTTOM=MC/LC" }, j20s)), j20n = game(j20s);
