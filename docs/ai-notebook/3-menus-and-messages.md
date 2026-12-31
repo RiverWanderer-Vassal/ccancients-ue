@@ -1041,6 +1041,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} retreats over a rampart in the dark and loses a block. [log.rampartRetreatLoss]
 - {0} holds the enemy camp and wins the battle. [log.campHoldWin]
 - {0} knocks down the rampart at {1}. [log.knocksRampart]
+- {0} takes the enemy works at {1}. [log.worksTaken]
 
 ## log.dice
 
@@ -1728,6 +1729,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Ditch [terrain.rule.ditch]
 - Hedgehog [terrain.rule.hedgehog]
 - Stream [terrain.rule.stream]
+- Crags [terrain.rule.crag]
 
 ## tools
 
@@ -1819,6 +1821,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - A special rule changes this terrain in this battle: see the Battle notes. [ui.aid.terrainRule.seeNotes]
 - Hedgehog: cancels a sword hit on foot inside, as a rampart, but no flag. No effect on movement. Gone once an enemy unit enters it. [ui.aid.terrainRule.hedgehog]
 - Stream: no effect on movement. A medium or heavy unit in it rolls 1 die fewer in Close Combat and Battle Back. [ui.aid.terrainRule.stream]
+- Crags: impassable. No unit or leader may enter them. [ui.aid.terrainRule.crag]
 
 ## ui.aids
 
@@ -3068,6 +3071,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Your opponent's computer had one of your cards shown ({0}), and nothing in the game called for it. Ask your opponent about it. [ui.hidden.shownEarly]
 - A card of {0}'s ({1}) was shown to the opponent's computer, and nothing in the game called for it. [ui.hidden.shownLine]
 - Another computer now holds {0}'s hand in this game. [ui.hidden.seatLine]
+- The player on the other side held your seat earlier in this game, so they have seen some of your cards. [ui.hidden.seen]
+- The player on the other side held {0}'s seat earlier in this game and has seen some of those cards. [ui.hidden.seenLine]
 - A card was asked for before it was due, and then never dealt. This can happen when a turn is taken back, when an older save is opened, or when both players act at the same moment. It also happens when someone looks at their next card early. If none of the first three fits, ask your opponent about it. [ui.hidden.early]
 - The card deck in this game is not the deck this battle should have. Stop this game, ask your opponent about it, and start a new one. [ui.hidden.deck]
 - The card deck in this game is not the deck this battle should have. [ui.hidden.deckLine]

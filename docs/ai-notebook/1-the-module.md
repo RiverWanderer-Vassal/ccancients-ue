@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.403: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.404: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.212.0 (6e1c937)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.213.0 (8645cc5)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.403; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.212.0 (6e1c937))
+- **Version:** 0.1.404; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.213.0 (8645cc5))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,17 +20,22 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.403
+### What is new in 0.1.404
 
 ```
-0.1.403 (31 Dec 2026)
-- New Community scenario: JB17 Lesnikia (48 BC), Joe Bisio's night attack on Pompey's camp near Dyrrachium. Its special rules
-  are played as written: hedgehogs (they cover like a rampart, cancel no flag and go when the enemy enters), ramparts
-  entered from the front only from next to them, a legionary knocking a rampart down instead of moving, streams that cost
-  medium and heavy units a die, night support only from the works, a block lost retreating over a rampart in the dark,
-  Caesar winning by holding a Pompeian camp, the Pompeian war machines firing only to their front, and reinforcements
-  coming on two for each order given up.
-- Hovering over a hedgehog or a stream says what it does in this battle; streams are drawn as streams.
+0.1.404 (31 Dec 2026)
+- New Community scenario: JB21 Philippi (42 BC), Joe Bisio's Epic battle on a double board between Brutus and Cassius
+  and the Triumvirs Antony and Octavian. Its special rules are played as written: impassable crags, the marsh, camps that
+  help only in Battle Back, banners for taking the enemy's camps and works (a taken camp becomes a hill or clear ground),
+  elite legions that move 2 and still battle, longer retreats, and the named leaders worth 2 banners.
+- The armies start as drawn on the scenario map. Not played: the free set-up, separate decks for each army, the
+  four-player game, Cassius' suicide rule and the optional war machines.
+- Hovering over a crag says it is impassable.
+- Hidden hands, each card tied to the dice (Mark, 31 Dec 2026: "full fix next"): in new games the card you draw also depends on the dice rolled so far, so it cannot be looked up before your last roll of the turn. Games under way go on as they were.
+- Hidden hands, seats (Mark, 31 Dec 2026): a seat stays with the player who took it. When you leave it yourself, with Choose side, another player can take it up with its cards, and the other side is told if that player held a seat against them before. Nobody can take the seat of a player who is only away.
+- Hidden hands, fewer messages over the internet: what the other computer has been shown is learnt with your own card draws instead of by reading the game's whole record every minute, so a warning about it can come a little later (with your next card, or after about ten minutes of play).
+- Card manifest: it never shows a card in a hand whose face you can't see, so one person playing both sides with hands
+  hidden, pass and play under the cover, and onlookers learn nothing from it.
 - In every language.
 ```
 
@@ -71,11 +76,11 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `film` | 18 | 27.43 | `film_end.wav`, `film_intro_carthage_pipes.wav`, `film_intro_carthage_war.wav` |
 | `snd` | 10 | 1.22 | `snd_banner_chime.wav`, `snd_collapse.wav`, `snd_elim_horn.wav` |
 
-**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1310
+**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1312
 
-**Translations (keys per language):** da 4195, de 4195, en 4195, es 4195, fr 4195, it 4195, ja 4195, ko 4195, nl 4195, pl 4195, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4195
+**Translations (keys per language):** da 4200, de 4200, en 4200, es 4200, fr 4200, it 4200, ja 4200, ko 4200, nl 4200, pl 4200, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4200
 
-**Scenario catalogue** (`scenarios/catalogue.tsv`): 658 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
+**Scenario catalogue** (`scenarios/catalogue.tsv`): 659 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
 <details><summary>CREDITS.txt</summary>
 
