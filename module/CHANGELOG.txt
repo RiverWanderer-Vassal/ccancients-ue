@@ -3955,3 +3955,7 @@ Next build - Solo Rules
 - Card manifest: it never shows a card in a hand whose face you can't see, so one person playing both sides with hands
   hidden, pass and play under the cover, and onlookers learn nothing from it.
 - In every language.
+
+Next build
+- Solo card display (CDG): a slot that is doubled again after losing its second card never gets a third card. In games
+  started since 0.1.71 the second card was already discarded when a slot stopped being doubled, so this is a safety net.

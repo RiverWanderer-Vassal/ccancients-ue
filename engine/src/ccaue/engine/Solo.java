@@ -600,7 +600,7 @@ public final class Solo {
     int diff = level.get(s) - level.get(s.other());
     Set<Integer> want = new TreeSet<>(); for (int i : extraSlots(Math.max(0, diff))) want.add(i);
     Set<Integer> other = new TreeSet<>(); for (int i : extraSlots(Math.max(0, -diff))) other.add(i);
-    for (int i : want) if (doubled.get(s).add(i)) display.get(s).get(i).add(new Slotted(g.drawCard(), false));
+    for (int i : want) if (doubled.get(s).add(i) && (!g.option(Game.RV1) || display.get(s).get(i).size() < 2)) display.get(s).get(i).add(new Slotted(g.drawCard(), false));   // never a third card in a slot (RV1 games; older games replay as played)
     if (g.option(Game.RV1)) { dropSeconds(g, s, want); dropSeconds(g, s.other(), other); }   // RV1: the CDG playsheet (Hellespont note)
     doubled.get(s).retainAll(want);
     doubled.get(s.other()).retainAll(other);
