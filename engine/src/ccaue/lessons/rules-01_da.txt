@@ -19,7 +19,7 @@ f9e1254c: De prikkede linjer deler slagmarken i tre <b>sektioner</b>: venstre fl
 00d53c4a: Mange kommandokort giver ordre til enheder i én sektion, så den sektion, en enhed står i, afgør, hvilke kort der kan give den ordre. En enhed på en prikket linje tæller i begge sektioner.
 
 # say: These are your <b>units</b>. Each is a number of blocks: it loses one for each hit, and is eliminated when its last block goes.
-b557f5c2: Det er dine <b>enheder</b>. Hver består af et antal blokke: Den mister én for hvert træf og er elimineret, når dens sidste blok forsvinder.
+b557f5c2: Det er dine <b>enheder</b>. Hver består af et antal klodser: Den mister én for hvert træf og er elimineret, når dens sidste klods forsvinder.
 
 # say: Hover over a unit to see its card: how far it moves, the dice it rolls, and its ranged weapons.
 3b2af82b: Hold musen over en enhed for at se dens kort: hvor langt den rykker, hvor mange terninger den slår, og hvilke afstandsvåben den har.

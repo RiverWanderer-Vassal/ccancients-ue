@@ -25,7 +25,7 @@ e4430590: 规则书会在游戏旁边的网页浏览器中打开，你可以边�
 717023af: 在菜单栏中选择<b>帮助 › 玩家辅助卡</b>。
 
 # done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
-bbfb8b45: 对局中，战场上的小窗口会显示指针下部队或六角格的同样信息。
+bbfb8b45: 对局中，战场上的小窗口会显示指针下部队或格的同样信息。
 
 # say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
 fa3efe0c: 对局中，<b>剧本导览</b>按钮会重播战斗导览（目标、特殊规则、战场上的部队和地形），旁边的<b>玩家辅助卡</b>也能打开辅助卡。

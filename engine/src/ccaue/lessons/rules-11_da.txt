@@ -10,7 +10,7 @@ e71f1539: Sejr
 6c2654bb: Hver elimineret fjendtlig enhed eller leder giver dig et <b>Sejrsbanner</b>; nogle scenarier giver også bannere for at holde steder. Den side, der først når det antal bannere, scenariet fastsætter, vinder straks.
 
 # say: Here one banner wins, and the Carthaginian Medium Infantry in front of you has a single block left.
-6f3dc1b4: Her vinder ét banner, og det karthagiske mellemtunge fodfolk foran dig har kun én blok tilbage.
+6f3dc1b4: Her vinder ét banner, og det karthagiske mellemtunge fodfolk foran dig har kun én klods tilbage.
 
 # say: Attack it with your Heavy Infantry and eliminate it.
 9440e584: Angrib det med dit tunge fodfolk og eliminer det.

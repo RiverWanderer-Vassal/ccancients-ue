@@ -37,7 +37,7 @@ c87436a8: Karthagerne har haft deres tur. Det er din tur igen.
 4bcd6ba9: En himmel fuld af pile slider de enheder ned, man ikke kan nå.
 
 # say: Play <b>Clash of Shields</b> again and remove at least 3 Carthaginian blocks.
-e115a04a: Spil <b>Skjoldsammenstød</b> igen og fjern mindst 3 karthagiske blokke.
+e115a04a: Spil <b>Skjoldsammenstød</b> igen og fjern mindst 3 karthagiske klodser.
 
 # success: Shields locked, dice rolled.
 237cfa2b: Skjolde låst, terninger slået.

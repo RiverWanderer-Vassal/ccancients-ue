@@ -19,7 +19,7 @@ b23475d8: Tryk på <b>Første slag</b>: Din enhed slår først med sine terninge
 df93aecb: Du trækker et nyt kort for Første slag ved turens slutning. De andre taktikkort (Samling, Jeg er Spartacus, Modangreb) står i afsnittet Kommandokort i oversigten.
 
 # say: Play First Strike again, and make the Carthaginian Heavy Infantry pay: remove 2 of its blocks.
-d602af79: Spil Første slag igen, og lad det karthagiske tunge fodfolk betale: Fjern 2 af dets blokke.
+d602af79: Spil Første slag igen, og lad det karthagiske tunge fodfolk betale: Fjern 2 af dets klodser.
 
 # success: Struck first, and hard.
 378145e5: Slog først, og hårdt.

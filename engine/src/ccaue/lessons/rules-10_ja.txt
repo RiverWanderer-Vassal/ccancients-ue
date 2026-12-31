@@ -10,7 +10,7 @@
 095e355a: 丘や森にマウスを重ねると、その効果がわかります。地形は移動を止め、戦闘ダイスを制限し、視線を遮ることがあります。
 
 # say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
-f490a0af: <b>連携攻撃</b>は各戦区でユニットか指揮官1つに命令します。あなたの中歩兵2つと軽弓歩兵に命令しました。
+f490a0af: <b>連携攻撃</b>は各セクションでユニットか指揮官1つに命令します。あなたの中歩兵2つと軽弓歩兵に命令しました。
 
 # say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
 982574fc: 左の中歩兵を<b>森</b>へ移動させてください。森に入ったユニットは停止しなければならず、森に入った後に戦闘できるのは軽歩兵、補助兵、戦士だけです。

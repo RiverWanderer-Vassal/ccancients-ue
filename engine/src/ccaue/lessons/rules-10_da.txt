@@ -31,7 +31,7 @@ e181b725: Tryk på <b>Færdig</b> for at afslutte bevægelsen.
 224012d4: <b>Sigtelinje</b>: Et afstandsangreb kræver en fri linje mellem de to felter. En enhed, en skov, en bakke eller en lejr i et felt imellem blokerer den. Skoven foran dine bueskytter skjuler slyngekasterne for dem. Øjeknappen under slagmarken tegner en sigtelinje: Prøv den. Tryk på <b>Færdig</b> for at afslutte kampene.
 
 # say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
-ebbe87ae: Spil turen igen: Angrib karthageren på bakken og fjern mindst 1 blok.
+ebbe87ae: Spil turen igen: Angrib karthageren på bakken og fjern mindst 1 klods.
 
 # success: Hills make good defensive positions: the attacker rolls fewer dice.
 150c92ad: Bakker er gode forsvarsstillinger: Angriberen slår færre terninger.

@@ -7,10 +7,10 @@ dc812752: 移動
 8dec9a9a: ルールブック：移動
 
 # say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
-19fd36ad: <b>左翼の3ユニット</b>を出します。左の戦区（強調表示）にいるユニットか指揮官を最大3つまで命令できます。
+19fd36ad: <b>左翼の3ユニット</b>を出します。左のセクション（強調表示）にいるユニットか指揮官を最大3つまで命令できます。
 
 # done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
-4d030919: 左の戦区にちょうど3つのユニットがいるので、軽騎兵、補助兵、軽歩兵の3つすべてが一度に命令されます。各ユニットは移動力まで1ヘクスずつ移動し、1つずつ好きな順番で動かします。
+4d030919: 左のセクションにちょうど3つのユニットがいるので、軽騎兵、補助兵、軽歩兵の3つすべてが一度に命令されます。各ユニットは移動力まで1ヘクスずつ移動し、1つずつ好きな順番で動かします。
 
 # say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
 5f8d7b58: <b>軽歩兵</b>をクリックしてください。届くヘクスが強調表示されます。軽歩兵は2ヘクスまで移動しても戦闘できます。ヘクスをクリックするとそこへ移動します。

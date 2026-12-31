@@ -28,10 +28,10 @@ eed5b605: 사격이 끝났습니다. 이제 두 번째 이동입니다.
 87ecb49d: 두 번째 이동: 경보병을 출발한 곳으로 되돌려 적 보병이 닿지 않게 하십시오. 그리고 <b>완료</b>를 누릅니다.
 
 # done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
-52f3ef95: 전진, 사격, 후퇴. 적은 반격할 기회를 얻지 못합니다. 이 카드로는 경보병이 아군 부대를 통과해 이동할 수도 있습니다.
+52f3ef95: 전진, 사격, 후퇴. 적은 응전할 기회를 얻지 못합니다. 이 카드로는 경보병이 아군 부대를 통과해 이동할 수도 있습니다.
 
 # say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
-536ee8d5: <b>기마 돌격</b>은 지휘력만큼의 기마 부대(기병, 전차, 낙타, 코끼리)에 명령합니다. 중장 기마 부대(여기서는 중기병)는 2헥스가 아니라 3헥스 이동하고도 전투할 수 있습니다. 명령받은 모든 부대는 추가 근접전을 포함해 근접전에서 주사위를 1개 더 굴립니다. 이 카드로는 원거리 전투를 할 수 없습니다. 내십시오.
+536ee8d5: <b>기마 돌격</b>은 지휘력만큼의 기마 부대(기병, 전차, 낙타, 코끼리)에 명령합니다. 중장 기마 부대(여기서는 중기병)는 2헥스가 아니라 3헥스 이동하고도 전투할 수 있습니다. 명령받은 모든 부대는 추가 근접전을 포함해 근접전에서 주사위를 1개 더 굴립니다. 이 카드로는 사격을 할 수 없습니다. 내십시오.
 
 # done: Your mounted units are ordered.
 6cf3f62e: 기마 부대가 명령받았습니다.

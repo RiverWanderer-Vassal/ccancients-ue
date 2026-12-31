@@ -31,7 +31,7 @@ eed5b605: Ostrzał zakończony: teraz drugi ruch.
 52f3ef95: Krok naprzód, strzał, krok w tył: wróg nigdy nie zdąży oddać ciosu. Z tą kartą lekka piechota może też przejść przez własną jednostkę.
 
 # say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
-536ee8d5: <b>Szarża konna</b> wydaje rozkaz tylu jednostkom konnym, ile wynoszą twoje Rozkazy: jeździe, rydwanom, wielbłądom i słoniom. Ciężkie jednostki konne (tu twoja ciężka jazda) ruszają się o 3 heksy zamiast 2 i nadal mogą walczyć; każda jednostka z rozkazem rzuca w walce wręcz 1 dodatkową kością, także w dodatkowej walce wręcz. Z tą kartą bez walki dystansowej. Zagraj ją.
+536ee8d5: <b>Szarża konna</b> wydaje rozkaz tylu jednostkom konnym, ile wynoszą twoje Rozkazy: jeździe, rydwanom, wielbłądom i słoniom. Ciężkie jednostki konne (tu twoja ciężka jazda) ruszają się o 3 heksy zamiast 2 i nadal mogą walczyć; każda jednostka z rozkazem rzuca w walce wręcz 1 dodatkową kością, także w dodatkowej walce wręcz. Z tą kartą bez ostrzału. Zagraj ją.
 
 # done: Your mounted units are ordered.
 6cf3f62e: Twoje jednostki konne mają rozkaz.

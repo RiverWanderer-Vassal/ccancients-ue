@@ -13,7 +13,7 @@ d9ff8ae7: Todos los turnos son iguales: juegas una <b>carta de mando</b>, ordena
 708107ac: Tu mano está debajo del campo de batalla. Su tamaño es tu <b>Mando</b>: aquí 5 cartas.
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in the centre section (lit).
-08df39b8: Juega <b>Dos unidades en el centro</b>: haz clic en ella en tu mano. Puede ordenar 2 unidades o Líderes en el sector central (iluminado).
+08df39b8: Juega <b>Dos unidades en el centro</b>: haz clic en ella en tu mano. Puede ordenar 2 unidades o Líderes en la sección central (iluminado).
 
 # done: The card is played.
 5978decc: La carta está jugada.
@@ -31,7 +31,7 @@ a4d7c620: Dos unidades ordenadas: las órdenes de la carta están usadas, así q
 3bc35f0b: Has robado una carta nueva, y los cartagineses han jugado su turno. Vuelve a ser tu turno.
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
-6c181efe: Juega <b>Tres unidades en el flanco izquierdo</b> y ordena 3 unidades de tu sector izquierdo.
+6c181efe: Juega <b>Tres unidades en el flanco izquierdo</b> y ordena 3 unidades de tu sección izquierda.
 
 # success: Well done: 3 units ordered on the left.
 10042d2f: Bien hecho: 3 unidades ordenadas a la izquierda.

@@ -10,7 +10,7 @@
 095e355a: Pasa el ratón sobre una colina o un bosque para ver lo que hace. El terreno puede detener el movimiento, limitar los dados de combate y bloquear la línea de visión.
 
 # say: <b>Coordinated Attack</b> orders one unit or Leader in each section. It has ordered your two Medium Infantry and your Light Bow Infantry.
-f490a0af: <b>Ataque coordinado</b> ordena una unidad o Líder en cada sector. Ha ordenado tus dos infanterías medias y tu infantería ligera con arco.
+f490a0af: <b>Ataque coordinado</b> ordena una unidad o Líder en cada sección. Ha ordenado tus dos infanterías medias y tu infantería ligera con arco.
 
 # say: Move the Medium Infantry on the left into the <b>forest</b>. A unit entering a forest must stop, and only light foot, auxilia and warriors may battle after moving into one.
 982574fc: Mueve la infantería media de la izquierda al <b>bosque</b>. Una unidad que entra en un bosque debe detenerse, y solo la infantería ligera, las auxilia y los guerreros pueden combatir tras entrar en uno.

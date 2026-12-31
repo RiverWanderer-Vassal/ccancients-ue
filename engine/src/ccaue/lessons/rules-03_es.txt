@@ -7,10 +7,10 @@ dc812752: Movimiento
 8dec9a9a: Reglamento: Movimiento
 
 # say: Play <b>Order Three Units Left</b>: it orders up to 3 units or Leaders in your left section (lit).
-19fd36ad: Juega <b>Tres unidades en el flanco izquierdo</b>: ordena hasta 3 unidades o Líderes en tu sector izquierdo (iluminado).
+19fd36ad: Juega <b>Tres unidades en el flanco izquierdo</b>: ordena hasta 3 unidades o Líderes en tu sección izquierda (iluminado).
 
 # done: You have exactly 3 units in your left section, so all three are ordered at once: the Light Cavalry, the Auxilia and the Light Infantry. Each moves up to its movement allowance, one hex at a time; you move them one at a time, in any order.
-4d030919: Tienes exactamente 3 unidades en tu sector izquierdo, así que las tres quedan ordenadas a la vez: la caballería ligera, las auxilia y la infantería ligera. Cada una mueve hasta su capacidad de movimiento, hexágono a hexágono; las mueves de una en una, en el orden que quieras.
+4d030919: Tienes exactamente 3 unidades en tu sección izquierda, así que las tres quedan ordenadas a la vez: la caballería ligera, las auxilia y la infantería ligera. Cada una mueve hasta su capacidad de movimiento, hexágono a hexágono; las mueves de una en una, en el orden que quieras.
 
 # say: Click your <b>Light Infantry</b>: the hexes it may reach are lit. Light foot moves up to 2 hexes and may still battle. Click a hex to move it there.
 5f8d7b58: Haz clic en tu <b>infantería ligera</b>: se iluminan los hexágonos a los que puede llegar. La infantería ligera mueve hasta 2 hexágonos y aun así puede combatir. Haz clic en un hexágono para moverla allí.

@@ -13,7 +13,7 @@ d3962c72: 指揮官が強調表示されています。ユニットに<b>付い�
 d09e89a0: 指揮官のいるユニットがブロックを失うと、指揮官は<b>損害判定</b>を行います。ダイス2個で、指揮官の記号が2つ出ると除去されます（ユニットが除去された場合はダイス1個で、指揮官の記号1つで除去）。
 
 # say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
-19de8a72: 指揮官は単独で命令を受けて、ユニットから<b>離れ</b>、単独で3ヘクスまで移動することもできます。兜の記号のあるカードならどれでもでき、戦区カードはすべてそうです。<b>中央の2ユニット</b>を出してください。
+19de8a72: 指揮官は単独で命令を受けて、ユニットから<b>離れ</b>、単独で3ヘクスまで移動することもできます。兜の記号のあるカードならどれでもでき、セクションカードはすべてそうです。<b>中央の2ユニット</b>を出してください。
 
 # done: The card is played.
 5978decc: カードが出されました。
@@ -37,7 +37,7 @@ d09e89a0: 指揮官のいるユニットがブロックを失うと、指揮官�
 c87436a8: カルタゴ軍が手番を終えました。またあなたの手番です。
 
 # say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
-6a1667a1: <b>統率</b>カードは、指揮官とその周りのユニットに命令します。<b>統率（任意の戦区）</b>を出してください。
+6a1667a1: <b>統率</b>カードは、指揮官とその周りのユニットに命令します。<b>統率（任意のセクション）</b>を出してください。
 
 # done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
 1044c807: スキピオ、同じヘクスのユニット、そしてそれに隣接してつながった最大3ヘクスのユニットに命令します。

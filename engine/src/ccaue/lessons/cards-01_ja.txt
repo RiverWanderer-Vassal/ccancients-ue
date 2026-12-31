@@ -7,7 +7,7 @@
 d878f917: ルールブック：命令カード（軽装・中装・重装・騎乗部隊）
 
 # say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
-e8907dc9: <b>部隊カード</b>は、1つの戦区ではなく戦場のどこにいても、1種類のユニットに命令します。<b>軽装部隊</b>は、徒歩か騎乗かを問わず、指揮値までの軽装ユニットに命令します。どれにするかはあなたが選びます。あなたの指揮値は5です。
+e8907dc9: <b>部隊カード</b>は、1つのセクションではなく戦場のどこにいても、1種類のユニットに命令します。<b>軽装部隊</b>は、徒歩か騎乗かを問わず、指揮値までの軽装ユニットに命令します。どれにするかはあなたが選びます。あなたの指揮値は5です。
 
 # say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
 d15a4284: ここには軽装ユニットが6つあります（補助兵は軽歩兵として数えます）。そのため選ばなければなりません。カードを出してください。
@@ -49,4 +49,4 @@ c3e622fc: <b>中装部隊</b>と<b>重装部隊</b>は、中装・重装ユニ�
 92e16b5d: もう一度<b>軽装部隊</b>を出し、軽装ユニット5つに命令してください。
 
 # success: Five light units ordered, from every section.
-5ef15d93: 全戦区から軽装ユニット5つに命令しました。
+5ef15d93: 全セクションから軽装ユニット5つに命令しました。

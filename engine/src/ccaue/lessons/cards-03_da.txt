@@ -28,10 +28,10 @@ eed5b605: Skydningen er forbi: nu den anden bevægelse.
 87ecb49d: Anden bevægelse: Ryk det lette fodfolk tilbage, hvor det startede, uden for rækkevidde af fjendens fodfolk. Tryk så på <b>Færdig</b>.
 
 # done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
-52f3ef95: Frem, skyd, tilbage: Fjenden når aldrig at slå igen. Med dette kort må let fodfolk også rykke gennem en venlig enhed.
+52f3ef95: Frem, skyd, tilbage: Fjenden når aldrig at slå tilbage. Med dette kort må let fodfolk også rykke gennem en venlig enhed.
 
 # say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
-536ee8d5: <b>Rytterangreb</b> giver ordre til beredne enheder op til dit Kommando: kavaleri, stridsvogne, kameler og elefanter. Tunge beredne enheder (her dit tunge kavaleri) rykker 3 felter i stedet for 2 og må stadig kæmpe; hver enhed med ordre slår 1 ekstra terning i nærkamp, også i en bonusnærkamp. Ingen afstandskamp med dette kort. Spil det.
+536ee8d5: <b>Rytterangreb</b> giver ordre til beredne enheder op til dit Kommando: kavaleri, stridsvogne, kameler og elefanter. Tunge beredne enheder (her dit tunge kavaleri) rykker 3 felter i stedet for 2 og må stadig kæmpe; hver enhed med ordre slår 1 ekstra terning i nærkamp, også i en bonusnærkamp. Ingen fjernkamp med dette kort. Spil det.
 
 # done: Your mounted units are ordered.
 6cf3f62e: Dine beredne enheder har fået ordre.

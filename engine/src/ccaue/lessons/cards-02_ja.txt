@@ -7,7 +7,7 @@
 306d45b7: ルールブック：命令カード（戦列指揮、急行軍）
 
 # say: <b>Line Command</b> orders a linked group of foot units, each next to another, of any size and shape, across sections. Play it.
-6a588554: <b>戦列指揮</b>は、互いに隣接してつながった徒歩ユニットの集団に、大きさや形を問わず戦区をまたいで命令します。出してください。
+6a588554: <b>戦列指揮</b>は、互いに隣接してつながった徒歩ユニットの集団に、大きさや形を問わずセクションをまたいで命令します。出してください。
 
 # done: The card is played.
 5978decc: カードが出されました。

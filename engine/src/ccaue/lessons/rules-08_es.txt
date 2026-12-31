@@ -10,7 +10,7 @@ dcb0f202: Evadirse
 2645c8d8: Los cartagineses han movido primero, y su infantería pesada ataca a tu infantería ligera, que seguro perdería un cuerpo a cuerpo contra ella.
 
 # say: Most light units may <b>Evade</b> (auxilia never may): instead of standing, the unit moves back 2 hexes. The attacker still rolls, but only dice of your unit's colour hit: no swords, no Leader symbols, and flags are ignored. Press <b>Evade</b>.
-c27bd635: La mayoría de las unidades ligeras pueden <b>Evadirse</b> (las auxilia nunca): en lugar de resistir, la unidad retrocede 2 hexágonos. El atacante tira igualmente, pero solo impactan los dados del color de tu unidad: sin espadas, sin símbolos de Líder, y las banderas se ignoran. Pulsa <b>Evadirse</b>.
+c27bd635: La mayoría de las unidades ligeras pueden <b>Evadirse</b> (las auxilia nunca): en lugar de resistir, la unidad se retira 2 hexágonos. El atacante tira igualmente, pero solo impactan los dados del color de tu unidad: sin espadas, sin símbolos de Líder, y las banderas se ignoran. Pulsa <b>Evadirse</b>.
 
 # done: You chose to evade.
 8cc51196: Has elegido evadirte.

@@ -16,7 +16,7 @@ fca5b890: Cuerpo a cuerpo
 d98330ed: Cada dado que muestra el color del objetivo (aquí azul) causa un impacto, igual que cada <b>espada</b>. Cada símbolo de <b>Líder</b> también impacta, porque Escipión está unido a tu unidad (un Líder junto a la unidad también cuenta). Cada bandera la hace retirarse.
 
 # done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
-0554fe5a: Los impactos retiran bloques. Una unidad que sigue ahí y no se ha retirado <b>contraataca</b> entonces con sus dados de contraataque, como acaban de hacer los cartagineses.
+0554fe5a: Los impactos retiran bloques. Una unidad que sigue ahí y no se ha retirado <b>replica</b> entonces con sus dados de réplica, como acaban de hacer los cartagineses.
 
 # say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
 3a1110b1: Ahora tu <b>infantería media</b>: ataca a la infantería media cartaginesa que tiene delante. La infantería media tira 4 dados. Escipión no está unido a ella, pero está a su lado, así que los símbolos de Líder también impactan aquí.
