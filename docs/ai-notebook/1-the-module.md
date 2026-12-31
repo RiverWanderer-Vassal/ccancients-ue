@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.392: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.393: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.202.3 (714d28b)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.203.0 (0b39bc4)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.392; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.202.3 (714d28b))
+- **Version:** 0.1.393; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.203.0 (0b39bc4))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,17 +20,20 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.392
+### What is new in 0.1.393
 
 ```
-0.1.392 (31 Dec 2026) - Joe Bisio's Muthul (JB19)
-- New Community scenario JB19 Muthul (109 BC, Metellus against Jugurtha) on a battlefield two boards deep, with all its
-  special rules: the Numidians hold 2 banners until the Romans build their camp beside the river (a Leadership card
-  instead of orders; a Numidian unit on it at the end of a Roman turn takes them back), Romans stop on entering a hill
-  and may not battle, the Romans steer a Numidian elephant's retreat, Bomilcar's off-map force enters from the
-  Numidians' 5th turn by a Leadership card and moves the entry hex and one more, elite Numidian medium cavalry, reduced
-  missile ranges, outflanking, retreats that must end clear of the enemy, and Marius' and Jugurtha's leadership.
-- New scenario rules for it: CAMP_BUILD, HILL_STOP, EL_RETREAT_FOE, EL_SAFE_LAST and the reserve's steps=.
+0.1.393 (31 Dec 2026) - Joe Bisio's Albania (JB20); known and unknown cards
+- New Community scenario JB20 Albania (65 BC, Pompey against Oroeses) on a battlefield 13 hexes wide and 13 rows deep,
+  with all its special rules: leaders cancel a sword instead of a flag, only Pompey and Oroeses support from next door,
+  heavy and medium foot move 2 hexes away from the enemy, the pilum, relief and veteran initiative of the legions,
+  mercenary slingers, Roman horse that retreat 2 hexes and move through friendly foot, the Albanian levy, cataphracts
+  and horse archers, outflanking, and the Legate's off-map force entering from the Romans' 3rd turn by a Leadership
+  card. The optional Albanian first attack is there too (tick Optional rules when setting up the battle).
+- New scenario rules for it: THROUGH_FOOT and CAV_ATTACK_FIRST.
+- Known and unknown cards (core v0.203.0): in new games the First Strike pause counts only cards both players can see,
+  and in Argentoratum (C3i21) the pause no longer shows whether the defender holds Order Light Troops. Games started
+  with an earlier version keep playing as they were played (0.1.391 and 0.1.392 changed the pause for them too).
 ```
 
 ### Materials in the module
@@ -70,11 +73,11 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `film` | 18 | 27.43 | `film_end.wav`, `film_intro_carthage_pipes.wav`, `film_intro_carthage_war.wav` |
 | `snd` | 10 | 1.22 | `snd_banner_chime.wav`, `snd_collapse.wav`, `snd_elim_horn.wav` |
 
-**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1304
+**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1306
 
-**Translations (keys per language):** da 4120, de 4120, en 4120, es 4120, fr 4120, it 4120, ja 4120, ko 4120, nl 4120, pl 4120, scen_da 3896, scen_de 3896, scen_es 3896, scen_fr 3896, scen_it 3896, scen_ja 3896, scen_ko 3896, scen_nl 3896, scen_pl 3896, scen_zh 3896, zh 4120
+**Translations (keys per language):** da 4122, de 4122, en 4122, es 4122, fr 4122, it 4122, ja 4122, ko 4122, nl 4122, pl 4122, scen_da 3909, scen_de 3909, scen_es 3909, scen_fr 3909, scen_it 3909, scen_ja 3909, scen_ko 3909, scen_nl 3909, scen_pl 3909, scen_zh 3909, zh 4122
 
-**Scenario catalogue** (`scenarios/catalogue.tsv`): 655 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
+**Scenario catalogue** (`scenarios/catalogue.tsv`): 656 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
 <details><summary>CREDITS.txt</summary>
 
