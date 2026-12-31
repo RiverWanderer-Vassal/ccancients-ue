@@ -76,7 +76,7 @@ final class CcaQuickSetup implements QuickSetupGame {
     ViewOptions.set(Opt.ARROWS, full);
     ViewOptions.set(Opt.CARD_HINT, full);
     ViewOptions.set(Opt.TOOLTIPS, !clean);
-    ViewOptions.set(Opt.CARD_ZOOM, !clean);
+    ccue.ui.CardZoom.set(ccue.ui.CardZoom.Mode.AUTO); if (ccaue.ui.GamePanel.cardZoomSaver != null) ccaue.ui.GamePanel.cardZoomSaver.accept(ccue.ui.CardZoom.Mode.AUTO);   // Enlarge cards on hover: Automatic, clean or not (core CardZoom: a card too small to read is still shown large)
     // Show (the close-up's own parts, vignette, duel and pair, stay as they are: they pick the kind, not how much)
     Profile.Show s = p.show;
     // never the battle close-up or the figures: those are switched on by hand only (Mark, 16 Dec 2026: "these settings should only be enabled manually in a kind of expert mode"; core standard "Zoom and figures are switched on by hand")
