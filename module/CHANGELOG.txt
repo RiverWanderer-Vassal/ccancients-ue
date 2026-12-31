@@ -3778,3 +3778,8 @@ Next build - Solo Rules
 0.1.385 (31 Dec 2026) - Core v0.200.0
 - The hand window's card fit is now core's (as Napoleonics); the cards still scale as the window is resized, unchanged
   on screen. Core v0.199.9: no "?" on any Command card (Ancients already had none).
+
+0.1.386 (31 Dec 2026) - The game-over window says what fell
+- The line under the heading names the last unit lost before the attack that took it ("The last to fall was a Roman
+  Heavy Infantry unit. It fell to …"), in all 11 languages (core v0.201.0; Mark, 31 Dec 2026: "what fell?").
+- Core v0.200.0: the hand window's card fit comes from core (as Napoleonics), unchanged on screen.
