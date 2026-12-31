@@ -97,6 +97,8 @@ final class CardLanding extends ccue.ui.CardLanding<Side, CardLanding.Play> {
     long now = Clock.now(); int k = 0;
     for (int i = seenLog; i < n; i++) {
       Msg m = lm.get(i); Object[] a = m.args;
+      // the turn has ended: every card played goes from every screen (Mark, 31 Dec 2026, core v0.204.0 sendOffAll)
+      if (m.key.equals("log.turn")) { if (!plays.isEmpty()) sendOffAll(); continue; }
       if (a.length < 2 || !(a[0] instanceof Side) || !(a[1] instanceof Card)) continue;
       Side s = (Side) a[0]; Card c = (Card) a[1];
       java.util.EnumSet<Flank> secs = java.util.EnumSet.noneOf(Flank.class); int copies = 1;
