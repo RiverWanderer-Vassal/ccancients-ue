@@ -3862,3 +3862,7 @@ Next build - Solo Rules
   link the battle's page).
 - Unit details with the Shift key (core v0.208.0, from main): hover over a piece is now a setting, With Shift key (the
   default), On hover or Off; holding Shift shows the full card beside the unit.
+
+0.1.396 - next build
+- Privacy notice (Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody
+  plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
