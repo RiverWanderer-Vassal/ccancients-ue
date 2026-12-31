@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "Sei nella sala principale di Vassal: una partita iniziata qui non viene inviata a nessuno. Crea o unisciti prima a una sala di gioco, oppure disconnettiti per giocare su questo computer.",
  "ui.browser.mainRoomShort": "Sei nella sala principale di Vassal: scegli <b>Online</b> per ospitare questa battaglia, o disconnettiti per giocare su questo computer (contro il computer, in solitario o a turno).",
  "ui.browser.mode": "Come vuoi giocare?",
- "ui.browser.mode.COMPUTER": "Contro il computer",
  "ui.browser.mode.COMPUTER.tip": "Varrobot gioca l'altro esercito",
  "ui.browser.mode.SOLO": "In solitario",
  "ui.browser.mode.SOLO.tip": "giochi entrambi gli eserciti",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "Mura cittadine scalabili: niente cavalleria né macchine da guerra in un esagono di mura",
  "why.wallHorseCombat": "Mura cittadine scalabili: cavalleria e macchine da guerra possono attaccare in corpo a corpo un'unità su un esagono di mura solo se hanno iniziato il turno adiacenti a essa",
  "why.wallOff": "Mura cittadine scalabili: un'unità che lascia un esagono di mura può muovere solo in un esagono adiacente",
- "why.wallStop": "Mura cittadine scalabili: entrare in un esagono di mura termina il movimento"
+ "why.wallStop": "Mura cittadine scalabili: entrare in un esagono di mura termina il movimento",
+ "ui.browser.mode.COMPUTER": "Contro il computer"
 }

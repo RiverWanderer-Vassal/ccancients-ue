@@ -4014,6 +4014,14 @@ public final class BoardCanvas extends JComponent {
   }
   /** The shared views: one block for each unit, or the v4 counter (the label view). */
   static boolean sharedView() { return (single() || v4()) && !ViewOptions.on(Opt.FIGURES); }
+  /** Where the unit, his Leader and a marker stand in the shared views: the Labels view at its own sizes with the Leader
+   *  closer in (core v0.215.0, PieceSizes.labelPlaces; Mark, 31 Dec 2026, 22:29), One block at the block sizes. */
+  static ccue.ui.PieceSizes.Places sharedPlaces(BufferedImage im) {
+    return v4() ? ccue.ui.PieceSizes.labelPlaces(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER) : ccue.ui.PieceSizes.places(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER, single());
+  }
+  /** A shared view's width and height of a piece type (mm): the Labels view's own sizes, or the One block's. */
+  static double sharedW(ccue.ui.PieceSizes.Kind k) { return v4() ? k.labelW() : k.wMm; }
+  static double sharedH(ccue.ui.PieceSizes.Kind k) { return v4() ? k.labelH() : k.hMm; }
   static final double LEADER_MM = 21;
   /** The scale that draws a block's sticker art at its printed size against the hex (Mark, 30 Dec 2026: true size in
    *  every UE module, "Yes, all three games"); the same in every unit and every view of blocks. */
@@ -4066,7 +4074,7 @@ public final class BoardCanvas extends JComponent {
   /** The scale a unit's blocks are drawn at: their printed size, never smaller for a bigger unit (core standard "Pieces
    *  at true size"; the single block too). The v4 counter keeps its own size. */
   static double blockScale(Piece u, BufferedImage im) {
-    if (v4()) return ccue.ui.PieceSizes.scale(sharedKind(im), false, im.getWidth() * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, BLOCK);   // the label view: the shared size of its type
+    if (v4()) return ccue.ui.TrueSize.scale(sharedKind(im).labelW(), im.getWidth() * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, BLOCK);   // the Labels view: its own sizes (core v0.215.0: foot 24 mm, mounted 29.3, the rest in proportion)
     return trueScale(im);   // (the One block view's shared size comes through blockMm)
   }
   /** Block centres (board units, from the hex centre), back block first. */
@@ -4087,7 +4095,7 @@ public final class BoardCanvas extends JComponent {
   /** Where an attached leader stands (offset from the hex centre): tucked in behind the unit, its top showing. */
   Point2D leaderOffset(Piece u) {
     BufferedImage im = art(u);
-    if (sharedView() && im != null) return ccue.ui.PieceSizes.places(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER, single()).leader(UNITS_PER_MM);   // behind, at the upper right (core v0.195.0)
+    if (sharedView() && im != null) return sharedPlaces(im).leader(UNITS_PER_MM);   // behind, at the upper right (core v0.195.0)
     if (im == null) return new Point2D.Double(-R * 0.45, -R * 0.42);
     double sc = blockScale(u, im), iw = im.getWidth() * sc, ih = im.getHeight() * sc;
     int n = shown(u);
@@ -4108,7 +4116,7 @@ public final class BoardCanvas extends JComponent {
   /** A Leader block's scale: as wide as a unit's block (Opt.LEADER_BLOCKS; Mark, 29 Dec 2026: "leaders on full blocks is
    *  more immersive too") or the smaller Leader block. Figures and v4 counters keep their own. */
   static double leaderScale(Piece l, BufferedImage im, boolean attached) {
-    if (sharedView() && im != null) return ccue.ui.PieceSizes.Kind.LEADER.wMm * UNITS_PER_MM / im.getWidth();   // his tall block's width
+    if (sharedView() && im != null) return sharedW(ccue.ui.PieceSizes.Kind.LEADER) * UNITS_PER_MM / im.getWidth();   // his tall block's width (the Labels view's own size there)
     if (!ViewOptions.on(Opt.LEADER_BLOCKS) || v4() || ViewOptions.on(Opt.FIGURES)) return attached ? LEADER_ATTACHED : LEADER_ALONE;
     // his rectangular block at its printed 21 mm, a little smaller when tucked in behind his unit
     if (im != null && leaderTallBlock()) return ccue.ui.TrueSize.scale(LEADER_MM, tallBlockArt(l, im).getWidth() * (1 - ART_DEPTH_SHARE), UNITS_PER_MM, LEADER_ALONE);   // his tall block, 21 mm across
@@ -4253,7 +4261,7 @@ public final class BoardCanvas extends JComponent {
       if (u != null && l != null && !standardAfter) { leaderOf = u; paintLeader(g, l, leaderSpot(p, u), true, d); leaderOf = null; }   // behind the unit's blocks (figures: his standard at the apex, behind them)
       if (u != null) {
         Point2D pu = p;
-        if (l != null && leaderFront && art(u) != null) { Point2D o = ccue.ui.PieceSizes.places(sharedKind(art(u)), ccue.ui.PieceSizes.Kind.LEADER, single()).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
+        if (l != null && leaderFront && art(u) != null) { Point2D o = sharedPlaces(art(u)).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
         if (l != null && standardAfter) { final Graphics2D gl = g; final Point2D ls = leaderSpot(p, u); final Piece fl = l; standardFootY = standardFootOf(u); standardHook = () -> paintLeader(gl, fl, ls, true, d); }
@@ -4412,13 +4420,10 @@ public final class BoardCanvas extends JComponent {
       g.setColor(Color.WHITE); g.setStroke(new BasicStroke(1.1f)); g.draw(new Rectangle2D.Double(x, y0, s, s));
       g.setColor(ac.darker().darker()); g.setStroke(new BasicStroke(0.8f)); g.draw(side); g.draw(top);
     }
-    String code = u.kind.name();
-    g.setFont(new Font("SansSerif", Font.BOLD, 11));
-    FontMetrics fm = g.getFontMetrics();
-    double tw = fm.stringWidth(code) + 8, th = 14, tx = p.getX() - tw / 2, ty = p.getY() - ih / 2 - th - 1;
-    g.setColor(new Color(255, 255, 255, 225)); g.fill(new RoundRectangle2D.Double(tx, ty, tw, th, 6, 6));
-    g.setColor(ac.darker()); g.setStroke(new BasicStroke(1f)); g.draw(new RoundRectangle2D.Double(tx, ty, tw, th, 6, 6));
-    g.setColor(new Color(0x2a1d0a)); g.drawString(code, (float) (tx + 4), (float) (ty + th - 3.5));
+    // the unit's code on the label's top band, in the strength numeral's form, one size on every label (core v0.215.0,
+    // PieceSizes.codeMm; Mark, 31 Dec 2026, 22:29), in place of the boxed tag above the counter
+    double top = p.getY() - ih / 2 + iw * ART_FRAME_SHARE;
+    ccue.ui.PieceSizes.codeMm(g, u.kind.name(), p.getX(), top + (ccue.ui.PieceSizes.CODE_MM / 2 + 0.8) * UNITS_PER_MM, UNITS_PER_MM);
     g.dispose();
   }
 
@@ -4675,7 +4680,7 @@ public final class BoardCanvas extends JComponent {
    *  (1 - ART_DEPTH_SHARE); im is the unit's sticker (its size tells the block's). */
   static void numeral(Graphics2D g, int n, BufferedImage im, double cx, double cy, double iw, double ih) {
     double fw = iw * (1 - ART_DEPTH_SHARE), fh = ih * (1 - ART_DEPTH_SHARE), fx = cx - iw / 2, fy = cy + ih / 2 - fh;
-    double wMm = v4() || single() ? sharedKind(im).wMm : blockMm(im), upm = fw / wMm;   // board units a mm on this block, as drawn (tilted blocks shrink with distance)
+    double wMm = v4() || single() ? sharedW(sharedKind(im)) : blockMm(im), upm = fw / wMm;   // board units a mm on this block, as drawn (tilted blocks shrink with distance)
     double[] r = v4() ? new double[] { fx + fw * ART_FRAME_SHARE, fy + fw * ART_FRAME_SHARE, fw * (1 - 2 * ART_FRAME_SHARE), fh - 2 * fw * ART_FRAME_SHARE }   // a v4 counter: inside the frame drawn into the sticker
         : ccue.ui.PieceSizes.labelOnBlock(fx, fy, fw, fh, upm);   // a block: the picture inside the 1 mm margin
     ccue.ui.PieceSizes.numeralMm(g, n, r[0], r[1], r[2], r[3], upm);   // one size, 6.3 mm, in Labels, One block and multi-block (core v0.199.0; Mark, 30 Dec 2026, 19:06/19:25)
@@ -4731,7 +4736,7 @@ public final class BoardCanvas extends JComponent {
    *  pennants)"). */
   void paintTallLeader(Graphics2D g, Piece l, BufferedImage im, Point2D p, boolean attached, Decision d) {
     ccue.ui.PieceSizes.Kind k = ccue.ui.PieceSizes.Kind.LEADER; boolean block = single();
-    double f = UNITS_PER_MM, fw = k.wMm * f, fh = k.hMm * f;
+    double f = UNITS_PER_MM, fw = sharedW(k) * f, fh = sharedH(k) * f;   // the Labels view at its own size (core v0.215.0)
     double x = p.getX() - fw / 2, y = p.getY() - fh / 2, dep = fw * 0.14;   // a block in both views, as this module's units
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + fh * 0.42), fw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
@@ -4739,7 +4744,7 @@ public final class BoardCanvas extends JComponent {
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(fw, fh) * 0.62);
     ccue.ui.PieceLook.classicBlock(g, armyColour(l), x, y, fw, fh, dep);
     BufferedImage ua = leaderOf != null ? art(leaderOf) : null;
-    double frameMm = ART_FRAME_SHARE * (ua != null ? sharedKind(ua) : ccue.ui.PieceSizes.Kind.MOUNTED).wMm;
+    double frameMm = ART_FRAME_SHARE * sharedW(ua != null ? sharedKind(ua) : ccue.ui.PieceSizes.Kind.MOUNTED);
     if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
       double[] r = ccue.ui.PieceSizes.labelOnBlock(x, y, fw, fh, f);
       drawSmooth(g, ONBLOCK.computeIfAbsent("L/" + l.art, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);

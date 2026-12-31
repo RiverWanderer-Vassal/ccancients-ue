@@ -32,6 +32,8 @@ import java.util.function.IntFunction;
  * </ul>
  * Off in bot, solo, hot-seat and offline games, in Epic, and in battles whose special rules look into the deck or at a
  * hand's cards ({@link #supported}). Older games never carry the option and replay as they were.
+ * The Command deck is Ancients' only deck with hidden cards, all of it dealt locked (core standard "Hidden hands protect
+ * every card", hands.allCards). Checked by engine/test HiddenCardsCheck (saves, logs, commands sent, screen texts).
  */
 public final class HiddenHands {
   /** The start option. */

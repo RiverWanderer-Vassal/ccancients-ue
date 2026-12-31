@@ -3992,3 +3992,13 @@ Next build - Solo Rules
   a lent unit is ordered by the player who borrowed it and its banners count for the player who lent it; a banner won
   with no unit striking (an objective, a battle back) counts for the army whose card it is; a First Strike card is
   replaced at once from its own side's deck; a unit only relieves units of its own army.
+
+0.1.408 (1 Jan 2027) - Labels view at its own sizes; set-up tiles fit their words
+- Labels view: foot labels 24 mm and mounted 29.3 mm against the 54 mm hex, the rest in proportion; the Leader tucked
+  in behind his unit and everything inside the hex; the unit's code (MI, HC, LBC...) printed on the label's top in the
+  same style as the strength number, in place of the small box above the counter. One block and Blocks are unchanged.
+- "How do you want to play?": each row of tiles grows to fit its words, so the line under "Against computer" is never
+  cut off; the English title is now "Against computer".
+- Hidden hands: checked that every hidden card stays locked in saves, logs, what is sent and what is shown (the Command
+  deck is Ancients' only deck with hidden cards).
+- Philippi four-player: Brutus' light cavalry set up with his medium cavalry, as before (confirmed).

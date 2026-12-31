@@ -18,6 +18,7 @@ import javax.swing.*;
 public final class BrowserShot {
   public static void main(String[] a) throws Exception {
     Standalone.setArt(System.getProperty("ccaue.art", "art"));
+    if (Boolean.getBoolean("bots")) { java.lang.reflect.Method m = Class.forName("ccaue.vassal.ComputerPlayers").getDeclaredMethod("registerBuiltIn", String.class); m.setAccessible(true); m.invoke(null, "shot"); }   // -Dbots=true: Varrobot offered, so the "Against computer" tile shows
     String out = a[0]; new File(out).mkdirs();
     for (int i = 1; i < a.length; i++) { String spec = a[i]; SwingUtilities.invokeAndWait(() -> { try { shot(out, spec); } catch (Exception e) { throw new RuntimeException(e); } }); }
     System.exit(0);
@@ -42,7 +43,11 @@ public final class BrowserShot {
     javax.imageio.ImageIO.write(im, "png", file);
     System.out.println(file);
   }
-  static void lay(Component c) { c.doLayout(); if (c instanceof Container) for (Component k : ((Container) c).getComponents()) lay(k); c.validate(); }
+  /** Laid out twice: panels whose height follows their width (core PlayModes) know their width only after the first pass,
+   *  as on screen, where they ask again at once. */
+  static void lay(Component c) { lay1(c); unlay(c); lay1(c); }
+  static void lay1(Component c) { c.doLayout(); if (c instanceof Container) for (Component k : ((Container) c).getComponents()) lay1(k); c.validate(); }
+  static void unlay(Component c) { c.invalidate(); if (c instanceof Container) for (Component k : ((Container) c).getComponents()) unlay(k); }
   /** The view switches a spec names. */
   static final class Shots {
     static void apply(ScenarioBrowser b, String o) { b.shotOption(o); }

@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "Du er i Vassals hovedrum: et spil, der startes her, sendes ikke til nogen. Opret eller deltag i et spillerum først, eller afbryd forbindelsen for at spille på denne computer.",
  "ui.browser.mainRoomShort": "Du er i Vassals hovedrum: vælg <b>Online</b> for at være vært for dette slag, eller afbryd for at spille på denne computer (mod computeren, solo eller på skift).",
  "ui.browser.mode": "Hvordan vil du spille?",
- "ui.browser.mode.COMPUTER": "Mod computeren",
  "ui.browser.mode.COMPUTER.tip": "Varrobot spiller den anden hær",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "du spiller begge hære",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "Stormbare bymure: intet kavaleri eller krigsmaskine i et murfelt",
  "why.wallHorseCombat": "Stormbare bymure: kavaleri og krigsmaskiner må kun nærkæmpe mod en enhed i et murfelt, hvis de begyndte turen ved siden af den",
  "why.wallOff": "Stormbare bymure: en enhed, der forlader et murfelt, må kun flytte til et tilstødende felt",
- "why.wallStop": "Stormbare bymure: at gå ind i et murfelt afslutter bevægelsen"
+ "why.wallStop": "Stormbare bymure: at gå ind i et murfelt afslutter bevægelsen",
+ "ui.browser.mode.COMPUTER": "Mod computeren"
 }

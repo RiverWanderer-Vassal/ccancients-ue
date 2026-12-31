@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "你在 Vassal 的主房间：在这里开始的游戏不会发送给任何人。请先创建或加入一个游戏房间，或断开连接在这台电脑上游戏。",
  "ui.browser.mainRoomShort": "你在Vassal主大厅：选择<b>在线</b>来主持此战役，或断开连接在本机游玩（对战电脑、单人或轮流对战）。",
  "ui.browser.mode": "你想怎么玩？",
- "ui.browser.mode.COMPUTER": "对战电脑",
  "ui.browser.mode.COMPUTER.tip": "Varrobot执掌另一方军队",
  "ui.browser.mode.SOLO": "单人",
  "ui.browser.mode.SOLO.tip": "你执掌双方军队",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "可攀登的城墙：骑兵和战争器械不得进入城墙格",
  "why.wallHorseCombat": "可攀登的城墙：骑兵和战争器械只有在回合开始时与城墙格上的部队相邻，才能对其近战",
  "why.wallOff": "可攀登的城墙：离开城墙格的部队只能移到相邻格",
- "why.wallStop": "可攀登的城墙：进入城墙格即结束移动"
+ "why.wallStop": "可攀登的城墙：进入城墙格即结束移动",
+ "ui.browser.mode.COMPUTER": "对战电脑"
 }

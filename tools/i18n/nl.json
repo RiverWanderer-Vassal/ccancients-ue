@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "Je bent in de hoofdruimte van Vassal: een spel dat hier begint, wordt naar niemand gestuurd. Maak eerst een spelruimte of ga er een in, of verbreek de verbinding om op deze computer te spelen.",
  "ui.browser.mainRoomShort": "Je bent in de hoofdzaal van Vassal: kies <b>Online</b> om deze slag te hosten, of verbreek de verbinding om op deze computer te spelen (tegen de computer, solo of om beurten).",
  "ui.browser.mode": "Hoe wil je spelen?",
- "ui.browser.mode.COMPUTER": "Tegen de computer",
  "ui.browser.mode.COMPUTER.tip": "Varrobot speelt het andere leger",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "je speelt beide legers",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "Beklimbare stadsmuren: geen cavalerie of oorlogsmachine op een muurhex",
  "why.wallHorseCombat": "Beklimbare stadsmuren: cavalerie en oorlogsmachines mogen een eenheid op een muurhex alleen in handgemeen aanvallen als ze de beurt ernaast begonnen",
  "why.wallOff": "Beklimbare stadsmuren: een eenheid die een muurhex verlaat mag alleen naar een aangrenzende hex",
- "why.wallStop": "Beklimbare stadsmuren: het betreden van een muurhex beëindigt de beweging"
+ "why.wallStop": "Beklimbare stadsmuren: het betreden van een muurhex beëindigt de beweging",
+ "ui.browser.mode.COMPUTER": "Tegen de computer"
 }
