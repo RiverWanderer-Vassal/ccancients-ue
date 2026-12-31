@@ -575,6 +575,7 @@ final class Moves {
     g.reveal(p); g.discover(p, from, to, n);   // AC01, BR01, TT01: hidden units
     tearRampart(g, p, to);
     XRules.hedgehogEntered(g, p, to);   // JB17: a Caesarean unit clears the hedgehog
+    XRules.worksTaken(g, p, to);   // JB21: works taken by occupation
     XRules.palisadeAdvance(g, p, from, to);   // X14: a Spartan phalanx tears down the palisade it moves out across
     g.entrenchLeft(p, from, to);   // TT49
     g.groveMove(p, from, to, n);   // TT12

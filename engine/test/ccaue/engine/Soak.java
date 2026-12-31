@@ -24,7 +24,7 @@ public final class Soak {
         try {
           { String op = System.getProperty("opts", ""); g.start(op.isEmpty() ? Collections.<String>emptySet() : new TreeSet<>(Arrays.asList(op.split(",")))); }
           int steps = 0, rejects = 0;
-          while (g.phase() != Game.Phase.OVER && steps < 20000) {
+          while (g.phase() != Game.Phase.OVER && steps < Integer.getInteger("steps", 20000)) {
             Action x = pl.choose(g);
             Piece mp = null; Boolean bar = null;   // the Movement signs say what the move does (core MoveSigns): No Battle as the move sets it
             try {
