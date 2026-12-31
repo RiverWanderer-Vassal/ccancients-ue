@@ -2095,6 +2095,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals("FS_PAUSE")) v = max(v, "0.1.3");
         else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
         else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
+        else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
         else if (o.equals(ccaue.engine.Epic.SEQ)) v = max(v, "0.1.56");
@@ -3072,7 +3073,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     String initial = labels.get(cur != null && opts.contains(cur) ? opts.indexOf(cur) : 0);
     Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.playAs"), I18n.t("ui.panel.changeSide"), JOptionPane.QUESTION_MESSAGE, null, labels.toArray(), initial);
     if (pick == null) return;
-    claimSide(opts.get(labels.indexOf(pick.toString())));
+    Runnable left = hidden.leaving(); claimSide(opts.get(labels.indexOf(pick.toString()))); left.run();   // hidden hands: the seat left is free for another player
     if (panel != null) { Side m = mySide(); panel.board().setFlipped(m == Side.TOP); panel.refresh(); }
   }
   @Override public boolean isHotSeat() { return mySide() == null && !observer(); }
