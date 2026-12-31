@@ -4915,7 +4915,7 @@ public final class BoardCanvas extends JComponent {
     double hexMm = 54, unitsPerMm = R * SQ3 / hexMm;
     double fz = film ? FILM_DICE : ViewOptions.diceScale();   // the film's dice and their result larger, to be read on a video (Mark, 23 Nov 2026)
     double dieU0 = dieEdge(unitsPerMm), gap0 = dieU0 * (rings ? 0.62 : 0.32), jit = rings ? 0.12 : 0.6;
-    Rectangle2D all = null; boolean moving = false; long prevEnd = 0;
+    Rectangle2D all = null; boolean moving = false; long prevEnd = 0; List<Rectangle2D> parts = new ArrayList<>();
     for (int b = 0; b < show.size(); b++) {
       Game.Roll r = show.get(b); int idx = from + b;
       Long t0 = thrownAt.get(idx);
@@ -5052,6 +5052,7 @@ public final class BoardCanvas extends JComponent {
         }
       }
       for (Dice3D.Throw d : order) Dice3D.paint(gd, d, t, dieU);
+      for (Dice3D.Throw d : throwsL) parts.add(new Rectangle2D.Double(d.lx - dieU * 0.9, d.ly - dieU * 0.9, dieU * 1.8, dieU * 1.8));   // each die where it lands: a press there takes the dice
       if (again < n && t >= fEnd) {   // the swords rolled again: a thin line between the two throws and its label
         double ly = y0 + (firstRows - 0.5) * rowH + shift / 2;
         Graphics2D gl = (Graphics2D) g.create(); gl.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -5060,7 +5061,7 @@ public final class BoardCanvas extends JComponent {
         String lab = n - again == 1 ? I18n.t("ui.board.swordAgain") : I18n.t("ui.board.swordsAgain", n - again);
         gl.setFont(new Font("SansSerif", Font.BOLD, (int) Math.max(9, Math.round(11 / Math.max(scale, 0.35) * 0.9 * fz)))); FontMetrics lm = gl.getFontMetrics();
         double lw = lm.stringWidth(lab) + 10, lh = lm.getHeight() + 2, lxx = x0 + rowW / 2 - dieU / 2 - lw / 2;
-        gl.setColor(new Color(20, 22, 18, 200)); gl.fill(new RoundRectangle2D.Double(lxx, ly - lh / 2, lw, lh, 8, 8));
+        gl.setColor(new Color(20, 22, 18, 200)); gl.fill(new RoundRectangle2D.Double(lxx, ly - lh / 2, lw, lh, 8, 8)); parts.add(new Rectangle2D.Double(lxx, ly - lh / 2, lw, lh));
         gl.setColor(new Color(255, 225, 150)); gl.drawString(lab, (float) (lxx + 5), (float) (ly - lh / 2 + lm.getAscent() + 1));
         gl.dispose();
       }
@@ -5072,7 +5073,7 @@ public final class BoardCanvas extends JComponent {
       if (corePos != null) { box = null; for (int i = 0; i < n; i++) { Rectangle2D d = new Rectangle2D.Double(corePos[i][0] - dieU * 0.9, corePos[i][1] - dieU * 0.9, dieU * 1.8, dieU * 1.8); if (box == null) box = d; else box.add(d); } }
       if (cap != null && !cap.isEmpty() && !bigInit && !film && th != null) {   // core DiceLanding's caption: under the dice, else wherever it covers none of the fight
         List<Shape> fightO = new ArrayList<>(); for (Point2D fc : fightHexes(th, src)) fightO.add(hexPath(fc, R));
-        box.add(ccue.ui.DiceLanding.caption(gd, cap, land.getX(), box, fightO, boardH(), sideColor(r.side), R, scale));
+        Rectangle2D cr = ccue.ui.DiceLanding.caption(gd, cap, land.getX(), box, fightO, boardH(), sideColor(r.side), R, scale); box.add(cr); parts.add(cr);
       } else if (cap != null && !cap.isEmpty()) {   // the film's larger dice, an Initiative die: sized to them
         Font f = new Font("SansSerif", Font.BOLD, (int) Math.max(11, Math.round(13 / Math.max(scale, 0.35) * 0.9 * fz * (bigInit ? 1.6 : 1)))); gd.setFont(f);
         FontMetrics fm = gd.getFontMetrics(); double maxW = R * (bigInit ? 7 : 4) * fz;
@@ -5081,12 +5082,13 @@ public final class BoardCanvas extends JComponent {
         gd.setColor(new Color(20, 22, 18, 200)); gd.fill(new RoundRectangle2D.Double(cx, cy, cw, chh, 10, 10));
         gd.setColor(sideColor(r.side)); gd.fill(new Rectangle2D.Double(cx + 3, cy + 3, 4, chh - 6));
         gd.setColor(Color.WHITE); TextFit.draw(gd, cap, cx + 10, cy + fm.getAscent() + 2, tw, -1);
-        box.add(new Rectangle2D.Double(cx, cy, cw, chh));
+        box.add(new Rectangle2D.Double(cx, cy, cw, chh)); parts.add(new Rectangle2D.Double(cx, cy, cw, chh));
       }
       gd.dispose();
       if (all == null) { all = box; if (secBox == null) cwLandOff = new Point2D.Double(land.getX() - box.getX(), land.getY() - box.getY()); } else all.add(box);
     }
     cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
+    cwParts = parts;   // but only on a die or a caption, never the board between them (core DiceLanding.pressed, v0.202.0; Neptune found it)
     if (diceFlying && !moving) SwingUtilities.invokeLater(this::repaint);   // landed: what waited for them (the attack's outlines) is drawn once more
     diceFlying = moving;
     if (moving) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
@@ -5152,11 +5154,12 @@ public final class BoardCanvas extends JComponent {
   }
   /** The combat window: every roll of the current battle (attack, battle back, leader checks…), stacked beside the target. */
   /** The combat window's place (board units) while painted, a position the player dragged it to, and the rolls it was closed at. */
-  Rectangle2D cwBounds; Point2D cwPos; String cwClosedAt; Point cwPress; boolean cwMoved;
+  Rectangle2D cwBounds; List<Rectangle2D> cwParts; Point2D cwPos; String cwClosedAt; Point cwPress; boolean cwMoved;
   /** Identifies what the window shows: closing hides it until another roll is made. */
   String rollsKey() { Game gm = g(); return gm == null ? "" : gm.historySize() > 0 ? gm.rolls.size() + "@" + gm.turnRollStart : ""; }
-  boolean cwHit(Point p) { return hitsUpright(cwBounds, p.x, p.y); }
+  boolean cwHit(Point p) { return cwParts == null ? hitsUpright(cwBounds, p.x, p.y) : cwBounds != null && ccue.ui.DiceLanding.pressed(cwParts, r -> hitsUpright(r, p.x, p.y)); }
   void paintCombatWindow(Graphics2D g) {
+    cwParts = null;   // the combat window (a box of its own): all of it takes the press
     if (panelUp() || film && filmPanel && gm0PanelRoll()) { cwBounds = null; return; }   // a film's combat panel holds the dice (and they are not shown again after it)
     spotLeaders.clear();   // set again below while a leader's own dice are on show
     Game gm = g();
