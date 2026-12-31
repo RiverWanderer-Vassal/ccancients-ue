@@ -21,7 +21,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - camp not yet built [banner.campUnbuilt]
 - {0} captured [banner.capture]
 - the cavalry not attacked [banner.cavAttack]
-- all the ships driven off [banner.shipsAway]
 - the Act of Devotio [banner.devotio]
 - no unit across the river [banner.endUnitRows]
 - a unit lost on its Field General's initiative [banner.epicInitiative]
@@ -33,6 +32,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - no attack made [banner.noAttack]
 - {0} [banner.piece]
 - seized {0} [banner.seize]
+- all the ships driven off [banner.shipsAway]
 - Rampart line completed [banner.trace]
 - baggage wagon destroyed [banner.wagon]
 - baggage wagon moved off [banner.wagonExit]
@@ -380,7 +380,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## intro.tip
 
 - Comment on the last move: a bug, a rule, an idea. It goes into the game's log, so it reaches us with the game. [intro.tip.comment]
-- F8 [intro.tip.commentKey]
+- Ctrl/Cmd+J [intro.tip.commentKey]
 - Rest the pointer on a unit, a Leader, a hex or a card to see its rules: how it moves and battles, and what the terrain does. [intro.tip.hover]
 - Hover [intro.tip.hoverKey]
 - On the Start Screen: it lists the games open online. Pick one and take the free side. The chat works as in any Vassal module. [intro.tip.join]
@@ -640,8 +640,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} discards {1} at random; its hand is now {2} cards. [log.cardLost]
 - {0} rolls for {1}: {2}. [log.cardRoll]
 - {0} did not attack {1} different cavalry units in its first turn: the enemy gains the banners. [log.cavAttackFailed]
-- {0} leaves the battle (no banner). [log.shipAway]
-- {0} draws {1} new cards; the turn passes. [log.passDrawsN]
 - {0} moves one more hex, from {1} to {2}. [log.cavExtra]
 - {0} makes a cavalry special move. [log.cavMove]
 - {0} comes back into the battle at {1}. [log.cavReturn]
@@ -909,6 +907,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} cannot evade the full 4 hexes after its Parthian Shot and loses a block. [log.parthianShort]
 - {0} discards {1}. [log.passDiscards]
 - {0} draws three new cards; the turn passes. [log.passDraws]
+- {0} draws {1} new cards; the turn passes. [log.passDrawsN]
 - {0} takes a pass turn ({1} of its pass turns used). [log.passTurn]
 - {0} pauses to regroup around {1}. [log.pause]
 - {0} made the whole retreat and has its pilum again. [log.pilumBack]
@@ -977,6 +976,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} is set up at {1}. [log.setUp]
 - {0} sets up a piece out of sight. [log.setupHidden]
 - The alternate set-up is used. [log.setupMove]
+- {0} leaves the battle (no banner). [log.shipAway]
 - The {0} sails off with it. [log.shipSails]
 - {0} ignores {1|one:# hit|other:# hits} behind its cover. [log.siegeIgnores]
 - {0} calls for Single Combat instead of playing a card. [log.singleCombat]
@@ -1960,6 +1960,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - by the {0} [ui.board.hover.orderedBy]
 - No dice to roll [ui.board.noDice]
 - None of your ordered units can battle {0}. [ui.board.noneCanBattle]
+- Click it again to take its order back. [ui.board.noBattleUnorder]
 - {0} evades… [ui.board.off.evade]
 - off the battlefield. [ui.board.off.evadeBody]
 - {0} exits… [ui.board.off.exit]
@@ -2291,6 +2292,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} (paused) [ui.clock.paused]
 - Clocks paused by {0}. [ui.clock.pausedBy]
 - Clocks started again by {0}. [ui.clock.resumedBy]
+- This game has no clocks: they run in online games from their start. Ctrl/Cmd+J comments on the last action. [ui.clock.noneF8]
 - Thinking time {0}: it runs while the game waits on this army. Click the clock to pause both clocks for a break. [ui.clock.tip]
 - Thinking time {0}. Clocks paused by {1}: click the clock, or play on, to start them again. [ui.clock.tipPaused]
 
@@ -2353,7 +2355,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 - About: [ui.comment.about]
 - Last action: {0} [ui.comment.after]
-- Comment on the last action (F8) [ui.comment.buttonTip]
+- Comment on the last action (Ctrl/Cmd+J) [ui.comment.buttonTip]
 - Cancel [ui.comment.cancel]
 - Varrobot (the computer opponent) [ui.comment.kind.bot]
 - A bug [ui.comment.kind.bug]
@@ -4519,6 +4521,14 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Touch move: nothing can be taken back. [ui.undo.touchMove]
 - You are watching: only the players can undo. [ui.undo.watching]
 
+## ui.unitDetails
+
+- On hover [ui.unitDetails.HOVER]
+- Off [ui.unitDetails.OFF]
+- With Shift key [ui.unitDetails.SHIFT]
+- Unit details [ui.unitDetails.label]
+- Rest the pointer on a unit for its name and strength; hold Shift for its full details. On hover shows the full details at once. [ui.unitDetails.tip]
+
 ## ui.v4
 
 - {0}: {1} turns imported, {2} played by the rules as logged and {3} with {4} corrections where the old game was not. Saved as {5}, beside the log: it opens, replays and can be played on in UE. [ui.v4.done]
@@ -4703,6 +4713,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - This card's units battle by ranged combat only [why.noCloseCard]
 - This card's units may not fire [why.noFireCard]
 - Only units with missile weapons battle at range: this unit must be next to its target [why.noMissile]
+- No enemy unit is in reach: an adjacent enemy for close combat, or one in range and sight for ranged combat [why.noTarget]
 - Only ordered units move and battle [why.notOrdered]
 - Movement: a unit may not end its move on another unit's hex [why.occupied]
 - This unit fires at most {0|one:# hex|other:# hexes} [why.range]
