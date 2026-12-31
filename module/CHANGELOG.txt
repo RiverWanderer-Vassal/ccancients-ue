@@ -3877,3 +3877,5 @@ Next build - Solo Rules
   "may"); "Don't battle back" is now a red button.
 - By email: while the opponent's moves since your last visit are still being shown, the module asks you to wait a moment
   instead of taking your step (a step taken then could be lost; found by Neptune's test).
+- Privacy notice (from main; Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody
+  plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
