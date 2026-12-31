@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.407: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.408: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.214.1 (ce700bc)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.216.2 (66001a3)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.407; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.214.1 (ce700bc))
+- **Version:** 0.1.408; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.216.2 (66001a3))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,27 +20,18 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.407
+### What is new in 0.1.408
 
 ```
-0.1.407 (31 Dec 2026) - Philippi's four-player game
-- Philippi can now be played as its own four-player game: Brutus and Cassius against Antony and Octavian, each player
-  with his own army, his own hand (5, 5, 6 and 4 cards) and his own Victory Banners. Choose four players in the
-  scenario's set-up. Four-player Philippi games started with an earlier module carry on as they were (the team game).
-- Each side's joint turn: a die roll decides which of the two plays first; each plays one card for his own army only,
-  then his partner plays his; both draw back up at the end. Then the two may swap one card each, and either may lend
-  units in the Center that stand beside his partner's units and have no leader with them.
-- From a side's fourth turn a player may discard three cards and draw three instead of playing a card (three times a
-  game, never two turns running, and not once his leader is lost).
-- The game ends as usual; each player then scores his own banners, 2 more if his side won and 2 fewer if he lost his
-  leader, and the highest total wins.
-- Each hand is shown only to its own player, his partner included: in the hand, the card manifest and pass and play
-  (each army's player presses for his own cards). In an online game the second army's player now sees his own hand.
-- Varrobot can take the whole other side (both its armies).
-- Readings of points the scenario leaves open (easy to change if they read otherwise): one die roll each joint turn;
-  a lent unit is ordered by the player who borrowed it and its banners count for the player who lent it; a banner won
-  with no unit striking (an objective, a battle back) counts for the army whose card it is; a First Strike card is
-  replaced at once from its own side's deck; a unit only relieves units of its own army.
+0.1.408 (1 Jan 2027) - Labels view at its own sizes; set-up tiles fit their words
+- Labels view: foot labels 24 mm and mounted 29.3 mm against the 54 mm hex, the rest in proportion; the Leader tucked
+  in behind his unit and everything inside the hex; the unit's code (MI, HC, LBC...) printed on the label's top in the
+  same style as the strength number, in place of the small box above the counter. One block and Blocks are unchanged.
+- "How do you want to play?": each row of tiles grows to fit its words, so the line under "Against computer" is never
+  cut off; the English title is now "Against computer".
+- Hidden hands: checked that every hidden card stays locked in saves, logs, what is sent and what is shown (the Command
+  deck is Ancients' only deck with hidden cards).
+- Philippi four-player: Brutus' light cavalry set up with his medium cavalry, as before (confirmed).
 ```
 
 ### Materials in the module
