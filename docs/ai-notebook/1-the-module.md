@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.391: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.392: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.202.3 (714d28b)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.391; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.392; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.202.3 (714d28b))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,13 +20,17 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.391
+### What is new in 0.1.392
 
 ```
-0.1.391 (31 Dec 2026) - Reaction pause tells nothing
-- Whether the battle pauses for First Strike now depends only on cards both players can see (the discard pile and cards
-  in play), never on the attacker's hand or the deck: before, a defender could learn that the attacker held the last
-  copies (core v0.202.3, reactions row).
+0.1.392 (31 Dec 2026) - Joe Bisio's Muthul (JB19)
+- New Community scenario JB19 Muthul (109 BC, Metellus against Jugurtha) on a battlefield two boards deep, with all its
+  special rules: the Numidians hold 2 banners until the Romans build their camp beside the river (a Leadership card
+  instead of orders; a Numidian unit on it at the end of a Roman turn takes them back), Romans stop on entering a hill
+  and may not battle, the Romans steer a Numidian elephant's retreat, Bomilcar's off-map force enters from the
+  Numidians' 5th turn by a Leadership card and moves the entry hex and one more, elite Numidian medium cavalry, reduced
+  missile ranges, outflanking, retreats that must end clear of the enemy, and Marius' and Jugurtha's leadership.
+- New scenario rules for it: CAMP_BUILD, HILL_STOP, EL_RETREAT_FOE, EL_SAFE_LAST and the reserve's steps=.
 ```
 
 ### Materials in the module
@@ -66,11 +70,11 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `film` | 18 | 27.43 | `film_end.wav`, `film_intro_carthage_pipes.wav`, `film_intro_carthage_war.wav` |
 | `snd` | 10 | 1.22 | `snd_banner_chime.wav`, `snd_collapse.wav`, `snd_elim_horn.wav` |
 
-**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1302
+**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1304
 
-**Translations (keys per language):** da 4113, de 4113, en 4113, es 4113, fr 4113, it 4113, ja 4113, ko 4113, nl 4113, pl 4113, scen_da 3884, scen_de 3884, scen_es 3884, scen_fr 3884, scen_it 3884, scen_ja 3884, scen_ko 3884, scen_nl 3884, scen_pl 3884, scen_zh 3884, zh 4113
+**Translations (keys per language):** da 4120, de 4120, en 4120, es 4120, fr 4120, it 4120, ja 4120, ko 4120, nl 4120, pl 4120, scen_da 3896, scen_de 3896, scen_es 3896, scen_fr 3896, scen_it 3896, scen_ja 3896, scen_ko 3896, scen_nl 3896, scen_pl 3896, scen_zh 3896, zh 4120
 
-**Scenario catalogue** (`scenarios/catalogue.tsv`): 654 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
+**Scenario catalogue** (`scenarios/catalogue.tsv`): 655 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
 <details><summary>CREDITS.txt</summary>
 
