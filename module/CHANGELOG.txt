@@ -3774,3 +3774,7 @@ Next build - Solo Rules
   it is now always offered: an "Order 1 unit of your choice" button beside choosing the Leader (Mark, 30 Dec 2026:
   each card follows its printed wording). In Epic, Leadership Any Section may again be issued to any section.
   New games only. In all 11 languages.
+
+0.1.385 (31 Dec 2026) - Core v0.200.0
+- The hand window's card fit is now core's (as Napoleonics); the cards still scale as the window is resized, unchanged
+  on screen. Core v0.199.9: no "?" on any Command card (Ancients already had none).
