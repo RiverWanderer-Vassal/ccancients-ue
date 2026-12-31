@@ -78,7 +78,7 @@ public final class HiddenServiceCheck {
   static Action choose(Client me) { for (int i = 0; i < 20; i++) { Action x = RP.choose(me.game); if (x == null) return null; if (x.type != Action.Type.CONCEDE && x.type != Action.Type.OVERRIDE) return x; } return null; }
 
   public static void main(String[] args) throws Exception {
-    Fair.SERVICE_MODULE = "CCAue"; HiddenPlay.WATCH_MS = 0; HiddenPlay.FINISH_MS = 500;
+    Fair.SERVICE_MODULE = "CCAue"; HiddenPlay.WATCH_MS = 0; ccue.vassal.HandWatch.QUIET_MS = 0; HiddenPlay.FINISH_MS = 500;
     int steps = Integer.parseInt(args[0]); boolean old = false;
     for (int i = 1; i < args.length; i++) game(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[i])), "UTF-8"), steps, old);
     System.out.println("copies made " + COPIES[0] + ", none " + COPIES[1] + ", history differs " + COPIES[2] + ", decision differs " + COPIES[3]); check(COPIES[2] == 0 && COPIES[3] == 0 && COPIES[0] > 0, "copies of the hidden game match it");
