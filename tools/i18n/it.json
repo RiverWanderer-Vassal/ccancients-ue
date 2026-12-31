@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Fiume",
  "terrain.SEACOAST": "Costa",
  "terrain.WATER": "Acqua",
+ "terrain.rule.ditch": "Fossato",
  "tools.gameReport": "Crea un resoconto della partita…",
  "tools.gameReportTip": "Un resoconto della partita aperta, di un file, di più log di una partita uniti in ordine di gioco, o di un incontro",
  "ui.about.close": "Chiudi",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Invalicabile.",
  "ui.aid.terrain.WATER": "Invalicabile.",
  "ui.aid.warMachine": "Muove o combatte, non entrambe",
+ "ui.aid.terrainRule.ditch": "Fossato: ogni unità che vi entra si ferma. Nessun altro effetto sul combattimento.",
+ "ui.aid.terrainRule.campPlain": "In questa battaglia l’accampamento non ha effetto sul combattimento.",
+ "ui.aid.terrainRule.impassable": "In questa battaglia le colline sono invalicabili.",
+ "ui.aid.terrainRule.lightFord": "In questa battaglia solo le unità di fanteria leggera possono attraversare; invalicabile per tutte le altre.",
+ "ui.aid.terrainRule.lightFordMounted": "In questa battaglia solo le unità di fanteria leggera e di cavalleria leggera possono attraversare; invalicabile per tutte le altre.",
+ "ui.aid.terrainRule.seeNotes": "Una regola speciale cambia questo terreno in questa battaglia: vedi le Note sulla battaglia.",
  "ui.aids.epicCards": "Carte comando EPIC",
  "ui.aids.exp1": "Espansione 1",
  "ui.aids.exp2": "Espansione 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Messe da parte",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Elenco delle carte"
+ "ui.manifest.title": "Elenco delle carte",
+ "ui.terrainRule.playsAs": "Vale come {0}",
+ "ui.terrainRule.playsAsChanged": "Vale come {0}, cambiato in questa battaglia",
+ "ui.terrainRule.thisBattle": "In questa battaglia"
 }

@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Río",
  "terrain.SEACOAST": "Costa",
  "terrain.WATER": "Agua",
+ "terrain.rule.ditch": "Foso",
  "tools.gameReport": "Crear un informe de partida…",
  "tools.gameReportTip": "Un informe de la partida abierta, de un archivo, de varios registros de una partida unidos en orden de juego, o de un enfrentamiento",
  "ui.about.close": "Cerrar",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Infranqueable.",
  "ui.aid.terrain.WATER": "Infranqueable.",
  "ui.aid.warMachine": "Mueve o combate, no ambas",
+ "ui.aid.terrainRule.ditch": "Foso: toda unidad que entra se detiene. Sin otro efecto en el combate.",
+ "ui.aid.terrainRule.campPlain": "En esta batalla el campamento no tiene efecto en el combate.",
+ "ui.aid.terrainRule.impassable": "En esta batalla las colinas son infranqueables.",
+ "ui.aid.terrainRule.lightFord": "En esta batalla solo las unidades de infantería ligera pueden cruzar; infranqueable para las demás.",
+ "ui.aid.terrainRule.lightFordMounted": "En esta batalla solo las unidades de infantería ligera y caballería ligera pueden cruzar; infranqueable para las demás.",
+ "ui.aid.terrainRule.seeNotes": "Una regla especial cambia este terreno en esta batalla: consulta las Notas de la batalla.",
  "ui.aids.epicCards": "Cartas de mando EPIC",
  "ui.aids.exp1": "Expansión 1",
  "ui.aids.exp2": "Expansión 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Apartadas",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Lista de cartas"
+ "ui.manifest.title": "Lista de cartas",
+ "ui.terrainRule.playsAs": "Cuenta como {0}",
+ "ui.terrainRule.playsAsChanged": "Cuenta como {0}, cambiado en esta batalla",
+ "ui.terrainRule.thisBattle": "En esta batalla"
 }

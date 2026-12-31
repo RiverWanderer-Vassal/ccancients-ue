@@ -124,7 +124,11 @@ public final class MiniAid {
   static String lines(String text) { return text.replaceAll("([.!?])\\s+(?=\\p{Lu})", "$1<br>"); }
   public static String terrain(Game gm, Hex h) {
     Terrain t = gm.board.terrain(h);
-    StringBuilder sb = new StringBuilder("<b>").append(I18n.t("terrain." + t.name())).append("</b>");
+    ccue.ui.TerrainByRule.Shown sh = TerrainNames.of(gm, h);   // as a special rule names it (core TerrainByRule)
+    StringBuilder sb = new StringBuilder("<b>").append(sh.title).append("</b>");
+    if (sh.note != null) sb.append(" <font size=2><i>").append(sh.note).append("</i></font>");
+    String rule = TerrainNames.line(gm, h);
+    if (rule != null) sb.append("<br><font size=2><b>").append(lines(rule)).append("</b></font>");
     if (I18n.has("ui.aid.terrain." + t.name())) sb.append("<br><font size=2>").append(lines(I18n.t("ui.aid.terrain." + t.name()))).append("</font>");
     if (gm.board.hasRamparts(h)) sb.append("<br><font size=2>").append(lines(I18n.t("ui.aid.ramparts"))).append("</font>");
     return sb.toString();

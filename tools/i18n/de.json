@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Fluss",
  "terrain.SEACOAST": "Küste",
  "terrain.WATER": "Wasser",
+ "terrain.rule.ditch": "Graben",
  "tools.gameReport": "Spielbericht erstellen…",
  "tools.gameReportTip": "Ein Bericht über das offene Spiel, eine Datei, mehrere Logs eines Spiels in Spielreihenfolge verbunden oder ein Match",
  "ui.about.close": "Schließen",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Unpassierbar.",
  "ui.aid.terrain.WATER": "Unpassierbar.",
  "ui.aid.warMachine": "Zieht oder kämpft, nicht beides",
+ "ui.aid.terrainRule.ditch": "Graben: Jede Einheit, die ihn betritt, hält an. Keine andere Wirkung auf den Kampf.",
+ "ui.aid.terrainRule.campPlain": "In dieser Schlacht hat das Lager keine Wirkung auf den Kampf.",
+ "ui.aid.terrainRule.impassable": "In dieser Schlacht sind Hügel unpassierbar.",
+ "ui.aid.terrainRule.lightFord": "In dieser Schlacht dürfen nur leichte Fußeinheiten überqueren; für alle anderen unpassierbar.",
+ "ui.aid.terrainRule.lightFordMounted": "In dieser Schlacht dürfen nur leichte Fuß- und leichte berittene Einheiten überqueren; für alle anderen unpassierbar.",
+ "ui.aid.terrainRule.seeNotes": "Eine Sonderregel ändert dieses Gelände in dieser Schlacht: siehe Schlachtnotizen.",
  "ui.aids.epicCards": "EPIC-Befehlskarten",
  "ui.aids.exp1": "Erweiterung 1",
  "ui.aids.exp2": "Erweiterung 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Beiseitegelegt",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Kartenübersicht"
+ "ui.manifest.title": "Kartenübersicht",
+ "ui.terrainRule.playsAs": "Gilt als {0}",
+ "ui.terrainRule.playsAsChanged": "Gilt als {0}, in dieser Schlacht geändert",
+ "ui.terrainRule.thisBattle": "In dieser Schlacht"
 }

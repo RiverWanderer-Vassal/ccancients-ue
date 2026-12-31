@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Rivier",
  "terrain.SEACOAST": "Kust",
  "terrain.WATER": "Water",
+ "terrain.rule.ditch": "Gracht",
  "tools.gameReport": "Spelverslag maken…",
  "tools.gameReportTip": "Een verslag van het open spel, één bestand, meerdere logs van één spel samengevoegd in speelvolgorde, of een wedstrijd",
  "ui.about.close": "Sluiten",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Onbegaanbaar.",
  "ui.aid.terrain.WATER": "Onbegaanbaar.",
  "ui.aid.warMachine": "Beweegt of vecht, niet beide",
+ "ui.aid.terrainRule.ditch": "Gracht: elke eenheid die erin trekt, stopt. Geen ander effect op de strijd.",
+ "ui.aid.terrainRule.campPlain": "In deze slag heeft het kamp geen effect op de strijd.",
+ "ui.aid.terrainRule.impassable": "In deze slag zijn heuvels onbegaanbaar.",
+ "ui.aid.terrainRule.lightFord": "In deze slag mogen alleen lichte voeteenheden oversteken; onbegaanbaar voor alle andere.",
+ "ui.aid.terrainRule.lightFordMounted": "In deze slag mogen alleen lichte voet- en lichte bereden eenheden oversteken; onbegaanbaar voor alle andere.",
+ "ui.aid.terrainRule.seeNotes": "Een speciale regel verandert dit terrein in deze slag: zie de Slagnotities.",
  "ui.aids.epicCards": "EPIC-bevelkaarten",
  "ui.aids.exp1": "Uitbreiding 1",
  "ui.aids.exp2": "Uitbreiding 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Apart gelegd",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Kaartoverzicht"
+ "ui.manifest.title": "Kaartoverzicht",
+ "ui.terrainRule.playsAs": "Telt als {0}",
+ "ui.terrainRule.playsAsChanged": "Telt als {0}, veranderd in deze slag",
+ "ui.terrainRule.thisBattle": "In deze slag"
 }
