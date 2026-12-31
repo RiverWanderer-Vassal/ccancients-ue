@@ -3827,7 +3827,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }
     // an action made while the one before is still being checked (two in a row, as a click that ends Orders and picks
     // the unit) waits its turn and is then checked in its turn: nothing is dropped (review of 0.1.128, 22 Nov 2026)
-    if (checking || (!queued.isEmpty() && !queueDraining)) { queued.add(a); return; }
+    if (checking || (!queued.isEmpty() && !queueDraining)) { queued.add(a); if (!checking) drainQueued(); return; }   // (nothing being checked: the waiting ones go now, in order)
     if (!rollPending.isEmpty() || !awaitingCommit.isEmpty() || serviceBusy) { panelFlash(I18n.t("ui.module.secureWaiting")); return; }
     // secure dice (the UE dice service, or agreed with a connected opponent): whether the action is legal and rolls or
     // draws is found on a copy of the game, a whole-game replay, on a worker (core standards "Use every core; nothing
@@ -3946,7 +3946,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         if (c != null) { try { c.applyRecorded(Action.decode(a.encode())); } catch (HiddenHands.Need n) { throw n; } catch (RuntimeException e) { /* the real game decides */ } }
         game.applyRecorded(a);
       }
-      catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, ex -> panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage())))); return; }
+      catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } drainQueued(); },   // then the actions made meanwhile (the two-copy test, 31 Dec 2026: else they waited for ever)
+          ex -> { panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage()))); queued.clear(); }); return; }   // not made: what was made after it goes too (as a roll not made)
     } else
     game.apply(a);
     redo.clear();   // a new step: nothing to put back   // throws if illegal; on success a carries its recorded dice and draws
