@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "河流",
  "terrain.SEACOAST": "海岸",
  "terrain.WATER": "水域",
+ "terrain.rule.ditch": "壕沟",
  "tools.gameReport": "生成对局报告…",
  "tools.gameReportTip": "为当前对局、单个文件、按对局顺序拼接的同一对局的多个日志或一场比赛生成报告",
  "ui.about.close": "关闭",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "不可通行。",
  "ui.aid.terrain.WATER": "不可通行。",
  "ui.aid.warMachine": "移动或战斗，不可兼得",
+ "ui.aid.terrainRule.ditch": "壕沟：进入的单位一律停止。对战斗无其他影响。",
+ "ui.aid.terrainRule.campPlain": "本场战役中营地对战斗没有影响。",
+ "ui.aid.terrainRule.impassable": "本场战役中山丘不可通行。",
+ "ui.aid.terrainRule.lightFord": "本场战役中只有轻步兵单位可以渡过；其他单位不可通行。",
+ "ui.aid.terrainRule.lightFordMounted": "本场战役中只有轻步兵和轻骑兵单位可以渡过；其他单位不可通行。",
+ "ui.aid.terrainRule.seeNotes": "本场战役中有特殊规则改变了此地形：见战役笔记。",
  "ui.aids.epicCards": "EPIC 命令卡",
  "ui.aids.exp1": "扩展1",
  "ui.aids.exp2": "扩展2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "放在一旁",
  "ui.manifest.count": "{0}（{1}）",
  "ui.manifest.line": "{0}：{1}",
- "ui.manifest.title": "卡牌清单"
+ "ui.manifest.title": "卡牌清单",
+ "ui.terrainRule.playsAs": "按{0}处理",
+ "ui.terrainRule.playsAsChanged": "按{0}处理，本场战役有改动",
+ "ui.terrainRule.thisBattle": "本场战役中"
 }

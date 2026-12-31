@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Flod",
  "terrain.SEACOAST": "Kyst",
  "terrain.WATER": "Vand",
+ "terrain.rule.ditch": "Grøft",
  "tools.gameReport": "Lav en spilrapport…",
  "tools.gameReportTip": "En rapport over det åbne spil, én fil, flere logs fra ét spil samlet i spilrækkefølge, eller en kamp",
  "ui.about.close": "Luk",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Ufremkommelig.",
  "ui.aid.terrain.WATER": "Ufremkommeligt.",
  "ui.aid.warMachine": "Flytter eller kæmper, ikke begge",
+ "ui.aid.terrainRule.ditch": "Grøft: enhver enhed, der går ind, stopper. Ingen anden virkning på kamp.",
+ "ui.aid.terrainRule.campPlain": "I dette slag har lejren ingen virkning på kamp.",
+ "ui.aid.terrainRule.impassable": "I dette slag er bakker ufremkommelige.",
+ "ui.aid.terrainRule.lightFord": "I dette slag må kun let fodfolk krydse; ufremkommelig for alle andre.",
+ "ui.aid.terrainRule.lightFordMounted": "I dette slag må kun let fodfolk og let rytteri krydse; ufremkommelig for alle andre.",
+ "ui.aid.terrainRule.seeNotes": "En særregel ændrer dette terræn i dette slag: se Slagnoter.",
  "ui.aids.epicCards": "EPIC-kommandokort",
  "ui.aids.exp1": "Udvidelse 1",
  "ui.aids.exp2": "Udvidelse 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Lagt til side",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Kortoversigt"
+ "ui.manifest.title": "Kortoversigt",
+ "ui.terrainRule.playsAs": "Spilles som {0}",
+ "ui.terrainRule.playsAsChanged": "Spilles som {0}, ændret i dette slag",
+ "ui.terrainRule.thisBattle": "I dette slag"
 }

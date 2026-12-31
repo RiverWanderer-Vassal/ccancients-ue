@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "川",
  "terrain.SEACOAST": "海岸",
  "terrain.WATER": "水域",
+ "terrain.rule.ditch": "堀",
  "tools.gameReport": "ゲームレポートを作成…",
  "tools.gameReportTip": "開いているゲーム、1つのファイル、1つのゲームの複数のログをプレイ順につないだもの、またはマッチのレポート",
  "ui.about.close": "閉じる",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "通行不能。",
  "ui.aid.terrain.WATER": "通行不能。",
  "ui.aid.warMachine": "移動か戦闘のどちらか一方",
+ "ui.aid.terrainRule.ditch": "堀：進入したユニットはすべて停止します。戦闘への影響はほかにありません。",
+ "ui.aid.terrainRule.campPlain": "この戦闘では野営地は戦闘に影響しません。",
+ "ui.aid.terrainRule.impassable": "この戦闘では丘は通行不能です。",
+ "ui.aid.terrainRule.lightFord": "この戦闘では軽歩兵ユニットのみ渡れます。ほかのユニットには通行不能です。",
+ "ui.aid.terrainRule.lightFordMounted": "この戦闘では軽歩兵と軽騎兵ユニットのみ渡れます。ほかのユニットには通行不能です。",
+ "ui.aid.terrainRule.seeNotes": "この戦闘では特別ルールがこの地形を変えています。戦闘ノートを見てください。",
  "ui.aids.epicCards": "EPIC命令カード",
  "ui.aids.exp1": "拡張1",
  "ui.aids.exp2": "拡張2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "脇に置いた札",
  "ui.manifest.count": "{0}（{1}）",
  "ui.manifest.line": "{0}：{1}",
- "ui.manifest.title": "カード一覧"
+ "ui.manifest.title": "カード一覧",
+ "ui.terrainRule.playsAs": "{0}として扱う",
+ "ui.terrainRule.playsAsChanged": "{0}として扱う（この戦闘で変更）",
+ "ui.terrainRule.thisBattle": "この戦闘では"
 }

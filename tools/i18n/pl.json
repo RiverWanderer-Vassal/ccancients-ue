@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Rzeka",
  "terrain.SEACOAST": "Wybrzeże",
  "terrain.WATER": "Woda",
+ "terrain.rule.ditch": "Rów",
  "tools.gameReport": "Utwórz raport z gry…",
  "tools.gameReportTip": "Raport z otwartej gry, jednego pliku, kilku logów jednej gry połączonych w kolejności gry lub meczu",
  "ui.about.close": "Zamknij",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Nieprzekraczalne.",
  "ui.aid.terrain.WATER": "Nieprzekraczalna.",
  "ui.aid.warMachine": "Rusza się albo walczy, nie oba",
+ "ui.aid.terrainRule.ditch": "Rów: każda jednostka, która do niego wejdzie, zatrzymuje się. Brak innego wpływu na walkę.",
+ "ui.aid.terrainRule.campPlain": "W tej bitwie obóz nie ma wpływu na walkę.",
+ "ui.aid.terrainRule.impassable": "W tej bitwie wzgórza są nieprzekraczalne.",
+ "ui.aid.terrainRule.lightFord": "W tej bitwie przekraczać mogą tylko jednostki lekkiej piechoty; nieprzekraczalne dla pozostałych.",
+ "ui.aid.terrainRule.lightFordMounted": "W tej bitwie przekraczać mogą tylko jednostki lekkiej piechoty i lekkiej jazdy; nieprzekraczalne dla pozostałych.",
+ "ui.aid.terrainRule.seeNotes": "Zasada specjalna zmienia ten teren w tej bitwie: zobacz Notatki do bitwy.",
  "ui.aids.epicCards": "Karty rozkazu EPIC",
  "ui.aids.exp1": "Dodatek 1",
  "ui.aids.exp2": "Dodatek 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Odłożone",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Spis kart"
+ "ui.manifest.title": "Spis kart",
+ "ui.terrainRule.playsAs": "Liczy się jako {0}",
+ "ui.terrainRule.playsAsChanged": "Liczy się jako {0}, zmienione w tej bitwie",
+ "ui.terrainRule.thisBattle": "W tej bitwie"
 }

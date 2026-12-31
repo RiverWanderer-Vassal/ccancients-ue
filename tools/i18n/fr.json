@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "Rivière",
  "terrain.SEACOAST": "Côte",
  "terrain.WATER": "Eau",
+ "terrain.rule.ditch": "Fossé",
  "tools.gameReport": "Faire un rapport de partie…",
  "tools.gameReportTip": "Un rapport de la partie ouverte, d'un fichier, de plusieurs journaux d'une partie joints dans l'ordre de jeu, ou d'un match",
  "ui.about.close": "Fermer",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Infranchissable.",
  "ui.aid.terrain.WATER": "Infranchissable.",
  "ui.aid.warMachine": "Se déplace ou combat, pas les deux",
+ "ui.aid.terrainRule.ditch": "Fossé : toute unité qui y entre s’arrête. Aucun autre effet sur le combat.",
+ "ui.aid.terrainRule.campPlain": "Dans cette bataille, le camp n’a aucun effet sur le combat.",
+ "ui.aid.terrainRule.impassable": "Dans cette bataille, les collines sont infranchissables.",
+ "ui.aid.terrainRule.lightFord": "Dans cette bataille, seules les unités d’infanterie légère peuvent traverser ; infranchissable pour les autres.",
+ "ui.aid.terrainRule.lightFordMounted": "Dans cette bataille, seules les unités d’infanterie légère et de cavalerie légère peuvent traverser ; infranchissable pour les autres.",
+ "ui.aid.terrainRule.seeNotes": "Une règle spéciale modifie ce terrain dans cette bataille : voir les Notes de bataille.",
  "ui.aids.epicCards": "Cartes de commandement EPIC",
  "ui.aids.exp1": "Extension 1",
  "ui.aids.exp2": "Extension 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Mises de côté",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0} : {1}",
- "ui.manifest.title": "Liste des cartes"
+ "ui.manifest.title": "Liste des cartes",
+ "ui.terrainRule.playsAs": "Compte comme {0}",
+ "ui.terrainRule.playsAsChanged": "Compte comme {0}, modifié dans cette bataille",
+ "ui.terrainRule.thisBattle": "Dans cette bataille"
 }

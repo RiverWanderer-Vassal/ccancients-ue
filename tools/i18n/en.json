@@ -1487,6 +1487,7 @@
  "terrain.RIVER": "River",
  "terrain.SEACOAST": "Seacoast",
  "terrain.WATER": "Water",
+ "terrain.rule.ditch": "Ditch",
  "tools.gameReport": "Make a Game Report…",
  "tools.gameReportTip": "A report of the open game, one file, several logs of one game joined in play order, or a match",
  "ui.about.close": "Close",
@@ -1558,6 +1559,12 @@
  "ui.aid.terrain.SEACOAST": "Impassable.",
  "ui.aid.terrain.WATER": "Impassable.",
  "ui.aid.warMachine": "Moves or battles, not both",
+ "ui.aid.terrainRule.ditch": "Ditch: every unit that enters stops. No other effect on battle.",
+ "ui.aid.terrainRule.campPlain": "In this battle the camp has no effect on combat.",
+ "ui.aid.terrainRule.impassable": "In this battle hills are impassable.",
+ "ui.aid.terrainRule.lightFord": "In this battle only light foot units may cross; impassable to all others.",
+ "ui.aid.terrainRule.lightFordMounted": "In this battle only light foot and light mounted units may cross; impassable to all others.",
+ "ui.aid.terrainRule.seeNotes": "A special rule changes this terrain in this battle: see the Battle notes.",
  "ui.aids.epicCards": "EPIC command cards",
  "ui.aids.exp1": "Expansion 1",
  "ui.aids.exp2": "Expansion 2",
@@ -4158,5 +4165,8 @@
  "ui.manifest.SET_ASIDE": "Set aside",
  "ui.manifest.count": "{0} ({1})",
  "ui.manifest.line": "{0}: {1}",
- "ui.manifest.title": "Card manifest"
+ "ui.manifest.title": "Card manifest",
+ "ui.terrainRule.playsAs": "Plays as {0}",
+ "ui.terrainRule.playsAsChanged": "Plays as {0}, changed in this battle",
+ "ui.terrainRule.thisBattle": "In this battle"
 }
