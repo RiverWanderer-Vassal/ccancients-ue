@@ -4242,4 +4242,76 @@ final class XRules {
     }
     private void finish(Game g) { g.scored.add("refugeDone:" + g.turn); if (g.phase != Phase.OVER) g.endTurn(); }
   }
+  // ------------------------------------------------------------------ JB17 Lesnikia (31 Dec 2026)
+
+  /** HEDGEHOG:SIDE=hexes (JB17): that side's hedgehogs, drawn as ramparts on all six sides. They cover against sword hits as a
+   *  rampart does but cancel no flag, do not hold up movement, count as works for SUPPORT_WORKS_ONLY and
+   *  RAMPART_RETREAT_LOSS, and are removed once an enemy unit enters them. Null: not a hedgehog (or already removed). */
+  static Side hedgehogSide(Game g, Hex h) {
+    if (h == null || !g.board.hasRamparts(h)) return null;
+    for (String o : g.rules()) if (o.startsWith("HEDGEHOG:") && o.indexOf('=') > 9 && hexes(o.substring(o.indexOf('=') + 1)).contains(h)) return Side.valueOf(o.substring(9, o.indexOf('=')));
+    return null;
+  }
+  static boolean hedgehog(Game g, Hex h) { return hedgehogSide(g, h) != null; }
+  /** An enemy unit entering a hedgehog removes it (JB17). */
+  static void hedgehogEntered(Game g, Piece p, Hex h) {
+    if (p == null || p.isLeader() || h == null) return;
+    Side s = hedgehogSide(g, h);
+    if (s == null || s == p.side) return;
+    g.board.removeRamparts(h);
+    g.log("log.hedgehogGone", Msg.p(p), h);
+  }
+  /** TEETH_STOP (JB17): a unit or leader moving onto a rampart hex through its front sides must start next to it and stops
+   *  there (it may still battle). Hedgehogs do not hold up movement. */
+  static boolean teethStop(Game g, Hex from, Hex to) {
+    return from != null && to != null && g.option("TEETH_STOP") && g.board.hasRamparts(to) && !hedgehog(g, to) && g.board.rampartsBetween(to, from);
+  }
+  /** SUPPORT_WORKS_ONLY=SIDE/SIDE (JB17 night): units give no support (Bolster Morale), except those sides' units and leaders
+   *  standing in a camp, rampart or hedgehog hex, which support every adjacent friendly unit. True: the hex h gives d none. */
+  static boolean supportWorksOnly(Game g, Piece d, Hex h) {
+    for (String o : g.rules()) if (o.startsWith("SUPPORT_WORKS_ONLY=")) {
+      if (!Arrays.asList(o.substring(19).split("/")).contains(d.side.name())) return true;
+      return !(g.board.terrain(h) == Terrain.CAMP || g.board.hasRamparts(h));
+    }
+    return false;
+  }
+  /** RAMPART_RETREAT_LOSS (JB17): a unit whose retreat or evade enters a rampart or hedgehog hex as its first hex loses a block. */
+  static boolean rampartRetreatLoss(Game g, Piece u, Hex first) { return g.option("RAMPART_RETREAT_LOSS") && u != null && !u.isLeader() && first != null && g.board.hasRamparts(first); }
+  /** STREAM=hexes (JB17): stream hexes, plain ground for moving; medium and heavy units in one roll 1 die fewer in Close
+   *  Combat and Battle Back. */
+  static boolean streamMinus(Game g, Piece a) {
+    if (a == null || a.isLeader() || a.hex == null || a.kind == null || a.kind.weight == Weight.LIGHT) return false;
+    for (String o : g.rules()) if (o.startsWith("STREAM=") && hexes(o.substring(7)).contains(a.hex)) return true;
+    return false;
+  }
+  static boolean stream(Game g, Hex h) { for (String o : g.rules()) if (o.startsWith("STREAM=") && hexes(o.substring(7)).contains(h)) return true; return false; }
+  /** CAMP_HOLD_WIN:SIDE=hexes (JB17): at the end of the enemy's turn, a unit of that side on one of the hexes with no enemy
+   *  unit next to it wins the battle. */
+  static void campHoldWin(Game g) {
+    if (g.phase == Phase.OVER) return;
+    Side s = g.active.other();
+    for (String o : g.rules()) if (o.startsWith("CAMP_HOLD_WIN:" + s + "=")) {
+      for (Hex h : hexes(o.substring(o.indexOf('=') + 1))) {
+        Piece u = g.unitAt(h);
+        if (u == null || u.side != s || g.adjacentEnemyUnit(h, s)) continue;
+        g.winner = s; g.phase = Phase.OVER; g.endReason = "sudden-death"; g.log("log.campHoldWin", Msg.p(u)); return;
+      }
+    }
+  }
+  /** KNOCK_RAMPART:SIDE (JB17): instead of moving, one ordered legionary (heavy or medium infantry) of that side a turn, on a
+   *  rampart hex (not a hedgehog), not next to an enemy unit and with its pilum still unthrown, knocks the rampart down. */
+  static boolean canKnockRampart(Game g, Piece p) {
+    if (p == null || p.isLeader() || p.kind == null || p.gone || p.hex == null || p.side != g.active || !p.ordered || p.moveDone || p.moved > 0 || p.battled || g.epic != null) return false;
+    if (!g.option("KNOCK_RAMPART:" + p.side) || (p.kind != Kind.HI && p.kind != Kind.MI) || !pilumReady(g, p)) return false;
+    if (!g.board.hasRamparts(p.hex) || hedgehog(g, p.hex) || g.adjacentEnemyUnit(p.hex, p.side)) return false;
+    return !g.scored.contains("knocked:" + p.side + ":" + g.turn);
+  }
+  static void knockRampart(Game g, Piece p) {
+    g.need(canKnockRampart(g, p), "err.cannotMove", Msg.p(p));
+    p.moveDone = true;
+    Piece l = g.leaderAt(p.hex); if (l != null && l.side == p.side) l.moveDone = true;
+    g.board.removeRamparts(p.hex);
+    g.scored.add("knocked:" + p.side + ":" + g.turn);
+    g.log("log.knocksRampart", Msg.p(p), p.hex);
+  }
 }
