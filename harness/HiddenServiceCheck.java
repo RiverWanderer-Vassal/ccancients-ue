@@ -50,7 +50,7 @@ public final class HiddenServiceCheck {
         Game c = game.copy(); COPIES[c == null ? 1 : 0]++;
         if (c != null && !c.encodedHistory().equals(game.encodedHistory())) { COPIES[2]++; }
         if (c != null && !String.valueOf(c.decision()).equals(String.valueOf(game.decision()))) COPIES[3]++;
-        if (c != null) { try { c.applyRecorded(Action.decode(a.encode())); } catch (HiddenHands.Need n) { throw n; } catch (RuntimeException e) { } }
+        if (c != null) { Action t = Action.decode(a.encode()); try { c.applyRecorded(t); } catch (HiddenHands.Need n) { if (a.seed() == null && t.seed() != null) a.withSeed('L', t.seed(), null); throw n; /* the dice this need was found with stay */ } catch (RuntimeException e) { } }
         game.applyRecorded(a);
       } catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> act(a), e -> { trouble = a.type + ": " + e; waiting = false; }); return; }
       catch (RuntimeException e) { waiting = false; refused = String.valueOf(e.getMessage()); return; }
@@ -58,6 +58,11 @@ public final class HiddenServiceCheck {
     }
     volatile String refused;
     void sent(Action a) { other.game.applyRecorded(Action.decode(a.encode())); refresh(); other.refresh(); waiting = false; }
+  }
+  /** The deals the game used, or the cards it gave back, as the module tells the service. */
+  @SuppressWarnings("unchecked") static String numbers(Game g, String field) throws Exception {
+    java.lang.reflect.Field h = Game.class.getDeclaredField("hh"); h.setAccessible(true); java.lang.reflect.Field f = HiddenHands.class.getDeclaredField(field); f.setAccessible(true);
+    return Hands.numberText((Collection<Integer>) f.get(h.get(g)));
   }
   static void edt(Runnable r) throws Exception { SwingUtilities.invokeAndWait(r); }
   static void settle(Client c) throws Exception { for (int i = 0; i < 6000 && (c.waiting || c.busy); i++) Thread.sleep(5); if (c.trouble != null) throw new IllegalStateException(c.trouble); if (c.waiting) throw new IllegalStateException("still waiting"); }
@@ -126,5 +131,13 @@ public final class HiddenServiceCheck {
       for (int i = 0; i < 4; i++) { Thread.sleep(25); edt(A::refresh); }
     }
     check(A.warned.size() == 1 && B.warned.isEmpty(), sc.code + ": the player is warned of the card shown " + A.warned);
+    // a player asks for their next card early (a changed module could): the real draw then leaves a gap, and both are told
+    if (A.game.phase() == Game.Phase.OVER) return;
+    int had = A.warned.size(); boolean top = A.game.decision().side == Side.TOP; Client asker = top ? A : B;
+    try { HandService.deal(gid, Fair.actionHash("another place"), Fair.actionHash("EARLY"), top ? "TOP" : "BOTTOM", 1, numbers(A.game, "used"), numbers(A.game, "back"), HandService.Caller.seat(top ? "TOP" : "BOTTOM", Hands.seatKey(asker.id.secret(Hands.VERSION), Fair.SERVICE_MODULE, gid))); } catch (ccue.vassal.DiceService.Refused e) { if (String.valueOf(e.getMessage()).contains("left in the deck")) return; throw e; }   // (the deck happens to be empty)
+    for (int j = 0; j < 600 && (A.warned.size() == had || B.warned.isEmpty()) && A.game.phase() != Game.Phase.OVER; j++) {
+      Client me = A.game.decision().side == Side.TOP ? A : B; edt(() -> { Action x = choose(me); if (x != null) me.act(x); }); settle(me); edt(A::refresh); edt(B::refresh); edt(() -> { });
+    }
+    check(A.warned.size() == had + 1 && B.warned.size() == 1 || A.game.phase() == Game.Phase.OVER && B.warned.isEmpty(), sc.code + ": both players are told of a card asked for early " + A.warned + B.warned + " " + A.game.phase());
   }
 }
