@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.388: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.389: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.202.0 (cdf53e0)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.388; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.389; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.202.0 (cdf53e0))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,13 +20,12 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.388
+### What is new in 0.1.389
 
 ```
-0.1.388 (31 Dec 2026) - Dice on the battlefield no longer catch presses meant for units
-- With the dice shown on the battlefield, only a die or a caption takes a click or drag; a unit beside or between the
-  rolls gets its own press again (before, one box round all the rolls moved or cleared the dice instead). Core v0.202.0,
-  found in Neptune. New harness/ccaue/ui/DicePressCheck: 120 rolls, 37 presses on units inside the dice's box.
+0.1.389 (31 Dec 2026) - No flank letters on the battlefield
+- The big L and R printed in the battlefield's side borders are gone, on the standard, Epic and larger custom boards;
+  the border is filled in where they were (Mark, 31 Dec 2026, as Medieval 0.0.141).
 ```
 
 ### Materials in the module
