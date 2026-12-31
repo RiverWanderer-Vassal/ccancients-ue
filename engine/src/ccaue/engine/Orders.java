@@ -1094,6 +1094,7 @@ final class Orders {
   static int linked(Game g, Card c) { int n = c.linkedHexes(); for (String x : g.scored) if (x.startsWith("linkedPlus:")) n += Integer.parseInt(x.substring(11)); return n; }
   static boolean cardAs(Game g) {
     if (XRules.lineRunOffered(g)) { g.push(new XRules.LineRun()); g.pump(); return true; }
+    if (XRules.campBuildOffered(g)) { g.push(new XRules.CampBuild()); g.pump(); return true; }   // JB19: Metellus' camp, by a Leadership card
     if (XRules.cavReturnOffered(g)) { g.push(new XRules.CavReturn()); g.pump(); return true; }   // X34: the Caesarian horse comes back, once   // GC05: the Athenian run, once a game
     if (g.epic == null && releaseOffered(g)) { g.push(new Release()); g.pump(); return true; }   // JB06: Asellus' force
     if (g.epic == null && g.option("MIN_MOVE:" + g.active) && g.effective != null) { g.push(new MinMove()); g.pump(); return true; }   // JB01: the Roman minimum move

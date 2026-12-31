@@ -273,6 +273,7 @@ final class Moves {
     Set<Hex> mired = new HashSet<>();   // X68: reached through a marsh hex already
     if (p.hex == null) {   // a reserve entering: set onto an empty hex of the enemy baseline (the first hex of its move)
       Scenario.Reserve rv = p.reserve == null ? null : g.scenario.reserve(p.reserve);
+      if (rv != null && rv.steps > 0) max = Math.min(max, rv.steps);   // JB19: the entry hex and one more
       for (Hex e : entryHexes(g, p)) { dist.put(e, 1); out.put(e, 1); if (rv == null || !rv.stay) q.add(e); }   // 410: set on the baseline, no further
     } else { dist.put(p.hex, 0); q.add(p.hex); }
     if (leader && p.hex != null && p.moved == 0) for (Hex j : g.leaderJump(p)) { dist.put(j, 0); out.put(j, 0); q.add(j); }   // JD27: Scopas picked up and set down on the far wing
@@ -333,6 +334,7 @@ final class Moves {
         }
         if (hedge) { out.putIfAbsent(n, d + step); continue; }   // the hex is not a step on to anywhere else
         dist.put(n, d + step); if (prev != null) prev.put(n, h); out.put(n, d + step);
+        if (XRules.hillStop(g, p, n)) continue;   // JB19: the Romans stop on entering a hill
         if (g.option("STEEP_HILLS") && g.board.terrain(n) == Terrain.HILL && g.board.terrain(h) != Terrain.HILL) continue;   // 223: climbing a steep hill stops the unit
         if (g.climbWall(n) || g.breach(n) || Siege.towerStep(g, h, n)) continue;   // entering a scalable wall stops the unit (GC04: a breach, or the step between a siege tower and the wall)
         q.add(n);
@@ -613,6 +615,7 @@ final class Moves {
     if (t == Terrain.BROKEN && (g.option("TRENCH") || g.option("BADLANDS")) && n > 0) return true;   // X40: nor one entering the badlands   // BR07: a unit entering a trench may not battle this turn
     if (t == Terrain.BROKEN && k.mounted() && !g.option("DITCH")) return true;
     if (g.option("STEEP_HILLS") && t == Terrain.HILL && from != null && g.board.terrain(from) != Terrain.HILL) return true;   // 223: climbed: no battle
+    if (n >= 1 && from != null && !from.equals(to) && XRules.hillStop(g, p, to)) return true;   // JB19: entered a hill, no battle
     return false;
   }
   /** Movement signs (core standards, MoveSigns): {stop, noBattle} for moving {@code p} to {@code to}, one of its

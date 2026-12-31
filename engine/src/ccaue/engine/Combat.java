@@ -1920,9 +1920,9 @@ final class Combat {
       if (e.gone) return null;
       if (!started) { started = true; if (XRules.safeEnd(g)) e.retreatFrom = e.hex; g.log("log.mustRetreat", Msg.p(e), left); }
       while (left > 0) {
-        List<Hex> opts = XRules.safeEnd(g) ? XRules.safeRetreatSteps(g, e, e.hex, left, 0) : evadeSteps(g, e, e.hex);   // X34
+        List<Hex> opts = steps(g, e);   // X34
         if (opts.isEmpty()) { e.retreatFrom = null; blocked(g, e); return null; }
-        if (opts.size() > 1) { Decision d = g.dec(Decision.Kind.RETREAT, e.side, "prompt.retreat", Msg.p(e), left); d.hexes.addAll(opts); d.subject = e.id; return d; }
+        if (opts.size() > 1) { Decision d = g.dec(Decision.Kind.RETREAT, XRules.elephantRetreatChooser(g, e), "prompt.retreat", Msg.p(e), left); d.hexes.addAll(opts); d.subject = e.id; return d; }   // JB19: the enemy picks the path
         step(g, e, opts.get(0));
         if (e.gone || g.phase == Phase.OVER) return null;
       }
@@ -1932,10 +1932,19 @@ final class Combat {
     @Override public boolean accept(Game g, Action a) {
       if (a.type != Action.Type.RETREAT) return false;
       Piece e = g.piece(el); Hex h = a.hex(0);
-      if (!(XRules.safeEnd(g) ? XRules.safeRetreatSteps(g, e, e.hex, left, 0) : evadeSteps(g, e, e.hex)).contains(h)) return false;
+      if (!steps(g, e).contains(h)) return false;
       step(g, e, h);
       return true;
     }
+    /** The next hexes of the retreat. EL_SAFE_LAST (JB19): an elephant that cannot end clear of the enemy retreats as usual
+     *  (it may end next to it). */
+    private List<Hex> steps(Game g, Piece e) {
+      if (!XRules.safeEnd(g) || safeFailed) return evadeSteps(g, e, e.hex);
+      List<Hex> l = XRules.safeRetreatSteps(g, e, e.hex, left, 0);
+      if (l.isEmpty() && g.option("EL_SAFE_LAST")) { safeFailed = true; return evadeSteps(g, e, e.hex); }
+      return l;
+    }
+    boolean safeFailed;
     private void step(Game g, Piece e, Hex h) {
       Piece l = g.attachedLeader(e), lone = g.leaderAt(h);
       Hex from = e.hex; e.hex = h; if (l != null) l.hex = h; left--;

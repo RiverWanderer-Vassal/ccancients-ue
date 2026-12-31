@@ -3891,6 +3891,92 @@ final class XRules {
     private void finish(Game g) { g.procs.remove(this); if (!Orders.cardAs(g)) Orders.begin(g); }
   }
 
+  // ------------------------------------------------------------------ JB19 Muthul
+
+  /** CAMP_BUILD:SIDE=n (JB19 Metellus' camp): that side may build one camp. Its enemy holds n banners from the start and
+   *  loses them when the camp is built; an enemy unit on the camp at the end of the side's turn takes them back and the
+   *  camp is gone for good. The site: a clear hex next to a river, a foot unit of the side in it, another foot unit and a
+   *  leader of the side next to it; the side builds it by playing a Leadership card instead of ordering. */
+  static String campBuildRule(Game g, Side s) { for (String o : g.rules()) if (o.startsWith("CAMP_BUILD:" + s + "=") || o.equals("CAMP_BUILD:" + s)) return o; return null; }
+  static int campBuildBanners(String o) { return o.contains("=") ? Integer.parseInt(o.substring(o.indexOf('=') + 1)) : 0; }
+  /** The enemy's banners held from the start (called as the game starts). */
+  static void campBuildStart(Game g) {
+    for (Side s : Side.values()) { String o = campBuildRule(g, s); if (o == null) continue;
+      for (int i = campBuildBanners(o); i > 0; i--) g.gainBanner(s.other(), Msg.of("banner.campUnbuilt")); }
+  }
+  static List<Hex> campSites(Game g, Side s) {
+    List<Hex> l = new ArrayList<>();
+    if (campBuildRule(g, s) == null || g.scored.contains("campBuilt:" + s) || g.scored.contains("campGone:" + s)) return l;
+    for (Piece u : g.units(s)) {
+      if (u.hex == null || !u.kind.foot || g.board.terrain(u.hex) != Terrain.CLEAR || g.leaderAt(u.hex) != null) continue;
+      boolean river = false, foot = false, leader = false;
+      for (Hex n : g.board.neighbours(u.hex)) {
+        Terrain t = g.board.terrain(n);
+        if (t == Terrain.RIVER || t == Terrain.FORDABLE_RIVER || t == Terrain.BRIDGE) river = true;
+        Piece v = g.unitAt(n); if (v != null && v.side == s && v.kind.foot) foot = true;
+        Piece ld = g.leaderAt(n); if (ld != null && ld.side == s) leader = true;
+      }
+      if (river && foot && leader) l.add(u.hex);
+    }
+    return l;
+  }
+  static boolean campBuildOffered(Game g) {
+    if (g.epic != null || g.effective == null || g.effective.group != Card.Group.LEADERSHIP) return false;
+    if (campSites(g, g.active).isEmpty()) return false;
+    return g.scored.add("campBuildAsked:" + g.turn);
+  }
+  static final class CampBuild implements Game.Proc {
+    boolean where;
+    @Override public Decision run(Game g) {
+      if (where) { Decision d = g.dec(Decision.Kind.PLACE_LEADER, g.active, "prompt.campWhere"); d.hexes.addAll(campSites(g, g.active)); return d; }
+      Decision d = g.dec(Decision.Kind.CARD_AS, g.active, "prompt.campBuild", g.effective);
+      d.options.add("AS_PLAYED"); d.options.add("CAMP_BUILD");
+      return d;
+    }
+    @Override public boolean accept(Game g, Action a) {
+      List<Hex> sites = campSites(g, g.active);
+      if (!where) {
+        if (a.type != Action.Type.RESPOND || !(a.arg(0).equals("AS_PLAYED") || a.arg(0).equals("CAMP_BUILD"))) return false;
+        if (a.arg(0).equals("AS_PLAYED")) { g.procs.remove(this); if (!Orders.cardAs(g)) Orders.begin(g); return true; }
+        if (sites.size() > 1) { where = true; return true; }
+        build(g, sites.get(0)); return true;
+      }
+      if (a.type != Action.Type.SELECT_HEX || !sites.contains(a.hex(0))) return false;
+      build(g, a.hex(0)); return true;
+    }
+    private void build(Game g, Hex h) {
+      g.procs.remove(this);
+      Side s = g.active;
+      g.board.setTerrain(h, Terrain.CAMP);
+      g.scored.add("campBuilt:" + s); g.scored.add("campAt:" + s + ":" + h);
+      g.log("log.campBuilt", s, h);
+      int n = campBuildBanners(campBuildRule(g, s));
+      for (int i = 0; i < n; i++) g.loseBanner(s.other(), "banner.campUnbuilt");
+      if (n > 0) g.log("log.campBannersLost", s.other(), n);
+      g.endTurn();
+    }
+  }
+  /** At the end of the building side's turn: an enemy unit on the camp takes the banners back and the camp is gone. */
+  static void campBuildEnd(Game g) {
+    Side s = g.active; String o = campBuildRule(g, s);
+    if (o == null || !g.scored.contains("campBuilt:" + s) || g.scored.contains("campGone:" + s)) return;
+    for (String x : new ArrayList<>(g.scored)) if (x.startsWith("campAt:" + s + ":")) {
+      Hex h = Board.parse(x.substring(("campAt:" + s + ":").length()));
+      Piece u = g.unitAt(h);
+      if (u == null || u.side == s) return;
+      g.scored.add("campGone:" + s);
+      g.board.setTerrain(h, Terrain.CLEAR);
+      g.log("log.campRemoved", Msg.p(u), h);
+      for (int i = campBuildBanners(o); i > 0 && g.phase != Phase.OVER; i--) g.gainBanner(s.other(), Msg.of("banner.campTaken"));
+      return;
+    }
+  }
+
+  /** HILL_STOP:SIDE (JB19): that side's units entering a hill by an ordered move stop there and may not battle. */
+  static boolean hillStop(Game g, Piece p, Hex to) { return p != null && !p.isLeader() && to != null && g.board.terrain(to) == Terrain.HILL && g.option("HILL_STOP:" + p.side); }
+  /** EL_RETREAT_FOE:SIDE (JB19): the enemy picks the path of that side's elephants' retreats. */
+  static Side elephantRetreatChooser(Game g, Piece e) { return g.option("EL_RETREAT_FOE:" + e.side) ? e.side.other() : e.side; }
+
   // ------------------------------------------------------------------ X72 Nepheris
 
   /** FIRE_NEAR:SIDE=KIND:leader (X72 Scipio's horse): that side's units of that kind with the leader or next to him fire
