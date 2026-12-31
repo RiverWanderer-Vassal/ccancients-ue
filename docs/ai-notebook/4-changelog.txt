@@ -3785,3 +3785,8 @@ Next build - Solo Rules
 - The line under the heading names the last unit lost before the attack that took it ("The last to fall was a Roman
   Heavy Infantry unit. It fell to …"), in all 11 languages (core v0.201.0; Mark, 31 Dec 2026: "what fell?").
 - Core v0.200.0: the hand window's card fit comes from core (as Napoleonics), unchanged on screen.
+
+0.1.387 (31 Dec 2026) - Skipping reactions keeps First Strike
+- "Skip this turn" and "Skip until further notice" no longer answer Stand for you while First Strike is in your hand:
+  you are asked each time, and the two skip buttons are hidden while you hold it (core v0.201.1; Mark, 31 Dec 2026:
+  "It should be granted automatically whilst First Strike is in hand").
