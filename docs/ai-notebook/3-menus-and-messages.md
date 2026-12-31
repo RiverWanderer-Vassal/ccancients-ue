@@ -3718,11 +3718,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.piecesShown
 
-- Blocks [ui.piecesShown.BLOCKS]
-- One block, its strength as small blocks up its side [ui.piecesShown.BLOCK_ICONS]
-- One block, its strength as a number [ui.piecesShown.BLOCK_NUMBER]
-- Figures [ui.piecesShown.FIGURES]
-- v4 counters (one block for each unit, its strength as block icons) [ui.piecesShown.LABELS]
+- Blocks, one for each block of strength [ui.piecesShown.BLOCKS]
+- One block, with strength icons [ui.piecesShown.BLOCK_ICONS]
+- One block, with a number [ui.piecesShown.BLOCK_NUMBER]
+- Figures, a figure for each block [ui.piecesShown.FIGURES]
+- Labels, as the classic module [ui.piecesShown.LABELS]
 
 ## ui.placeNames
 
@@ -4728,3 +4728,27 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Scalable City Walls: cavalry and war machines may close combat a unit on a wall hex only if they began the turn next to it [why.wallHorseCombat]
 - Scalable City Walls: a unit leaving a wall hex may only move onto an adjacent hex [why.wallOff]
 - Scalable City Walls: entering a wall hex ends the move [why.wallStop]
+
+## ui.classicLook
+
+- Look [ui.classicLook.label]
+- Ultimate Edition [ui.classicLook.ue]
+- Classic Vassal (as {0}) [ui.classicLook.classic]
+- Ultimate Edition features (this module's own toolbar and settings) [ui.classicLook.ueFeatures]
+- The settings list follows the new look when the module next opens. [ui.classicLook.next]
+
+## ui.classic
+
+- the v4.3 module [ui.classic.earlierModule]
+
+## ui.manifest
+
+- Discarded [ui.manifest.DISCARDED]
+- Hidden [ui.manifest.HIDDEN]
+- In hand [ui.manifest.IN_HAND]
+- In play [ui.manifest.IN_PLAY]
+- Elsewhere [ui.manifest.OTHER]
+- Set aside [ui.manifest.SET_ASIDE]
+- {0} ({1}) [ui.manifest.count]
+- {0}: {1} [ui.manifest.line]
+- Card manifest [ui.manifest.title]

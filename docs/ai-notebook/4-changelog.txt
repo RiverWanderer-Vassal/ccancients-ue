@@ -3890,3 +3890,16 @@ Next build - Solo Rules
   and every step after it waited behind it, so that player could not move again. The waiting steps now go in turn as soon
   as the card is dealt.
 - Battle back or decline (core standard): the red button now reads "Decline". In every language.
+
+0.1.398 (31 Dec 2026)
+- Shared core v0.211.2.
+- Card manifest (Classic Vassal look): now a list you open by deck and card, as Napoleonics': the Command cards (how
+  many), each card (how many copies), then where they are in colour: in your hand, in play, discarded. The rest read
+  Hidden, so a card you can't see never says where it is.
+- Classic Vassal look: the look setting, the short list of settings it shows and the start from Quick setup are now the
+  shared ones every module uses ("Ultimate Edition features" now says it brings the module's own settings back too).
+  The search for the v4 module on this computer is the shared one as well.
+- Units shown as: the choices are now in the shared order and words: Blocks, Figures, One block with a number, One
+  block with strength icons, Labels. Your choice is kept.
+- Greyed buttons now fade under the same light mask in every module.
+- In every language.
