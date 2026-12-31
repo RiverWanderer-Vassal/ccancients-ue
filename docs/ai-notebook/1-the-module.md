@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.397: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.398: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.208.0 (6aa71c7)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.211.2 (c504f0c)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.397; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.208.0 (6aa71c7))
+- **Version:** 0.1.398; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.211.2 (c504f0c))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,17 +20,21 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.397
+### What is new in 0.1.398
 
 ```
-0.1.397 (31 Dec 2026)
-- Hidden hands, tested between two real copies of the module (Napoleonics' two-computer test, ported): Varrobot played
-  both sides, each on its own computer, live at a table and by email, against a local copy of the online service. Each
-  player's memory was searched for the other's hidden cards part-way through: none were there.
-- Fixed (found by that test): in a game with hidden hands, a step taken while a card was being dealt could wait for ever,
-  and every step after it waited behind it, so that player could not move again. The waiting steps now go in turn as soon
-  as the card is dealt.
-- Battle back or decline (core standard): the red button now reads "Decline". In every language.
+0.1.398 (31 Dec 2026)
+- Shared core v0.211.2.
+- Card manifest (Classic Vassal look): now a list you open by deck and card, as Napoleonics': the Command cards (how
+  many), each card (how many copies), then where they are in colour: in your hand, in play, discarded. The rest read
+  Hidden, so a card you can't see never says where it is.
+- Classic Vassal look: the look setting, the short list of settings it shows and the start from Quick setup are now the
+  shared ones every module uses ("Ultimate Edition features" now says it brings the module's own settings back too).
+  The search for the v4 module on this computer is the shared one as well.
+- Units shown as: the choices are now in the shared order and words: Blocks, Figures, One block with a number, One
+  block with strength icons, Labels. Your choice is kept.
+- Greyed buttons now fade under the same light mask in every module.
+- In every language.
 ```
 
 ### Materials in the module
@@ -72,7 +76,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1308
 
-**Translations (keys per language):** da 4145, de 4145, en 4145, es 4145, fr 4145, it 4145, ja 4145, ko 4145, nl 4145, pl 4145, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4145
+**Translations (keys per language):** da 4160, de 4160, en 4160, es 4160, fr 4160, it 4160, ja 4160, ko 4160, nl 4160, pl 4160, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4160
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 657 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
