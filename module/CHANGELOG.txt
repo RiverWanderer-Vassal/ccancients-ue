@@ -3845,3 +3845,4 @@ Next build - Solo Rules
   turn; Varrobot waits while its card shows.
 - Cards enlarge on hover, with a setting: Automatic, Always or Never (core v0.206.3, from main); the put-away hint
   never covers its card.
+- The hint on the card just played shows on hover, always or never (core v0.207.0, from main).

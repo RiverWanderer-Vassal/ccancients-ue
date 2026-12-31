@@ -592,6 +592,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     java.util.Map<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> severalCfgs = new java.util.EnumMap<>(ViewOptions.Several.class);
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
       if (o == ViewOptions.Opt.CARD_ZOOM) { cardZoomPref(gm); continue; }   // Enlarge cards on hover: a choice of three (core CardZoom)
+      if (o == ViewOptions.Opt.CARD_HINT) { cardHintPref(gm); continue; }   // the put-away hint: On hover / Always / Off (core CardLanding.Hint)
       ViewOptions.Several sv = ViewOptions.Several.of(o);
       if (sv != null) {   // ticks that contradicted each other, now one choice of several (core standard of 14 Dec 2026); each
         // option keeps its own stored key, not shown
@@ -838,6 +839,26 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     Runnable ap = () -> { ccue.ui.CardZoom.set(ccue.ui.CardZoom.parse(mode.apply(cz.getValueString()))); ViewOptions.setQuiet(ViewOptions.Opt.CARD_ZOOM, ccue.ui.CardZoom.mode() != ccue.ui.CardZoom.Mode.NEVER); };
     ap.run(); cz.addPropertyChangeListener(e -> ap.run());
     ccaue.ui.GamePanel.cardZoomSaver = m -> cz.setValue(labels[Arrays.asList(modes).indexOf(m.name())]);
+  }
+  /** Played card: how to put it away: On hover (default) / Always / Off (core v0.207.0; Mark, 31 Dec 2026: "build this
+   *  way, not forgetting card zoom"). The old tick's "off" is carried over once; the count of cards seen is kept. */
+  void cardHintPref(GameModule gm) {
+    String[] modes = ccue.ui.CardLanding.HINT_MODES, labels = new String[modes.length];
+    for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.cardHint." + modes[i]);
+    VASSAL.configure.StringConfigurer seen = new VASSAL.configure.StringConfigurer("ccaue." + ccue.ui.CardLanding.HINT_SEEN_PREF, null, "");
+    gm.getPrefs().addOption(null, seen);
+    String old = gm.getPrefs().getStoredValue("ccaue." + ViewOptions.Opt.CARD_HINT.name());   // the old tick, if it was ever saved
+    boolean fresh = gm.getPrefs().getStoredValue("ccaue." + ccue.ui.CardLanding.HINT_PREF) == null;
+    String first = labels[ccue.ui.CardLanding.fromOldTick(old == null ? null : Boolean.valueOf(old)).ordinal()];
+    VASSAL.configure.StringEnumConfigurer ch = new VASSAL.configure.StringEnumConfigurer("ccaue." + ccue.ui.CardLanding.HINT_PREF, I18n.t("ui.cardHint.label"), labels);
+    ch.setValue(labels[0]); addPref(gm, ch); restorable(ch, labels[0], null);
+    if (fresh) ch.setValue(first);
+    java.util.function.Function<String, ccue.ui.CardLanding.Hint> mode = v -> { for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) return ccue.ui.CardLanding.Hint.valueOf(modes[i]); return ccue.ui.CardLanding.Hint.HOVER; };
+    Runnable ap = () -> { ccue.ui.CardLanding.hint = mode.apply(ch.getValueString()); ViewOptions.setQuiet(ViewOptions.Opt.CARD_HINT, ccue.ui.CardLanding.hint != ccue.ui.CardLanding.Hint.OFF); };
+    ap.run(); ch.addPropertyChangeListener(e -> ap.run());
+    ccue.ui.CardLanding.hintSeen = () -> { try { return Integer.parseInt(seen.getValueString()); } catch (RuntimeException e) { return 0; } };
+    ccue.ui.CardLanding.hintSeenSet = n -> seen.setValue(Integer.toString(n));
+    ccaue.ui.GamePanel.cardHintSaver = m -> ch.setValue(labels[m.ordinal()]);
   }
   /** A setting in this module's tab, or kept unseen in the Classic Vassal look when v4.3 had no such Game Option. */
   void addPref(GameModule gm, VASSAL.configure.Configurer c) {

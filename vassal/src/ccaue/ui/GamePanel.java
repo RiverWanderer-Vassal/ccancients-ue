@@ -926,6 +926,15 @@ public final class GamePanel extends JPanel {
         opts.add(z);
         continue;
       }
+      if (o == ViewOptions.Opt.CARD_HINT) {   // Played card: how to put it away: On hover, Always, Off (core CardLanding.Hint; Mark, 31 Dec 2026)
+        JMenu z = new JMenu(I18n.t("ui.cardHint.label")); z.setToolTipText(tipHtml(I18n.t("ui.cardHint.tip"))); ButtonGroup zg = new ButtonGroup();
+        for (ccue.ui.CardLanding.Hint mode : ccue.ui.CardLanding.Hint.values()) {
+          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.cardHint." + mode.name()), mode == ccue.ui.CardLanding.hint);
+          it.addActionListener(ev -> { ccue.ui.CardLanding.hint = mode; if (cardHintSaver != null) cardHintSaver.accept(mode); board.repaint(); }); zg.add(it); z.add(it);
+        }
+        opts.add(z);
+        continue;
+      }
       ViewOptions.Several sv = ViewOptions.Several.of(o);
       if (sv != null) {
         if (!sv.listedAt(o) || sv.sub()) continue;
@@ -946,6 +955,7 @@ public final class GamePanel extends JPanel {
   static final String SUB_MARK = "\u2514 ";
   /** Saves the Enlarge cards on hover choice made in the Display options menu (the module's preference). */
   public static java.util.function.Consumer<ccue.ui.CardZoom.Mode> cardZoomSaver;
+  public static java.util.function.Consumer<ccue.ui.CardLanding.Hint> cardHintSaver;
   static String tipHtml(String t) { return "<html><body style='width:340px'>" + t + "</body></html>"; }
   /** One option: a tick, or a choice of two (standards, "The same option, the same words"); a sub-option marked. */
   JMenuItem optionItem(ViewOptions.Opt o, boolean sub) {
