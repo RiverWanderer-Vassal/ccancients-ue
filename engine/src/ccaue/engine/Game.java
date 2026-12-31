@@ -566,6 +566,7 @@ public final class Game {
   }
   /** The rules run once as a turn ends (the end of a turn may be re-entered after a proc, such as X01's Line rally). */
   void endTurnRules() {
+    XRules.campBuildEnd(this);   // JB19: the camp taken
     for (Scenario.Reserve r : scenario.reserves) if (r.whenFort) { for (Piece q : pieces) if (!q.gone && q.hex != null && !q.isLeader()) fortEntry(q.hex); break; }   // JD151: advances and retreats too
     String k = "ended:" + turn;
     if (!scored.add(k)) return;
@@ -2346,6 +2347,7 @@ public final class Game {
       if (Seats.players(this) > 2) log("log.startedBySeat", who, by, Msg.k("ui.seat." + b[1])); else log("log.startedBy", who, by);
       break;
     }
+    XRules.campBuildStart(this);   // JB19: the banners held until the camp is built
     active = scenario.first; turn = 1;
     preCheck();   // JD109: the ox carts
     turnFightStart();   // JD149

@@ -3031,6 +3031,24 @@ public final class ScriptedRules {
     boolean xrFirst = xrp.size() == 1 && xrp.get(0).kind == Types.Kind.LC && XRules.placeHexes(xr, xrp.get(0)).equals(java.util.List.of(Board.parse("1,9")));
     XRules.enter(xr); act(xr, "SELECT_PIECE|" + xrp.get(0).id); act(xr, "SELECT_HEX|1,9");
     yes("reserve safe/single/prev: one off-map piece a turn, not next to the enemy, the next group only after the last", xrFirst && at(xr, "1,9") != null && XRules.placeable(xr).isEmpty());
+    // JB19: Muthul
+    Game j19 = game("option: CAMP_BUILD:BOTTOM=2", "terrain: RIVER 6,9", "unit: BOTTOM MI 6,8", "unit: BOTTOM MI 7,8", "leader: BOTTOM Metellus 5,8", "unit: TOP MI 1,1");
+    boolean j19Start = j19.banners(Side.TOP) == 2 && XRules.campSites(j19, Side.BOTTOM).equals(java.util.List.of(Board.parse("6,8")));
+    play(j19, Card.LEADERSHIP_ANY);
+    boolean j19Ask = j19.decision().kind == Decision.Kind.CARD_AS && j19.decision().options.contains("CAMP_BUILD");
+    act(j19, "RESPOND|CAMP_BUILD");
+    yes("CAMP_BUILD: the enemy holds the banners until a Leadership card builds the camp beside the river (foot unit in it, foot unit and leader next to it), instead of orders", j19Start && j19Ask && j19.board.terrain(Board.parse("6,8")) == Board.Terrain.CAMP && j19.banners(Side.TOP) == 0 && j19.active() == Side.TOP && XRules.campSites(j19, Side.BOTTOM).isEmpty());
+    Piece j19r = at(j19, "6,8"); j19r.hex = null; j19r.gone = true; at(j19, "1,1").hex = Board.parse("6,8");
+    j19.active = Side.BOTTOM; XRules.campBuildEnd(j19);
+    yes("CAMP_BUILD: an enemy unit on the camp at the end of the builder's turn takes the banners back, and the camp is gone for good", j19.banners(Side.TOP) == 2 && j19.board.terrain(Board.parse("6,8")) == Board.Terrain.CLEAR && j19.scored.contains("campGone:BOTTOM"));
+    Game j19h = game("option: HILL_STOP:BOTTOM", "terrain: HILL 6,7", "unit: BOTTOM LC 6,8", "unit: TOP LC 6,8", "unit: TOP MI 1,1");
+    Piece j19l = at(j19h, "6,8");
+    yes("HILL_STOP: entering a hill stops the unit and bars battle; the enemy is not bound", Moves.barsBattle(j19h, j19l, Board.parse("6,8"), Board.parse("6,7"), 1) && !Moves.barsBattle(j19h, j19l, Board.parse("6,8"), Board.parse("5,8"), 1) && !XRules.hillStop(j19h, at(j19h, "1,1"), Board.parse("6,7")));
+    Game j19e = game("reserve: R BOTTOM after=0 steps=2 hexes=1,5 LEADERSHIP_ANY", "unit: BOTTOM LC off art=x reserve=R", "unit: BOTTOM MI 9,8", "unit: TOP MI 13,1", "option: EL_RETREAT_FOE:TOP");
+    Piece j19c = null; for (Piece q : j19e.pieces()) if (q.reserve != null) j19c = q;
+    play(j19e, Card.LEADERSHIP_ANY); act(j19e, "ORDER|" + j19c.id); order(j19e);
+    java.util.Map<Board.Hex, Integer> j19d = Moves.destinations(j19e, j19c, null);
+    yes("reserve steps=2: an arriving unit moves the entry hex and one more; EL_RETREAT_FOE: the enemy picks the elephant's path", j19d.containsKey(Board.parse("1,5")) && java.util.Collections.max(j19d.values()) == 2 && XRules.elephantRetreatChooser(j19e, at(j19e, "13,1")) == Side.BOTTOM);
     // X28: Ruspina
     Game x28 = game("option: BATTLE_DAYS=1 EXIT_AFTER_SHUFFLE:TOP EXIT_NEAR:TOP=2", "exit: TOP start banners=1 hexes=9,1/10,1", "unit: TOP HI 9,4", "unit: BOTTOM MI 1,8");
     Piece x28u = at(x28, "9,4");

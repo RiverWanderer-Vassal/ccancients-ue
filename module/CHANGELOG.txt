@@ -3810,3 +3810,12 @@ Next build - Solo Rules
 - Whether the battle pauses for First Strike now depends only on cards both players can see (the discard pile and cards
   in play), never on the attacker's hand or the deck: before, a defender could learn that the attacker held the last
   copies (core v0.202.3, reactions row).
+
+0.1.392 (31 Dec 2026) - Joe Bisio's Muthul (JB19)
+- New Community scenario JB19 Muthul (109 BC, Metellus against Jugurtha) on a battlefield two boards deep, with all its
+  special rules: the Numidians hold 2 banners until the Romans build their camp beside the river (a Leadership card
+  instead of orders; a Numidian unit on it at the end of a Roman turn takes them back), Romans stop on entering a hill
+  and may not battle, the Romans steer a Numidian elephant's retreat, Bomilcar's off-map force enters from the
+  Numidians' 5th turn by a Leadership card and moves the entry hex and one more, elite Numidian medium cavalry, reduced
+  missile ranges, outflanking, retreats that must end clear of the enemy, and Marius' and Jugurtha's leadership.
+- New scenario rules for it: CAMP_BUILD, HILL_STOP, EL_RETREAT_FOE, EL_SAFE_LAST and the reserve's steps=.
