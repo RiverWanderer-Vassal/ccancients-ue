@@ -3790,3 +3790,8 @@ Next build - Solo Rules
 - "Skip this turn" and "Skip until further notice" no longer answer Stand for you while First Strike is in your hand:
   you are asked each time, and the two skip buttons are hidden while you hold it (core v0.201.1; Mark, 31 Dec 2026:
   "It should be granted automatically whilst First Strike is in hand").
+
+0.1.388 (31 Dec 2026) - Dice on the battlefield no longer catch presses meant for units
+- With the dice shown on the battlefield, only a die or a caption takes a click or drag; a unit beside or between the
+  rolls gets its own press again (before, one box round all the rolls moved or cleared the dice instead). Core v0.202.0,
+  found in Neptune. New harness/ccaue/ui/DicePressCheck: 120 rolls, 37 presses on units inside the dice's box.
