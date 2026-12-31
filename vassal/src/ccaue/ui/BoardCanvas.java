@@ -5964,7 +5964,7 @@ public final class BoardCanvas extends JComponent {
       Map<Hex, Object[]> m = new LinkedHashMap<>();
       try {
         for (int k = least; k <= max; k++) {
-          Game cp = snap == null ? null : snap.copy(); if (cp == null) cp = Game.replay(sc, h, new Random(0));
+          Game cp = snap == null ? null : snap.copy(); if (cp == null) cp = gm.againFrom(h, new Random(0));   // hidden hands: with this computer's view
           cp.apply(new Action(Action.Type.IGNORE_FLAGS, String.valueOf(k)));
           Decision x = cp.decision();
           if (x != null && x.kind == Kind.RETREAT && x.subject == unit) {   // a retreat with choices: each end, and the choices that take it there

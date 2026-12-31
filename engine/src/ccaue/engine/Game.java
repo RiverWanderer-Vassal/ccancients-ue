@@ -1751,6 +1751,10 @@ public final class Game {
   public static Game replay(Scenario s, List<String> encoded) { return replay(s, encoded, new SecureRandom()); }
   /** A deep copy of the game as it stands (GameCopy), or null while a step is half done. */
   public Game copy() { return GameCopy.of(this); }
+  /** This game replayed in full; with hidden hands as this computer sees it (its own cards known), as CCN UE (31 Dec 2026). */
+  public Game again() { return againFrom(encodedHistory(), new SecureRandom()); }
+  /** As again, for a record taken earlier (off the event thread). */
+  public Game againFrom(List<String> h, Random rng) { HiddenHands v = hh; return v == null ? replay(scenario, h, rng) : replay(scenario, h, rng, v.copy()); }
   /** The game as it stands, the caller's own: a copy (fast), else a replay of the record. Call it where the game is
    *  changed (the event thread), then hand the copy to a worker. */
   public Game copyOrReplay() { Game c = copy(); return c != null ? c : replay(scenario, encodedHistory()); }
