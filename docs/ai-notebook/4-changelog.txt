@@ -3833,3 +3833,18 @@ Next build - Solo Rules
 - Known and unknown cards (core v0.203.0): in new games the First Strike pause counts only cards both players can see,
   and in Argentoratum (C3i21) the pause no longer shows whether the defender holds Order Light Troops. Games started
   with an earlier version keep playing as they were played (0.1.391 and 0.1.392 changed the pause for them too).
+
+0.1.394 (31 Dec 2026) - Joe Bisio's Nile (JB18); played cards on a laptop
+- New Community scenario: Nile, 47 BC (JB18, Joe Bisio), Caesar against the young king Ptolemy by the Nile. Its special
+  rules are all in play: the three Egyptian ships on the river, which only the Cretan archers can shoot (a flag sends a
+  ship away, and the Romans gain a banner when all three have gone); the Egyptian camp with no combat effect and the
+  fortified villages fought at full dice; the village centre and camp banners; Mithridates, the Arab horse, the
+  Egyptians' swords only behind a rampart, and "A Reckoning for Kings" (the Romans discard 3 cards, the Egyptians 2).
+- New scenario rules for it: NILE_SHIP, RAMPART_SWORDS, CAMP_PLAIN_AT, OUTFLANK_SAFE_AT, LEADER_HELPS, PASS_CARDS and
+  PILUM_LEADER_SWORD.
+- Translations: one form of address and one word for each game term in every language.
+- Core v0.204.0 (from main): the card just played is big enough to read on a laptop and is cleared at the end of the
+  turn; Varrobot waits while its card shows.
+- Cards enlarge on hover, with a setting: Automatic, Always or Never (core v0.206.3, from main); the put-away hint
+  never covers its card.
+- The hint on the card just played shows on hover, always or never (core v0.207.0, from main).
