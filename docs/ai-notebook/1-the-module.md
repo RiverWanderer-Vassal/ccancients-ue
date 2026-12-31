@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.399: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.400: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.211.3 (2f5d80a)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.399; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.400; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.211.3 (2f5d80a))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,14 +20,15 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.399
+### What is new in 0.1.400
 
 ```
-0.1.399 (31 Dec 2026)
-- Combat ends by itself: once the last unit that could battle has fought and nothing else is left to do, the turn
-  moves on to End turn without asking you to press Finish combat. Nothing is drawn until you press End turn, and Back
-  still takes back what it could before. New games only: saved games carry on as they were played.
-- The privacy notice now says a game's data goes 12 months after the game ends, and a quiet by-email game after 90 days.
+0.1.400 (31 Dec 2026)
+- Terrain a special rule changes is now described by that rule when you point at it. Bruttium's ditch reads "Ditch",
+  played as Broken Ground. Where a battle makes hills impassable, a camp has no effect on combat, or only light units
+  may cross a ford, the hover says so for that battle. Other rule changes to a terrain point you to the Battle notes.
+  Plain swaps, such as rivers made fordable, keep the name of the terrain they play as.
+- In every language.
 ```
 
 ### Materials in the module
@@ -69,7 +70,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1308
 
-**Translations (keys per language):** da 4160, de 4160, en 4160, es 4160, fr 4160, it 4160, ja 4160, ko 4160, nl 4160, pl 4160, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4160
+**Translations (keys per language):** da 4170, de 4170, en 4170, es 4170, fr 4170, it 4170, ja 4170, ko 4170, nl 4170, pl 4170, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4170
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 657 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
