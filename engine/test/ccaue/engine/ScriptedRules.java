@@ -1100,6 +1100,16 @@ public final class ScriptedRules {
     us.acceptFlip(u, new Action(Action.Type.CHOOSE_CARD, "A"));
     int upA = 0; for (Solo.Slotted c : us.display.get(Side.BOTTOM).get(0)) if (c.up) upA++;
     eq("Tactic result: one card turned per choice", 1, upA);
+    // a slot doubled, undoubled and doubled again never holds three cards (CCSB found the unguarded line, 31 Dec 2026)
+    Game dd = soloGame("SOLO:CDG,RV1", "unit: BOTTOM MI 6,6", "unit: TOP MI 6,4");
+    Random ddr = new Random(11); int ddMax = 0, ddDoubled = 0;
+    for (int k = 0; k < 400; k++) {
+      Side sd = ddr.nextBoolean() ? Side.TOP : Side.BOTTOM;
+      int lv = Math.max(1, Math.min(8, dd.solo.level.get(sd) + (ddr.nextBoolean() ? 1 : -1)));
+      dd.solo.levelChanged(dd, sd, lv);
+      for (Side x : Side.values()) for (List<Solo.Slotted> sl : dd.solo.display.get(x)) { ddMax = Math.max(ddMax, sl.size()); if (sl.size() == 2) ddDoubled++; }
+    }
+    yes("CDG: a slot doubled, undoubled and doubled again never holds three cards", ddMax <= 2 && ddDoubled > 0);
   }
   static Game epicGame(String... lines) {
     StringBuilder sb = new StringBuilder("code: TE\nname: Epic test\nboard: 26 9\nside: TOP Carthaginian cards=6\nside: BOTTOM Roman cards=8 first\nbanners: 20\n");
