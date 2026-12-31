@@ -1629,14 +1629,16 @@ public final class GamePanel extends JPanel {
         }
         // nothing to decide but what is hidden: solo answers at once; a player who chose to skip reactions stands
         boolean onlyHidden = true; for (String o : d.options) if (!o.equals("STAND") && !o.equals("FIRST_STRIKE")) onlyHidden = false;
-        boolean skip = onlyHidden && (skipReactionsAlways || (g.turn() + ":" + d.side).equals(skipReactionsTurn));
+        // First Strike in hand is never skipped: the player is always asked (core reactions.skipKeepsCard; Mark, Medieval report 216)
+        boolean holdsFs = !hideFs && d.options.contains("FIRST_STRIKE") && g.hand(d.side).contains(Card.FIRST_STRIKE);
+        boolean skip = onlyHidden && !holdsFs && (skipReactionsAlways || (g.turn() + ":" + d.side).equals(skipReactionsTurn));
         if ((solo && d.options.size() == 1) || skip) {
           int key = g.historySize();
           if (autoStandAt != key) { autoStandAt = key; SwingUtilities.invokeLater(() -> { if (c.game().historySize() == key) act(new Action(Action.Type.RESPOND, "STAND")); }); }
           break;
         }
         for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), o.equals("STAND"));
-        if (!solo && onlyHidden) {   // standing choices: they apply whatever the hand holds, so they reveal nothing
+        if (!solo && onlyHidden && !holdsFs) {   // standing choices: they apply whatever the hand holds, so they reveal nothing
           button(I18n.t("ui.panel.skipTurn"), () -> { skipReactionsTurn = g.turn() + ":" + d.side; act(new Action(Action.Type.RESPOND, "STAND")); }, false).setToolTipText(I18n.t("ui.panel.skipTip"));
           button(I18n.t("ui.panel.skipAlways"), () -> { skipReactionsAlways = true; act(new Action(Action.Type.RESPOND, "STAND")); }, false).setToolTipText(I18n.t("ui.panel.skipTip"));
         }
