@@ -701,11 +701,13 @@ final class Combat {
      * tells the attacker the defender holds one. New games only (option FS_PAUSE, set when a game starts); solo card
      * systems keep their own First Strike rules.
      */
+    /** Whether a First Strike could still answer, judged only from what both players see (discard pile and face-up
+     *  cards): never from the attacker's hand or the deck, which would tell the defender where the copies are (core
+     *  v0.202.3, reactions row). */
     private boolean respondPossible(Game g, Piece a, Piece d) {
       if (!g.options.contains("FS_PAUSE") || g.solo != null || g.hands.get(d.side).isEmpty() || g.surprise(d.side)) return false;   // JD41: no First Strike when surprised
       int fs = g.board.isEpic() ? Card.FIRST_STRIKE.epicCount : Card.FIRST_STRIKE.count;
       for (Card c : g.discard) if (c == Card.FIRST_STRIKE) fs--;
-      for (Card c : g.hands.get(a.side)) if (c == Card.FIRST_STRIKE) fs--;
       if (g.epic != null) { for (Card c : g.epic.playedCards) if (c == Card.FIRST_STRIKE) fs--; }
       else if (g.played == Card.FIRST_STRIKE) fs--;
       return fs > 0;
