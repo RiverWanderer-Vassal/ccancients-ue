@@ -3520,6 +3520,7 @@ final class XRules {
   static List<Side> placeSides(Game g) {
     for (Side s : Side.values()) if (g.scored.contains("redeployFirst:" + s) && !g.scored.contains("redeployed:" + day(g))) return Arrays.asList(s, s.other());
     if (freeSetupOn(g)) return freeSides(g);   // X31
+    if (g.option("ZONE_SETUP") && !g.scenario.placeLeaders.containsAll(Arrays.asList(Side.values()))) return Arrays.asList(Side.values());   // JB21 without an order: each side in turn
     return g.scenario.placeLeaders;
   }
   /** REDEPLOY_OUT:SIDE=n:hexes: at most n of that side's units on those hexes. */
@@ -4339,5 +4340,66 @@ final class XRules {
       }
       return;
     }
+  }
+  /** LEADER_DESPAIR:name=n (JB21, Cassius' suicide): when that leader stands alone, with no friendly unit in his hex, and
+   *  an enemy unit enters a hex up to n hexes from him by an ordered move or a momentum advance, one die is rolled; on a
+   *  sword he is eliminated (the enemy scores him as usual). */
+  static void leaderDespair(Game g, Piece mover, Hex to) {
+    if (mover == null || mover.isLeader() || to == null || g.phase == Phase.OVER) return;
+    for (String o : g.rules()) if (o.startsWith("LEADER_DESPAIR:")) {
+      String[] w = o.substring(15).split("=");
+      String name = w[0].replace('_', ' '); int n = w.length > 1 ? Integer.parseInt(w[1]) : 2;
+      for (Piece l : g.pieces) {
+        if (!l.isLeader() || l.gone || l.hex == null || l.side == mover.side || !name.equals(l.name)) continue;
+        Piece u = g.unitAt(l.hex);
+        if (u != null && u.side == l.side) continue;
+        int d = Board.distance(l.hex, to);
+        if (d < 1 || d > n) continue;
+        List<Face> f = g.rollDice(1);
+        boolean lost = f.get(0) == Face.SWORD;
+        Game.Roll r = g.showRoll(mover.side, Msg.of("roll.despair", Msg.p(l)), f, l.id);
+        r.result = Msg.of(lost ? "result.despairLost" : "result.despairHolds");
+        if (lost) { g.log("log.despairLost", Msg.p(l)); g.eliminate(l, null); }
+        else g.log("log.despairHolds", Msg.p(l));
+      }
+    }
+  }
+  /** ZONE_SETUP (JB21): every piece with a set-up zone (zone=) starts off the battlefield and is set up there before
+   *  play; pieces that need a rule (if=, the optional war machines) leave the battle when that rule is not chosen. */
+  static void zoneSetup(Game g) {
+    g.pieces.removeIf(p -> p.ifOpt != null && !g.option(p.ifOpt));
+    if (!g.option("ZONE_SETUP")) return;
+    for (Piece p : g.pieces) if (!p.gone && p.zone != null) { p.hex = null; p.reserve = Scenario.PLACE; p.placeAt = p.zone; }
+    g.log("log.freeSetup");
+  }
+  /** SETUP_ORDER=army/army/... (JB21): the armies set up one after another in this order. */
+  static List<String> setupOrder(Game g) {
+    for (String o : g.rules()) if (o.startsWith("SETUP_ORDER=")) return Arrays.asList(o.substring(12).split("/"));
+    return Collections.emptyList();
+  }
+  /** SETUP_ALONE:name (JB21: Cassius, Octavian): that leader is set up alone, with no unit in his hex. */
+  static boolean leaderAlone(Game g, Piece l) { return l.isLeader() && g.option("SETUP_ALONE:" + l.name.replace(' ', '_')); }
+  /** SETUP_MUST:SIDE=hexes=KIND/KIND (JB21: Antony's legions on the ramparts by Cassius' marsh): each of those hexes must
+   *  start held by a unit of those kinds; a placement that would leave too few such units to hold them is refused. */
+  static boolean setupMustBars(Game g, Piece p, Hex h) {
+    if (p.isLeader()) return false;
+    for (String o : g.rules()) if (o.startsWith("SETUP_MUST:" + p.side + "=")) {
+      String[] w = o.substring(o.indexOf('=') + 1).split("=");
+      Set<Hex> must = hexes(w[0]); Set<String> kinds = new HashSet<>(Arrays.asList(w[1].split("/")));
+      int open = 0; for (Hex m : must) if (!m.equals(h) && g.unitAt(m) == null) open++;
+      int left = 0;
+      for (Piece q : g.pieces) if (q != p && !q.gone && q.hex == null && q.side == p.side && !q.isLeader() && Scenario.PLACE.equals(q.reserve) && kinds.contains(q.kind.name()) && q.placeAt != null && !Collections.disjoint(q.placeAt, must)) left++;
+      if (must.contains(h) && !kinds.contains(p.kind.name())) return true;
+      if (left < open) return true;
+    }
+    return false;
+  }
+  /** WM_SWAMP_CLEAR (JB21, the optional war machines): a war machine never enters, retreats into or sets up in a hex next to
+   *  a marsh hex. */
+  static boolean wmSwampBars(Game g, Piece p, Hex h) {
+    if (p == null || p.isLeader() || p.kind == null || !p.kind.warMachine() || h == null || !g.option("WM_SWAMP_CLEAR")) return false;
+    if (g.board.terrain(h) == Terrain.MARSH) return true;
+    for (Hex n : g.board.neighbours(h)) if (g.board.terrain(n) == Terrain.MARSH) return true;
+    return false;
   }
 }

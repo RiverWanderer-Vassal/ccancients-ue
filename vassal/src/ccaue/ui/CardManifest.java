@@ -35,7 +35,7 @@ public final class CardManifest {
    *  core ManifestPrivacy by harness/ccaue/ui/ManifestPrivacyCheck for every viewer). */
   static ccue.ui.CardManifest.Deck deck(Game g, java.util.function.BiPredicate<Side, Card> seen) {
     java.util.List<ccue.ui.CardManifest.Row> rows = new java.util.ArrayList<>();
-    for (Map.Entry<Card, Integer> e : g.makeup().entrySet()) {
+    for (Map.Entry<Card, Integer> e : g.makeupAll().entrySet()) {
       Card c = e.getKey(); int copies = e.getValue();
       int disc = 0; for (Card x : g.discardPile()) if (x == c) disc++;
       int play = g.played() == c ? 1 : 0;

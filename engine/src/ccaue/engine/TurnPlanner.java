@@ -127,8 +127,9 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   /** No peeking: the other hand and the deck are dealt again from the cards {@code me} has not seen. */
   static void redeal(Game c, Side me, Random r) {
     List<Card> oh = c.hands.get(me.other()); int k = oh.size();
-    List<Card> pool = new ArrayList<>(oh); pool.addAll(c.deck); Collections.shuffle(pool, r);
-    oh.clear(); c.deck.clear(); oh.addAll(pool.subList(0, k)); c.deck.addAll(pool.subList(k, pool.size()));
+    List<Card> od = c.deckFor(me.other());   // SIDE_DECKS: the other side's own deck
+    List<Card> pool = new ArrayList<>(oh); pool.addAll(od); Collections.shuffle(pool, r);
+    oh.clear(); od.clear(); oh.addAll(pool.subList(0, k)); od.addAll(pool.subList(k, pool.size()));
   }
 
   private static ExecutorService POOL;

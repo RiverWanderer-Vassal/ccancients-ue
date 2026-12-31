@@ -790,6 +790,7 @@ final class Combat {
       Moves.tearRampart(g, a, to);
       XRules.hedgehogEntered(g, a, to);   // JB17
       XRules.worksTaken(g, a, to);   // JB21
+      XRules.leaderDespair(g, a, to);   // JB21: a momentum advance too
       XRules.palisadeAdvance(g, a, from, to);   // X14
       g.entrenchLeft(a, from, to);   // TT49
       Piece lone = g.leaderAt(to);

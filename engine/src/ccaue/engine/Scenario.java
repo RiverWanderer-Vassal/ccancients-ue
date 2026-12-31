@@ -46,8 +46,8 @@ public final class Scenario {
   public final Map<Hex, String[]> tiles = new LinkedHashMap<>();
   /** Ramparts: hex -> forward-facing hexsides (screen directions E, NE, NW, W, SW, SE). */
   public final Map<Hex, List<String>> ramparts = new LinkedHashMap<>();
-  public static final class UnitDef { public Side side; public Kind kind; public Hex hex; public String art = "", special, reserve, army, defect, hidden; public Side retreat; public int blocks, of; public boolean noRanged, bow, javelin, fixed, dormant, emplaced; public Set<Hex> confine, placeAt; }
-  public static final class LeaderDef { public Side side; public String name, art = "", reserve, army, special, hidden; public Side retreat; public Hex hex; public boolean dormant; public Set<Hex> confine, placeAt; }
+  public static final class UnitDef { public Side side; public Kind kind; public Hex hex; public String art = "", special, reserve, army, defect, hidden; public Side retreat; public int blocks, of; public boolean noRanged, bow, javelin, fixed, dormant, emplaced; public Set<Hex> confine, placeAt, zone; public String ifOpt; }
+  public static final class LeaderDef { public Side side; public String name, art = "", reserve, army, special, hidden; public Side retreat; public Hex hex; public boolean dormant; public Set<Hex> confine, placeAt, zone; }
   /** Scenario rules: impassable hexes; hand growth (draw 2 a turn up to N cards); extra cards at a banner count;
    *  the leader whose loss loses the battle; exits for banners; captures for banners; reserves entering by a card. */
   public final Set<Hex> impassable = new LinkedHashSet<>();
@@ -167,13 +167,15 @@ public final class Scenario {
             else if (w[i].equals("hidden") || w[i].startsWith("hidden=")) u.hidden = w[i].length() > 7 ? w[i].substring(7) : "#";   // AC01, BR01, TT01: unseen until it moves or battles (or is discovered); a group is revealed together
             else if (w[i].startsWith("place=")) { u.reserve = PLACE; u.placeAt = new LinkedHashSet<>(); for (String x : w[i].substring(6).split("/")) u.placeAt.add(Board.parse(x)); }   // C3i21: set up before the first turn on one of these hexes   // GC01: may not be ordered until attacked or option WAKE:side=N
             else if (w[i].startsWith("confine=")) { u.confine = new HashSet<>(); for (String x : w[i].substring(8).split("/")) u.confine.add(Board.parse(x)); }
+            else if (w[i].startsWith("zone=")) { u.zone = new LinkedHashSet<>(); for (String x : w[i].substring(5).split("/")) u.zone.add(Board.parse(x)); }   // JB21: its set-up zone (ZONE_SETUP)
+            else if (w[i].startsWith("if=")) u.ifOpt = w[i].substring(3);   // JB21: on the battlefield only with that rule (the optional war machines)
           }
           s.units.add(u);
           break;
         }
         case "leader": {
           LeaderDef l = new LeaderDef(); l.side = Side.valueOf(w[0]); l.name = w[1].replace('_', ' '); l.hex = w[2].equals("off") ? null : Board.parse(w[2]);
-          for (int i = 3; i < w.length; i++) { if (w[i].startsWith("art=")) l.art = w[i].substring(4); else if (w[i].startsWith("reserve=")) l.reserve = w[i].substring(8); else if (w[i].equals("place")) l.reserve = PLACE; else if (w[i].startsWith("place=")) { l.reserve = PLACE; l.placeAt = new LinkedHashSet<>(); for (String x : w[i].substring(6).split("/")) l.placeAt.add(Board.parse(x)); } else if (w[i].startsWith("army=")) l.army = w[i].substring(5); else if (w[i].startsWith("retreat=")) l.retreat = Side.valueOf(w[i].substring(8)); else if (w[i].startsWith("special=")) l.special = w[i].substring(8); else if (w[i].equals("dormant")) l.dormant = true; else if (w[i].equals("hidden") || w[i].startsWith("hidden=")) l.hidden = w[i].length() > 7 ? w[i].substring(7) : "#"; else if (w[i].startsWith("confine=")) { l.confine = new HashSet<>(); for (String x : w[i].substring(8).split("/")) l.confine.add(Board.parse(x)); } }
+          for (int i = 3; i < w.length; i++) { if (w[i].startsWith("art=")) l.art = w[i].substring(4); else if (w[i].startsWith("reserve=")) l.reserve = w[i].substring(8); else if (w[i].equals("place")) l.reserve = PLACE; else if (w[i].startsWith("place=")) { l.reserve = PLACE; l.placeAt = new LinkedHashSet<>(); for (String x : w[i].substring(6).split("/")) l.placeAt.add(Board.parse(x)); } else if (w[i].startsWith("army=")) l.army = w[i].substring(5); else if (w[i].startsWith("retreat=")) l.retreat = Side.valueOf(w[i].substring(8)); else if (w[i].startsWith("special=")) l.special = w[i].substring(8); else if (w[i].equals("dormant")) l.dormant = true; else if (w[i].equals("hidden") || w[i].startsWith("hidden=")) l.hidden = w[i].length() > 7 ? w[i].substring(7) : "#"; else if (w[i].startsWith("confine=")) { l.confine = new HashSet<>(); for (String x : w[i].substring(8).split("/")) l.confine.add(Board.parse(x)); } else if (w[i].startsWith("zone=")) { l.zone = new LinkedHashSet<>(); for (String x : w[i].substring(5).split("/")) l.zone.add(Board.parse(x)); } }
           s.leaders.add(l);
           break;
         }

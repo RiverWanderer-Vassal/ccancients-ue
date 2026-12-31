@@ -32,6 +32,8 @@ public final class Game {
   final List<Piece> pieces = new ArrayList<>();
   final EnumMap<Side, List<Card>> hands = new EnumMap<>(Side.class);
   final List<Card> deck = new ArrayList<>(), discard = new ArrayList<>();
+  /** SIDE_DECKS (JB21): the top side's own Command deck (the bottom side draws from {@code deck}); empty otherwise. */
+  final List<Card> deckTop = new ArrayList<>();
   final EnumMap<Side, Integer> banners = new EnumMap<>(Side.class);
   final EnumMap<Side, List<Msg>> bannerLog = new EnumMap<>(Side.class);
   /** For the Victory Banner track (display only): beside each banner in bannerLog, { the turn it was won, the strength
@@ -225,14 +227,15 @@ public final class Game {
     for (Scenario.UnitDef u : s.units) {
       Piece p = new Piece(id++, u.side, u.kind, null, u.art, u.hex);
       p.blocks = u.blocks; p.startBlocks = Math.max(u.blocks, u.of);   // JR01 of=: its full strength   // a scenario may field a unit above or below the normal strength
-      p.noRanged = u.noRanged; p.bow = u.bow; p.javelin = u.javelin; p.special = u.special; p.reserve = u.reserve; p.army = u.army; p.fixed = u.fixed; p.emplaced = u.emplaced; p.dormant = u.dormant; p.confine = u.confine; p.placeAt = u.placeAt; p.defect = u.defect; p.retreatTo = u.retreat; p.hidden = u.hidden;
+      p.noRanged = u.noRanged; p.bow = u.bow; p.javelin = u.javelin; p.special = u.special; p.reserve = u.reserve; p.army = u.army; p.fixed = u.fixed; p.emplaced = u.emplaced; p.dormant = u.dormant; p.confine = u.confine; p.placeAt = u.placeAt; p.zone = u.zone; p.ifOpt = u.ifOpt; p.defect = u.defect; p.retreatTo = u.retreat; p.hidden = u.hidden;
       pieces.add(p);
     }
-    for (Scenario.LeaderDef l : s.leaders) { Piece p = new Piece(id++, l.side, null, l.name, l.art, l.hex); p.dormant = l.dormant; p.reserve = l.reserve; p.army = l.army; p.confine = l.confine; p.placeAt = l.placeAt; p.retreatTo = l.retreat; p.special = l.special; p.hidden = l.hidden; pieces.add(p); }
+    for (Scenario.LeaderDef l : s.leaders) { Piece p = new Piece(id++, l.side, null, l.name, l.art, l.hex); p.dormant = l.dormant; p.reserve = l.reserve; p.army = l.army; p.confine = l.confine; p.placeAt = l.placeAt; p.zone = l.zone; p.retreatTo = l.retreat; p.special = l.special; p.hidden = l.hidden; pieces.add(p); }
     for (Scenario.WagonDef w : s.wagons) { Piece p = new Piece(1000 + id++, w.side, null, w.ship ? "Ship" : "Baggage Wagon", w.ship ? "ship" : "baggage", w.hex); p.wagon = true; p.ship = w.ship; wagons.add(p); }
     boolean epicDeck = s.cols >= 20;   // the Epic battlefield plays with the 100-card Epic Ancients II deck
     for (Card c : Card.values()) for (int i = 0; i < (epicDeck ? c.epicCount : c.count); i++) deck.add(c);
     for (String o : s.options) if (o.startsWith("DECK_REMOVE:")) for (String kv : o.substring(12).split(",")) { String[] f = kv.split("="); for (int i = 0; i < (f.length > 1 ? Integer.parseInt(f[1]) : 1); i++) deck.remove(Card.valueOf(f[0])); }   // X19: the Marian deck
+    if (s.option("SIDE_DECKS")) deckTop.addAll(deck);   // JB21: each side its own deck, never combined
     applyScenarioRules();
     for (Board.Hex h : scenario.scalable) board.removeRamparts(h);   // scalable walls: their own rules, not rampart sides
     towers.addAll(scenario.siegeTowers);
@@ -1862,7 +1865,7 @@ public final class Game {
     for (String o : scenario.options) if (o.startsWith("DECK_REMOVE:")) for (String kv : o.substring(12).split(",")) { String[] f = kv.split("="); Card c = Card.valueOf(f[0]); m.merge(c, -(f.length > 1 ? Integer.parseInt(f[1]) : 1), Integer::sum); if (m.get(c) <= 0) m.remove(c); }
     return m;
   }
-  public int deckSize() { return deck.size(); }
+  public int deckSize() { return deck.size() + deckTop.size(); }
   public int discardSize() { return discard.size(); }
   public List<Card> discardPile() { return Collections.unmodifiableList(discard); }
   public int banners(Side s) { return banners.get(s) + (dynamicBanners() ? heldBanners(s) : 0); }
@@ -2361,7 +2364,7 @@ public final class Game {
     if (solo != null) solo.deal(this);
     else for (Side s : Side.values()) {
       int n = baseCards(s);
-      for (String o : rules()) if (o.startsWith("START_CARD:" + s + "=")) for (String cn : o.substring(o.indexOf('=') + 1).split(",")) { Card c = Card.valueOf(cn); if (deck.remove(c)) { hands.get(s).add(c); n--; } }   /* X12: =LINE_COMMAND,LINE_COMMAND */   // AC19: the Romans start with a Line Command card (one of their hand)
+      for (String o : rules()) if (o.startsWith("START_CARD:" + s + "=")) for (String cn : o.substring(o.indexOf('=') + 1).split(",")) { Card c = Card.valueOf(cn); if (deckFor(s).remove(c)) { hands.get(s).add(c); n--; } }   /* X12: =LINE_COMMAND,LINE_COMMAND */   // AC19: the Romans start with a Line Command card (one of their hand)
       for (int i = 0; i < n; i++) hands.get(s).add(drawCard(s, n - i));
     }
     XRules.startHands(this);   // X02: no I Am Spartacus in a starting hand
@@ -2388,6 +2391,7 @@ public final class Game {
     if (scenario.champions > 0) { championsBattle(); if (championBlockNext()) return; }
     XRules.setupMove(this);   // KP03: an alternate set-up
     XRules.freeSetup(this);   // X31: the optional free set-up
+    XRules.zoneSetup(this);   // JB21: each army set up in its zones
     if (!placeLeaderNext()) { XRules.redeployDone(this); turnStart(); }
   }
   /** Champion blocks each side still has to add to its hoplite units after the Battle of Champions. */
@@ -2559,6 +2563,17 @@ public final class Game {
   boolean followerPlacing;
   /** Leaders placed before the first turn (scenario placeleaders): the next one's decision, or false when all are placed. */
   private boolean placeLeaderNext() {
+    List<String> order = XRules.setupOrder(this);
+    if (!order.isEmpty()) {   // JB21: army by army in the scenario's order, each army's units before its leaders
+      for (String army : order) for (int pass = 0; pass < 2; pass++) for (Piece p : pieces) if (army.equals(p.army) && !p.gone && p.hex == null && p.placeAt != null && Scenario.PLACE.equals(p.reserve) && p.isLeader() == (pass == 1)) {
+        decision = dec(Kind.PLACE_LEADER, p.side, p.isLeader() ? "prompt.placeLeader" : "prompt.placeUnit", p.side, Msg.p(p));
+        decision.subject = p.id;
+        for (Board.Hex h : board.allHexes()) if (placeableAt(p, h)) decision.hexes.add(h);
+        if (decision.hexes.isEmpty()) { p.reserve = null; continue; }   // nowhere left: stays off
+        return true;
+      }
+      return false;
+    }
     for (Side s : XRules.placeSides(this)) for (int pass = XRules.freeSetupOn(this) ? 0 : 1; pass < 2; pass++) for (Piece p : pieces) if ((p.isLeader() || p.placeAt != null) && !p.gone && p.hex == null && Scenario.PLACE.equals(p.reserve) && p.side == s && (pass == 1 || !p.isLeader())) {   // X26: or a new battle day's redeployment; X31: a free set-up's units before its leaders
       decision = dec(Kind.PLACE_LEADER, s, p.isLeader() ? "prompt.placeLeader" : "prompt.placeUnit", s, Msg.p(p));
       decision.subject = p.id;
@@ -2572,7 +2587,12 @@ public final class Game {
   private boolean placeableAt(Piece p, Board.Hex h) {
     if (!p.placeAt.contains(h) || board.blocked(h) || board.terrain(h).impassable() || XRules.redeployFull(this, p, h) || XRules.swampBars(this, p, h) || XRules.setupBars(this, p, h)) return false;
     Piece u = unitAt(h);
+    if (p.isLeader() && option("SETUP_LEADER_ANY")) {   // JB21: a leader alone or with a friendly unit, never next to the enemy
+      if (leaderAt(h) != null || adjacentEnemyUnit(h, p.side)) return false;
+      return XRules.leaderAlone(this, p) ? u == null : u == null || u.side == p.side;
+    }
     if (p.isLeader()) return u != null && u.side == p.side && leaderAt(h) == null && !XRules.setupWithBars(this, p, u);   // X72: Scipio with a medium cavalry unit
+    if (XRules.setupMustBars(this, p, h)) return false;   // JB21: hexes that must start held
     return u == null && leaderAt(h) == null && (board.terrain(h) != Board.Terrain.CAMP || option("CAMP_SETUP")) && board.terrain(h) != Board.Terrain.LAAGER && !adjacentEnemyUnit(h, p.side);   // C3i19: not next to the enemy
   }
   /** A leader is placed with a friendly unit that has none, or alone on an empty hex next to a friendly unit. */
@@ -2604,6 +2624,27 @@ public final class Game {
   Card drawCard(Side s, int want) { return draw(s, want); }
   Card drawCard(Side s) { return draw(s, 1); }
   /** The discards go back into the Command deck (hidden hands: back to the service's deck first). */
+  /** SIDE_DECKS (JB21, "each side has its own Marian deck, never combined"): each side draws from its own deck. */
+  public boolean sideDecks() { return option("SIDE_DECKS"); }
+  /** The deck side s draws from. */
+  List<Card> deckFor(Side s) { return sideDecks() && s == Side.TOP ? deckTop : deck; }
+  /** SIDE_DECKS: side s's own cards in the discard pile go back into its deck. The two decks are alike, so its cards
+   *  there are the copies it owns less those in its deck, its hand and in play by it. */
+  void reshuffleSide(Side s, String logKey) {
+    List<Card> d = deckFor(s);
+    for (Map.Entry<Card, Integer> e : makeup().entrySet()) {
+      Card c = e.getKey(); int k = e.getValue();
+      for (Card x : d) if (x == c) k--;
+      for (Card x : hands.get(s)) if (x == c) k--;
+      if (played == c && active == s) k--;
+      for (; k > 0 && discard.remove(c); k--) d.add(c);
+    }
+    if (logKey != null) log("log.deckExhaustedSide", s);
+  }
+  /** I Am Spartacus: the discards back into the deck (SIDE_DECKS: the player's own, into his own deck). */
+  void spartacusShuffle(Side s) { if (sideDecks()) reshuffleSide(s, null); else reshuffleDiscards(null); }
+  /** The Command cards in the game: both decks' with SIDE_DECKS. */
+  public Map<Card, Integer> makeupAll() { Map<Card, Integer> m = makeup(); if (sideDecks()) m.replaceAll((c, n) -> 2 * n); return m; }
   void reshuffleDiscards(String logKey) { if (hh != null) hh.reshuffle(this); deck.addAll(discard); discard.clear(); if (logKey != null) log(logKey); }
   /** A card drawn for no hand (a rule that looks at the deck): never with hidden hands (HiddenHands.supported). */
   Card drawCard() {
@@ -2611,6 +2652,12 @@ public final class Game {
     return draw(null, 1);
   }
   private Card draw(Side s, int want) {
+    if (sideDecks() && s != null) {   // JB21: the side's own deck, its own discards reshuffled into it
+      List<Card> d = deckFor(s);
+      if (d.isEmpty()) reshuffleSide(s, "log.deckExhausted");
+      if (d.isEmpty()) throw new IllegalStateException("No cards left");
+      return d.remove(rand(d.size(), () -> { Card c = steerCard == null ? null : steerCard.get(); return c == null ? -1 : d.indexOf(c); }));
+    }
     if (deck.isEmpty()) { reshuffleDiscards("log.deckExhausted"); XRules.dayShuffle(this); }   // X26: a battle day ends at its second reshuffle
     if (deck.isEmpty()) throw new IllegalStateException("No cards left");
     if (hh != null) {   // the service picks the card: the deck here only counts
@@ -3102,7 +3149,7 @@ public final class Game {
       if (effective != Card.LEADERSHIP_ANY) lastLeadershipSections.remove(active);
       if ((played == Card.I_AM_SPARTACUS || (option(RV1) && effective == Card.I_AM_SPARTACUS && !option("CA_NO_SHUFFLE"))) && !option("NO_SPARTACUS_SHUFFLE")) {   // X28: a Counter Attack copying it does not reshuffle   // JD43: no reshuffle   // RV1: Counter Attack copying it reshuffles too (Mark, 18 Nov 2026)
         if (solo != null && solo.mode == Solo.Mode.CDG) solo.spartacusReshuffle(this);   // the playsheet: face-down cards go back too
-        else reshuffleDiscards(null);
+        else spartacusShuffle(active);
         log("log.spartacusReshuffle");
         XRules.dayShuffle(this);
       }

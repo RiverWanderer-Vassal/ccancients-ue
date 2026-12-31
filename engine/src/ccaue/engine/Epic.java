@@ -746,7 +746,7 @@ public final class Epic implements java.io.Serializable {
     List<Issue> mine = new ArrayList<>(); for (Issue i : issues) mine.add(i.copy());
     lastIssues.put(s, mine);
     if (cdg(g)) return g.solo.epicEnd(g, spartacus, playedCards.size());   // the displays are refilled; no draws (Max Hand Size N/A)
-    if (spartacus) { g.deck.addAll(g.discard); g.discard.clear(); g.log("log.spartacusReshuffle"); }
+    if (spartacus) { g.spartacusShuffle(g.active); g.log("log.spartacusReshuffle"); }
     for (Side o : new ArrayList<>(g.firstStrikeDraws)) { g.hands.get(o).add(g.drawCard()); g.log("log.firstStrikeDraw", o); }
     g.firstStrikeDraws.clear();
     int cap = g.commandCards(s), hand = g.hands.get(s).size();
@@ -784,7 +784,7 @@ public final class Epic implements java.io.Serializable {
   private void discardDrawn(Game g) {
     boolean sp = drawn.contains(Card.I_AM_SPARTACUS);
     g.discard.addAll(drawn); drawn.clear(); keep = 0;
-    if (sp) { g.deck.addAll(g.discard); g.discard.clear(); g.log("log.spartacusReshuffle"); }   // still reshuffles (Epic II rules)
+    if (sp) { g.spartacusShuffle(g.active); g.log("log.spartacusReshuffle"); }   // still reshuffles (Epic II rules)
   }
 
   Epic copy() {

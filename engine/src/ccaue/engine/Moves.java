@@ -181,6 +181,7 @@ final class Moves {
     if (!g.board.onBoard(h) || g.board.impassable(h)) return false;
     if (XRules.barred(g, p, h) || XRules.flankBarred(g, p, h)) return false;
     if (XRules.clearOnly(g, p, h)) return false;   // X45: the oxen carts on clear ground only
+    if (XRules.wmSwampBars(g, p, h)) return false;   // JB21: the war machines keep clear of the marsh
     if (g.hillBar(p, h) || XRules.cavNoHill(g, p, h)) return false;   // X56: no horse on the hills
     if (g.reserveBars(p, h) || g.forestBar(p, h)) return false;   // JD17: the muleteers' woods   // JD07: not into the hexes of a reinforcement still to come
     if (g.roughBars(p, h)) return false;   // JB04: no horse in the rough ground
@@ -576,6 +577,7 @@ final class Moves {
     tearRampart(g, p, to);
     XRules.hedgehogEntered(g, p, to);   // JB17: a Caesarean unit clears the hedgehog
     XRules.worksTaken(g, p, to);   // JB21: works taken by occupation
+    XRules.leaderDespair(g, p, to);   // JB21: Cassius alone sees the enemy close
     XRules.palisadeAdvance(g, p, from, to);   // X14: a Spartan phalanx tears down the palisade it moves out across
     g.entrenchLeft(p, from, to);   // TT49
     g.groveMove(p, from, to, n);   // TT12
