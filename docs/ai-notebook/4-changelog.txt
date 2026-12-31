@@ -3821,3 +3821,15 @@ Next build - Solo Rules
   Numidians' 5th turn by a Leadership card and moves the entry hex and one more, elite Numidian medium cavalry, reduced
   missile ranges, outflanking, retreats that must end clear of the enemy, and Marius' and Jugurtha's leadership.
 - New scenario rules for it: CAMP_BUILD, HILL_STOP, EL_RETREAT_FOE, EL_SAFE_LAST and the reserve's steps=.
+
+0.1.393 (31 Dec 2026) - Joe Bisio's Albania (JB20); known and unknown cards
+- New Community scenario JB20 Albania (65 BC, Pompey against Oroeses) on a battlefield 13 hexes wide and 13 rows deep,
+  with all its special rules: leaders cancel a sword instead of a flag, only Pompey and Oroeses support from next door,
+  heavy and medium foot move 2 hexes away from the enemy, the pilum, relief and veteran initiative of the legions,
+  mercenary slingers, Roman horse that retreat 2 hexes and move through friendly foot, the Albanian levy, cataphracts
+  and horse archers, outflanking, and the Legate's off-map force entering from the Romans' 3rd turn by a Leadership
+  card. The optional Albanian first attack is there too (tick Optional rules when setting up the battle).
+- New scenario rules for it: THROUGH_FOOT and CAV_ATTACK_FIRST.
+- Known and unknown cards (core v0.203.0): in new games the First Strike pause counts only cards both players can see,
+  and in Argentoratum (C3i21) the pause no longer shows whether the defender holds Order Light Troops. Games started
+  with an earlier version keep playing as they were played (0.1.391 and 0.1.392 changed the pause for them too).
