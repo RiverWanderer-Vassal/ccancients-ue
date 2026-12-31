@@ -3908,16 +3908,25 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       });
     }, "ccaue-dice").start();
   }
+  /** A game between two players begun with sign-in required (FairPlaySignIn.OPTION; Mark, 31 Dec 2026: "make it
+   *  mandatory", solo aside): nobody acts in it without signing in with Discord; the action is made once they have. */
+  private boolean signInFirst(Action a) {
+    if (game == null || !game.option(ccue.vassal.FairPlaySignIn.OPTION) || mySide() == null || a.type == Action.Type.CONCEDE || a.type == Action.Type.NOTE
+        || ccue.vassal.AccountIdentity.get().signedIn()) return false;
+    SwingUtilities.invokeLater(() -> ccue.vassal.FairPlaySignIn.gate(holder, I18n::t, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, null));
+    return true;
+  }
 
   /** Apply here and send to everyone (randomness, if any, made by this client: unsecured). */
   void actLocal(Action a) {
+    if (signInFirst(a)) return;
     Decision d = game.decision();
     if (game.hiddenHands()) {   // hidden hands: own cards named are shown; what the service must do first is asked, then the action is made again
       hidden.attach(game, mySide());
       HiddenHands.prepare(game, a);
       try {
         Game c = game.copy();   // what the action needs, found on a copy first: the real game is not replayed for each card asked for
-        if (c != null) { try { c.applyRecorded(Action.decode(a.encode())); } catch (HiddenHands.Need n) { throw n; } catch (RuntimeException e) { /* the real game decides */ } }
+        if (c != null) { Action t = Action.decode(a.encode()); try { c.applyRecorded(t); } catch (HiddenHands.Need n) { if (a.seed() == null && t.seed() != null) a.withSeed('L', t.seed(), null); throw n; /* the dice this need was found with stay */ } catch (RuntimeException e) { /* the real game decides */ } }
         game.applyRecorded(a);
       }
       catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } drainQueued(); },   // then the actions made meanwhile (the two-copy test, 31 Dec 2026: else they waited for ever)
