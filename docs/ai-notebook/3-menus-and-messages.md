@@ -1042,6 +1042,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} holds the enemy camp and wins the battle. [log.campHoldWin]
 - {0} knocks down the rampart at {1}. [log.knocksRampart]
 - {0} takes the enemy works at {1}. [log.worksTaken]
+- {0}'s deck is exhausted: its discards are reshuffled into it. [log.deckExhaustedSide]
+- {0}, alone and believing all is lost, takes his own life. [log.despairLost]
+- {0} holds his nerve. [log.despairHolds]
 
 ## log.dice
 
@@ -1271,6 +1274,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - they leave the field [result.waverGone]
 - they hold back [result.waverHold]
 - they obey [result.waverObey]
+- a sword: he takes his own life [result.despairLost]
+- he holds on [result.despairHolds]
 
 ## roll
 
@@ -1327,6 +1332,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Uphill: is {0} saved? [roll.uphillSave]
 - Will the waiting army move? [roll.wake]
 - Will the Numidians obey? [roll.waver]
+- {0} is alone as the enemy comes near [roll.despair]
 
 ## ruletype
 
