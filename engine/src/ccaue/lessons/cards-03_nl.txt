@@ -28,7 +28,7 @@ eed5b605: Het vuren is voorbij: nu de tweede beweging.
 87ecb49d: Tweede bewegingen: beweeg de lichte infanterie terug naar waar ze begon, buiten bereik van het vijandelijke voetvolk. Druk dan op <b>Klaar</b>.
 
 # done: Step forward, fire, step back: the enemy never gets to strike back. With this card, light foot may also move through a friendly unit.
-52f3ef95: Naar voren, vuren, terug: de vijand komt nooit aan terugslaan toe. Met deze kaart mag licht voetvolk ook door een eigen eenheid heen bewegen.
+52f3ef95: Naar voren, vuren, terug: de vijand komt nooit aan terugvechten toe. Met deze kaart mag licht voetvolk ook door een eigen eenheid heen bewegen.
 
 # say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
 536ee8d5: <b>Bereden charge</b> geeft bevel aan bereden eenheden tot je Bevel: cavalerie, strijdwagens, kamelen en olifanten. Zware bereden eenheden (hier je zware cavalerie) bewegen 3 hexen in plaats van 2 en mogen toch vechten; elke eenheid met bevel gooit 1 extra dobbelsteen in handgemeen, ook in een bonushandgemeen. Geen afstandsgevecht met deze kaart. Speel haar.

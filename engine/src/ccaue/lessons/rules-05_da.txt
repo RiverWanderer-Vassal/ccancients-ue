@@ -16,7 +16,7 @@ fca5b890: Nærkamp
 d98330ed: Hver terning, der viser målets farve (her blå), er et træf, og det samme er hvert <b>sværd</b>. Hvert <b>Leder</b>-symbol rammer også, fordi Scipio er tilknyttet din enhed (en leder ved siden af enheden tæller også). Hvert flag får den til at trække sig tilbage.
 
 # done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
-0554fe5a: Træf fjerner blokke. En enhed, der stadig er der og ikke har trukket sig tilbage, går derefter til <b>tilbageslag</b> med sine tilbageslagsterninger, som karthagerne lige gjorde.
+0554fe5a: Træf fjerner klodser. En enhed, der stadig er der og ikke har trukket sig tilbage, går derefter til <b>tilbageslag</b> med sine tilbageslagsterninger, som karthagerne lige gjorde.
 
 # say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
 3a1110b1: Nu dit <b>mellemtunge fodfolk</b>: Angrib det karthagiske mellemtunge fodfolk foran det. Mellemtungt fodfolk slår 4 terninger. Scipio er ikke tilknyttet det, men står ved siden af, så ledersymboler rammer også her.
@@ -28,7 +28,7 @@ d98330ed: Hver terning, der viser målets farve (her blå), er et træf, og det 
 cbe058e1: Begge dine enheder med ordre har kæmpet: Tryk på <b>Færdig</b> for at afslutte turen.
 
 # say: Attack with both units and remove at least 3 Carthaginian blocks in all.
-b17886d6: Angrib med begge enheder og fjern i alt mindst 3 karthagiske blokke.
+b17886d6: Angrib med begge enheder og fjern i alt mindst 3 karthagiske klodser.
 
 # success: A strong attack: 3 blocks or more.
-03e18e69: Et stærkt angreb: 3 blokke eller flere.
+03e18e69: Et stærkt angreb: 3 klodser eller flere.

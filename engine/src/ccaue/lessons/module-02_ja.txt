@@ -16,7 +16,7 @@ b6d0fd8b: グループ名の横の小さな三角でグループを開き、戦�
 a372297f: 左のリストで、グループの横の小さな三角をクリックし、どれか戦闘をクリックしてください。
 
 # done: The preview shows the battle's battlefield, the armies, the Victory Banners needed and its special rules.
-38fc8e45: プレビューには戦場、両軍、必要な勝利旗、その戦闘の特別ルールが表示されます。
+38fc8e45: プレビューには戦場、両軍、必要な勝利バナー、その戦闘の特別ルールが表示されます。
 
 # say: To find a battle quickly, type part of its name, its code, a year or a commander in the <b>Search</b> box: try <i>Cannae</i>.
 8f770fff: 戦闘をすばやく探すには、<b>検索</b>欄に名前の一部、コード、年、指揮官を入力します。<i>Cannae</i> と入力してみましょう。

@@ -46,7 +46,7 @@ e3eab8e9: Ryk dit <b>tunge fodfolk</b> 2 felter, ved siden af det karthagiske tu
 58f0799c: En bevægelse på 2 felter, og stadig i kontakt.
 
 # say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
-b7fadb09: Angrib det karthagiske tunge fodfolk. Enheder, der har fået ordre med Ilmarch, kæmper kun i nærkamp: ingen afstandskamp denne tur.
+b7fadb09: Angrib det karthagiske tunge fodfolk. Enheder, der har fået ordre med Ilmarch, kæmper kun i nærkamp: ingen fjernkamp denne tur.
 
 # done: Double Time closes a gap the enemy thought was safe.
 6a4991e8: Ilmarch lukker et hul, som fjenden troede var sikkert.

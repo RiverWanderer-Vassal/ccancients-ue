@@ -25,7 +25,7 @@ cddcae08: Hvert flag, der slås mod en enhed, får den til at <b>trække sig til
 8587c994: Tilbageslag bruger enhedens tilbageslagsterninger; angriberen kan ikke svare på det.
 
 # say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
-19251818: Nu angriber deres mellemtunge fodfolk dit. Dit mellemtunge fodfolk har kun én venlig enhed ved siden af sig og ingen leder: Det kan ikke ignorere et flag. Hvert flag driver det så mange felter tilbage, som dets kort viser: Hold musen over en enhed for at se dens tilbagetog. En enhed, der ikke kan trække sig tilbage, mister en blok for hvert felt, den ikke kan gå.
+19251818: Nu angriber deres mellemtunge fodfolk dit. Dit mellemtunge fodfolk har kun én venlig enhed ved siden af sig og ingen leder: Det kan ikke ignorere et flag. Hvert flag driver det så mange felter tilbage, som dets kort viser: Hold musen over en enhed for at se dens tilbagetog. En enhed, der ikke kan trække sig tilbage, mister en klods for hvert felt, den ikke kan gå.
 
 # say: Press <b>Stand</b>, then choose where it retreats.
 19da01f3: Tryk på <b>Stå fast</b>, og vælg derefter, hvor det trækker sig tilbage til.

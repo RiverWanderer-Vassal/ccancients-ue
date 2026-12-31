@@ -13,7 +13,7 @@ dfd362b9: Til sidst en hel tur selv: Spil et kort, giv ordrer, ryk, kæmp. Brug 
 d8b0bfa0: Hold musen over kortene på din hånd for at læse dem. Tryk på <b>Næste</b>, når du er klar.
 
 # say: Play one turn and remove at least 3 Carthaginian blocks.
-3f7fb319: Spil en tur og fjern mindst 3 karthagiske blokke.
+3f7fb319: Spil en tur og fjern mindst 3 karthagiske klodser.
 
 # success: Well played. You are ready for a battle: set one up from the scenario list, or join a game.
 6f761e81: Godt spillet. Du er klar til et slag: Stil et op fra scenarielisten, eller deltag i et spil.

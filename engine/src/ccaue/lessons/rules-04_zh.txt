@@ -16,7 +16,7 @@ f6308af0: <b>中央两支部队</b>已打出，只命令了一支部队：你的
 dbf871aa: 点击你的<b>轻弓步兵</b>：它能射击的部队会加上轮廓。弓的射程为3格。点击迦太基投石兵进行射击。
 
 # say: Ranged combat rolls 2 dice (1 after moving). A die scores a hit when it shows the target's colour, here green; swords do not hit in ranged combat. A flag makes the target retreat.
-a7bafc0a: 远程战斗掷2颗骰子（移动后为1颗）。骰子显示目标的颜色（此处为绿色）即命中；远程战斗中剑不命中。旗使目标后退。
+a7bafc0a: 远程战斗掷2颗骰子（移动后为1颗）。骰子显示目标的颜色（此处为绿色）即命中；远程战斗中剑不命中。旗使目标撤退。
 
 # done: The target cannot battle back against ranged combat.
 cba029f0: 目标不能对远程战斗进行反击。

@@ -19,13 +19,13 @@ cddcae08: Cada bandera obtenida contra una unidad la hace <b>retirarse</b> hacia
 33d675da: Tu infantería pesada ha resistido.
 
 # say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
-06292654: Sigue ahí y no se ha retirado, así que puede <b>contraatacar</b>: elige contraatacar.
+06292654: Sigue ahí y no se ha retirado, así que puede <b>replicar</b>: elige replicar.
 
 # done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
 8587c994: El contraataque usa los dados de contraataque de la unidad; el atacante no puede responder.
 
 # say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
-19251818: Ahora su infantería media ataca a la tuya. Tu infantería media solo tiene una unidad amiga al lado y ningún Líder: no puede ignorar banderas. Cada bandera la hace retroceder tantos hexágonos como indica su carta: pasa el ratón sobre una unidad para ver su retirada. Una unidad que no puede retirarse pierde un bloque por cada hexágono que no puede recorrer.
+19251818: Ahora su infantería media ataca a la tuya. Tu infantería media solo tiene una unidad amiga al lado y ningún Líder: no puede ignorar banderas. Cada bandera la hace retirarse tantos hexágonos como indica su carta: pasa el ratón sobre una unidad para ver su retirada. Una unidad que no puede retirarse pierde un bloque por cada hexágono que no puede recorrer.
 
 # say: Press <b>Stand</b>, then choose where it retreats.
 19da01f3: Pulsa <b>Resistir</b> y luego elige adónde se retira.

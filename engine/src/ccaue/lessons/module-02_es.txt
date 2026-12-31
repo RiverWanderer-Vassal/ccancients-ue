@@ -55,7 +55,7 @@ b6c56717: Los filtros y la búsqueda funcionan juntos.
 2385abf1: Todas las batallas vuelven a aparecer. Si alguna vez la lista parece corta, revisa la casilla de búsqueda y los filtros.
 
 # say: The tour buttons under the preview show the battle one thing at a time: the objectives, the units, the Leaders, the terrain. Press <b>Objectives</b>.
-a30c0cff: Los botones de recorrido bajo la vista previa muestran la batalla parte por parte: los objetivos, las unidades, los líderes, el terreno. Pulsa <b>Objetivos</b>.
+a30c0cff: Los botones de recorrido bajo la vista previa muestran la batalla parte por parte: los objetivos, las unidades, los Líderes, el terreno. Pulsa <b>Objetivos</b>.
 
 # todo: Under the preview, click <b>Objectives</b>.
 460399e3: Bajo la vista previa, haz clic en <b>Objetivos</b>.

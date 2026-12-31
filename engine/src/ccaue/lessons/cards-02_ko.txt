@@ -46,7 +46,7 @@ e3eab8e9: <b>중보병</b>을 2헥스 이동시켜 카르타고 중보병 옆으
 58f0799c: 2헥스를 이동하고도 적과 맞닿아 있습니다.
 
 # say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
-b7fadb09: 카르타고 중보병을 공격하십시오. 강행군으로 명령받은 부대는 근접전만 합니다. 이번 턴에는 원거리 전투가 없습니다.
+b7fadb09: 카르타고 중보병을 공격하십시오. 강행군으로 명령받은 부대는 근접전만 합니다. 이번 턴에는 사격이 없습니다.
 
 # done: Double Time closes a gap the enemy thought was safe.
 6a4991e8: 강행군은 적이 안전하다고 여긴 거리를 좁힙니다.

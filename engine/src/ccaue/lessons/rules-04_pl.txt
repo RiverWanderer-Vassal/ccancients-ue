@@ -1,10 +1,10 @@
 # Lesson rules-04 in pl: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
 
 # title: Ranged combat
-7c95a4ec: Walka dystansowa
+7c95a4ec: Ostrzał
 
 # rules: Rule book: Battle, Ranged Combat, Line of Sight
-bae9b724: Instrukcja: Walka, Walka dystansowa, Linia wzroku
+bae9b724: Instrukcja: Walka, Ostrzał, Linia wzroku
 
 # say: <b>Order Two Units Center</b> has been played, and it ordered just one unit: your Light Bow Infantry (a card may order fewer units than it allows). After movement comes <b>battle</b>: each ordered unit may battle once. A unit with missile weapons may fire at an enemy within its range; a unit next to an enemy battles in Close Combat instead.
 f6308af0: Zagrano <b>Dwie jednostki w centrum</b> i karta wydała rozkaz tylko jednej jednostce: twojej lekkiej piechocie z łukami (karta może dowodzić mniejszą liczbą jednostek, niż pozwala). Po ruchu przychodzi <b>walka</b>: każda jednostka z rozkazem może walczyć raz. Jednostka z bronią miotającą może strzelać do wroga w zasięgu; jednostka obok wroga walczy zamiast tego wręcz.
@@ -16,10 +16,10 @@ f6308af0: Zagrano <b>Dwie jednostki w centrum</b> i karta wydała rozkaz tylko j
 dbf871aa: Kliknij swoją <b>lekką piechotę z łukami</b>: jednostki, do których może strzelać, zostaną obrysowane. Łuki sięgają 3 heksów. Kliknij kartagińskich procarzy, aby strzelić.
 
 # say: Ranged combat rolls 2 dice (1 after moving). A die scores a hit when it shows the target's colour, here green; swords do not hit in ranged combat. A flag makes the target retreat.
-a7bafc0a: Walka dystansowa to 2 kości (1 po ruchu). Kość trafia, gdy pokazuje kolor celu, tu zielony; miecze nie trafiają w walce dystansowej. Flaga zmusza cel do odwrotu.
+a7bafc0a: Ostrzał to 2 kości (1 po ruchu). Kość trafia, gdy pokazuje kolor celu, tu zielony; miecze nie trafiają w ostrzale. Flaga zmusza cel do odwrotu.
 
 # done: The target cannot battle back against ranged combat.
-cba029f0: Cel nie może kontratakować przeciw walce dystansowej.
+cba029f0: Cel nie może wyprowadzić kontruderzenia przeciw ostrzałowi.
 
 # say: The target must be in <b>line of sight</b>: a unit, or blocking terrain such as a forest or a hill, between the two hexes blocks it. Light Infantry, Auxilia and Light Cavalry reach 2 hexes; bows and slings 3. Press <b>Done</b> to end the battles.
 143dd12b: Cel musi być na <b>linii wzroku</b>: blokuje ją jednostka lub teren blokujący, jak las czy wzgórze, między oboma heksami. Lekka piechota, oddziały pomocnicze i lekka jazda sięgają 2 heksów; łuki i procy 3. Naciśnij <b>Gotowe</b>, aby zakończyć walki.

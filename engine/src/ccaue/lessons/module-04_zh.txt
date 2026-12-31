@@ -40,10 +40,10 @@ b4341796: 悬停适用于部队、将领、地形、卡牌和目标。显示多�
 6a2a776f: 对局中，它下面的按钮可把战场放进单独的窗口，用于第二块屏幕。
 
 # say: The eye is the <b>line of sight</b> tool: click it, then drag from one hex to another. The line is clear where the view is open and red where it is blocked. Try it.
-e510b351: 眼睛是<b>视线</b>工具：点击它，然后从一个六角格拖到另一个。视线通畅处线条明亮，被遮挡处为红色。试试看。
+e510b351: 眼睛是<b>视线</b>工具：点击它，然后从一个格拖到另一个。视线通畅处线条明亮，被遮挡处为红色。试试看。
 
 # todo: Click the eye button down the right edge of the battlefield, then drag from one hex to another.
-6b8c570e: 点击战场右边缘的眼睛按钮，然后从一个六角格拖到另一个。
+6b8c570e: 点击战场右边缘的眼睛按钮，然后从一个格拖到另一个。
 
 # done: Click the eye again to put it away.
 f6c3a933: 再点一次眼睛即可收起。

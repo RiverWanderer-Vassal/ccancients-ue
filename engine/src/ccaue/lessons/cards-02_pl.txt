@@ -46,7 +46,7 @@ e3eab8e9: Przesuń <b>ciężką piechotę</b> o 2 heksy, obok kartagińskiej ci�
 58f0799c: Ruch o 2 heksy, a mimo to kontakt z wrogiem.
 
 # say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
-b7fadb09: Zaatakuj kartagińską ciężką piechotę. Jednostki z rozkazem z Forsownego marszu walczą tylko wręcz: w tej turze bez walki dystansowej.
+b7fadb09: Zaatakuj kartagińską ciężką piechotę. Jednostki z rozkazem z Forsownego marszu walczą tylko wręcz: w tej turze bez ostrzału.
 
 # done: Double Time closes a gap the enemy thought was safe.
 6a4991e8: Forsowny marsz zamyka lukę, którą wróg uważał za bezpieczną.

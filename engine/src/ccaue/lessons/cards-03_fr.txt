@@ -31,7 +31,7 @@ eed5b605: Le tir est terminé : place au second mouvement.
 52f3ef95: Avancer, tirer, reculer : l'ennemi n'a jamais l'occasion de riposter. Avec cette carte, l'infanterie légère peut aussi traverser une unité amie.
 
 # say: <b>Mounted Charge</b> orders up to your Command in mounted units: cavalry, chariots, camels and elephants. Heavy mounted units (your Heavy Cavalry here) move 3 hexes, not 2, and may still battle; every ordered unit rolls 1 extra die in Close Combat, including a bonus Close Combat. No ranged combat with this card. Play it.
-536ee8d5: <b>Charge montée</b> donne un ordre à autant d'unités montées que votre Commandement : cavalerie, chars, chameaux et éléphants. Les unités montées lourdes (ici votre cavalerie lourde) se déplacent de 3 hex au lieu de 2 et peuvent quand même combattre ; chaque unité ayant reçu un ordre lance 1 dé de plus au corps à corps, y compris lors d'un corps à corps bonus. Pas de combat à distance avec cette carte. Jouez-la.
+536ee8d5: <b>Charge montée</b> donne un ordre à autant d'unités montées que votre Commandement : cavalerie, chars, chameaux et éléphants. Les unités montées lourdes (ici votre cavalerie lourde) se déplacent de 3 hex au lieu de 2 et peuvent quand même combattre ; chaque unité ayant reçu un ordre lance 1 dé de plus au corps à corps, y compris lors d'un corps à corps bonus. Pas de tir avec cette carte. Jouez-la.
 
 # done: Your mounted units are ordered.
 6cf3f62e: Vos unités montées ont reçu un ordre.

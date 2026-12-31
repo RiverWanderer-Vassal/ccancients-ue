@@ -13,10 +13,10 @@ a77d52dd: 戦場
 285846d8: 最初のレッスンでは戦場をひと回りします。<b>次へ</b>（または右矢印キー）を押して進んでください。
 
 # say: The dotted lines divide the battlefield into three <b>sections</b>: the left flank (lit), the centre and the right flank, as you see them from your side.
-f9e1254c: 点線は戦場を3つの<b>戦区</b>に分けます。あなたの側から見て左翼（強調表示）、中央、右翼です。
+f9e1254c: 点線は戦場を3つの<b>セクション</b>に分けます。あなたの側から見て左翼（強調表示）、中央、右翼です。
 
 # say: Many Command cards order units in one section, so the section a unit stands in decides which cards may order it. A unit on a dotted line counts in either section.
-00d53c4a: 命令カードの多くは1つの戦区のユニットに命令するので、ユニットがどの戦区にいるかで、どのカードで命令できるかが決まります。点線上のユニットはどちらの戦区にも数えます。
+00d53c4a: 命令カードの多くは1つのセクションのユニットに命令するので、ユニットがどのセクションにいるかで、どのカードで命令できるかが決まります。点線上のユニットはどちらのセクションにも数えます。
 
 # say: These are your <b>units</b>. Each is a number of blocks: it loses one for each hit, and is eliminated when its last block goes.
 b557f5c2: これがあなたの<b>ユニット</b>です。それぞれ何個かのブロックでできていて、命中1つごとに1個を失い、最後のブロックを失うと除去されます。

@@ -1,10 +1,14 @@
 # CCA UE glossary: one word per game term
 
+**One voice, one word** (core standard, 31 Dec 2026): this table is the overview. Each language's full list, with the
+shared terms, the address form and the words never to use, is `glossary_<lang>.md` beside it; `TRANSLATOR_BRIEF.md` says
+how to translate new texts. English is definitive.
+
 Terms shared with Commands & Colors: Napoleonics and Medieval follow their glossaries (ccnapoleonics-ue
 `tools/i18n/glossary_<lang>.md`, ccmedieval-ue `tools/i18n/GLOSSARY.md`). Ancients' own terms are below. Card names
 are as printed on GMT's cards in each language where one exists; otherwise the term here.
 
-Address: de du (Sie only in the box questions) · fr vous · es tú · it tu · nl je · pl ty · da du · ja です/ます in
+Address: de du (never Sie) · fr vous · es tú · it tu · nl je · pl ty · da du · ja です/ます in
 sentences, plain story and log lines · ko 합니다/십시오 (story lines plain -다) · zh 你.
 
 Player text never says server, service or secure dice in any language: the dice are "Online dice" and the waits say

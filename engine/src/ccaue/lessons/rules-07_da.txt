@@ -31,7 +31,7 @@ e202d65e: Hvis du rammer en enhed med en leder, slår du hans tabsprøve: Tryk p
 a1344619: Efter en vellykket bonusnærkamp må en enhed stadig rykke frem i feltet, men den får ingen yderligere kamp, og kavaleri intet ekstra felt.
 
 # say: Attack with your Heavy Infantry, advance if you can, and use the bonus Close Combat. Your goal: remove 3 Carthaginian blocks in all.
-a25276b4: Angrib med dit tunge fodfolk, ryk frem, hvis du kan, og brug bonusnærkampen. Dit mål: Fjern i alt 3 karthagiske blokke.
+a25276b4: Angrib med dit tunge fodfolk, ryk frem, hvis du kan, og brug bonusnærkampen. Dit mål: Fjern i alt 3 karthagiske klodser.
 
 # success: The Momentum Advance and bonus Close Combat made the difference.
 0680970e: Fremstødet og bonusnærkampen gjorde forskellen.

@@ -1,10 +1,10 @@
 # Lesson rules-04 in da: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
 
 # title: Ranged combat
-7c95a4ec: Afstandskamp
+7c95a4ec: Fjernkamp
 
 # rules: Rule book: Battle, Ranged Combat, Line of Sight
-bae9b724: Regelbog: Kamp, Afstandskamp, Sigtelinje
+bae9b724: Regelbog: Kamp, Fjernkamp, Sigtelinje
 
 # say: <b>Order Two Units Center</b> has been played, and it ordered just one unit: your Light Bow Infantry (a card may order fewer units than it allows). After movement comes <b>battle</b>: each ordered unit may battle once. A unit with missile weapons may fire at an enemy within its range; a unit next to an enemy battles in Close Combat instead.
 f6308af0: <b>To enheder centrum</b> er spillet og gav kun én enhed ordre: dit lette bueskytter-fodfolk (et kort må give færre enheder ordre, end det tillader). Efter bevægelsen kommer <b>kamp</b>: Hver enhed med ordre må kæmpe én gang. En enhed med afstandsvåben må skyde på en fjende inden for rækkevidde; en enhed ved siden af en fjende kæmper i stedet i nærkamp.
@@ -16,10 +16,10 @@ f6308af0: <b>To enheder centrum</b> er spillet og gav kun én enhed ordre: dit l
 dbf871aa: Klik på dit <b>lette bueskytter-fodfolk</b>: De enheder, det kan skyde på, får en ramme. Buer rækker 3 felter. Klik på de karthagiske slyngekastere for at skyde.
 
 # say: Ranged combat rolls 2 dice (1 after moving). A die scores a hit when it shows the target's colour, here green; swords do not hit in ranged combat. A flag makes the target retreat.
-a7bafc0a: Afstandskamp slår 2 terninger (1 efter bevægelse). En terning rammer, når den viser målets farve, her grøn; sværd rammer ikke i afstandskamp. Et flag får målet til at trække sig tilbage.
+a7bafc0a: Fjernkamp slår 2 terninger (1 efter bevægelse). En terning rammer, når den viser målets farve, her grøn; sværd rammer ikke i fjernkamp. Et flag får målet til at trække sig tilbage.
 
 # done: The target cannot battle back against ranged combat.
-cba029f0: Målet kan ikke slå tilbage mod afstandskamp.
+cba029f0: Målet kan ikke slå tilbage mod fjernkamp.
 
 # say: The target must be in <b>line of sight</b>: a unit, or blocking terrain such as a forest or a hill, between the two hexes blocks it. Light Infantry, Auxilia and Light Cavalry reach 2 hexes; bows and slings 3. Press <b>Done</b> to end the battles.
 143dd12b: Målet skal være inden for <b>sigtelinje</b>: En enhed eller blokerende terræn som en skov eller en bakke mellem de to felter blokerer den. Let fodfolk, auxilia og let kavaleri rækker 2 felter; buer og slynger 3. Tryk på <b>Færdig</b> for at afslutte kampene.
@@ -31,4 +31,4 @@ ac2ab3fe: Din tur er slut.
 576f4ad0: Skyd igen med det lette bueskytter-fodfolk, og få mindst 1 træf. Terninger er terninger: Hvis du rammer forbi, så tryk på <b>Prøv igen</b>.
 
 # success: A hit: the slingers have lost a block.
-3f784c0b: Et træf: Slyngekasterne har mistet en blok.
+3f784c0b: Et træf: Slyngekasterne har mistet en klods.
