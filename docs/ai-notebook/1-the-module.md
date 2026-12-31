@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.393: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.394: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.203.0 (0b39bc4)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.207.0 (5b01cef)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.393; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.203.0 (0b39bc4))
+- **Version:** 0.1.394; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.207.0 (5b01cef))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,20 +20,23 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.393
+### What is new in 0.1.394
 
 ```
-0.1.393 (31 Dec 2026) - Joe Bisio's Albania (JB20); known and unknown cards
-- New Community scenario JB20 Albania (65 BC, Pompey against Oroeses) on a battlefield 13 hexes wide and 13 rows deep,
-  with all its special rules: leaders cancel a sword instead of a flag, only Pompey and Oroeses support from next door,
-  heavy and medium foot move 2 hexes away from the enemy, the pilum, relief and veteran initiative of the legions,
-  mercenary slingers, Roman horse that retreat 2 hexes and move through friendly foot, the Albanian levy, cataphracts
-  and horse archers, outflanking, and the Legate's off-map force entering from the Romans' 3rd turn by a Leadership
-  card. The optional Albanian first attack is there too (tick Optional rules when setting up the battle).
-- New scenario rules for it: THROUGH_FOOT and CAV_ATTACK_FIRST.
-- Known and unknown cards (core v0.203.0): in new games the First Strike pause counts only cards both players can see,
-  and in Argentoratum (C3i21) the pause no longer shows whether the defender holds Order Light Troops. Games started
-  with an earlier version keep playing as they were played (0.1.391 and 0.1.392 changed the pause for them too).
+0.1.394 (31 Dec 2026) - Joe Bisio's Nile (JB18); played cards on a laptop
+- New Community scenario: Nile, 47 BC (JB18, Joe Bisio), Caesar against the young king Ptolemy by the Nile. Its special
+  rules are all in play: the three Egyptian ships on the river, which only the Cretan archers can shoot (a flag sends a
+  ship away, and the Romans gain a banner when all three have gone); the Egyptian camp with no combat effect and the
+  fortified villages fought at full dice; the village centre and camp banners; Mithridates, the Arab horse, the
+  Egyptians' swords only behind a rampart, and "A Reckoning for Kings" (the Romans discard 3 cards, the Egyptians 2).
+- New scenario rules for it: NILE_SHIP, RAMPART_SWORDS, CAMP_PLAIN_AT, OUTFLANK_SAFE_AT, LEADER_HELPS, PASS_CARDS and
+  PILUM_LEADER_SWORD.
+- Translations: one form of address and one word for each game term in every language.
+- Core v0.204.0 (from main): the card just played is big enough to read on a laptop and is cleared at the end of the
+  turn; Varrobot waits while its card shows.
+- Cards enlarge on hover, with a setting: Automatic, Always or Never (core v0.206.3, from main); the put-away hint
+  never covers its card.
+- The hint on the card just played shows on hover, always or never (core v0.207.0, from main).
 ```
 
 ### Materials in the module
@@ -73,11 +76,11 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `film` | 18 | 27.43 | `film_end.wav`, `film_intro_carthage_pipes.wav`, `film_intro_carthage_war.wav` |
 | `snd` | 10 | 1.22 | `snd_banner_chime.wav`, `snd_collapse.wav`, `snd_elim_horn.wav` |
 
-**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1306
+**Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1308
 
-**Translations (keys per language):** da 4122, de 4122, en 4122, es 4122, fr 4122, it 4122, ja 4122, ko 4122, nl 4122, pl 4122, scen_da 3909, scen_de 3909, scen_es 3909, scen_fr 3909, scen_it 3909, scen_ja 3909, scen_ko 3909, scen_nl 3909, scen_pl 3909, scen_zh 3909, zh 4122
+**Translations (keys per language):** da 4136, de 4136, en 4136, es 4136, fr 4136, it 4136, ja 4136, ko 4136, nl 4136, pl 4136, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4136
 
-**Scenario catalogue** (`scenarios/catalogue.tsv`): 656 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
+**Scenario catalogue** (`scenarios/catalogue.tsv`): 657 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
 <details><summary>CREDITS.txt</summary>
 
