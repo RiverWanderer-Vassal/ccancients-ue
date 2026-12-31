@@ -37,6 +37,7 @@ public final class Decision implements java.io.Serializable {
     CARD_AS,          // BS08: the card played may be used as another (options: AS_PLAYED and the card names), RESPOND|option
     SOLO_FIRST_STRIKE,// Power of Three: a First Strike in hand is played first (pieces = units next to an enemy), ATTACK|unit|hex
     PASS_DISCARD,     // X02 pass turn: a card to discard (cards; max = still to discard), CHOOSE_CARD|card
+    ALLY,             // a scenario's four-player game (Allies): discard three (cards), trade (options GIVE:army, then cards), lend (pieces); CHOOSE_CARD / SELECT_PIECE, DECLINE
     FIRE_OR_CLOSE,    // X53: the attacker fires at the adjacent enemy or close-combats it (options CLOSE, FIRE), RESPOND|option
     GAME_OVER
   }

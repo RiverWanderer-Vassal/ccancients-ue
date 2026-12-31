@@ -109,7 +109,11 @@ public interface Controller {
   default boolean onlineTable() { return false; }
   default void askCic() { }
   /** May he see this side's hand (the Overall Commander's)? */
-  default boolean canSeeHand(Side s) { return seats(s).indexOf('O') >= 0; }
+  default boolean canSeeHand(Side s) {
+    String st = seats(s);
+    Game g = game(); if (g != null && g.allies() != null) return st.indexOf('O') >= 0 || st.indexOf('L') >= 0;   // four players: each army's player holds his own hand
+    return st.indexOf('O') >= 0;
+  }
   /** Manual, the whole table (0.1.92, Mark, 19 Nov 2026): only a commander-in-chief (whoever sees the army's hand)
    *  switches it on or off; while every army is in Manual, anyone seated at the table makes the corrections. */
   default boolean commandsAny() { for (Side s : Side.values()) if (canAct(s) && canSeeHand(s)) return true; return false; }

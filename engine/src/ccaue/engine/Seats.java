@@ -55,6 +55,7 @@ public final class Seats {
   /** The Field General seats commanding a piece: the section(s) it was ordered in this turn, else the section(s) it
    *  stands in (seen from its own army); a piece off the battlefield: any seat. */
   public static String ofPiece(Game g, Piece p) {
+    if (g.allies != null) return String.valueOf(g.allies.seat(g.allies.armyOf(p)));   // four players: its army's player
     if (p.hex == null) return ALL;
     String here = letters(g.board.flanks(p.hex, p.side));
     if (p.seat != null && !p.seat.isEmpty() && (p.ordered || p.detached)) {
@@ -78,6 +79,7 @@ public final class Seats {
   /** The general's section(s) that ordered the piece this turn, for the hover ("" for none). */
   public static String orderedBy(Game g, Piece p) {
     if (p == null || !(p.ordered || p.detached) || players(g) <= 2) return "";
+    if (g.allies != null) return String.valueOf(g.allies.seat(g.allies.armyOf(p)));
     if (p.seat != null && !p.seat.isEmpty()) return p.seat;
     if (g.epic == null || g.phase != Game.Phase.ORDER) return "";
     Epic.Issue is = p.issue != 0 && g.epic.issue(p.issue) != null ? g.epic.issue(p.issue) : g.epic.current(g);   // EPIC_SIM: the card it was ordered under
@@ -88,6 +90,7 @@ public final class Seats {
   public static String forDecision(Game g, Decision d) {
     if (d == null || d.side == null) return "";
     if (players(g) <= 2) return ALL;
+    if (g.allies != null) { String a = g.allies.deciding(g, d); return a == null ? "OL" : String.valueOf(g.allies.seat(a)); }   // four players: each army's own player (O: the side's first, L: its second)
     switch (d.kind) {
       case EPIC_PLAY: case EPIC_KEEP: case EPIC_ALLOT: case EPIC_DICE: case PLAY_CARD: case PASS_DISCARD: case PLACE_LEADER: case CHAMPION_BLOCK: return "O";
       case EPIC_INITIATIVE: {
@@ -120,6 +123,7 @@ public final class Seats {
   public static String toFinish(Game g, Decision d) {
     if (d == null || d.side == null) return "";
     if (players(g) <= 2) return ALL;
+    if (g.allies != null) return forDecision(g, d);
     switch (d.kind) {
       case MOVE: case COMBAT: return "O";   // every seat reports Finished; the Overall Commander moves the game on
       case ORDER: {
@@ -134,11 +138,16 @@ public final class Seats {
   /** EPIC_SIM: may a holder of these seats press Done for this card (its own general's, or the Overall Commander)? */
   public static boolean finishOk(Game g, Epic.Issue i, String seats) {
     if (players(g) <= 2 || i == null) return true;
+    if (g.allies != null) return meets(seats, forDecision(g, g.decision()));
     return seats.indexOf('O') >= 0 || (!i.army && meets(seats, letters(i.secs)));
   }
   /** May a holder of these seats act on this piece for this decision? */
   public static boolean pieceOk(Game g, Decision d, Piece p, String seats) {
     if (players(g) <= 2) return true;
+    if (g.allies != null) {   // four players: a player acts for his own army's pieces (lending: the lender)
+      if (!meets(seats, forDecision(g, d))) return false;
+      return p == null || p.side != d.side || meets(seats, String.valueOf(g.allies.seat(g.allies.armyOf(p))));
+    }
     String fd = forDecision(g, d);
     if (!meets(seats, fd)) return false;
     switch (d.kind) {

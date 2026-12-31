@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.406";
+  public static final String VERSION = "0.1.407";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2096,6 +2096,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
         else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
         else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
+        else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
         else if (o.equals(ccaue.engine.Epic.SEQ)) v = max(v, "0.1.56");
@@ -2663,7 +2664,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (s == null) return I18n.t("ui.panel.startNobody");
     String army = ScenarioBrowser.army(game.scenario, s.side);
     boolean team = tablePlayers() > 2;
-    return team ? I18n.t("ui.panel.startBySeat", s.name, army, I18n.t("ui.seat." + s.pos)) : I18n.t("ui.panel.startBy", s.name, army);
+    return team ? I18n.t("ui.panel.startBySeat", s.name, army, ScenarioBrowser.seatName(game.scenario, s.side, s.pos, tablePlayers())) : I18n.t("ui.panel.startBy", s.name, army);
   }
   @Override public boolean toursOff() { return Tours.off(); }
   @Override public void setToursOff(boolean off) { Tours.setOff(off); }
@@ -3707,10 +3708,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (game == null || m == null || Seats.players(game) <= 2) { panelFlash(I18n.t("ui.module.seatsTeamOnly")); return; }
     char own = ScenarioBrowser.seatOf(toChoice(PlayerRoster.getMySide())), now = position(m);
     List<Character> opts = new ArrayList<>(); List<String> labels = new ArrayList<>();
-    if (now != own) { opts.add(own); labels.add(I18n.t("ui.module.seatBack", I18n.t("ui.seat." + own))); }
-    for (char p : emptyPositions(m).toCharArray()) if (p != own) { opts.add(p); labels.add(I18n.t("ui.seat." + p)); }
+    if (now != own) { opts.add(own); labels.add(I18n.t("ui.module.seatBack", ScenarioBrowser.seatName(game, m, own))); }
+    for (char p : emptyPositions(m).toCharArray()) if (p != own) { opts.add(p); labels.add(ScenarioBrowser.seatName(game, m, p)); }
     if (opts.isEmpty()) { panelFlash(I18n.t("ui.module.seatsNone")); return; }
-    Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.seatsAsk", I18n.t("ui.seat." + now)), I18n.t("ui.module.seats"), JOptionPane.QUESTION_MESSAGE, null, labels.toArray(), labels.get(0));
+    Object pick = JOptionPane.showInputDialog(holder, I18n.t("ui.module.seatsAsk", ScenarioBrowser.seatName(game, m, now)), I18n.t("ui.module.seats"), JOptionPane.QUESTION_MESSAGE, null, labels.toArray(), labels.get(0));
     if (pick == null) return;
     char to = opts.get(labels.indexOf(pick.toString()));
     try { act(new Action(Action.Type.NOTE, "SEAT", m.name(), myName(), String.valueOf(own), String.valueOf(to))); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); }

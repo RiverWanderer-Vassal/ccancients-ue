@@ -64,7 +64,8 @@ public final class RandomPlayer {
       }
       case EPIC_PLAY: {
         if (d.options.contains("FATE") && r.nextInt(3) != 0) return new Action(Action.Type.ROLL);   // CDG solo: the Fate Die for another card
-        if (!d.options.isEmpty() && (d.cards.isEmpty() || r.nextInt(3) == 0)) return new Action(Action.Type.DECLINE);
+        if (d.options.contains("DISCARD3") && r.nextInt(8) == 0) return new Action(Action.Type.CHOOSE_CARD, "DISCARD3");   // four players
+        if (d.canDecline && (d.cards.isEmpty() || r.nextInt(3) == 0)) return new Action(Action.Type.DECLINE);
         Card c = d.cards.get(r.nextInt(d.cards.size()));
         List<String> ps = g.epic.plays(g, c);
         return new Action(Action.Type.PLAY_CARD, c.name(), ps.get(r.nextInt(ps.size())));
@@ -75,6 +76,13 @@ public final class RandomPlayer {
         return new Action(Action.Type.SELECT_PIECE, String.valueOf(d.pieces.get(r.nextInt(d.pieces.size()))));
       }
       case EPIC_KEEP: return new Action(Action.Type.CHOOSE_CARD, d.cards.get(r.nextInt(d.cards.size())).name());
+      case ALLY: {   // four players: discard, trade, lend
+        if (d.canDecline && r.nextInt(3) == 0) return new Action(Action.Type.DECLINE);
+        if (!d.options.isEmpty()) return new Action(Action.Type.CHOOSE_CARD, d.options.get(r.nextInt(d.options.size())));
+        if (!d.cards.isEmpty()) return new Action(Action.Type.CHOOSE_CARD, d.cards.get(r.nextInt(d.cards.size())).name());
+        if (!d.pieces.isEmpty()) return new Action(Action.Type.SELECT_PIECE, String.valueOf(d.pieces.get(r.nextInt(d.pieces.size()))));
+        return new Action(Action.Type.DECLINE);
+      }
       case SOLO_FLIP: return new Action(Action.Type.CHOOSE_CARD, d.options.get(r.nextInt(d.options.size())));
       case SOLO_KEEP: return new Action(Action.Type.CHOOSE_CARD, d.cards.get(r.nextInt(d.cards.size())).name());
       case SOLO_FIRST_STRIKE: {

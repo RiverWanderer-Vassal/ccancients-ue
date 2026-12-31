@@ -3686,14 +3686,14 @@ public final class BoardCanvas extends JComponent {
    *  another (it moved into his section); "" otherwise. */
   static String orderedBy(Game gm, Piece p) {
     String by = Seats.orderedBy(gm, p); if (by.isEmpty()) return "";
-    String s = I18n.t("ui.board.hover.orderedBy", generals(by));
+    String s = I18n.t("ui.board.hover.orderedBy", generals(gm, p.side, by));
     String now = Seats.ofPiece(gm, p);
-    if (now.length() < 4 && !Seats.meets(now, by)) s += I18n.t("ui.board.hover.nowWith", generals(now));
+    if (now.length() < 4 && !Seats.meets(now, by)) s += I18n.t("ui.board.hover.nowWith", generals(gm, p.side, now));
     return s;
   }
-  static String generals(String secs) {
+  static String generals(Game gm, Side side, String secs) {
     StringBuilder b = new StringBuilder();
-    for (char ch : secs.toCharArray()) { if (b.length() > 0) b.append(" / "); b.append(I18n.t("ui.seat." + ch)); }
+    for (char ch : secs.toCharArray()) { if (b.length() > 0) b.append(" / "); b.append(ScenarioBrowser.seatName(gm, side, ch)); }
     return b.toString();
   }
   boolean vignette() { return camera.active() && camera.mode != ccue.ui.CloseUpCamera.Mode.ZOOM; }
@@ -5661,6 +5661,7 @@ public final class BoardCanvas extends JComponent {
       case DEFECT:
       case RAMPAGE_ORDER:
       case CHAMPION_BLOCK:
+      case ALLY:   // four players: the unit lent to the partner
       case SELECT_PIECE: {
         Piece p = u != null && d.pieces.contains(u.id) ? u : l != null && d.pieces.contains(l.id) ? l : null;
         if (p != null && c.canActPiece(d, p)) act(new Action(Action.Type.SELECT_PIECE, String.valueOf(p.id)));

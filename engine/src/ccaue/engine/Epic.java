@@ -224,6 +224,7 @@ public final class Epic implements java.io.Serializable {
   /** The CDG Solo System's Epic playsheet is in play (Solo). */
   static boolean cdg(Game g) { return g.solo != null && g.solo.mode == Solo.Mode.CDG; }
   void playDecision(Game g) {
+    if (g.allies != null && !issues.isEmpty()) { if (seq(g)) beginOrders(g); else toInitiative(g); return; }   // four players: one card each, then the moves
     g.phase = Phase.CARD;
     if (cdg(g)) { g.solo.epicPlayDecision(g); return; }   // each card by its own Fate Die roll
     Decision d = g.dec(Decision.Kind.EPIC_PLAY, g.active, issues.isEmpty() ? "prompt.epicPlay" : "prompt.epicPlayMore", g.active, 3 - costUsed());
@@ -232,6 +233,7 @@ public final class Epic implements java.io.Serializable {
     if (!issues.isEmpty()) d.options.add("DONE");
     else if (d.cards.isEmpty()) d.options.add("PASS");   // nothing playable (only First Strikes): the turn passes to the draw
     d.canDecline = !d.options.isEmpty();
+    if (g.allies != null && issues.isEmpty() && g.allies.canDiscard(g)) d.options.add("DISCARD3");   // four players: three cards for three, no orders
     g.decision = d;
   }
 
@@ -247,8 +249,9 @@ public final class Epic implements java.io.Serializable {
 
   private void acceptPlay(Game g, Action a) {
     if (a.type == Action.Type.ROLL && cdg(g)) { g.solo.epicFate(g); return; }   // CDG solo: the Fate Die for another card
+    if (a.type == Action.Type.CHOOSE_CARD && "DISCARD3".equals(a.arg(0)) && g.allies != null) { g.allies.startDiscard(g); return; }
     if (a.type == Action.Type.DECLINE) {
-      g.need(!g.decision.options.isEmpty(), "err.epicMustPlay");
+      g.need(g.decision.canDecline, "err.epicMustPlay");
       if (issues.isEmpty()) { g.log("log.epicPass", g.active); g.endTurn(); return; }
       if (seq(g)) { beginOrders(g); return; }
       toInitiative(g); return;
@@ -291,18 +294,19 @@ public final class Epic implements java.io.Serializable {
     issues.add(is);
     g.played = c; g.effective = is.eff; g.curIssue = is.index; g.leadershipLeader = 0; g.symbolsLeft = null; g.oneUnitChoice = false;
     g.cardDice.clear(); g.diceSec = null; g.rallyDice.clear();
-    if (is.army) g.log("log.epicArmy", g.active, c, g.command);
+    if (g.allies != null) g.log(is.army ? "log.allyCardArmy" : "log.allyCard", g.allies.acting(), c, g.command);   // four players: no Field Generals
+    else if (is.army) g.log("log.epicArmy", g.active, c, g.command);
     else g.log(is.inspired ? "log.epicInspired" : "log.epicField", g.active, c, Msg.k("epic.secs." + code(is.secs)));
     if (is.eff != c) g.log("log.counterBecomes", is.eff);
     is.command = g.command;
     if (seq(g)) {   // cards first (Mark, 16 Nov 2026): every card is played, then the orders are given
-      boolean more = !is.army && costUsed() < 3;
+      boolean more = !is.army && costUsed() < 3 && g.allies == null;   // four players: one card each
       if (more) { more = false; for (Card x : g.hands.get(g.active)) if (!plays(g, x).isEmpty()) more = true; }
       if (more) playDecision(g); else beginOrders(g);
       return;
     }
     g.phase = Phase.ORDER;
-    if (is.army && is.eff.group == Card.Group.TROOP && Seats.players(g) >= 4) {   // he allocates the orders to his Field Generals
+    if (is.army && is.eff.group == Card.Group.TROOP && Seats.players(g) >= 4 && g.allies == null) {   // he allocates the orders to his Field Generals
       g.phase = Phase.CARD;
       Decision d = g.dec(Decision.Kind.EPIC_ALLOT, g.active, "prompt.epicAllot", g.active, g.command);
       d.max = g.command;
@@ -436,12 +440,12 @@ public final class Epic implements java.io.Serializable {
    *  at once, beside the ordering; and a spare order may be given in the movement phase (docs/spare-orders.md).
    *  Older games replay as they were played. */
   public static final String SIM = "EPIC_SIM";
-  public static boolean sim(Game g) { return g.epic != null && seq(g) && g.option(SIM); }
+  public static boolean sim(Game g) { return g.epic != null && g.allies == null && seq(g) && g.option(SIM); }   // four players: one card each, no generals at once
   public Issue issue(int index) { for (Issue i : issues) if (i.index == index) return i; return null; }
   /** Cards that order by themselves when their turn comes, or share their orders out first: no Done of their own. */
   boolean ordersItself(Game g, Issue i) {
     return i.eff == Card.CLASH_OF_SHIELDS || i.eff == Card.DARKEN_THE_SKY || i.eff == Card.RALLY || i.eff == Card.I_AM_SPARTACUS
-        || (i.army && i.eff.group == Card.Group.TROOP && Seats.players(g) >= 4);
+        || (i.army && i.eff.group == Card.Group.TROOP && Seats.players(g) >= 4 && g.allies == null);
   }
   /** The cards not yet done whose Field General may press Done now (EPIC_SIM): the one being ordered, and each other one
    *  that orders unit by unit. */
@@ -524,7 +528,7 @@ public final class Epic implements java.io.Serializable {
   void beginIssue(Game g, Issue is) {
     context(g, is); is.begun = true;
     g.phase = Phase.ORDER;
-    if (is.army && is.eff.group == Card.Group.TROOP && Seats.players(g) >= 4) {
+    if (is.army && is.eff.group == Card.Group.TROOP && Seats.players(g) >= 4 && g.allies == null) {
       g.phase = Phase.CARD;
       Decision d = g.dec(Decision.Kind.EPIC_ALLOT, g.active, "prompt.epicAllot", g.active, g.command);
       d.max = g.command; g.decision = d; return;
@@ -544,7 +548,7 @@ public final class Epic implements java.io.Serializable {
       if (unorder) { if (i.begun && p.issue == i.index && (!i.done || sim(g))) return i; continue; }   // EPIC_SIM: a done card re-opens
       if (i.done) continue;
       if (i.eff == Card.CLASH_OF_SHIELDS || i.eff == Card.DARKEN_THE_SKY || i.eff == Card.RALLY || i.eff == Card.I_AM_SPARTACUS) continue;   // they order by themselves when their turn comes
-      if (i.army && i.eff.group == Card.Group.TROOP && Seats.players(g) >= 4) continue;   // its orders are shared out first
+      if (i.army && i.eff.group == Card.Group.TROOP && Seats.players(g) >= 4 && g.allies == null) continue;   // its orders are shared out first
       Object[] saved = save(g);
       try { context(g, i); if (Orders.canAddFor(g, p)) return i; } finally { restore(g, saved); }
     }
@@ -598,6 +602,7 @@ public final class Epic implements java.io.Serializable {
   /** The sections whose Field General may try his Initiative (Epic II rules p.7), into {@link #initiative}. */
   private void eligible(Game g) {
     initiative.clear();
+    if (g.allies != null) return;   // the four-player game: no Field General's Initiative
     boolean field = false, blocked = false;
     for (Issue i : issues) {
       if (i.army) continue;
