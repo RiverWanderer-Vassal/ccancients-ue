@@ -917,6 +917,15 @@ public final class GamePanel extends JPanel {
     }
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
       if (ViewOptions.setupOnly(o) || ViewOptions.PARENT.containsKey(o)) continue;   // sub-options come under their parent
+      if (o == ViewOptions.Opt.CARD_ZOOM) {   // Enlarge cards on hover: Automatic, Always, Never (core CardZoom; Mark, 31 Dec 2026)
+        JMenu z = new JMenu(I18n.t("ui.cardZoom.label")); z.setToolTipText(tipHtml(I18n.t("ui.cardZoom.tip"))); ButtonGroup zg = new ButtonGroup();
+        for (ccue.ui.CardZoom.Mode mode : ccue.ui.CardZoom.Mode.values()) {
+          JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.cardZoom." + mode.name()), mode == ccue.ui.CardZoom.mode());
+          it.addActionListener(ev -> { ccue.ui.CardZoom.set(mode); if (cardZoomSaver != null) cardZoomSaver.accept(mode); }); zg.add(it); z.add(it);
+        }
+        opts.add(z);
+        continue;
+      }
       ViewOptions.Several sv = ViewOptions.Several.of(o);
       if (sv != null) {
         if (!sv.listedAt(o) || sv.sub()) continue;
@@ -935,6 +944,8 @@ public final class GamePanel extends JPanel {
     return opts;
   }
   static final String SUB_MARK = "\u2514 ";
+  /** Saves the Enlarge cards on hover choice made in the Display options menu (the module's preference). */
+  public static java.util.function.Consumer<ccue.ui.CardZoom.Mode> cardZoomSaver;
   static String tipHtml(String t) { return "<html><body style='width:340px'>" + t + "</body></html>"; }
   /** One option: a tick, or a choice of two (standards, "The same option, the same words"); a sub-option marked. */
   JMenuItem optionItem(ViewOptions.Opt o, boolean sub) {
@@ -2538,7 +2549,7 @@ public final class GamePanel extends JPanel {
       putClientProperty(Pointer.OFF, Boolean.TRUE);   // core v0.35.0: the pointer never shows over a hand
       MouseAdapter zoom = new MouseAdapter() {
         @Override public void mouseMoved(MouseEvent e) {
-          if (!ViewOptions.on(ViewOptions.Opt.CARD_ZOOM) || zoomed()) { Magnifier.hide(); return; }   // already as large as the zoom
+          if (!ccue.ui.CardZoom.enlarge(cw)) { Magnifier.hide(); return; }   // Enlarge cards on hover (core CardZoom): Automatic only when too small to read; never once as large as the zoom
           int i = hit(e.getPoint());
           if (i < 0) { Magnifier.hide(); return; }
           Card cd = cards.get(i);
@@ -3091,7 +3102,7 @@ public final class GamePanel extends JPanel {
       setToolTipText("");
       MouseAdapter zoom = new MouseAdapter() {
         @Override public void mouseMoved(MouseEvent e) {
-          Game g = c.game(); if (g == null || !ViewOptions.on(ViewOptions.Opt.CARD_ZOOM)) return;
+          Game g = c.game(); if (g == null || !ccue.ui.CardZoom.enlarge(ccue.ui.CardSizes.IN_PLAY_W)) return;   // the card table's cards are In Play size or smaller
           Card cd = null;
           if (play.contains(at(e))) cd = g.played();
           else if (discR().contains(at(e)) && !g.discardPile().isEmpty()) cd = g.discardPile().get(g.discardPile().size() - 1);

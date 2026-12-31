@@ -351,16 +351,30 @@ public abstract class CardLanding<S, P extends CardLanding.Play<S>> {
   /** A command card has landed at r (the game may note where, e.g. for the card table's order). */
   protected void landed(P p, Rectangle2D r) { }
 
-  /** The "how to put it away" caption below (or above) a card. */
+  /**
+   * The "how to put it away" caption below (or above) a card, never over it (Mark, 31 Dec 2026, Medieval tilted: "stop
+   * obscuring the card with the hint"). It is drawn in the card's own upright frame, anchored at the card's centre as the
+   * card is ({@link #drawCard}): anchored at a point of its own, a tilted board foreshortened the gap and the caption rode
+   * up over the card's title. Where there is no room on that side within the board, it goes on the other side.
+   */
   protected void caption(Graphics2D g0, Rectangle2D r, boolean below, int size) {
     String cap = acknowledgeText(); if (cap == null || cap.isEmpty()) return;
-    Graphics2D g = (Graphics2D) g0.create();
+    Graphics2D g = anchored(g0, r.getCenterX(), r.getCenterY());
     g.setFont(new Font("SansSerif", Font.BOLD, size)); FontMetrics fm = g.getFontMetrics();
-    double cw = fm.stringWidth(cap) + 16, chh = fm.getHeight() + 6, x = r.getCenterX() - cw / 2, y = below ? r.getMaxY() + 6 : r.getY() - chh - 6;
-    { Graphics2D ga = anchored(g, x + cw / 2, y + chh / 2); g.dispose(); g = ga; }
+    double cw = fm.stringWidth(cap) + 16, chh = fm.getHeight() + 6, x = r.getCenterX() - cw / 2;
+    Rectangle2D at = captionRect(r, cw, chh, below, boardH());
+    double y = at.getY();
     g.setColor(new Color(20, 24, 18, 200)); g.fill(new RoundRectangle2D.Double(x, y, cw, chh, 10, 10));
     g.setColor(new Color(240, 225, 180)); g.drawString(cap, (float) (x + 8), (float) (y + 3 + fm.getAscent()));
     g.dispose();
+  }
+
+  /** Where a caption cw x chh goes for card r: 6 units below it (or above), on the other side when that one would leave
+   *  the board (height boardH); never over the card. */
+  public static Rectangle2D captionRect(Rectangle2D r, double cw, double chh, boolean below, double boardH) {
+    double yb = r.getMaxY() + 6, ya = r.getY() - chh - 6;
+    boolean b = below ? (yb + chh <= boardH || ya < 0) : (ya < 0 && yb + chh <= boardH);
+    return new Rectangle2D.Double(r.getCenterX() - cw / 2, b ? yb : ya, cw, chh);
   }
 
   /** A marker card: in, held beside its piece, then onto the piece (kept until its dice or the turn's end) or off. */
