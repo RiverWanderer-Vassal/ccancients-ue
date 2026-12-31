@@ -591,6 +591,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     java.util.Map<ViewOptions.Opt, VASSAL.configure.Configurer> optCfgs = new java.util.EnumMap<>(ViewOptions.Opt.class);   // shown, by option
     java.util.Map<ViewOptions.Several, VASSAL.configure.StringEnumConfigurer> severalCfgs = new java.util.EnumMap<>(ViewOptions.Several.class);
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
+      if (o == ViewOptions.Opt.CARD_ZOOM) { cardZoomPref(gm); continue; }   // Enlarge cards on hover: a choice of three (core CardZoom)
       ViewOptions.Several sv = ViewOptions.Several.of(o);
       if (sv != null) {   // ticks that contradicted each other, now one choice of several (core standard of 14 Dec 2026); each
         // option keeps its own stored key, not shown
@@ -799,7 +800,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    *  setting keeps its value and works as before, unseen. Decided once, as the settings are made (from the next opening). */
   static final java.util.Set<String> V4_PREFS = new java.util.HashSet<>(Arrays.asList(
       "ccaue.LOOK_SHOWN", "ccaue.UE_FEATURES",
-      "ccaue.CARD_ZOOM",              // Mouseover zooms cards in hand as well as on map
+      "ccaue.CARD_ZOOM_MODE",         // Mouseover zooms cards in hand as well as on map (now Enlarge cards on hover, core CardZoom)
       "ccaue.SOLO_SHOW_HANDS",        // Solitaire may view your hand
       "ccaue.MANUAL_CLICKOMATIC",     // Click-o-Matic (Order & Combat by Click)
       "ccaue.DRAG_MOVES",             // v4.3's drag and drop
@@ -818,6 +819,25 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       classicPrefs = v4;
     }
     return classicPrefs;
+  }
+  /**
+   * Enlarge cards on hover (Mark, 31 Dec 2026, "zoom - yes happy"; core CardZoom): Automatic (the default: only a card too
+   * small to read on this screen), Always, Never, in place of the tick. Every player is moved to Automatic once, whatever
+   * the old tick said. The old option follows it (on unless Never), so anything that reads it still agrees.
+   */
+  void cardZoomPref(GameModule gm) {
+    String[] modes = ccue.ui.CardZoom.MODES, labels = new String[modes.length];
+    for (int i = 0; i < modes.length; i++) labels[i] = I18n.t("ui.cardZoom." + modes[i]);
+    VASSAL.configure.StringConfigurer moved = new VASSAL.configure.StringConfigurer("ccaue." + ccue.ui.CardZoom.MOVED, null, "");
+    gm.getPrefs().addOption(null, moved);
+    VASSAL.configure.StringEnumConfigurer cz = new VASSAL.configure.StringEnumConfigurer("ccaue." + ccue.ui.CardZoom.PREF, I18n.t("ui.cardZoom.label"), labels);
+    cz.setValue(labels[0]); addPref(gm, cz); restorable(cz, labels[0], null);
+    java.util.function.Function<String, String> mode = v -> { for (int i = 0; i < modes.length; i++) if (labels[i].equals(v) || modes[i].equals(v)) return modes[i]; return modes[0]; };
+    ccue.ui.CardZoom.migrateOnce(k -> k.equals(ccue.ui.CardZoom.MOVED) ? moved.getValueString() : mode.apply(cz.getValueString()),
+        (k, v) -> { if (k.equals(ccue.ui.CardZoom.MOVED)) moved.setValue(v); else cz.setValue(labels[Arrays.asList(modes).indexOf(v)]); });
+    Runnable ap = () -> { ccue.ui.CardZoom.set(ccue.ui.CardZoom.parse(mode.apply(cz.getValueString()))); ViewOptions.setQuiet(ViewOptions.Opt.CARD_ZOOM, ccue.ui.CardZoom.mode() != ccue.ui.CardZoom.Mode.NEVER); };
+    ap.run(); cz.addPropertyChangeListener(e -> ap.run());
+    ccaue.ui.GamePanel.cardZoomSaver = m -> cz.setValue(labels[Arrays.asList(modes).indexOf(m.name())]);
   }
   /** A setting in this module's tab, or kept unseen in the Classic Vassal look when v4.3 had no such Game Option. */
   void addPref(GameModule gm, VASSAL.configure.Configurer c) {
