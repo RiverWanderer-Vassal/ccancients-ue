@@ -3903,3 +3903,9 @@ Next build - Solo Rules
   block with strength icons, Labels. Your choice is kept.
 - Greyed buttons now fade under the same light mask in every module.
 - In every language.
+
+0.1.399 (31 Dec 2026)
+- Combat ends by itself: once the last unit that could battle has fought and nothing else is left to do, the turn
+  moves on to End turn without asking you to press Finish combat. Nothing is drawn until you press End turn, and Back
+  still takes back what it could before. New games only: saved games carry on as they were played.
+- The privacy notice now says a game's data goes 12 months after the game ends, and a quiet by-email game after 90 days.

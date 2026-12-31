@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.398: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.399: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.211.2 (c504f0c)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.211.3 (2f5d80a)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.398; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.211.2 (c504f0c))
+- **Version:** 0.1.399; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.211.3 (2f5d80a))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,21 +20,14 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.398
+### What is new in 0.1.399
 
 ```
-0.1.398 (31 Dec 2026)
-- Shared core v0.211.2.
-- Card manifest (Classic Vassal look): now a list you open by deck and card, as Napoleonics': the Command cards (how
-  many), each card (how many copies), then where they are in colour: in your hand, in play, discarded. The rest read
-  Hidden, so a card you can't see never says where it is.
-- Classic Vassal look: the look setting, the short list of settings it shows and the start from Quick setup are now the
-  shared ones every module uses ("Ultimate Edition features" now says it brings the module's own settings back too).
-  The search for the v4 module on this computer is the shared one as well.
-- Units shown as: the choices are now in the shared order and words: Blocks, Figures, One block with a number, One
-  block with strength icons, Labels. Your choice is kept.
-- Greyed buttons now fade under the same light mask in every module.
-- In every language.
+0.1.399 (31 Dec 2026)
+- Combat ends by itself: once the last unit that could battle has fought and nothing else is left to do, the turn
+  moves on to End turn without asking you to press Finish combat. Nothing is drawn until you press End turn, and Back
+  still takes back what it could before. New games only: saved games carry on as they were played.
+- The privacy notice now says a game's data goes 12 months after the game ends, and a quiet by-email game after 90 days.
 ```
 
 ### Materials in the module
