@@ -7,7 +7,7 @@
 3ef50601: 规则书：乘胜推进、额外近战
 
 # say: When a unit wins a Close Combat, eliminating its target or making it retreat, it may make a <b>Momentum Advance</b> into the hex the enemy left.
-1a1351ee: 当一支部队赢得近战，即消灭目标或使其后退时，可<b>乘胜推进</b>进入敌人离开的格。
+1a1351ee: 当一支部队赢得近战，即消灭目标或使其撤退时，可<b>乘胜推进</b>进入敌人离开的格。
 
 # say: Attack the Carthaginian Medium Infantry with your Heavy Infantry.
 28b82c50: 用你的重步兵攻击迦太基中步兵。

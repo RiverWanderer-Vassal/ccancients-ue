@@ -7,7 +7,7 @@
 d878f917: Reglamento: Cartas de mando (Tropas ligeras, medias, pesadas y montadas)
 
 # say: <b>Troop cards</b> order units of one kind anywhere on the battlefield, not in one section. <b>Order Light Troops</b> orders up to your Command in light units, foot or mounted: you choose which. Your Command is 5.
-e8907dc9: Las <b>cartas de tropas</b> ordenan unidades de un tipo en cualquier parte del campo de batalla, no en un sector. <b>Tropas ligeras</b> ordena hasta tu Mando en unidades ligeras, a pie o montadas: tú eliges cuáles. Tu Mando es 5.
+e8907dc9: Las <b>cartas de tropas</b> ordenan unidades de un tipo en cualquier parte del campo de batalla, no en una sección. <b>Tropas ligeras</b> ordena hasta tu Mando en unidades ligeras, a pie o montadas: tú eliges cuáles. Tu Mando es 5.
 
 # say: You have 6 light units here (the auxilia count as light foot), so you must choose. Play the card.
 d15a4284: Aquí tienes 6 unidades ligeras (las auxilia cuentan como infantería ligera), así que debes elegir. Juega la carta.
@@ -49,4 +49,4 @@ c3e622fc: <b>Tropas medias</b> y <b>Tropas pesadas</b> funcionan igual con las u
 92e16b5d: Vuelve a jugar <b>Tropas ligeras</b> y ordena 5 unidades ligeras.
 
 # success: Five light units ordered, from every section.
-5ef15d93: Cinco unidades ligeras ordenadas, de todos los sectores.
+5ef15d93: Cinco unidades ligeras ordenadas, de todas las secciones.

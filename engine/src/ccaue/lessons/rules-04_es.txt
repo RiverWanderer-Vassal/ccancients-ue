@@ -19,7 +19,7 @@ dbf871aa: Haz clic en tu <b>infantería ligera con arco</b>: se marcan las unida
 a7bafc0a: El combate a distancia tira 2 dados (1 tras mover). Un dado impacta cuando muestra el color del objetivo, aquí verde; las espadas no impactan a distancia. Una bandera hace retirarse al objetivo.
 
 # done: The target cannot battle back against ranged combat.
-cba029f0: El objetivo no puede contraatacar contra el combate a distancia.
+cba029f0: El objetivo no puede replicar contra el combate a distancia.
 
 # say: The target must be in <b>line of sight</b>: a unit, or blocking terrain such as a forest or a hill, between the two hexes blocks it. Light Infantry, Auxilia and Light Cavalry reach 2 hexes; bows and slings 3. Press <b>Done</b> to end the battles.
 143dd12b: El objetivo debe estar en <b>línea de visión</b>: una unidad o un terreno que bloquea, como un bosque o una colina, entre los dos hexágonos la bloquea. La infantería ligera, las auxilia y la caballería ligera alcanzan 2 hexágonos; arcos y hondas 3. Pulsa <b>Hecho</b> para terminar los combates.

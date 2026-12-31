@@ -16,7 +16,7 @@ fca5b890: Walka wręcz
 d98330ed: Każda kość z kolorem celu (tu niebieskim) zadaje trafienie, podobnie każdy <b>miecz</b>. Trafia też każdy symbol <b>Dowódca</b>, bo Scypion jest przydzielony do twojej jednostki (dowódca obok jednostki też się liczy). Każda flaga zmusza ją do odwrotu.
 
 # done: Hits remove blocks. A unit that is still there and has not retreated then <b>battles back</b> with its Battle Back dice, as the Carthaginians just did.
-0554fe5a: Trafienia usuwają bloki. Jednostka, która wciąż stoi i się nie cofnęła, <b>kontratakuje</b> wtedy swoimi kośćmi kontrataku, jak przed chwilą Kartagińczycy.
+0554fe5a: Trafienia usuwają bloki. Jednostka, która wciąż stoi i się nie cofnęła, <b>wyprowadza kontruderzenie</b> wtedy swoimi kośćmi kontruderzenia, jak przed chwilą Kartagińczycy.
 
 # say: Now your <b>Medium Infantry</b>: attack the Carthaginian Medium Infantry in front of it. Medium Infantry rolls 4 dice. Scipio is not attached to it, but he stands next to it, so Leader symbols hit here too.
 3a1110b1: Teraz twoja <b>średnia piechota</b>: zaatakuj kartagińską średnią piechotę przed nią. Średnia piechota rzuca 4 kośćmi. Scypion nie jest do niej przydzielony, ale stoi obok, więc symbole dowódcy też tu trafiają.

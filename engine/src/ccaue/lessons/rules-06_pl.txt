@@ -19,10 +19,10 @@ cddcae08: Każda flaga wyrzucona przeciw jednostce zmusza ją do <b>odwrotu</b> 
 33d675da: Twoja ciężka piechota utrzymała pozycję.
 
 # say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
-06292654: Wciąż stoi i się nie cofnęła, więc może <b>kontratakować</b>: wybierz kontratak.
+06292654: Wciąż stoi i się nie cofnęła, więc może <b>wyprowadzić kontruderzenie</b>: wybierz Kontruderzenie.
 
 # done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
-8587c994: Kontratak korzysta z kości kontrataku jednostki; atakujący nie może na niego odpowiedzieć.
+8587c994: Kontruderzenie korzysta z kości kontruderzenia jednostki; atakujący nie może na nie odpowiedzieć.
 
 # say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
 19251818: Teraz ich średnia piechota atakuje twoją. Twoja średnia piechota ma obok tylko jedną własną jednostkę i żadnego dowódcy: nie może zignorować flagi. Każda flaga cofa ją o tyle heksów, ile pokazuje jej karta: najedź kursorem na jednostkę, aby zobaczyć jej odwrót. Jednostka, która nie może się cofnąć, traci blok za każdy heks, którego nie może przejść.

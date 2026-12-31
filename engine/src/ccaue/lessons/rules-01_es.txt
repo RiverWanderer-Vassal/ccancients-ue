@@ -13,10 +13,10 @@ a77d52dd: El campo de batalla
 285846d8: Esta primera lección es un recorrido por el campo de batalla: pulsa <b>Siguiente</b> (o la flecha derecha) para seguir.
 
 # say: The dotted lines divide the battlefield into three <b>sections</b>: the left flank (lit), the centre and the right flank, as you see them from your side.
-f9e1254c: Las líneas de puntos dividen el campo de batalla en tres <b>sectores</b>: el flanco izquierdo (iluminado), el centro y el flanco derecho, tal como los ves desde tu lado.
+f9e1254c: Las líneas de puntos dividen el campo de batalla en tres <b>secciones</b>: el flanco izquierdo (iluminado), el centro y el flanco derecho, tal como los ves desde tu lado.
 
 # say: Many Command cards order units in one section, so the section a unit stands in decides which cards may order it. A unit on a dotted line counts in either section.
-00d53c4a: Muchas cartas de mando ordenan unidades en un sector, así que el sector en que está una unidad decide qué cartas pueden ordenarla. Una unidad sobre una línea de puntos cuenta en cualquiera de los dos sectores.
+00d53c4a: Muchas cartas de mando ordenan unidades en una sección, así que la sección en que está una unidad decide qué cartas pueden ordenarla. Una unidad sobre una línea de puntos cuenta en cualquiera de los dos secciones.
 
 # say: These are your <b>units</b>. Each is a number of blocks: it loses one for each hit, and is eliminated when its last block goes.
 b557f5c2: Estas son tus <b>unidades</b>. Cada una tiene varios bloques: pierde uno por cada impacto y queda eliminada cuando pierde el último.

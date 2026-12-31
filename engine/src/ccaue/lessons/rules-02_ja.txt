@@ -13,7 +13,7 @@ d9ff8ae7: 手番の流れは毎回同じです。<b>命令カード</b>を1枚�
 708107ac: 手札は戦場の下にあります。その枚数があなたの<b>指揮値</b>で、ここでは5枚です。
 
 # say: Play <b>Order Two Units Center</b>: click it in your hand. It may order 2 units or Leaders in the centre section (lit).
-08df39b8: <b>中央の2ユニット</b>を出します。手札のそのカードをクリックしてください。中央の戦区（強調表示）にいるユニットか指揮官2つに命令できます。
+08df39b8: <b>中央の2ユニット</b>を出します。手札のそのカードをクリックしてください。中央のセクション（強調表示）にいるユニットか指揮官2つに命令できます。
 
 # done: The card is played.
 5978decc: カードが出されました。
@@ -31,7 +31,7 @@ a4d7c620: 2つのユニットに命令しました。カードの命令を使い
 3bc35f0b: 新しいカードを引き、カルタゴ軍が手番を終えました。またあなたの手番です。
 
 # say: Play <b>Order Three Units Left</b> and order 3 units in your left section.
-6c181efe: <b>左翼の3ユニット</b>を出し、左の戦区のユニット3つに命令してください。
+6c181efe: <b>左翼の3ユニット</b>を出し、左のセクションのユニット3つに命令してください。
 
 # success: Well done: 3 units ordered on the left.
 10042d2f: よくできました。左翼のユニット3つに命令しました。

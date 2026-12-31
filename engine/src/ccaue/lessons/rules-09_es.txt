@@ -13,7 +13,7 @@ d3962c72: Los Líderes están iluminados. Un Líder <b>unido</b> a una unidad (e
 d09e89a0: Cuando una unidad con un Líder pierde un bloque, el Líder hace una <b>tirada de bajas</b>: 2 dados, y dos símbolos de Líder lo eliminan (1 dado, un símbolo de Líder, si la unidad es eliminada).
 
 # say: A Leader may also be ordered on his own, to <b>detach</b> from his unit and move alone, up to 3 hexes. Any card with the helmet symbol allows it: every Section card does. Play <b>Order Two Units Center</b>.
-19de8a72: Un Líder también puede recibir una orden por sí solo, para <b>separarse</b> de su unidad y mover solo, hasta 3 hexágonos. Cualquier carta con el símbolo del casco lo permite: todas las cartas de sector lo hacen. Juega <b>Dos unidades en el centro</b>.
+19de8a72: Un Líder también puede recibir una orden por sí solo, para <b>separarse</b> de su unidad y mover solo, hasta 3 hexágonos. Cualquier carta con el símbolo del casco lo permite: todas las cartas de sección lo hacen. Juega <b>Dos unidades en el centro</b>.
 
 # done: The card is played.
 5978decc: La carta está jugada.
@@ -37,7 +37,7 @@ d09e89a0: Cuando una unidad con un Líder pierde un bloque, el Líder hace una <
 c87436a8: Los cartagineses han jugado su turno. Vuelve a ser tu turno.
 
 # say: <b>Leadership</b> cards order a Leader with the units around him. Play <b>Leadership Any Section</b>.
-6a1667a1: Las cartas de <b>Liderazgo</b> ordenan a un Líder con las unidades que lo rodean. Juega <b>Liderazgo en cualquier sector</b>.
+6a1667a1: Las cartas de <b>Liderazgo</b> ordenan a un Líder con las unidades que lo rodean. Juega <b>Liderazgo en cualquier sección</b>.
 
 # done: It orders Scipio, the unit in his hex, and the units in up to 3 linked hexes next to it.
 1044c807: Ordena a Escipión, a la unidad de su hexágono y a las unidades de hasta 3 hexágonos enlazados junto a él.

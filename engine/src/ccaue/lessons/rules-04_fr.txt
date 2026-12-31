@@ -1,10 +1,10 @@
 # Lesson rules-04 in fr: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
 
 # title: Ranged combat
-7c95a4ec: Combat à distance
+7c95a4ec: Tir
 
 # rules: Rule book: Battle, Ranged Combat, Line of Sight
-bae9b724: Livret de règles : Le combat, Le combat à distance, La ligne de vue
+bae9b724: Livret de règles : Le combat, Le tir, La ligne de vue
 
 # say: <b>Order Two Units Center</b> has been played, and it ordered just one unit: your Light Bow Infantry (a card may order fewer units than it allows). After movement comes <b>battle</b>: each ordered unit may battle once. A unit with missile weapons may fire at an enemy within its range; a unit next to an enemy battles in Close Combat instead.
 f6308af0: <b>Deux unités au centre</b> a été jouée et n'a donné d'ordre qu'à une unité : votre infanterie légère à l'arc (une carte peut donner un ordre à moins d'unités qu'elle ne le permet). Après le mouvement vient le <b>combat</b> : chaque unité ayant reçu un ordre peut combattre une fois. Une unité avec des armes de tir peut tirer sur un ennemi à portée ; une unité adjacente à un ennemi combat au corps à corps à la place.
@@ -16,10 +16,10 @@ f6308af0: <b>Deux unités au centre</b> a été jouée et n'a donné d'ordre qu'
 dbf871aa: Cliquez sur votre <b>Infanterie légère à l'arc</b> : les unités sur lesquelles elle peut tirer sont entourées. Les arcs portent à 3 hex. Cliquez sur les frondeurs carthaginois pour tirer.
 
 # say: Ranged combat rolls 2 dice (1 after moving). A die scores a hit when it shows the target's colour, here green; swords do not hit in ranged combat. A flag makes the target retreat.
-a7bafc0a: Le combat à distance lance 2 dés (1 après un mouvement). Un dé touche s'il montre la couleur de la cible, ici le vert ; les épées ne touchent pas à distance. Un drapeau fait reculer la cible.
+a7bafc0a: Le tir lance 2 dés (1 après un mouvement). Un dé touche s'il montre la couleur de la cible, ici le vert ; les épées ne touchent pas à distance. Un drapeau fait reculer la cible.
 
 # done: The target cannot battle back against ranged combat.
-cba029f0: La cible ne peut pas riposter contre un combat à distance.
+cba029f0: La cible ne peut pas riposter contre un tir.
 
 # say: The target must be in <b>line of sight</b>: a unit, or blocking terrain such as a forest or a hill, between the two hexes blocks it. Light Infantry, Auxilia and Light Cavalry reach 2 hexes; bows and slings 3. Press <b>Done</b> to end the battles.
 143dd12b: La cible doit être en <b>ligne de vue</b> : une unité ou un terrain bloquant comme une forêt ou une colline entre les deux hex la bloque. L'infanterie légère, les auxiliaires et la cavalerie légère portent à 2 hex ; les arcs et les frondes à 3. Appuyez sur <b>Terminé</b> pour finir les combats.

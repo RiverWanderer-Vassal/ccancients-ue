@@ -25,7 +25,7 @@ e4430590: Les livrets de règles s'ouvrent dans votre navigateur web, à côté 
 717023af: Dans la barre des menus, choisissez <b>Aide › Aides de jeu</b>.
 
 # done: In a game, the pop-ups on the battlefield show the same facts for the unit or hex under the pointer.
-bbfb8b45: Dans une partie, les bulles du champ de bataille donnent les mêmes informations pour l'unité ou l'hexagone sous le pointeur.
+bbfb8b45: Dans une partie, les bulles du champ de bataille donnent les mêmes informations pour l'unité ou l'hex sous le pointeur.
 
 # say: In a game, the <b>Scenario tour</b> button repeats the battle's tour (objectives, special rules, the units and terrain on the battlefield), and <b>Player Aids</b> beside it opens the aids as well.
 fa3efe0c: Dans une partie, le bouton <b>Présentation du scénario</b> reprend la présentation de la bataille (objectifs, règles spéciales, unités et terrain du champ de bataille), et <b>Aides de jeu</b> à côté ouvre aussi les aides.

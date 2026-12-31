@@ -1,16 +1,16 @@
 # Lesson rules-06 in zh: tools/i18n/lessons.py (one line per English line, by its key; untranslated lines stay English)
 
 # title: Flags, retreats and Bolster Morale
-f0108f62: 旗、后退与鼓舞士气
+f0108f62: 旗、撤退与鼓舞士气
 
 # rules: Rule book: Retreat, Bolster Morale
-79625732: 规则书：后退、鼓舞士气
+79625732: 规则书：撤退、鼓舞士气
 
 # say: This time the Carthaginians moved first. They ordered their three centre units, and their Heavy Infantry, with Hanno, attacks your Heavy Infantry.
 6daf151f: 这次迦太基人先行。他们命令了中央的三支部队，他们的重步兵在汉诺带领下攻击你的重步兵。
 
 # say: Each flag rolled against a unit makes it <b>retreat</b>, towards its own side of the battlefield. But a unit may <b>ignore flags</b>: one for an attached Leader, and one more when at least two friendly units are next to it (Bolster Morale). Press <b>Next</b>.
-cddcae08: 对一支部队掷出的每面旗都使其向己方战场一侧<b>后退</b>。但部队可以<b>无视旗</b>：附属将领可无视一面，至少两支友军部队与其相邻时再无视一面（鼓舞士气）。按<b>下一步</b>。
+cddcae08: 对一支部队掷出的每面旗都使其向己方战场一侧<b>撤退</b>。但部队可以<b>无视旗</b>：附属将领可无视一面，至少两支友军部队与其相邻时再无视一面（鼓舞士气）。按<b>下一步</b>。
 
 # say: Press <b>Stand</b> to meet the attack. Your Heavy Infantry has Scipio with it and friendly units on both sides: when the dice are rolled, ignore the flags: it may ignore up to 2.
 9e7fe665: 按<b>坚守</b>迎击。你的重步兵有西庇阿同在，两侧都有友军部队：掷骰后无视旗：它最多可无视2面。
@@ -19,19 +19,19 @@ cddcae08: 对一支部队掷出的每面旗都使其向己方战场一侧<b>后�
 33d675da: 你的重步兵守住了阵地。
 
 # say: It is still there and did not retreat, so it may <b>battle back</b>: choose to battle back.
-06292654: 它仍在原地且未后退，所以可以<b>反击</b>：选择反击。
+06292654: 它仍在原地且未撤退，所以可以<b>反击</b>：选择反击。
 
 # done: Battle Back uses the unit's Battle Back dice; the attacker cannot answer it.
 8587c994: 反击使用部队的反击骰；攻击方不能对此作出回应。
 
 # say: Now their Medium Infantry attacks yours. Your Medium Infantry has only one friendly unit next to it and no Leader: it cannot ignore a flag. Each flag moves it back as many hexes as its card shows: hover over a unit to see its retreat. A unit that cannot retreat loses a block for each hex it cannot go.
-19251818: 现在他们的中步兵攻击你的中步兵。你的中步兵旁边只有一支友军部队，也没有将领：它不能无视旗。每面旗使它后退其卡片所示的格数：将鼠标悬停在部队上可查看其后退距离。无法后退的部队每有一格不能后退就失去一个方块。
+19251818: 现在他们的中步兵攻击你的中步兵。你的中步兵旁边只有一支友军部队，也没有将领：它不能无视旗。每面旗使它撤退其卡片所示的格数：将鼠标悬停在部队上可查看其撤退距离。无法撤退的部队每有一格不能撤退就失去一个方块。
 
 # say: Press <b>Stand</b>, then choose where it retreats.
-19da01f3: 按<b>坚守</b>，然后选择它后退到哪里。
+19da01f3: 按<b>坚守</b>，然后选择它撤退到哪里。
 
 # done: A retreat is made by the unit's owner, towards his own side.
-fdc15dd5: 后退由部队的所有者执行，朝己方一侧。
+fdc15dd5: 撤退由部队的所有者执行，朝己方一侧。
 
 # say: Meet the first attack again, with your own choices: hold your ground with the Heavy Infantry until the Carthaginian turn ends.
 4a8a8b71: 再次迎击第一次进攻，这次由你自己选择：用重步兵守住阵地，直到迦太基回合结束。

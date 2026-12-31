@@ -16,7 +16,7 @@ f7505ee2: Brug af modulet
 de01dd34: Dine <b>kommandokort</b> er på hånden, nederst i vinduet. Hold markøren over en enhed på slagmarken: dens lille vindue viser, hvordan den bevæger sig og kæmper.
 
 # todo: Move the pointer over any block on the battlefield and keep it still for a moment.
-25f2870a: Sæt markøren på en blok på slagmarken, og hold den stille et øjeblik.
+25f2870a: Sæt markøren på en klods på slagmarken, og hold den stille et øjeblik.
 
 # done: Hovering works on units, Leaders, terrain, cards and objectives. How much it shows is a display option.
 b4341796: Markøren virker på enheder, førere, terræn, kort og mål. Hvor meget der vises, er et visningsvalg.
@@ -49,7 +49,7 @@ e510b351: Øjet er værktøjet til <b>sigtelinje</b>: klik på det, og træk så
 f6c3a933: Klik på øjet igen for at lægge det væk.
 
 # say: <b>More…</b> holds the rest: the display options (blocks or figures, the 3D battlefield, the pop-ups, animations and sounds), the game's options, the battlefield in its own window, and more. Open it and have a look.
-e51c3451: <b>Mere…</b> rummer resten: visningsvalgene (blokke eller figurer, slagmarken i 3D, de små vinduer, animationer og lyde), spilvalgene, slagmarken i sit eget vindue og mere til. Åbn det, og kig dig omkring.
+e51c3451: <b>Mere…</b> rummer resten: visningsvalgene (klodser eller figurer, slagmarken i 3D, de små vinduer, animationer og lyde), spilvalgene, slagmarken i sit eget vindue og mere til. Åbn det, og kig dig omkring.
 
 # todo: Click <b>More…</b>, under the battle log on the right.
 62643580: Klik på <b>Mere…</b> under slagloggen til højre.

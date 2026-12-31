@@ -46,7 +46,7 @@ e3eab8e9: Déplacez votre <b>infanterie lourde</b> de 2 hex, à côté de l'infa
 58f0799c: Un mouvement de 2 hex, et toujours au contact.
 
 # say: Attack the Carthaginian Heavy Infantry. Units ordered by Double Time battle only in Close Combat: no ranged combat this turn.
-b7fadb09: Attaquez l'infanterie lourde carthaginoise. Les unités ordonnées par Pas de course ne combattent qu'au corps à corps : pas de combat à distance ce tour-ci.
+b7fadb09: Attaquez l'infanterie lourde carthaginoise. Les unités ordonnées par Pas de course ne combattent qu'au corps à corps : pas de tir ce tour-ci.
 
 # done: Double Time closes a gap the enemy thought was safe.
 6a4991e8: Pas de course comble un écart que l'ennemi croyait sûr.

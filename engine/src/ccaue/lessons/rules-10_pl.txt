@@ -28,7 +28,7 @@ e181b725: Naciśnij <b>Gotowe</b>, aby zakończyć ruch.
 2173208c: Najpierw obowiązuje limit terenu; karta rozkazu, która dodaje kości, dodaje je ponad ten limit.
 
 # say: <b>Line of sight</b>: a ranged attack needs a clear line between the two hexes. A unit, a forest, a hill or a camp in a hex between them blocks it. The forest in front of your bowmen blocks their view of the slingers. The eye button under the battlefield draws a line of sight thread: try it. Press <b>Done</b> to end the battles.
-224012d4: <b>Linia wzroku</b>: atak dystansowy wymaga wolnej linii między oboma heksami. Blokuje ją jednostka, las, wzgórze lub obóz na heksie pomiędzy nimi. Las przed twoimi łucznikami zasłania im procarzy. Przycisk z okiem pod polem bitwy rysuje linię wzroku: wypróbuj go. Naciśnij <b>Gotowe</b>, aby zakończyć walki.
+224012d4: <b>Linia wzroku</b>: ostrzał wymaga wolnej linii między oboma heksami. Blokuje ją jednostka, las, wzgórze lub obóz na heksie pomiędzy nimi. Las przed twoimi łucznikami zasłania im procarzy. Przycisk z okiem pod polem bitwy rysuje linię wzroku: wypróbuj go. Naciśnij <b>Gotowe</b>, aby zakończyć walki.
 
 # say: Make the turn again: attack the Carthaginian on the hill, and remove at least 1 block.
 ebbe87ae: Rozegraj turę jeszcze raz: zaatakuj Kartagińczyków na wzgórzu i usuń co najmniej 1 blok.
