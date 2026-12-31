@@ -333,7 +333,6 @@ public final class GamePanel extends JPanel {
       JPopupMenu m = new JPopupMenu();
       if (comment != null && c.game() != null) { JMenuItem ci = new JMenuItem(I18n.t("ui.comment.menu")); ci.setToolTipText(I18n.t("ui.comment.menuTip")); ci.addActionListener(ev -> comment.run()); m.add(ci); }
       if (ccue.ui.ChatPlace.installed()) m.add(ccue.ui.ChatPlace.submenu());   // where the chat sits (core v0.46.0)
-      if (skipReactionsAlways) { JMenuItem sk = new JMenuItem(I18n.t("ui.panel.resumeReactions")); sk.addActionListener(ev -> skipReactionsAlways = false); m.add(sk); }
       if (c.onlineTable()) {
         JMenuItem ti = new JMenuItem(I18n.t("ui.more.table")); ti.addActionListener(ev -> c.seats()); m.add(ti);
         if (CommandersGuide.applies(c.game()) && !c.isObserver()) { JMenuItem ai = new JMenuItem(I18n.t("ui.more.askCic")); ai.addActionListener(ev -> c.askCic()); m.add(ai); }
@@ -1627,20 +1626,22 @@ public final class GamePanel extends JPanel {
           if (fsPlay) { flash(I18n.t("ui.panel.soloFirstStrike")); SwingUtilities.invokeLater(() -> act(new Action(Action.Type.RESPOND, "FIRST_STRIKE"))); return; }
           hideFs = true;
         }
-        // nothing to decide but what is hidden: solo answers at once; a player who chose to skip reactions stands
+        // nothing to decide but what is hidden: solo answers at once; with "Only ask when I hold a reaction card" a player
+        // without First Strike stands at once and one holding it is always asked (Memoir '44's pattern; Mark, 31 Dec 2026)
         boolean onlyHidden = true; for (String o : d.options) if (!o.equals("STAND") && !o.equals("FIRST_STRIKE")) onlyHidden = false;
-        // First Strike in hand is never skipped: the player is always asked (core reactions.skipKeepsCard; Mark, Medieval report 216)
         boolean holdsFs = !hideFs && d.options.contains("FIRST_STRIKE") && g.hand(d.side).contains(Card.FIRST_STRIKE);
-        boolean skip = onlyHidden && !holdsFs && (skipReactionsAlways || (g.turn() + ":" + d.side).equals(skipReactionsTurn));
+        boolean skip = onlyHidden && !holdsFs && (solo || ViewOptions.on(ViewOptions.Opt.ASK_ONLY_WITH_CARD));   // both hands on this screen: nothing to hide, so no question without the card
         if ((solo && d.options.size() == 1) || skip) {
           int key = g.historySize();
           if (autoStandAt != key) { autoStandAt = key; SwingUtilities.invokeLater(() -> { if (c.game().historySize() == key) act(new Action(Action.Type.RESPOND, "STAND")); }); }
           break;
         }
         for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), o.equals("STAND"));
-        if (!solo && onlyHidden && !holdsFs) {   // standing choices: they apply whatever the hand holds, so they reveal nothing
-          button(I18n.t("ui.panel.skipTurn"), () -> { skipReactionsTurn = g.turn() + ":" + d.side; act(new Action(Action.Type.RESPOND, "STAND")); }, false).setToolTipText(I18n.t("ui.panel.skipTip"));
-          button(I18n.t("ui.panel.skipAlways"), () -> { skipReactionsAlways = true; act(new Action(Action.Type.RESPOND, "STAND")); }, false).setToolTipText(I18n.t("ui.panel.skipTip"));
+        if (!solo && d.options.contains("FIRST_STRIKE")) {   // the setting, as a tick on the prompt too
+          JCheckBox only = new JCheckBox(ViewOptions.Opt.ASK_ONLY_WITH_CARD.text(), ViewOptions.on(ViewOptions.Opt.ASK_ONLY_WITH_CARD));
+          only.setOpaque(false); only.setToolTipText(I18n.t("ui.panel.askOnlyTip"));
+          only.addActionListener(ev -> ViewOptions.set(ViewOptions.Opt.ASK_ONLY_WITH_CARD, only.isSelected()));
+          promptButtons.add(only);
         }
         break;
       }
@@ -1704,7 +1705,7 @@ public final class GamePanel extends JPanel {
     b.setToolTipText(I18n.t("ui.panel.visitTip"));
   }
   /** Reactions skipped: for one turn ("turn:side"), or until further notice (More... turns it off again). */
-  String skipReactionsTurn; boolean skipReactionsAlways; int autoStandAt = -1;
+  int autoStandAt = -1;
   /** Team play, once a game: the Commander's Guide opens by itself. */
   String guideShownFor;
   void guideOnce(Game g) {
@@ -2174,8 +2175,8 @@ public final class GamePanel extends JPanel {
     return b;
   }
   static final String[] DECLINE_KEYS = { "ui.chooser.cancel", "ui.panel.tourBack", "ui.panel.epicClear", "ui.panel.epicPass", "ui.panel.epicSkip",
-      "ui.panel.epicNoOrder", "ui.panel.dsCancel", "ui.panel.passTurn", "ui.panel.skipCard", "ui.panel.skipTurn",
-      "ui.panel.skipAlways", "ui.panel.stay", "ui.panel.retreatStop", "ui.panel.noBonusAttack", "ui.panel.firstConcede", "ui.panel.retreatInFull" };
+      "ui.panel.epicNoOrder", "ui.panel.dsCancel", "ui.panel.passTurn", "ui.panel.skipCard",
+      "ui.panel.stay", "ui.panel.retreatStop", "ui.panel.noBonusAttack", "ui.panel.firstConcede", "ui.panel.retreatInFull" };
   private java.util.Set<String> declines;
   java.util.Set<String> declines() {
     if (declines == null) { declines = new java.util.HashSet<>(); for (String k : DECLINE_KEYS) if (I18n.has(k)) declines.add(I18n.t(k)); }
