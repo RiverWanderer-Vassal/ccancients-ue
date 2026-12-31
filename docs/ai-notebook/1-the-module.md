@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.394: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.395: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.207.0 (5b01cef)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.208.0 (6aa71c7)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.394; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.207.0 (5b01cef))
+- **Version:** 0.1.395; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.208.0 (6aa71c7))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,23 +20,24 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.394
+### What is new in 0.1.395
 
 ```
-0.1.394 (31 Dec 2026) - Joe Bisio's Nile (JB18); played cards on a laptop
-- New Community scenario: Nile, 47 BC (JB18, Joe Bisio), Caesar against the young king Ptolemy by the Nile. Its special
-  rules are all in play: the three Egyptian ships on the river, which only the Cretan archers can shoot (a flag sends a
-  ship away, and the Romans gain a banner when all three have gone); the Egyptian camp with no combat effect and the
-  fortified villages fought at full dice; the village centre and camp banners; Mithridates, the Arab horse, the
-  Egyptians' swords only behind a rampart, and "A Reckoning for Kings" (the Romans discard 3 cards, the Egyptians 2).
-- New scenario rules for it: NILE_SHIP, RAMPART_SWORDS, CAMP_PLAIN_AT, OUTFLANK_SAFE_AT, LEADER_HELPS, PASS_CARDS and
-  PILUM_LEADER_SWORD.
-- Translations: one form of address and one word for each game term in every language.
-- Core v0.204.0 (from main): the card just played is big enough to read on a laptop and is cleared at the end of the
-  turn; Varrobot waits while its card shows.
-- Cards enlarge on hover, with a setting: Automatic, Always or Never (core v0.206.3, from main); the put-away hint
-  never covers its card.
-- The hint on the card just played shows on hover, always or never (core v0.207.0, from main).
+0.1.395 (31 Dec 2026)
+- Core v0.206.0 for Ancients: F8 holds both player clocks and presses again to resume (a game without clocks says so);
+  a comment on the last action is now Ctrl/Cmd+J (Shift+F8 too), and Ctrl/Cmd+J opens Feedback… in the scenario
+  browser and the lessons.
+- Clicking an ordered unit that can't battle says why (moved too far, battled already, no enemy in reach, or the rule
+  for the nearest enemy) and that a second click takes its order back.
+- One click on First Strike in the hand plays it while its button shows; a double click plays it once.
+- A lesson closed with its window's own close button ends as Close does, and the list of lessons comes back.
+- Report debug details carry the hover-card line.
+- The number on an eliminated unit's banner (edge badges and Banner track) is its strength as the combat that eliminated
+  it began, before that combat's hits and any retreat losses (core v0.206.3).
+- Not applied: the Community rules Battle notes tab (Ancients has no Community rules window; its battle notes already
+  link the battle's page).
+- Unit details with the Shift key (core v0.208.0, from main): hover over a piece is now a setting, With Shift key (the
+  default), On hover or Off; holding Shift shows the full card beside the unit.
 ```
 
 ### Materials in the module
@@ -78,7 +79,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1308
 
-**Translations (keys per language):** da 4136, de 4136, en 4136, es 4136, fr 4136, it 4136, ja 4136, ko 4136, nl 4136, pl 4136, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4136
+**Translations (keys per language):** da 4144, de 4144, en 4144, es 4144, fr 4144, it 4144, ja 4144, ko 4144, nl 4144, pl 4144, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4144
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 657 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
