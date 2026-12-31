@@ -3864,3 +3864,20 @@ Next build - Solo Rules
   link the battle's page).
 - Unit details with the Shift key (core v0.208.0, from main): hover over a piece is now a setting, With Shift key (the
   default), On hover or Off; holding Shift shows the full card beside the unit.
+
+0.1.396 (31 Dec 2026)
+- Hidden hands are on for new games between two players (ticked in the browser; untick for a casual game). The Command
+  cards are dealt online, so neither computer holds the other player's hand. Not used against Varrobot, in solo or Epic
+  games, or in battles whose special rules look into a hand. Both players need 0.1.396 or later.
+- Tested with random play on two simulated computers against a local copy of the online dice: 2,400 steps over four
+  battles, every deal, reveal and reshuffle checked.
+- Fixes found by Napoleonics' test and ported: a hidden-hands game can now be copied in a moment, so each check and
+  each card asked for no longer replays the whole game; trial moves on screen use this computer's own view of its cards;
+  in a game by email, the finished game's cards are recorded on each computer, not sent to the closed room (which refused
+  them, so the cards were never shown).
+- Battle back or decline (core v0.209.2): Ancients already asks at every battle back in new games (the rule book's
+  "may"); "Don't battle back" is now a red button.
+- By email: while the opponent's moves since your last visit are still being shown, the module asks you to wait a moment
+  instead of taking your step (a step taken then could be lost; found by Neptune's test).
+- Privacy notice (from main; Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody
+  plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
