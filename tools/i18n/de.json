@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Du bist am Zug in 1 rundenbasierten Partie: Werkzeuge › Rundenbasierte Partien…",
  "ui.server.waitingTip": "Rundenbasierte Partien, in denen die nächste Entscheidung bei dir liegt:",
  "ui.server.waitingTitle": "Partien, die auf dich warten",
+ "ui.server.playBackWait": "Einen Moment: Die Züge seit deinem letzten Besuch in dieser Partie werden noch gezeigt.",
  "ui.signin.browser": "<html><body style='width:420px'>Die Anmeldeseite von Discord öffnet sich in deinem <b>Webbrowser</b>, nicht in der Discord-App. Wenn sie nach deinem Discord-Passwort fragt und du es nicht zur Hand hast, wähle dort <b>Mit QR-Code anmelden</b> und scanne den Code mit der Discord-App auf deinem Handy.</body></html>",
  "ui.signin.checking": "Wird geprüft…",
  "ui.signin.close": "Schließen",

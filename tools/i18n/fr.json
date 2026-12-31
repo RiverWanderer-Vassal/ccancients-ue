@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "À vous dans 1 partie au tour par tour : Outils › Parties au tour par tour…",
  "ui.server.waitingTip": "Parties au tour par tour où la prochaine décision vous revient :",
  "ui.server.waitingTitle": "Parties qui vous attendent",
+ "ui.server.playBackWait": "Un instant : les coups joués depuis votre dernier passage dans cette partie sont encore en cours de rejeu.",
  "ui.signin.browser": "<html><body style='width:420px'>La page de connexion de Discord s'ouvre dans votre <b>navigateur web</b>, pas dans l'application Discord. Si elle demande votre mot de passe Discord et que vous ne l'avez pas sous la main, choisissez-y <b>Se connecter avec un code QR</b> et scannez le code avec l'application Discord de votre téléphone.</body></html>",
  "ui.signin.checking": "Vérification…",
  "ui.signin.close": "Fermer",

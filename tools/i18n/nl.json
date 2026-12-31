@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Jij bent aan zet in 1 beurtelingse partij: Extra › Beurtelingse partijen…",
  "ui.server.waitingTip": "Beurtelingse partijen waar de volgende beslissing bij jou ligt:",
  "ui.server.waitingTitle": "Partijen die op je wachten",
+ "ui.server.playBackWait": "Een moment: de zetten die gedaan zijn sinds je deze partij voor het laatst had, worden nog afgespeeld.",
  "ui.signin.browser": "<html><body style='width:420px'>De inlogpagina van Discord zelf opent in je <b>webbrowser</b>, niet in de Discord-app. Vraagt ze om je Discord-wachtwoord en heb je dat niet bij de hand, kies daar dan <b>Inloggen met QR-code</b> en scan de code met de Discord-app op je telefoon.</body></html>",
  "ui.signin.checking": "Bezig met controleren…",
  "ui.signin.close": "Sluiten",

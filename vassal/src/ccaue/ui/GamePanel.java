@@ -1702,8 +1702,10 @@ public final class GamePanel extends JPanel {
         if (d.options.contains("PICK_LIST")) for (int id : d.pieces) button(I18n.piece(g, g.piece(id)), () -> act(new Action(Action.Type.SELECT_PIECE, String.valueOf(id))), false);   // 310: the enemy unit the dice hit
         if (d.canDecline) button(I18n.t("ui.panel.done"), () -> act(new Action(Action.Type.DECLINE)), false);
         break;
+      case BATTLE_BACK:   // RV1: Battle Back may be declined (Battle FAQ); core v0.209.2 "Battle back or decline": declining is red
+        for (String o : d.options) { if (o.equals("NO_BATTLE_BACK")) button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), ccue.ui.PromptKit.Role.COSTLY, null); else button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), o.equals("BATTLE_BACK")); }
+        break;
       case CARD_AS:       // BS08: the card as played or as the other
-      case BATTLE_BACK:   // RV1: Battle Back may be declined (Battle FAQ)
       case FIRE_OR_CLOSE: // X53: fire at the adjacent enemy or close-combat it
         for (String o : d.options) button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), o.equals("BATTLE_BACK") || o.equals("AS_PLAYED") || o.equals("CLOSE"));
         break;

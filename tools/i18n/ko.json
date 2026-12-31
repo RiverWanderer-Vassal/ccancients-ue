@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "턴제 게임 1개에서 내 턴입니다: 도구 › 턴제 게임…",
  "ui.server.waitingTip": "다음 결정이 내 턴인 턴제 게임:",
  "ui.server.waitingTitle": "나를 기다리는 대전",
+ "ui.server.playBackWait": "잠시 기다리십시오. 마지막으로 이 게임을 연 뒤에 둔 수를 아직 보여 주고 있습니다.",
  "ui.signin.browser": "<html><body style='width:420px'>Discord 로그인 페이지는 Discord 앱이 아니라 <b>웹 브라우저</b>에서 열립니다. Discord 비밀번호를 묻는데 바로 떠오르지 않으면, 그 페이지에서 <b>QR 코드로 로그인</b>을 골라 휴대폰의 Discord 앱으로 코드를 스캔하십시오.</body></html>",
  "ui.signin.checking": "확인 중…",
  "ui.signin.close": "닫기",

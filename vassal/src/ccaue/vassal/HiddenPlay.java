@@ -88,10 +88,10 @@ final class HiddenPlay {
       return HiddenHands.supported(probe);
     } catch (RuntimeException e) { return false; }
   }
-  /** Whether hidden hands are offered (the browser's tick box) and used. Off by default until a game has been played
-   *  between two real computers, as CCN UE keeps them (hidden-hands review, 27-28 Dec 2026); a tester turns them on with
-   *  {@code -Dccaue.hiddenHands=true}. */
-  static final boolean OFFERED = "true".equals(System.getProperty("ccaue.hiddenHands"));
+  /** Whether hidden hands are offered (the browser's tick box, ticked) and used: on for new games between two players
+   *  (Mark, 31 Dec 2026: "hidden hands - implement it please, can we use the bot to test it ?"; on after the bot test, as
+   *  CCN UE 0.1.538). {@code -Dccaue.hiddenHands=false} turns them off. */
+  static final boolean OFFERED = !"false".equals(System.getProperty("ccaue.hiddenHands"));
   /** The start option a player ticks off for a casual game (Mark, 22 Nov 2026: on by default with the service's dice). */
   static final String NO_OPTION = "NO_HIDDEN_HANDS";
 

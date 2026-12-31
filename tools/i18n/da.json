@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Din tur i 1 turbaseret spil: Værktøjer › Turbaserede spil…",
  "ui.server.waitingTip": "Turbaserede spil, hvor næste beslutning er din:",
  "ui.server.waitingTitle": "Spil der venter på dig",
+ "ui.server.playBackWait": "Et øjeblik: trækkene, siden du sidst havde dette spil, bliver stadig vist.",
  "ui.signin.browser": "<html><body style='width:420px'>Discords egen login-side åbner i din <b>webbrowser</b>, ikke i Discord-appen. Hvis den beder om din Discord-adgangskode, og du ikke har den ved hånden, så vælg <b>Log ind med QR-kode</b> dér, og scan koden med Discord-appen på din telefon.</body></html>",
  "ui.signin.checking": "Tjekker…",
  "ui.signin.close": "Luk",

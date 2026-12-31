@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Tocca a te in 1 partita a turni: Strumenti › Partite a turni…",
  "ui.server.waitingTip": "Partite a turni in cui la prossima decisione è tua:",
  "ui.server.waitingTitle": "Partite che ti aspettano",
+ "ui.server.playBackWait": "Un momento: le mosse fatte dall'ultima volta che hai avuto questa partita sono ancora in riproduzione.",
  "ui.signin.browser": "<html><body style='width:420px'>La pagina di accesso di Discord si apre nel tuo <b>browser web</b>, non nell'app Discord. Se chiede la password di Discord e non l'hai sottomano, scegli lì <b>Accedi con codice QR</b> e inquadra il codice con l'app Discord del telefono.</body></html>",
  "ui.signin.checking": "Verifica…",
  "ui.signin.close": "Chiudi",

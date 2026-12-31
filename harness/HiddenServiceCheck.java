@@ -21,6 +21,8 @@ import javax.swing.SwingUtilities;
  */
 public final class HiddenServiceCheck {
   static int fails, oks;
+  /** Copies made / not made (a step in progress) / history differs / decision differs. */
+  static final int[] COPIES = new int[4];
   static void check(boolean ok, String what) { if (ok) oks++; else { fails++; System.out.println("FAIL  " + what); } }
 
   /** One player's computer. */
@@ -45,6 +47,10 @@ public final class HiddenServiceCheck {
       waiting = true;
       try {
         hidden.attach(game, side); HiddenHands.prepare(game, a);
+        Game c = game.copy(); COPIES[c == null ? 1 : 0]++;
+        if (c != null && !c.encodedHistory().equals(game.encodedHistory())) { COPIES[2]++; }
+        if (c != null && !String.valueOf(c.decision()).equals(String.valueOf(game.decision()))) COPIES[3]++;
+        if (c != null) { try { c.applyRecorded(Action.decode(a.encode())); } catch (HiddenHands.Need n) { throw n; } catch (RuntimeException e) { } }
         game.applyRecorded(a);
       } catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> act(a), e -> { trouble = a.type + ": " + e; waiting = false; }); return; }
       catch (RuntimeException e) { waiting = false; refused = String.valueOf(e.getMessage()); return; }
@@ -64,6 +70,7 @@ public final class HiddenServiceCheck {
     Fair.SERVICE_MODULE = "CCAue"; HiddenPlay.WATCH_MS = 0; HiddenPlay.FINISH_MS = 500;
     int steps = Integer.parseInt(args[0]); boolean old = false;
     for (int i = 1; i < args.length; i++) game(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(args[i])), "UTF-8"), steps, old);
+    System.out.println("copies made " + COPIES[0] + ", none " + COPIES[1] + ", history differs " + COPIES[2] + ", decision differs " + COPIES[3]); check(COPIES[2] == 0 && COPIES[3] == 0 && COPIES[0] > 0, "copies of the hidden game match it");
     System.out.println(fails == 0 ? "HiddenServiceCheck ALL OK (" + oks + ")" : "HiddenServiceCheck FAILURES: " + fails); System.exit(fails == 0 ? 0 : 1);
   }
   static String view(Game g) { StringBuilder b = new StringBuilder(); b.append(g.phase()).append(g.turn()).append(g.active()).append(g.hiddenPlace()).append(g.hiddenLastDeal()); for (Side s : Side.values()) b.append(g.banners(s)).append(g.hiddenHeld(s)); for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks); return b.toString(); }

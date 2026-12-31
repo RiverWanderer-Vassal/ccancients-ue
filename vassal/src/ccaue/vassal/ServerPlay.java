@@ -75,8 +75,17 @@ final class ServerPlay {
   /** How many moves the last opening played back (tests). */
   int playedBack;
   boolean playingBack() { return playing != null && playing.isRunning(); }
-  void seenNow() { if (game != null && m.game != null) seen(game, m.game.historySize()); }
+  void seenNow() { if (game != null && m.game != null) seen(game, held(m.game.encodedHistory()).size()); }
 
+  /**
+   * The moves the room holds: a hidden-hands game's last record, every card once it is over, stays on this computer (the
+   * room takes no move after the end, and each player's computer asks for the cards and records them itself; CCN UE's bot
+   * test by email, 31 Dec 2026, found the refusal took the cards away again).
+   */
+  static List<String> held(List<String> h) {
+    int n = h.size(); while (n > 0 && h.get(n - 1).startsWith("NOTE|" + ccaue.engine.HiddenHands.PUBLISH + "|")) n--;
+    return n == h.size() ? h : new ArrayList<>(h.subList(0, n));
+  }
   /** The room's state as last seen (timers: due time, out of time, ended). */
   volatile RoomLink.State last;
   /** Set when New game › By email is chosen; the room opens once the game has started. */
@@ -310,7 +319,8 @@ final class ServerPlay {
   void sent(String sd) {
     if (!active()) return;
     final Game g = m.game; final int n = g.historySize();
-    final List<String> history = g.encodedHistory();
+    final List<String> history = held(g.encodedHistory());
+    if (history.size() < g.historySize()) return;   // the finished game's cards: each computer records them itself, the room is closed
     if (game != null) seen(game, n);
     final boolean fixed = g.lastStepRevealed(), assumed = sd != null && sd.endsWith("*");
     final RoomLink.Awaiting next = awaiting(g, seat);
@@ -335,7 +345,7 @@ final class ServerPlay {
     javax.swing.Timer retry = new javax.swing.Timer(30000, ev -> {
       ((javax.swing.Timer) ev.getSource()).stop();
       if (link != l || !unsent || m.game == null) return;
-      final List<String> h = m.game.encodedHistory();
+      final List<String> h = held(m.game.encodedHistory());
       out.execute(() -> { try { flush(l, h, h.size()); unsent = false; } catch (DiceService.Refused x) { refused(x); } catch (Exception x) { failed(x); } });
     });
     retry.start();
@@ -466,7 +476,7 @@ final class ServerPlay {
         List<RoomLink.Action> acts = l.actions(0, s, t);
         List<String> h = new ArrayList<>(); for (RoomLink.Action a : acts) h.add(a.action);
         SwingUtilities.invokeLater(() -> {
-          if (link != l || m.game == null || h.equals(m.game.encodedHistory())) return;
+          if (link != l || m.game == null || h.equals(held(m.game.encodedHistory()))) return;
           String scen = m.scenarioName;
           m.serverOpening = true;
           try { m.loadState(scen, h); } finally { m.serverOpening = false; }

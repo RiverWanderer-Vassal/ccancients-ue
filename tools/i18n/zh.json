@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "1局回合制对局轮到你：工具 › 回合制对局…",
  "ui.server.waitingTip": "轮到你做下一个决定的回合制对局：",
  "ui.server.waitingTitle": "等你的对局",
+ "ui.server.playBackWait": "请稍候：你上次打开此对局以来的步骤仍在回放。",
  "ui.signin.browser": "<html><body style='width:420px'>Discord 的登录页面会在你的<b>网页浏览器</b>中打开，而不是在 Discord 应用中。如果它要求输入 Discord 密码而你一时想不起来，请在该页面选择<b>使用二维码登录</b>，再用手机上的 Discord 应用扫描二维码。</body></html>",
  "ui.signin.checking": "正在检查…",
  "ui.signin.close": "关闭",

@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.395";
+  public static final String VERSION = "0.1.396";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1894,7 +1894,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   List<String> historyWithWaiting() {
     List<ActionCmd> w = showQueue.pending();
     if (w.isEmpty()) return game.encodedHistory();
-    Game cp = game.copy(); if (cp == null) cp = Game.replay(game.scenario, game.encodedHistory());
+    Game cp = game.copy(); if (cp == null) cp = game.again();
     for (ActionCmd a : w) { try { cp.applyRecorded(Action.decode(a.action)); } catch (RuntimeException ignored) { } }
     return cp.encodedHistory();
   }
@@ -2121,7 +2121,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals("HISTORICAL_COMMAND")) v = max(v, "0.1.2");
         else if (o.equals("FS_PAUSE")) v = max(v, "0.1.3");
         else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
-        else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.321");   // hidden hands
+        else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
         else if (o.equals(ccaue.engine.Epic.SEQ)) v = max(v, "0.1.56");
@@ -3785,6 +3785,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   @Override public void act(Action a) {
+    // by email: nothing until the opponent's moves since the last visit have all been shown (Neptune's two-copy test,
+    // 31 Dec 2026: an action made mid-replay was applied to a part-replayed game and then lost in the resync)
+    if (server.playingBack()) { panelFlash(I18n.t("ui.server.playBackWait")); return; }
     showAll();   // never on a position missing a step already received
     Decision d = game.decision();
     boolean concede = a.type == Action.Type.CONCEDE && canAct(Side.valueOf(a.arg(0))) && canSeeHand(Side.valueOf(a.arg(0)));
@@ -3833,9 +3836,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (game.hiddenHands()) {   // hidden hands: checked as this computer sees it (own cards named shown), on a worker; a roll, a draw or a reshuffle goes to the service
       hidden.attach(game, mySide());
       final Game at = game; final List<String> h = at.encodedHistory(); final String core = a.core(); final Side me = mySide();
+      final Game snap = at.copy();   // a copy with this computer's view, in a moment; a replay only when it cannot be copied
       checking = true; if (panel != null) panel.note(I18n.t("ui.module.checking"));
       ccue.engine.Workers.run(() -> {
-        Game r = Game.replayHidden(at.scenario, h, hidden::opener, me, false); Action t = Action.decode(core); HiddenHands.prepare(r, t);
+        Game r = snap != null ? snap : Game.replayHidden(at.scenario, h, hidden::opener, me, false); Action t = Action.decode(core); HiddenHands.prepare(r, t);
         try { r.applyRecorded(t); return t.random(); }
         catch (HiddenHands.NeedDeal | HiddenHands.NeedBack n) { return true; }
         catch (HiddenHands.NeedReveal n) { return t.random(); }
@@ -3937,7 +3941,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (game.hiddenHands()) {   // hidden hands: own cards named are shown; what the service must do first is asked, then the action is made again
       hidden.attach(game, mySide());
       HiddenHands.prepare(game, a);
-      try { game.applyRecorded(a); }
+      try {
+        Game c = game.copy();   // what the action needs, found on a copy first: the real game is not replayed for each card asked for
+        if (c != null) { try { c.applyRecorded(Action.decode(a.encode())); } catch (HiddenHands.Need n) { throw n; } catch (RuntimeException e) { /* the real game decides */ } }
+        game.applyRecorded(a);
+      }
       catch (HiddenHands.Need n) { hidden.resolve(game, game.hiddenGame(), a, n, () -> { try { actLocal(a); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); } }, ex -> panelFlash(I18n.t("ui.hidden.serviceDown", String.valueOf(ex.getMessage())))); return; }
     } else
     game.apply(a);

@@ -3529,6 +3529,7 @@
  "ui.server.waitingChat1": "Your move in 1 turn-based game: Tools › Turn-based games…",
  "ui.server.waitingTip": "Turn-based games where the next decision is yours:",
  "ui.server.waitingTitle": "Games waiting for you",
+ "ui.server.playBackWait": "One moment: the moves made since you last had this game are still being shown.",
  "ui.signin.browser": "<html><body style='width:420px'>Discord's own sign-in page opens in your <b>web browser</b>, not in the Discord app. If it asks for your Discord password and you don't have it to hand, choose <b>Log in with QR Code</b> there and scan the code with the Discord app on your phone.</body></html>",
  "ui.signin.checking": "Checking…",
  "ui.signin.close": "Close",
