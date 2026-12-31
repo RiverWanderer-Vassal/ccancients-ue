@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.406: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.407: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.214.1 (ce700bc)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.406; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.407; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.214.1 (ce700bc))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,14 +20,27 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.406
+### What is new in 0.1.407
 
 ```
-0.1.406 (31 Dec 2026) - Card manifest button in the card table
-- A small list button at the top right of the card table (beside the Command cards) opens the card manifest, the same
-  window as the Classic toolbar's button. The window can be minimised like the chat window and keeps its size and place.
-- The list is rebuilt at once, with every entry folded, whenever who is looking changes: a hand-over in pass and play, a
-  change of side, an observer. It closes with the game.
+0.1.407 (31 Dec 2026) - Philippi's four-player game
+- Philippi can now be played as its own four-player game: Brutus and Cassius against Antony and Octavian, each player
+  with his own army, his own hand (5, 5, 6 and 4 cards) and his own Victory Banners. Choose four players in the
+  scenario's set-up. Four-player Philippi games started with an earlier module carry on as they were (the team game).
+- Each side's joint turn: a die roll decides which of the two plays first; each plays one card for his own army only,
+  then his partner plays his; both draw back up at the end. Then the two may swap one card each, and either may lend
+  units in the Center that stand beside his partner's units and have no leader with them.
+- From a side's fourth turn a player may discard three cards and draw three instead of playing a card (three times a
+  game, never two turns running, and not once his leader is lost).
+- The game ends as usual; each player then scores his own banners, 2 more if his side won and 2 fewer if he lost his
+  leader, and the highest total wins.
+- Each hand is shown only to its own player, his partner included: in the hand, the card manifest and pass and play
+  (each army's player presses for his own cards). In an online game the second army's player now sees his own hand.
+- Varrobot can take the whole other side (both its armies).
+- Readings of points the scenario leaves open (easy to change if they read otherwise): one die roll each joint turn;
+  a lent unit is ordered by the player who borrowed it and its banners count for the player who lent it; a banner won
+  with no unit striking (an objective, a battle back) counts for the army whose card it is; a First Strike card is
+  replaced at once from its own side's deck; a unit only relieves units of its own army.
 ```
 
 ### Materials in the module
@@ -69,7 +82,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1312
 
-**Translations (keys per language):** da 4206, de 4206, en 4206, es 4206, fr 4206, it 4206, ja 4206, ko 4206, nl 4206, pl 4206, scen_da 3922, scen_de 3922, scen_es 3922, scen_fr 3922, scen_it 3922, scen_ja 3922, scen_ko 3922, scen_nl 3922, scen_pl 3922, scen_zh 3922, zh 4206
+**Translations (keys per language):** da 4232, de 4232, en 4232, es 4232, fr 4232, it 4232, ja 4232, ko 4232, nl 4232, pl 4232, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4232
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 659 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
