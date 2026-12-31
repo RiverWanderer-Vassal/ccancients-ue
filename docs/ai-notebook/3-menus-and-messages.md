@@ -3620,7 +3620,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - First Strike? [ui.panel.respond.FIRST_STRIKE_TRY]
 - The run [ui.panel.respond.LINE_RUN]
 - As Mounted Charge [ui.panel.respond.MOUNTED_CHARGE]
-- Don't battle back [ui.panel.respond.NO_BATTLE_BACK]
+- Decline [ui.panel.respond.NO_BATTLE_BACK]
 - One unit [ui.panel.respond.ONE_UNIT]
 - Ready: roll [ui.panel.respond.READY]
 - Refuse [ui.panel.respond.REFUSE_DUEL]

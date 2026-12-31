@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.396: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.397: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.208.0 (6aa71c7)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.396; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.397; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.208.0 (6aa71c7))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,25 +20,17 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.396
+### What is new in 0.1.397
 
 ```
-0.1.396 (31 Dec 2026)
-- Hidden hands are on for new games between two players (ticked in the browser; untick for a casual game). The Command
-  cards are dealt online, so neither computer holds the other player's hand. Not used against Varrobot, in solo or Epic
-  games, or in battles whose special rules look into a hand. Both players need 0.1.396 or later.
-- Tested with random play on two simulated computers against a local copy of the online dice: 2,400 steps over four
-  battles, every deal, reveal and reshuffle checked.
-- Fixes found by Napoleonics' test and ported: a hidden-hands game can now be copied in a moment, so each check and
-  each card asked for no longer replays the whole game; trial moves on screen use this computer's own view of its cards;
-  in a game by email, the finished game's cards are recorded on each computer, not sent to the closed room (which refused
-  them, so the cards were never shown).
-- Battle back or decline (core v0.209.2): Ancients already asks at every battle back in new games (the rule book's
-  "may"); "Don't battle back" is now a red button.
-- By email: while the opponent's moves since your last visit are still being shown, the module asks you to wait a moment
-  instead of taking your step (a step taken then could be lost; found by Neptune's test).
-- Privacy notice (from main; Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody
-  plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
+0.1.397 (31 Dec 2026)
+- Hidden hands, tested between two real copies of the module (Napoleonics' two-computer test, ported): Varrobot played
+  both sides, each on its own computer, live at a table and by email, against a local copy of the online service. Each
+  player's memory was searched for the other's hidden cards part-way through: none were there.
+- Fixed (found by that test): in a game with hidden hands, a step taken while a card was being dealt could wait for ever,
+  and every step after it waited behind it, so that player could not move again. The waiting steps now go in turn as soon
+  as the card is dealt.
+- Battle back or decline (core standard): the red button now reads "Decline". In every language.
 ```
 
 ### Materials in the module
