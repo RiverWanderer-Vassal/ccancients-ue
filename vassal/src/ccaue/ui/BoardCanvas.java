@@ -254,6 +254,8 @@ public final class BoardCanvas extends JComponent {
   /** Test harness: put every landed card away, as a click does. */
   /** A press on a landed card picks it up (core CardLanding: board units for the card, the canvas point for the hit). */
   boolean landingGrab(Point at) { Point2D b = toBoard(at.x, at.y); return landing.grab(b.getX(), b.getY(), at); }
+  /** A Command card of this side still landed on this battlefield (core v0.204.0 CardLanding.showing): the computer waits for it before it ends its turn. */
+  public boolean cardShown(Side s) { return landing.showing(x -> x == s); }
   public void sendOffAllForTest() { for (CardLanding.Play p : new ArrayList<>(landing.plays)) landing.sendOff(p); }
   double scale = 1, ox, oy;
   final Map<Integer, Hex> turnStart = new HashMap<>();

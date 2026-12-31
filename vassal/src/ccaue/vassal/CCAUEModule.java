@@ -4169,6 +4169,15 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       }
       public boolean busy() { return panel != null && panel.board().busy(); }
       public boolean revealed(Game g, Action a) { return g.lastStepRevealed() || a.type == Action.Type.PLAY_CARD; }
+      // Mark, 31 Dec 2026: "the bot should pause for 5 seconds before ending a turn if a card is still displayed on any
+      // other player screen". A game against the computer is played on this screen, so the card is this battlefield's:
+      // the step that ends the computer's turn waits while its card is still landed here (core ComputerSeat.CARD_WAIT_MS)
+      public boolean cardShown(Game g) { Side s = aiSideOf(g); return s != null && panel != null && panel.board().cardShown(s); }
+      public boolean endsTurn(Game g, Action a) {   // tried on a copy, and only while a card is shown (the copy costs)
+        if (g == null || !cardShown(g)) return false;
+        try { Game c = g.copy(); if (c == null) return false; int t = c.turn(); Side act = c.active(); c.apply(a); return c.turn() != t || c.active() != act || c.phase() == Game.Phase.OVER; }
+        catch (RuntimeException ex) { return false; }
+      }
       public void changed() { if (panel != null) panel.refresh(); }
       public void reasoned(Game g, Action a, int index, String reason) {   // every computer move's reason, kept beside the log (<log>.why)
         if (g != null && reason != null && !reason.isEmpty()) ccue.vassal.GameFiles.why(gameKey(g), index, whySide, a.encode(), reason);
@@ -4189,6 +4198,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** Review games (from CCN UE #464): a game the computer played against itself, stepped through and commented on. */
   @Override public void openReview() { ReviewGame.open(this); }
   @Override public boolean reviewing() { return ReviewGame.on(); }
+  /** The computer's side in this game (its start option), or null. */
+  static Side aiSideOf(Game g) {
+    ccue.seat.SeatPlayers.Choice c = g == null ? null : ccue.seat.SeatPlayers.choice(g.options());
+    try { return c == null ? null : Side.valueOf(c.side); } catch (RuntimeException e) { return null; }
+  }
   ccue.seat.SeatPlayer.Seat<Game, Action> computerSeatNow(Game g) {
     if (g != null && g.anyManual() && !g.option("AI_MANUAL_OK")) {   // #32: the computer never plays a side in Manual; it plays its own (Mark, 16 Nov 2026: it stalled while the person's army was in Manual)
       ccue.seat.SeatPlayers.Choice c0 = ccue.seat.SeatPlayers.choice(g.options());
