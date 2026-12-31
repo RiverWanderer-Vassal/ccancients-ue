@@ -2142,7 +2142,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - You're in Vassal's Main Room: a game started here isn't sent to anyone. Create or join a game room first, or disconnect to play on this computer. [ui.browser.mainRoom]
 - You're in Vassal's Main Room: choose Online to host this battle, or disconnect to play on this computer (against the computer, solo or pass and play). [ui.browser.mainRoomShort]
 - How do you want to play? [ui.browser.mode]
-- Against the computer [ui.browser.mode.COMPUTER]
+- Against computer [ui.browser.mode.COMPUTER]
 - Varrobot plays the other army [ui.browser.mode.COMPUTER.tip]
 - Solo [ui.browser.mode.SOLO]
 - you play both armies [ui.browser.mode.SOLO.tip]
