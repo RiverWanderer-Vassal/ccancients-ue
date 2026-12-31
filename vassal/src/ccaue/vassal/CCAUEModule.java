@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.402";
+  public static final String VERSION = "0.1.403";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2095,7 +2095,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals("FS_PAUSE")) v = max(v, "0.1.3");
         else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
         else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
-        else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.403");   // hidden hands: each card tied to the dice rolled so far
+        else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
         else if (o.equals(ccaue.engine.Epic.SEQ)) v = max(v, "0.1.56");

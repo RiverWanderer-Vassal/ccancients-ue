@@ -46,6 +46,8 @@ public final class TerrainRule {
     Terrain t = g.board.terrain(h);
     if (t == null) return NONE;
     List<String> rules = g.rules();
+    if (XRules.hedgehog(g, h)) return new Of("terrain.rule.hedgehog", true, "ui.aid.terrainRule.hedgehog");   // JB17
+    if (t == Terrain.CLEAR && XRules.stream(g, h)) return new Of("terrain.rule.stream", true, "ui.aid.terrainRule.stream");   // JB17
     if (t == Terrain.BROKEN && g.option("DITCH")) return new Of("terrain.rule.ditch", true, "ui.aid.terrainRule.ditch");   // 212, BR07: "Ditch (use Broken Ground tiles)"
     for (String o : rules) if (o.startsWith("DITCH_LOW:") && listed(o.substring(10), h)) return new Of("terrain.rule.ditch", true, null);   // X25, X38, X40, X80
     if (t == Terrain.CAMP && XRules.campPlain(g, h)) return new Of(null, true, "ui.aid.terrainRule.campPlain");

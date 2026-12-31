@@ -597,6 +597,7 @@ public final class Game {
     for (Piece q : pieces) if (q.side == active && q.ordered && q.special != null && option("FOREST_BAR:" + active.other() + "=" + q.special)) scored.add("wasOrdered:" + q.id);   // JD17
     XRules.attackImperative(this);   // X41
     XRules.cavAttackFirst(this);   // JB20
+    XRules.campHoldWin(this);   // JB17: Caesar in the Pompeian camp
   }
   /** HAND_GROW:SIDE=n/m (JB14 Hanno's growing army, JB03, JB05): at the end of that side's n-th (and m-th...) turn it draws
    *  an extra Command card, its hand one card larger from then on (the scenario line handgrow: grows it every turn instead). */
@@ -1108,6 +1109,8 @@ public final class Game {
   public boolean tower(Board.Hex h) { return h != null && towers.contains(h); }
   public int wallDamage(Board.Hex h) { return wallDamage.getOrDefault(h, 0); }
   public boolean canTestudo(Piece p) { return Siege.canTestudo(this, p); }
+  /** JB17: this ordered legionary may knock down the rampart it stands on instead of moving. */
+  public boolean canKnockRampart(Piece p) { return XRules.canKnockRampart(this, p); }
   public boolean canDig(Piece p) { return XRules.canDig(this, p) || XRules.canDigRampart(this, p); }
   /** X68: works dug in this game and not taken (drawn as a camp). */
   public boolean dug(Board.Hex h) { return scored.contains("dug:" + h) && !captured(h); }
@@ -1146,7 +1149,10 @@ public final class Game {
    *  the named leader is attached to (Julius Caesar Rule, Alexander). */
   public boolean leaderDie(Piece u) {
     Piece l = attachedLeader(u); if (l == null || l.name == null) return false;
-    for (String o : rules()) if (o.startsWith("LEADER_DIE:") && l.name.contains(o.substring(11).replace('_', ' '))) return true;
+    for (String o : rules()) if (o.startsWith("LEADER_DIE:")) {
+      String[] w = o.substring(11).split("=", 2);   // JB17: LEADER_DIE:name=KINDS, only for a unit of those kinds (Labienus' horse)
+      if (l.name.contains(w[0].replace('_', ' ')) && (w.length < 2 || Arrays.asList(w[1].split("/")).contains(u.kind.name()))) return true;
+    }
     return false;
   }
   /** Scenario veterans (option VETERANS:leader; units special=Veterans; MF14 Coronea, Xenophon's Ten Thousand): a veteran
@@ -2257,6 +2263,7 @@ public final class Game {
         if (a.type == Action.Type.UNORDER) { Orders.reopen(this, a); break; }
         need(a.type == Action.Type.MOVE, "err.moveOrFinish");
         if ("OFF".equals(a.arg(1))) { Moves.exit(this, piece(a.intArg(0))); if (phase != Phase.OVER) Moves.decision(this); break; }
+        if ("KNOCK".equals(a.arg(1))) { XRules.knockRampart(this, piece(a.intArg(0))); Moves.decision(this); break; }   // JB17: a rampart knocked down
         if ("DIG".equals(a.arg(1)) && XRules.canDigRampart(this, piece(a.intArg(0)))) { XRules.digRampart(this, piece(a.intArg(0))); break; }   // X26: a Roman rampart dug
         if ("DIG".equals(a.arg(1))) { XRules.dig(this, piece(a.intArg(0))); Moves.decision(this); break; }   // X68
         if ("TESTUDO".equals(a.arg(1))) { Siege.testudo(this, piece(a.intArg(0))); Moves.decision(this); break; }   // GC04
