@@ -823,7 +823,7 @@ public final class GamePanel extends JPanel {
   /** Classic Vassal's Draw 1 &amp; end turn (F12): the phase's finish button, as F12. */
   public void classicFinish() { finishKey(); }
   /** Classic Vassal's Card Manifest: the Command cards, where each copy is. */
-  public void classicManifest() { CardManifest.toggle(this, c::game, c::canSeeHand); }
+  public void classicManifest() { CardManifest.toggle(this, c::game, this::faceUp); }
   /** Classic Vassal's Charts: the player aids (F1). */
   public void classicCharts() { PlayerAids.toggle(this); }
   /** Classic Vassal's Lost Blocks button: the game's figures (blocks, units and Leaders lost), in the player aids. */
