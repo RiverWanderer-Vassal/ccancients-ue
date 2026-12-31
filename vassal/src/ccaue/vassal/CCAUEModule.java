@@ -2110,6 +2110,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.1.331");   // End turn before the draw (core PlayFlow)
         else if (o.equals(Game.TOUCH_MOVE)) v = max(v, "0.1.331");
         else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.1.357");   // Confirmed rolls
+        else if (o.equals(Game.CE1)) v = max(v, "0.1.399");   // combat ends by itself (core combat.endsItself)
         else if (o.equals(Game.OB1)) v = max(v, "0.1.383");   // "order 1 unit" counts the whole battlefield
         else if (o.startsWith("AI:")) v = max(v, "0.1.23");
         else if (o.startsWith(Starter.BY)) v = max(v, "0.1.27");

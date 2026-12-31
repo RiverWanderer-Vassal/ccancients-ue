@@ -15,6 +15,7 @@ public final class ScriptedRules {
 
   public static void main(String[] a) throws Exception {
     hits();
+    combatEndsItself();
     replayDrawsFresh();
     setupHolds();
     lightNoSwords();
@@ -171,6 +172,28 @@ public final class ScriptedRules {
   static Decision.Kind dk(Game g) { return g.decision().kind; }
 
   // ------------------------------------------------------------------ checks
+
+  /** CE1 (games from 0.1.399; Mark, 31 Dec 2026, core combat.endsItself): once the last unit that could battle has
+   *  fought, the combat phase ends with no Finish combat press; the turn waits for End turn, and nothing is drawn. */
+  static void combatEndsItself() {
+    StringBuilder sb = new StringBuilder("code: T\nname: Test\nboard: 13 9\nside: TOP Carthaginian cards=4\nside: BOTTOM Roman cards=4 first\nbanners: 9\nunit: BOTTOM HI 6,6\nunit: TOP MI 6,5\n");
+    Game g = new Game(Scenario.parse(sb.toString()), new Random(1));
+    g.applyRecorded(Action.decode("CONCEDE|START|CE1|" + Game.END_CONFIRM));
+    Piece hi = at(g, "6,6");
+    play(g, Card.ORDER_2_CENTER); order(g, hi); movesDone(g);
+    int hand = g.hands.get(g.active).size();
+    attack(g, hi, "6,5", "MMSFL"); act(g, "RETREAT|6,4"); act(g, "ADVANCE|6,5");
+    eq("CE1: no Finish combat press after the last battle", Decision.Kind.RESPOND, dk(g));
+    yes("CE1: the turn waits for End turn", g.decision().options.contains("END_TURN"));
+    eq("CE1: no card drawn yet", hand, g.hands.get(g.active).size());
+    act(g, "RESPOND|END_TURN");
+    eq("CE1: End turn ends the turn", Decision.Kind.PLAY_CARD, dk(g));
+    Game old = game("unit: BOTTOM HI 6,6", "unit: TOP MI 6,5");
+    Piece h2 = at(old, "6,6");
+    play(old, Card.ORDER_2_CENTER); order(old, h2); movesDone(old);
+    attack(old, h2, "6,5", "MMSFL"); act(old, "RETREAT|6,4"); act(old, "ADVANCE|6,5");
+    eq("older games: Finish combat still asked after a battle", Decision.Kind.COMBAT, dk(old));
+  }
 
   /** Heavy infantry: 5 dice; medium symbols and swords hit a medium unit; a flag makes it retreat 1 hex. */
   static void hits() {
