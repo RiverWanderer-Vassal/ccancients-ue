@@ -3846,3 +3846,17 @@ Next build - Solo Rules
 - Cards enlarge on hover, with a setting: Automatic, Always or Never (core v0.206.3, from main); the put-away hint
   never covers its card.
 - The hint on the card just played shows on hover, always or never (core v0.207.0, from main).
+
+0.1.395 (31 Dec 2026)
+- Core v0.206.0 for Ancients: F8 holds both player clocks and presses again to resume (a game without clocks says so);
+  a comment on the last action is now Ctrl/Cmd+J (Shift+F8 too), and Ctrl/Cmd+J opens Feedback… in the scenario
+  browser and the lessons.
+- Clicking an ordered unit that can't battle says why (moved too far, battled already, no enemy in reach, or the rule
+  for the nearest enemy) and that a second click takes its order back.
+- One click on First Strike in the hand plays it while its button shows; a double click plays it once.
+- A lesson closed with its window's own close button ends as Close does, and the list of lessons comes back.
+- Report debug details carry the hover-card line.
+- The number on an eliminated unit's banner (edge badges and Banner track) is its strength as the combat that eliminated
+  it began, before that combat's hits and any retreat losses (core v0.206.3).
+- Not applied: the Community rules Battle notes tab (Ancients has no Community rules window; its battle notes already
+  link the battle's page).

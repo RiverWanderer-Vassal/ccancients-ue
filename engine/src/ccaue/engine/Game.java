@@ -40,6 +40,9 @@ public final class Game {
   final Map<Integer, Integer> strengthBeforeLoss = new HashMap<>();
   /** A unit's blocks just before the loss that eliminated it (-1 if not eliminated by a loss): display only. */
   public int strengthBeforeLoss(int id) { return strengthBeforeLoss.getOrDefault(id, -1); }
+  /** A unit's blocks as the roll that hit it in the current attack began (core v0.206.3 banners.strengthAtStart: an
+   *  eliminated unit's banner shows its strength before that combat's hits and any retreat losses); cleared at each attack. */
+  final Map<Integer, Integer> strengthAtCombat = new HashMap<>();
   /** The card each side played last (as it took effect), and the section a Leadership Any Section leader was in. */
   final EnumMap<Side, Card> lastPlayed = new EnumMap<>(Side.class);
   final EnumMap<Side, Set<Section>> lastLeadershipSections = new EnumMap<>(Side.class);
@@ -1851,7 +1854,7 @@ public final class Game {
   public List<int[]> bannerInfo(Side s) { return Collections.unmodifiableList(bannerInfo.get(s)); }
   void noteBanner(Side s, Msg why) {
     int str = 0;
-    if (why != null && why.args.length > 0 && why.args[0] instanceof Msg.P && "banner.piece".equals(why.key)) { Piece p = piece(((Msg.P) why.args[0]).id); str = p.isLeader() ? 0 : strengthBeforeLoss.getOrDefault(p.id, 1); }
+    if (why != null && why.args.length > 0 && why.args[0] instanceof Msg.P && "banner.piece".equals(why.key)) { Piece p = piece(((Msg.P) why.args[0]).id); str = p.isLeader() ? 0 : Math.max(strengthAtCombat.getOrDefault(p.id, 0), strengthBeforeLoss.getOrDefault(p.id, 1)); }
     bannerInfo.get(s).add(new int[] { turn, str });
   }
   public int bannersNeeded() { return scenario.banners; }
@@ -1997,6 +2000,7 @@ public final class Game {
   public String whyNot(Piece p, Hex want) { return Moves.whyNot(this, p, want); }
   /** Why the rules refuse this unit an attack on that hex ("why.range:2"), or null (core RulesNote). */
   public String whyNoAttack(Piece p, Hex h) { return Combat.whyNoAttack(this, p, h); }
+  public String whyNoBattle(Piece p) { return Combat.whyNoBattle(this, p); }
   public Map<Hex, Integer> destinations(Piece p) { return Moves.canMove(this, p) ? Moves.destinations(this, p) : Collections.emptyMap(); }
   /** The Movement signs for moving p to one of its destinations: {stops there, could not battle after} (nothing changed). */
   public boolean[] moveSigns(Piece p, Hex to, int n) { return Moves.signs(this, p, to, n); }
