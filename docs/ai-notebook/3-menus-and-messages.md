@@ -34,6 +34,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - baggage wagon moved off [banner.wagonExit]
 - wall breached at {0} [banner.wallRazed]
 - the Numidians gone [banner.waver]
+- camp not yet built [banner.campUnbuilt]
+- the camp taken [banner.campTaken]
 
 ## card
 
@@ -1027,6 +1029,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} wins the battle! [log.wins]
 - {0} pulls down the camp-works at {1}. [log.worksRemoved]
 - {0} orders 1 unit of their choice instead of a Leader's group. [log.oneUnitChosen]
+- {0} builds its camp at {1}. [log.campBuilt]
+- {0} loses the {1} banners held until the camp was built. [log.campBannersLost]
 
 ## log.dice
 
@@ -1183,6 +1187,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Punic trick: choose a second foot unit next to the first. [prompt.trickSecond]
 - Choose an enemy {0} unit to fire at, or decline. [prompt.turnFire]
 - {0} wins the battle. [prompt.wins]
+- Use {0} as it is, or to build your camp instead of ordering units? [prompt.campBuild]
+- Click the hex where the camp is built. [prompt.campWhere]
 
 ## report
 
@@ -3593,6 +3599,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Release the force [ui.panel.respond.RELEASE]
 - Seen [ui.panel.respond.SEEN]
 - Stand [ui.panel.respond.STAND]
+- Build the camp [ui.panel.respond.CAMP_BUILD]
 - Retreat in full [ui.panel.retreatInFull]
 - Off the battlefield [ui.panel.retreatOff]
 - Stop here (1 hex for this flag) [ui.panel.retreatStop]
