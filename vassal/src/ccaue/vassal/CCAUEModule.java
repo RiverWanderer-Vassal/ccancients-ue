@@ -806,10 +806,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   /** The Classic Vassal look's settings (as Napoleonics' v4 style; Mark, 29 Nov 2026: "If v4 is set - settings gives just
-   *  the v4 game options"): the settings that stand for the v4.3 module's Game Options, plus the look itself; every other
-   *  setting keeps its value and works as before, unseen. Decided once, as the settings are made (from the next opening). */
+   *  the v4 game options"): the settings that stand for the v4.3 module's Game Options, besides the look's own two (core
+   *  ClassicLook); every other setting keeps its value and works as before, unseen. Decided once, as the settings are made. */
   static final java.util.Set<String> V4_PREFS = new java.util.HashSet<>(Arrays.asList(
-      "ccaue.LOOK_SHOWN", "ccaue.UE_FEATURES",
       "ccaue.CARD_ZOOM_MODE",         // Mouseover zooms cards in hand as well as on map (now Enlarge cards on hover, core CardZoom)
       "ccaue.SOLO_SHOW_HANDS",        // Solitaire may view your hand
       "ccaue.MANUAL_CLICKOMATIC",     // Click-o-Matic (Order & Combat by Click)
@@ -819,16 +818,20 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       "ccaue.LEADER_NAME_PLATES",     // Label special leaders & units
       "ccaue.HOVER_PIECES",           // Mouseover zooms units / leaders
       "ccaue.AUTO_LOG"));
-  /** Whether this opening shows only the v4.3 Game Options (the Classic Vassal look, without Ultimate Edition features). */
-  Boolean classicPrefs;
-  boolean classicPrefs(GameModule gm) {
-    if (classicPrefs == null) {
-      boolean v4 = false;
-      try { v4 = !Edition.GUEST && "V4".equals(gm.getPrefs().getStoredValue("ccaue.STYLE")) && !"true".equalsIgnoreCase(String.valueOf(gm.getPrefs().getStoredValue("ccaue.UE_FEATURES"))); }
-      catch (RuntimeException e) { v4 = false; }
-      classicPrefs = v4;
-    }
-    return classicPrefs;
+  /** The Classic Vassal look (core v0.209.0 ClassicLook): the look setting, the settings filter, the Quick setup bridge. */
+  ccue.vassal.ClassicLook look;
+  ccue.vassal.ClassicLook look(GameModule gm) {
+    if (look == null) look = new ccue.vassal.ClassicLook(gm, new ccue.vassal.ClassicLook.Host() {
+      public String prefix() { return "ccaue."; }
+      public String text(String key, Object... args) { String t = I18n.t(key, args); return t == null || t.equals(key) ? null : t; }
+      public String classicModule() { return I18n.t("ui.classic.earlierModule"); }
+      public java.util.Set<String> classicKeys() { return V4_PREFS; }
+      public boolean guest() { return Edition.GUEST; }
+      public void applied(boolean classic) { applyLook(classic); }
+      public void subOf(VASSAL.configure.Configurer child, java.util.function.BooleanSupplier parentOn, VASSAL.configure.Configurer parent) { CCAUEModule.subOf(child, parentOn, parent); }
+      public void restorable(VASSAL.configure.Configurer c, Object def, String name) { CCAUEModule.this.restorable(c, def, name); }
+    });
+    return look;
   }
   /**
    * Enlarge cards on hover (Mark, 31 Dec 2026, "zoom - yes happy"; core CardZoom): Automatic (the default: only a card too
@@ -871,48 +874,21 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   /** A setting in this module's tab, or kept unseen in the Classic Vassal look when v4.3 had no such Game Option. */
   void addPref(GameModule gm, VASSAL.configure.Configurer c) {
-    boolean shown = !classicPrefs(gm) || c instanceof ccue.vassal.ChangedSettings.Row || c.getKey() != null && V4_PREFS.contains(c.getKey());
-    gm.getPrefs().addOption(shown ? (c instanceof ccue.vassal.ChangedSettings.Row ? DISPLAY_TAB : tabOf(c.getKey())) : null, c);
+    if (c instanceof ccue.vassal.ChangedSettings.Row) gm.getPrefs().addOption(DISPLAY_TAB, c); else look(gm).add(tabOf(c.getKey()), c);
   }
 
   /** The Classic Vassal look this session (as Napoleonics' v4 style; Mark, 28 Nov 2026): the v4.3 module's toolbar, for a
-   *  player who came from it, unless "Ultimate Edition features" is on. Read when the module opens (the toolbar is laid out
-   *  once); a change in the settings takes effect at the next opening. */
+   *  player who came from it, unless "Ultimate Edition features" is on. */
   static boolean CLASSIC;
-  VASSAL.configure.StringEnumConfigurer lookPref;
-  VASSAL.configure.BooleanConfigurer ueFeaturesPref;
-  VASSAL.configure.StringConfigurer lookCode;
-  /** Whether the Quick setup's answers are the v4 look ("Like the v4 module"). */
-  boolean cameFromV4() {
-    try { ccue.setup.Profile p = quickSetup == null || !quickSetup.answered() ? null : quickSetup.stored(); return p != null && p.look == ccue.setup.Profile.Look.V4; }
-    catch (RuntimeException e) { return false; }
-  }
-  /** Settings: Look (Ultimate Edition, or Classic Vassal as the v4.3 module) and, under Classic Vassal, the master option
-   *  "Ultimate Edition features" (this module's own toolbar). The look starts from the Quick setup's answer. */
+  /** Settings: the look (core ClassicLook), starting from the Quick setup's answer ("Like the v4 module"). */
   void lookSettings(GameModule gm) {
-    if (Edition.GUEST) return;
-    String[] looks = { I18n.t("ui.v4tb.lookUe"), I18n.t("ui.v4tb.lookClassic") };
-    // the look is kept as a code (V4 or NEW), so it holds whatever the language; the shown choice follows it
-    VASSAL.configure.StringConfigurer code = new VASSAL.configure.StringConfigurer("ccaue.STYLE", "", cameFromV4() ? "V4" : "NEW");
-    gm.getPrefs().addOption(null, code);
-    lookCode = code;
-    lookPref = new VASSAL.configure.StringEnumConfigurer("ccaue.LOOK_SHOWN", I18n.t("ui.v4tb.look"), looks);
-    addPref(gm, lookPref);
-    lookPref.setValue(looks["V4".equals(code.getValueString()) ? 1 : 0]);
-    lookPref.addPropertyChangeListener(e -> code.setValue(looks[1].equals(lookPref.getValueString()) ? "V4" : "NEW"));
-    ueFeaturesPref = new VASSAL.configure.BooleanConfigurer("ccaue.UE_FEATURES", PREF_SUB_MARK + I18n.t("ui.v4tb.ueFeatures"), Boolean.FALSE);
-    addPref(gm, ueFeaturesPref);
-    restorable(ueFeaturesPref, Boolean.FALSE, I18n.t("ui.v4tb.ueFeatures"));
-    subOf(ueFeaturesPref, () -> looks[1].equals(lookPref.getValueString()), lookPref);
-    lookPref.addPropertyChangeListener(e -> SwingUtilities.invokeLater(this::applyLook)); ueFeaturesPref.addPropertyChangeListener(e -> SwingUtilities.invokeLater(this::applyLook));
-    applyLook();
+    ccue.setup.Profile p = null;
+    try { p = quickSetup == null || !quickSetup.answered() ? null : quickSetup.stored(); } catch (RuntimeException e) { p = null; }
+    look(gm).settings(tabOf("ccaue.LOOK_SHOWN"), ccue.vassal.ClassicLook.cameFromClassic(p));
   }
   JButton aidsButton;
-  boolean shownPrefsNote;
   /** Lays the toolbar out for the look chosen: v4.3's buttons (made once) or this module's Player Aids button. */
-  void applyLook() {
-    boolean want = lookPref != null && I18n.t("ui.v4tb.lookClassic").equals(lookPref.getValueString()) && !Boolean.TRUE.equals(ueFeaturesPref.getValue());
-    if (CLASSIC != want && classicPrefs != null && classicPrefs != want && GameModule.getGameModule() != null && !shownPrefsNote) { shownPrefsNote = true; GameModule.getGameModule().warn(I18n.t("ui.v4tb.prefsNext")); }
+  void applyLook(boolean want) {
     CLASSIC = want;
     GameModule gm = GameModule.getGameModule(); if (gm == null) return;
     ccue.vassal.VassalHooks.guard("Classic Vassal toolbar", () -> {
@@ -922,12 +898,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       gm.getToolBar().revalidate(); gm.getToolBar().repaint();
     });
   }
+  void applyLook() { applyLook(look != null && look.on()); }
   /** The Quick setup's answer changed where the player came from: the look follows. */
-  void lookFromQuickSetup(boolean fromV4) {
-    if (lookPref == null) return;
-    String want = fromV4 ? I18n.t("ui.v4tb.lookClassic") : I18n.t("ui.v4tb.lookUe");
-    if (!want.equals(lookPref.getValueString())) lookPref.setValue(want);
-  }
+  void lookFromQuickSetup(boolean fromV4) { if (look != null) look.fromQuickSetup(fromV4); }
 
   /** The saved settings and their defaults, for What I've changed (core ChangedSettings): (configurer, default) pairs. */
   final List<Object[]> restorable = new ArrayList<>();

@@ -1,1 +1,3 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
+terrain.byRuleCore  # core TerrainByRule (v0.210.1): Ancients' lists are in project files terrain-by-rule/ancients.md; Medieval goes first, then Ancients
+lessons.core  # core lessons (v0.211.0): Ancients moves onto core Lesson/LessonRun/LessonCoach after Samurai Battles and Napoleonics
