@@ -1718,6 +1718,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Seacoast [terrain.SEACOAST]
 - Water [terrain.WATER]
 
+## terrain.rule
+
+- Ditch [terrain.rule.ditch]
+
 ## tools
 
 - Make a Game Report… [tools.gameReport]
@@ -1800,6 +1804,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Impassable. [ui.aid.terrain.SEACOAST]
 - Impassable. [ui.aid.terrain.WATER]
 - Moves or battles, not both [ui.aid.warMachine]
+- Ditch: every unit that enters stops. No other effect on battle. [ui.aid.terrainRule.ditch]
+- In this battle the camp has no effect on combat. [ui.aid.terrainRule.campPlain]
+- In this battle hills are impassable. [ui.aid.terrainRule.impassable]
+- In this battle only light foot units may cross; impassable to all others. [ui.aid.terrainRule.lightFord]
+- In this battle only light foot and light mounted units may cross; impassable to all others. [ui.aid.terrainRule.lightFordMounted]
+- A special rule changes this terrain in this battle: see the Battle notes. [ui.aid.terrainRule.seeNotes]
 
 ## ui.aids
 
@@ -4752,3 +4762,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} ({1}) [ui.manifest.count]
 - {0}: {1} [ui.manifest.line]
 - Card manifest [ui.manifest.title]
+
+## ui.terrainRule
+
+- Plays as {0} [ui.terrainRule.playsAs]
+- Plays as {0}, changed in this battle [ui.terrainRule.playsAsChanged]
+- In this battle [ui.terrainRule.thisBattle]

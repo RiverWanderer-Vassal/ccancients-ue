@@ -3909,3 +3909,10 @@ Next build - Solo Rules
   moves on to End turn without asking you to press Finish combat. Nothing is drawn until you press End turn, and Back
   still takes back what it could before. New games only: saved games carry on as they were played.
 - The privacy notice now says a game's data goes 12 months after the game ends, and a quiet by-email game after 90 days.
+
+0.1.400 (31 Dec 2026)
+- Terrain a special rule changes is now described by that rule when you point at it. Bruttium's ditch reads "Ditch",
+  played as Broken Ground. Where a battle makes hills impassable, a camp has no effect on combat, or only light units
+  may cross a ford, the hover says so for that battle. Other rule changes to a terrain point you to the Battle notes.
+  Plain swaps, such as rivers made fordable, keep the name of the terrain they play as.
+- In every language.
