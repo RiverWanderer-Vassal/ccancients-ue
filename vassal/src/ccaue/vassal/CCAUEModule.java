@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.389";
+  public static final String VERSION = "0.1.390";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -514,7 +514,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The settings (by key, without "ccaue.") that are not in Game Display. */
   static final java.util.Set<String> MANUAL_KEYS = new java.util.HashSet<>(Arrays.asList("MANUAL_CLICKOMATIC", "MANUAL_HINTS", "MANUAL_HOVER"));
   static final java.util.Set<String> SETUP_KEYS = new java.util.HashSet<>(Arrays.asList("QUICK_START", "SOLO_SHOW_HANDS", "PASS_AND_PLAY",
-      "SOLO_RANDOM_FIRST_STRIKE", "AUTO_END_PHASE", "ASK_BEFORE_WASTE", "TEST_REPORTS", "LOG_POINTERS", "LOG_POINTERS_EMAIL",
+      "SOLO_RANDOM_FIRST_STRIKE", "AUTO_END_PHASE", "ASK_BEFORE_WASTE", "ASK_ONLY_WITH_CARD", "TEST_REPORTS", "LOG_POINTERS", "LOG_POINTERS_EMAIL",
       "MATCH_BY_LUCK", "MATCH_BY_OBJECTIVES", "MATCH_BY_LEADERS", "MATCH_BY_BLOCKS", "TOUR_MODE"));
   static final java.util.Set<String> SYSTEM_KEYS = new java.util.HashSet<>(Arrays.asList("AUTO_LOG", "DICE_URL", "START_AT_BROWSER",
       "UPDATE_CHECK", "DOCK_NAME"));

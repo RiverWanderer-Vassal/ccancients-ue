@@ -3797,3 +3797,11 @@ Next build - Solo Rules
 0.1.389 (31 Dec 2026) - No flank letters on the battlefield
 - The big L and R printed in the battlefield's side borders are gone, on the standard, Epic and larger custom boards;
   the border is filled in where they were (Mark, 31 Dec 2026, as Medieval 0.0.141).
+
+0.1.390 (31 Dec 2026) - Reactions as in Memoir '44
+- New setting "Only ask when I hold a reaction card" (off by default; in Settings and as a tick on the reaction prompt):
+  on, you are asked about First Strike only when you hold one, and always when you do. "Stand; skip reactions this
+  turn / until further notice" and More… › "Ask me about reactions again" are gone. With both hands on one screen there
+  is nothing to hide, so a defender without First Strike is no longer asked. Still no question when every First Strike
+  has been played (core v0.202.2; Mark, 31 Dec 2026: "just follow the memoir 44 pattern").
+- New harness/ccaue/ui/ReactionAskCheck.

@@ -87,6 +87,10 @@ public final class ViewOptions {
     CARD_HINT(true),
     /** A Done that would throw orders, a move or a battle away asks first (Mark, Issus Game 011, 20 Nov 2026). */
     ASK_BEFORE_WASTE(true),
+    /** Reactions follow Memoir '44 (Mark, 31 Dec 2026: "just follow the memoir 44 pattern"; core v0.202.2): on, a player
+     *  without First Strike is never asked whether to play one, and one holding it is always asked. Off (default): asked
+     *  whenever one could be held, so the pause tells the attacker nothing. Also a tick on the reaction prompt. */
+    ASK_ONLY_WITH_CARD(false),
     /** Click to Roll (Mark, 7 Dec 2026; core RollPreview v0.82.0): before an attack is sent, the dice and the symbols that
      *  hit are shown by the target, with Roll and Cancel. The player's own: nothing changes in the game. On at Hands on. */
     CLICK_TO_ROLL(false),
