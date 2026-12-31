@@ -184,6 +184,7 @@ final class Combat {
       if (p.moved > 0 && d >= 3 && p.specialOpt(g, "FAR_STILL")) continue;   // X33: the horse archers fire at 3 hexes only standing still
       if ((d >= 2 || (d == 1 && (Siege.across(g, p.hex, e.hex) || p.emplaced || wallFire))) && d <= XRules.upRange(g, p, e.hex, g.rangeOf(p)) && !(g.hillCut(e.hex, p.hex) && !g.cliff(e.hex, p.hex)) && (los(g, p.hex, e.hex) || hillSight(g, p, e.hex) || XRules.fireOver(g, p, e.hex) || Siege.freeSight(g, p, e.hex) || (p.specialOpt(g, "FIRE_THROUGH_OWN") && overOwn(g, p, e.hex)) || (g.tower(p) || p.specialOpt(g, "SEE_OVER")) && towerSight(g, p, e.hex))) l.add(e.hex);   // GC04 6.4: fire over the wall at a unit next to it; TT28 towers see over friends
     }
+    if (tFire && p.specialOpt(g, "FIRE_ADJ_FRONT") && g.board.hasRamparts(p.hex)) l.removeIf(n -> Board.distance(p.hex, n) == 1 && !g.board.rampartsBetween(p.hex, n));   // JB17: the war machines fire at adjacent units only in front of their rampart
     return l;
   }
   // =============================================================== Rolling Fire (Expansion 2; 210 Picenum)
@@ -787,6 +788,7 @@ final class Combat {
       g.log(key, Msg.p(a), from, to);
       if (g.option("STEEP_HILLS") && g.board.terrain(to) == Terrain.HILL && g.board.terrain(from) != Terrain.HILL) a.climbed = true;   // 223: no bonus combat after advancing up
       Moves.tearRampart(g, a, to);
+      XRules.hedgehogEntered(g, a, to);   // JB17
       XRules.palisadeAdvance(g, a, from, to);   // X14
       g.entrenchLeft(a, from, to);   // TT49
       Piece lone = g.leaderAt(to);
@@ -1232,6 +1234,7 @@ final class Combat {
       if (type != Type.BATTLE_BACK && type != Type.EVADE && g.turnFightDie(a)) { n++; why.add(Msg.of("dice.plus", 1, Msg.k("dice.turnFight"))); }   // JD149 Turn and Fight
       if (type == Type.BATTLE_BACK && g.surprise(a.side)) { n--; why.add(Msg.of("dice.minus", 1, Msg.k("dice.surprised"))); }   // JD41 Surprise
       if (type == Type.BATTLE_BACK && XRules.ambushShock(g, a)) { n--; why.add(Msg.of("dice.minus", 1, Msg.k("dice.ambushed"))); }   // X05: surprised
+      if (close() && type != Type.EVADE && XRules.streamMinus(g, a)) { n--; why.add(Msg.of("dice.minus", 1, Msg.k("dice.stream"))); }   // JB17: medium and heavy units in a stream
       if (g.wagonAt(a.hex) != null) { n--; why.add(Msg.of("dice.minus", 1, Msg.k("dice.wagon"))); }   // Expansion 4: on a hex with a Baggage Wagon
       if (ta == Terrain.LAAGER && g.laagerSide() != null && g.laagerSide() != a.side) { n--; why.add(Msg.of("dice.minus", 1, Msg.k("dice.enemyLaager"))); }   // on an enemy wagon laager: one die fewer
       { int tc = Siege.towerCap(g, a, d); if (tc < cap) { cap = tc; capWhy = Msg.k("dice.tower"); } }   // GC04 5.2
@@ -1343,11 +1346,11 @@ final class Combat {
       if (g.baselineFlag(d)) n++;   // TT37: the rebels on their own baseline
       if (!el) {
         int sup = 0;
-        for (Hex h : g.board.neighbours(d.hex)) { Piece u = g.unitAt(h), l = g.leaderAt(h); if (g.supportBarred(d, h) || XRules.mudNoSupport(g, h) || XRules.mudNoSupport(g, d.hex)) continue;   /* X80: the muddy ditch */ if ((u != null && u.side == d.side) || (u == null && l != null && l.side == d.side && XRules.leaderHelps(g, l, d))) sup++; }
+        for (Hex h : g.board.neighbours(d.hex)) { Piece u = g.unitAt(h), l = g.leaderAt(h); if (g.supportBarred(d, h) || XRules.mudNoSupport(g, h) || XRules.mudNoSupport(g, d.hex) || XRules.supportWorksOnly(g, d, h)) continue;   /* JB17: the night */   /* X80: the muddy ditch */ if ((u != null && u.side == d.side) || (u == null && l != null && l.side == d.side && XRules.leaderHelps(g, l, d))) sup++; }
         if (sup >= 2 && !g.noSupport(d) && !(!close() && XRules.chariotRout(g, d) && g.option("CHARIOT_ROUT:" + d.side))) n++;   // X04: chariots get no support against fire
       }
       Terrain t = g.board.terrain(d.hex);
-      if (d.kind.foot && (t == Terrain.BRIDGE || footCover(g, a, d))) n++;
+      if (d.kind.foot && (t == Terrain.BRIDGE || (footCover(g, a, d) && !XRules.hedgehog(g, d.hex)))) n++;   // JB17: a hedgehog cancels no flag
       if (d.kind.fullStrengthBonus() && (seq.full(d) || g.leaderFull(d)) && !XRules.levy(g, d) && !XRules.chariotWall(g, d)) n++;
       if (el && close() && a.kind.horse() && !horseOk(g, a)) n++;
       if (d.specialFlag() && d.specialLed(g)) n++;   // MM04: SPECIAL_NEEDS
@@ -1596,6 +1599,7 @@ final class Combat {
       if (XRules.coastSide(g, h) != null) left = 0;   // X44: the coast ends the retreat in full
       if (g.option("CAPTURE_ANY")) Moves.capture(g, u);   // X67: a camp tile entered by a retreat is taken too
       if (!fordLost && g.board.terrain(h) == Terrain.FORDABLE_RIVER && XRules.fordRetreatLoss(g, u)) { fordLost = true; g.log("log.fordRetreatLoss", Msg.p(u)); Piece fl = g.attachedLeader(u); int lost = g.removeBlocks(u, 1, null); if (fl != null && lost > 0 && g.phase != Phase.OVER) leaderCheck(g, seq, fl, u.gone); if (u.gone || g.phase == Phase.OVER) { left = 0; return; } }   // X53: a foot unit retreating into the river loses a block
+      if (moved == 1 && XRules.rampartRetreatLoss(g, u, h)) { g.log("log.rampartRetreatLoss", Msg.p(u)); Piece rl = g.attachedLeader(u); int lost = g.removeBlocks(u, 1, null); if (rl != null && lost > 0 && g.phase != Phase.OVER) leaderCheck(g, seq, rl, u.gone); if (u.gone || g.phase == Phase.OVER) { left = 0; return; } }   // JB17: over the rampart in the dark
       if (g.entrenched(h)) mantraps(g, u);   // BS04: every hex of the entrenchments crossed
       if (g.groveBurns(u, h) && u.gone) left = 0;   // TT12: retreating into the burning grove
       if (riverDeath(g, u, h)) { /* BS10 */ }
@@ -1752,6 +1756,7 @@ final class Combat {
       if (XRules.wet(g, h)) { XRules.wetRetreat(g, null, u); return true; }   // X10: the evade stops in the wetlands, a block lost
       if (g.option("CAPTURE_ANY")) Moves.capture(g, u);   // X67: a camp tile entered by an evade is taken too
       if (XRules.coastSide(g, h) != null) return true;   // X44: the coast ends the evade
+      if (done == 1 && XRules.rampartRetreatLoss(g, u, h)) { g.log("log.rampartRetreatLoss", Msg.p(u)); g.removeBlocks(u, 1, null); if (u.gone || g.phase == Phase.OVER) return true; }   // JB17: over the rampart in the dark
       if (g.entrenched(h)) mantraps(g, u);   // BS04: every hex of the entrenchments crossed
       g.groveBurns(u, h);   // TT12: evading into the burning grove
       if (riverDeath(g, u, h)) { /* BS10 */ }

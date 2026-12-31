@@ -3930,3 +3930,13 @@ Next build - Solo Rules
 - Lessons: in Leaders, a Momentum Advance after your last battle no longer stops the step.
 - A card played in a lesson stays in the lesson's window instead of flying onto the battlefield.
 - In every language.
+
+0.1.403 (31 Dec 2026)
+- New Community scenario: JB17 Lesnikia (48 BC), Joe Bisio's night attack on Pompey's camp near Dyrrachium. Its special rules
+  are played as written: hedgehogs (they cover like a rampart, cancel no flag and go when the enemy enters), ramparts
+  entered from the front only from next to them, a legionary knocking a rampart down instead of moving, streams that cost
+  medium and heavy units a die, night support only from the works, a block lost retreating over a rampart in the dark,
+  Caesar winning by holding a Pompeian camp, the Pompeian war machines firing only to their front, and reinforcements
+  coming on two for each order given up.
+- Hovering over a hedgehog or a stream says what it does in this battle; streams are drawn as streams.
+- In every language.

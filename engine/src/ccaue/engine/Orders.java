@@ -265,7 +265,7 @@ final class Orders {
     for (Piece p : g.own(g.active)) if (!p.ordered && !p.detached && canAdd(g, p)) g.decision.pieces.add(p.id);
     for (Piece w : g.wagons) if (!w.gone && w.hex != null && w.side == g.active && !w.ordered && canAdd(g, w)) g.decision.pieces.add(w.id);
     for (Piece p : g.reserves(g.active)) if (!p.ordered && reserveCallable(g, p) && (eachReserve(g, p) ? canAdd(g, p) : orderedCount(g) == 0)) g.decision.pieces.add(p.id);   // X36/X37: an "each" reserve unit is one order among others
-    g.decision.max = remaining(g);
+    g.decision.max = remaining(g) + (pairOpen(g) ? 1 : 0);   // JB17: the second of a pair
     if (mustUseDice(g)) g.decision.options.add("MUST_ORDER");   // Done waits until every die that can order has
     if (flankUnit(g) != null) g.decision.options.add("FLANK");   // DC03: Coenus' flanking march
     if (pickLeader && g.option(Game.OB1)) g.decision.options.add("ONE_UNIT");   // OB1: a Leadership card's printed "or order one unit of your choice"
@@ -357,7 +357,7 @@ final class Orders {
   }
   static int orderedCount(Game g) { List<Piece> l = orderedPieces(g); if (XRules.extraOrders(g, g.active) > 0) l.removeIf(q -> XRules.isExtra(g, q)); return cost(g, l); }
   /** Orders these pieces take (two for a unit in 603's grove or one woken by its order, C3i14). */
-  static int cost(Game g, List<Piece> ps) { int n = 0; for (Piece p : ps) n += g.orderCost(p); return n; }
+  static int cost(Game g, List<Piece> ps) { int n = 0, pairs = 0; for (Piece p : ps) { if (pairEntering(g, p)) pairs++; else n += g.orderCost(p); } return n + (pairs + 1) / 2; }   // JB17: a "pair" reserve enters two to an order
 
   static boolean canAdd(Game g, Piece p) {
     if (cardTakes(g, p)) return true;
@@ -483,7 +483,9 @@ final class Orders {
     int m = g.epic == null ? 1 : g.epic.multiplier(g);   // Epic Inspired Field General: two identical cards
     int[] cap = { c.orders(Flank.LEFT) * m, c.orders(Flank.CENTER) * m, c.orders(Flank.RIGHT) * m };
     List<EnumSet<Flank>> need = new ArrayList<>();
-    for (Piece p : ord) for (int k = 0; k < g.orderCost(p); k++) need.add(XRules.anySecIn(g, p) ? EnumSet.allOf(Flank.class) : p.hex == null ? entryFlanks(g, p) : g.board.flanks(p.hex, g.active));   // X72: a returned unit, from any section   // 603: two orders in the Sacred Grove; X36: off the map, any section it could enter
+    int pairs = 0;   // JB17: off-map units of a "pair" reserve enter two to an order
+    for (Piece p : ord) { if (pairEntering(g, p)) { pairs++; continue; } for (int k = 0; k < g.orderCost(p); k++) need.add(XRules.anySecIn(g, p) ? EnumSet.allOf(Flank.class) : p.hex == null ? entryFlanks(g, p) : g.board.flanks(p.hex, g.active)); }
+    for (int k = 0; k < (pairs + 1) / 2; k++) need.add(EnumSet.allOf(Flank.class));
     if (assign(need, 0, cap)) return true;
     if (g.option("FLANK_ANY") && cap[Flank.CENTER.ordinal()] == 0 && (cap[Flank.LEFT.ordinal()] == 0) != (cap[Flank.RIGHT.ordinal()] == 0)) {   // GB04: a left or right card goes to any one section
       int n = cap[Flank.LEFT.ordinal()] + cap[Flank.RIGHT.ordinal()];
@@ -638,6 +640,7 @@ final class Orders {
           if (with != null) { g.log("log.reserveCalled", g.active, with); g.reserveEnters(with); }   // VV03: both Goth cavalry groups
           Moves.begin(g); return;
         }
+        if (p.hex == null && pairReserve(g, p)) g.scored.add("pairIn:" + p.id + ":" + g.turn);   // JB17: still one of a pair once on the map this turn
         if (Epic.sim(g) && a.arg(1) != null && !a.arg(1).isEmpty()) {   // EPIC_SIM: under this card (a move from another card)
           Epic.Issue t = g.epic.issue(a.intArg(1));
           g.need(t != null && (t.index == g.curIssue || !g.epic.ordersItself(g, t)), "err.notLegalNow");
@@ -670,7 +673,7 @@ final class Orders {
         g.need(canAdd(g, p), "err.cannotOrder", Msg.p(p), g.effective);
         if (g.turncoat(p)) { if (!g.turncoatRoll(p)) orderDecisionOrEnd(g); return; }   // JD91: the attempt
         orderPiece(g, p);
-        if (remaining(g) == 0 && !(XRules.rollOrdering(g) && freeAdd(g)) && !(XRules.extraLeft(g) && freeAdd(g))) { done(g); return; }   // X55: extra orders still to give   // X45: a son's partner, or a free cart, may still join
+        if (remaining(g) == 0 && !pairOpen(g) && !(XRules.rollOrdering(g) && freeAdd(g)) && !(XRules.extraLeft(g) && freeAdd(g))) { done(g); return; }   // X55: extra orders still to give   // X45: a son's partner, or a free cart, may still join
         orderDecisionOrEnd(g);
         break;
       }
@@ -951,6 +954,20 @@ final class Orders {
     if (p.reserve == null || p.hex != null) return false;
     Scenario.Reserve r = g.scenario.reserve(p.reserve);
     return r != null && r.each;
+  }
+  /** A "pair" reserve unit (JB17): two of them enter for one order, from any section. */
+  /** One of a pair ordered, and its partner could still come for the same order (JB17). */
+  static boolean pairOpen(Game g) {
+    int n = 0; for (Piece q : orderedPieces(g)) if (pairEntering(g, q)) n++;
+    if (n % 2 == 0) return false;
+    for (Piece r : g.reserves(g.active)) if (!r.ordered && pairReserve(g, r) && reserveCallable(g, r) && canAdd(g, r)) return true;
+    return false;
+  }
+  static boolean pairEntering(Game g, Piece p) { return pairReserve(g, p) && (p.hex == null || g.scored.contains("pairIn:" + p.id + ":" + g.turn)); }
+  static boolean pairReserve(Game g, Piece p) {
+    if (p.reserve == null) return false;
+    Scenario.Reserve r = g.scenario.reserve(p.reserve);
+    return r != null && r.each && r.pair;
   }
   /** The sections an off-map "each" unit could enter in. */
   static EnumSet<Flank> entryFlanks(Game g, Piece p) {

@@ -305,7 +305,8 @@ final class Moves {
         if (g.option("ROUGH") && g.board.terrain(n) == Terrain.BROKEN && (d > 0 || p.hex == null)) continue;
         if (XRules.steepClimb(g, p, n) && (d > 0 || p.hex == null)) continue;   // X66: a steep hill only from the hex next to it
         if (d + step == 2 && XRules.legionMarch(g, p) && (!XRules.marchSafe(g, p, h) || !XRules.marchSafe(g, p, n))) continue;   // X66: the legion's second hex only on clear ground away from the enemy   // JB04: rough ground only from the hex next to it
-        if (g.teeth(h, n) && (leader || p.kind.mounted() || d > 0)) continue;   // JB05: through the barricade's teeth, foot only, from the hex next to it   // JB02: the seacoast is entered only from a hex next to it   // RV1: a building is entered only from a hex next to it, at the start of the move
+        if (g.teeth(h, n) && (leader || p.kind.mounted() || d > 0)) continue;
+        if (XRules.teethStop(g, h, n) && (d > 0 || p.hex == null)) continue;   // JB17: through a rampart's front only from the hex next to it   // JB05: through the barricade's teeth, foot only, from the hex next to it   // JB02: the seacoast is entered only from a hex next to it   // RV1: a building is entered only from a hex next to it, at the start of the move
         boolean hedge = !leader && XRules.hedged(g, h, n);   // X29: a hedge is crossed only from the start hex, and it ends the move
         if (hedge && (d > 0 || p.hex == null)) continue;
         if (mireIn || mired.contains(h)) mired.add(n); else mired.remove(n);
@@ -317,7 +318,7 @@ final class Moves {
           dist.put(n, d + step); if (prev != null) prev.put(n, h);
           boolean end = (l == null || l == p || XRules.pairRoom(g, p, n));   // may not end on another friendly leader (X45: two may share a hex)
           if (end) out.put(n, d + step);
-          if (!g.climbWall(n)) q.add(n);   // leaders move through friendly units and leaders; a scalable wall hex ends a leader's move too (Scalable City Walls: "A foot unit or leader that enters ... must stop")
+          if (!g.climbWall(n) && !XRules.teethStop(g, h, n)) q.add(n);   // JB17: a rampart front stops a leader too   // leaders move through friendly units and leaders; a scalable wall hex ends a leader's move too (Scalable City Walls: "A foot unit or leader that enters ... must stop")
           continue;
         }
         if (XRules.tokenFor(g, p, u)) { if (!hedge) { dist.put(n, d + step); if (prev != null) prev.put(n, h); out.put(n, d + step); } continue; }   // RL01: a friendly unit replaces the token defenders there, and stops
@@ -337,6 +338,7 @@ final class Moves {
         dist.put(n, d + step); if (prev != null) prev.put(n, h); out.put(n, d + step);
         if (XRules.hillStop(g, p, n)) continue;   // JB19: the Romans stop on entering a hill
         if (g.option("STEEP_HILLS") && g.board.terrain(n) == Terrain.HILL && g.board.terrain(h) != Terrain.HILL) continue;   // 223: climbing a steep hill stops the unit
+        if (XRules.teethStop(g, h, n)) continue;   // JB17: and stops there
         if (g.climbWall(n) || g.breach(n) || Siege.towerStep(g, h, n)) continue;   // entering a scalable wall stops the unit (GC04: a breach, or the step between a siege tower and the wall)
         q.add(n);
       }
@@ -572,6 +574,7 @@ final class Moves {
       for (Piece l : g.pieces) if (l.isLeader() && !l.gone && l.hex == null && p.reserve.equals(l.reserve)) { l.hex = to; l.moveDone = true; g.log("log.enters", Msg.p(l), to); break; }
     g.reveal(p); g.discover(p, from, to, n);   // AC01, BR01, TT01: hidden units
     tearRampart(g, p, to);
+    XRules.hedgehogEntered(g, p, to);   // JB17: a Caesarean unit clears the hedgehog
     XRules.palisadeAdvance(g, p, from, to);   // X14: a Spartan phalanx tears down the palisade it moves out across
     g.entrenchLeft(p, from, to);   // TT49
     g.groveMove(p, from, to, n);   // TT12

@@ -41,6 +41,7 @@ public final class RandomPlayer {
         Piece p = g.piece(d.pieces.get(r.nextInt(d.pieces.size())));
         if (retire) for (int id : d.pieces) { Piece q = g.piece(id); if (q.orderCard == Card.RETIRE_REFORM && !q.moveDone && !g.destinations(q).isEmpty()) p = q; }
         if (g.canExit(p) && r.nextInt(2) == 0) return new Action(Action.Type.MOVE, String.valueOf(p.id), "OFF");
+        if (g.canKnockRampart(p) && r.nextInt(3) == 0) return new Action(Action.Type.MOVE, String.valueOf(p.id), "KNOCK");   // JB17
         if (g.canDig(p) && r.nextInt(3) == 0) return new Action(Action.Type.MOVE, String.valueOf(p.id), "DIG");   // X68
         if (g.canTestudo(p) && r.nextInt(3) == 0) return new Action(Action.Type.MOVE, String.valueOf(p.id), "TESTUDO");   // GC04
         List<Hex> hs = new ArrayList<>(g.destinations(p).keySet());
