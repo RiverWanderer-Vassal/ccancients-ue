@@ -1970,6 +1970,8 @@ public final class BoardCanvas extends JComponent {
         catch (Exception e) { return false; }
       }
     });
+    ccue.ui.UnitDetails.install();   // Unit details: Shift on its own shows the full details (core v0.208.0)
+    if (panel != null) ccue.ui.UnitDetails.listen(() -> { if (hover != null && isShowing()) { Magnifier.hide(); hoverTimer.stop(); showHover(); } });
     MouseAdapter m = new MouseAdapter() {
       @Override public void mouseMoved(MouseEvent e) {
         lastMouse = e.getPoint();
@@ -1988,6 +1990,7 @@ public final class BoardCanvas extends JComponent {
       }
       @Override public void mouseExited(MouseEvent e) { landing.pointer(null); if (Magnifier.dodge()) return; hover = null; hoverTimer.stop(); Magnifier.hide(); repaint(); }
       @Override public void mousePressed(MouseEvent e) {
+        if (e.isShiftDown()) ccue.ui.UnitDetails.used();   // Shift-click picks the Leader: not the details
         hoverTimer.stop(); Magnifier.hide();
         if (panel != null && panel.selectedCard != null) { panel.selectedCard = null; panel.refresh(); return; }   // a card waiting for its section: a click elsewhere puts it back
         cwPress = null;
@@ -2041,6 +2044,7 @@ public final class BoardCanvas extends JComponent {
       Point drag;
       boolean panButton(MouseEvent e) { return SwingUtilities.isMiddleMouseButton(e) || (e.isAltDown() && SwingUtilities.isLeftMouseButton(e)); }
       @Override public void mouseWheelMoved(MouseWheelEvent e) {
+        if (e.isShiftDown()) ccue.ui.UnitDetails.used();   // Shift + wheel slides the map: not the details
         if (!ViewOptions.on(Opt.WHEEL_ZOOM) || g() == null) return;
         closeUpCancel();
         if (tilting() && e.isAltDown()) {   // the tilted battlefield: Alt / Option + wheel turns the camera (3 degrees a step)
@@ -5452,7 +5456,8 @@ public final class BoardCanvas extends JComponent {
     if (u == null && l == null && gm.board.terrain(hover) == Terrain.CLEAR && (lbl == null || lbl.isEmpty()) && !gm.board.hasRamparts(hover)) { Magnifier.hide(); return; }
     if (u != null || l != null) ccue.ui.Coach.signal("hover");   // the module tutorial
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
-    if (ViewOptions.on(Opt.HOVER_MINIMAL) && !c.studyPieces()) {   // Hover over pieces: Summary (core PieceLook.Hover): the unit's name and blocks only
+    boolean shiftFull = ViewOptions.on(Opt.HOVER_MINIMAL) && ccue.ui.UnitDetails.shiftHeld();   // Unit details: Shift held, the full details
+    if (ViewOptions.on(Opt.HOVER_MINIMAL) && !shiftFull && !c.studyPieces()) {   // Hover over pieces: Summary (core PieceLook.Hover): the unit's name and blocks only
       if (u == null && l == null) { Magnifier.hide(); return; }
       if (u != null && gm.hidden(u) && !c.canAct(u.side)) u = null;
       if (l != null && gm.hidden(l) && !c.canAct(l.side)) l = null;
@@ -5472,6 +5477,14 @@ public final class BoardCanvas extends JComponent {
     // the card stays inside the module's window (Mark, 21 Nov 2026): placed so that it fits, else beside the pointer
     Point at = new Point(sp.x + 22, sp.y + 22); int right = buttonsLeft();
     Window w = SwingUtilities.getWindowAncestor(this);
+    if ((u != null || l != null) && w != null && w.isShowing()) {   // a unit's details: beside its hex and its neighbours, never over them (core UnitDetails)
+      Point2D cc = centre(hover), ts = toScreen(cc.getX(), cc.getY()); Point us = new Point((int) Math.round(ts.getX()), (int) Math.round(ts.getY()));
+      SwingUtilities.convertPointToScreen(us, this);
+      Point place = ccue.ui.UnitDetails.place(card.getPreferredSize(), us, R * scaleAt(cc), new Rectangle(w.getLocationOnScreen(), w.getSize()));
+      Magnifier.show(this, (shiftFull ? "shift" : "") + hover, card, place);
+      hoverShown = hoverSig(gm, hover);
+      return;
+    }
     if (w != null && w.isShowing()) {
       Rectangle wb = new Rectangle(w.getLocationOnScreen(), w.getSize()); Dimension d = card.getPreferredSize();
       right = Math.min(right, wb.x + wb.width - 6);

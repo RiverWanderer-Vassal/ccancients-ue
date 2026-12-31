@@ -81,7 +81,7 @@ public final class ViewOptions {
     HEX_COORDS(false),
     TOOLTIPS(true),
     /** Hover over pieces, Summary: the unit's name and blocks only (core PieceLook.Hover, v0.130.0, from CCN). */
-    HOVER_MINIMAL(false),
+    HOVER_MINIMAL(true),   // Unit details: With Shift key by default (core UnitDetails; Mark, 31 Dec 2026)
     CARD_ZOOM(true),
     /** The "Click or drag to the In Play area, or drag it aside" note under a card landed on the battlefield (Mark, 20 Nov 2026). */
     CARD_HINT(true),
@@ -182,11 +182,14 @@ public final class ViewOptions {
     CLOSEUP_STYLE("ui.closeUpStyle", new Opt[] { Opt.CLOSEUP_PAIR, Opt.CLOSEUP_DUEL, Opt.CLOSEUP_VIGNETTE }, "PAIR", "DUEL", "VIGNETTE", "ZOOM"),
     SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF"),
     /** Hover over pieces: Full, Summary or None (core PieceLook.Hover, v0.130.0; the standard piece display options). */
-    HOVER_PIECES("ui.prefs.hoverPieces", new Opt[] { Opt.TOOLTIPS, Opt.HOVER_MINIMAL }, "FULL", "SUMMARY", "NONE");
+    HOVER_PIECES("ui.unitDetails.label", new Opt[] { Opt.TOOLTIPS, Opt.HOVER_MINIMAL }, "SUMMARY", "FULL", "NONE");   // Unit details (core UnitDetails, v0.208.0): With Shift key (Summary + Shift), On hover, Off
     public final String label; public final Opt[] members; public final String[] modes;
     Several(String label, Opt[] members, String... modes) { this.label = label; this.members = members; this.modes = modes; }
     /** The label of one of its choices in the UI language. */
-    public String text(String mode) { return I18n.t(label + "." + mode); }
+    public String text(String mode) {
+      if (this == HOVER_PIECES) return I18n.t("ui.unitDetails." + ("SUMMARY".equals(mode) ? "SHIFT" : "FULL".equals(mode) ? "HOVER" : "OFF"));
+      return I18n.t(label + "." + mode);
+    }
     /** The choice in effect now (light graphics may have a heavy one off). */
     public String mode() { return mode(true); }
     /** The player's own choice. */
