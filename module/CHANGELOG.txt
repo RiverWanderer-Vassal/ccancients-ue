@@ -3873,3 +3873,5 @@ Next build - Solo Rules
   each card asked for no longer replays the whole game; trial moves on screen use this computer's own view of its cards;
   in a game by email, the finished game's cards are recorded on each computer, not sent to the closed room (which refused
   them, so the cards were never shown).
+- Battle back or decline (core v0.209.2): Ancients already asks at every battle back in new games (the rule book's
+  "may"); "Don't battle back" is now a red button.
