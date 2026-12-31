@@ -3881,3 +3881,12 @@ Next build - Solo Rules
   instead of taking your step (a step taken then could be lost; found by Neptune's test).
 - Privacy notice (from main; Mark, 31 Dec 2026): a game's data is deleted 12 months after the game ends, and a by-email game nobody
   plays after 90 days instead of 60, with Discord warnings a week and 24 hours before. In every language.
+
+0.1.397 (31 Dec 2026)
+- Hidden hands, tested between two real copies of the module (Napoleonics' two-computer test, ported): Varrobot played
+  both sides, each on its own computer, live at a table and by email, against a local copy of the online service. Each
+  player's memory was searched for the other's hidden cards part-way through: none were there.
+- Fixed (found by that test): in a game with hidden hands, a step taken while a card was being dealt could wait for ever,
+  and every step after it waited behind it, so that player could not move again. The waiting steps now go in turn as soon
+  as the card is dealt.
+- Battle back or decline (core standard): the red button now reads "Decline". In every language.
