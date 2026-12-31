@@ -104,7 +104,10 @@ public final class LessonGame {
     if (lesson.inModule()) return null;   // the module course: no battlefield of its own
     Game g = new Game(Scenario.parse(lesson.scenario), dice);
     g.noRestore = true;
-    g.start(new TreeSet<>(lesson.options));
+    Action st = Game.startAction(new TreeSet<>(lesson.options));
+    // written before it: the steps press Finish combat after the last battle; a lesson that names CE1 in its options gets it
+    if (!lesson.options.contains(Game.CE1)) st.args.remove(Game.CE1);
+    g.apply(st);
     for (Map.Entry<String, List<String>> e : lesson.hands.entrySet()) {
       Side s = Side.valueOf(e.getKey()); List<Card> h = g.hands.get(s);
       g.deck.addAll(h); h.clear();

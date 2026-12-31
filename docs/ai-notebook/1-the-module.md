@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.400: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.401: module description and reuse guide
 
 Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.211.3 (2f5d80a)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.400; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.401; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.211.3 (2f5d80a))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,15 +20,13 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.400
+### What is new in 0.1.401
 
 ```
-0.1.400 (31 Dec 2026)
-- Terrain a special rule changes is now described by that rule when you point at it. Bruttium's ditch reads "Ditch",
-  played as Broken Ground. Where a battle makes hills impassable, a camp has no effect on combat, or only light units
-  may cross a ford, the hover says so for that battle. Other rule changes to a terrain point you to the Battle notes.
-  Plain swaps, such as rivers made fordable, keep the name of the terrain they play as.
-- In every language.
+0.1.401 (31 Dec 2026)
+- Lessons: three rules lessons (Ranged combat, Close Combat, Terrain and line of sight) could not be finished in 0.1.399
+  and 0.1.400. Their last step asks you to press Finish combat, and combat now ended without it. Lessons keep the Finish
+  combat press as written; ordinary games still end combat by themselves.
 ```
 
 ### Materials in the module
