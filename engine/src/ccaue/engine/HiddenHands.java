@@ -103,7 +103,7 @@ public final class HiddenHands {
 
   /** Special rules that look into the deck, move cards between hands or ask what a hand holds: a battle with any of them
    *  is played with open hands (CCA 0.1.321). */
-  static final String[] OPEN_RULES = { "START_CARD:", "HAND_EXCLUDE:", "FIRST_CHOICE:", "FIRST_CARD:", "SINGLE_COMBAT:", "TURN_FIGHT:", "BATTLE_DAYS", "SIDE_DECKS" };
+  static final String[] OPEN_RULES = { "START_CARD:", "HAND_EXCLUDE:", "FIRST_CHOICE:", "FIRST_CARD:", "SINGLE_COMBAT:", "TURN_FIGHT:", "BATTLE_DAYS", "SIDE_DECKS", "ARMY_HANDS:" };
   /** Whether hidden hands can be used in this game (start options set): two Command hands, no solo system, no Epic, and
    *  no special rule of {@link #OPEN_RULES} (nor the I Am Spartacus redraw option). */
   public static boolean supported(Game g) {

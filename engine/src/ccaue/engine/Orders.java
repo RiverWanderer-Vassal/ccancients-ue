@@ -208,7 +208,7 @@ final class Orders {
   static boolean noneOnBoard(Game g, java.util.function.Predicate<Piece> f) { for (Piece u : g.own(g.active)) if (u.hex != null && !u.gone && f.test(u)) return false; return true; }
   private static boolean none(Game g, java.util.function.Predicate<Piece> f) { for (Piece u : g.units(g.active)) if (f.test(u) && epicOk(g, u)) return false; return true; }
   /** Epic: the piece is in the sections of the card being issued (always true in the standard game). */
-  static boolean epicOk(Game g, Piece p) { return g.epic == null || g.epic.allows(g, p); }
+  static boolean epicOk(Game g, Piece p) { return (g.allies == null || g.allies.mine(g, p)) && (g.epic == null || g.epic.allows(g, p)); }   // four players: the card player's own army only
 
   private static void rollSymbols(Game g, String title) {
     int n = g.command;
@@ -360,6 +360,7 @@ final class Orders {
   static int cost(Game g, List<Piece> ps) { int n = 0, pairs = 0; for (Piece p : ps) { if (pairEntering(g, p)) pairs++; else n += g.orderCost(p); } return n + (pairs + 1) / 2; }   // JB17: a "pair" reserve enters two to an order
 
   static boolean canAdd(Game g, Piece p) {
+    if (g.allies != null && !g.allies.mine(g, p)) return false;   // four players: only the card player's own army
     if (cardTakes(g, p)) return true;
     return !p.ordered && !p.detached && XRules.extraOrders(g, g.active) > 0 && baseOk(g, p) && XRules.extraFits(g, p);   // X55: an extra order
   }
@@ -374,6 +375,7 @@ final class Orders {
   /** May the card itself give p an order? */
   static boolean cardTakes(Game g, Piece p) {
     if (p.ordered || p.detached) return false;
+    if (g.allies != null && !g.allies.mine(g, p)) return false;   // four players: a card orders units of one army only
     if (g.druid(p)) return false;   // C3i17: Druids never move
     { List<String> fk = g.freeKinds(); if (fk != null && !p.isLeader() && !fk.contains(p.kind.name())) return false; }   // FREE_CARD:...:KINDS (JD11: the elephants only)
     if (g.ship(p) && (g.effective == Card.LINE_COMMAND || g.effective == Card.DOUBLE_TIME || g.effective.group == Card.Group.LEADERSHIP || shipPanic(g, p))) return false;   // JB02, JB03: the ships
@@ -1021,7 +1023,7 @@ final class Orders {
     return g.epic != null && g.option(Game.EPIC_RULES) && (g.effective == Card.I_AM_SPARTACUS || g.effective == Card.RALLY) && g.symbolsLeft != null;
   }
   /** Team play: the Overall Commander gives each die to a section before they are used. */
-  static boolean diceStep(Game g) { return g.epic != null && g.option(Game.EPIC_RULES) && Seats.players(g) >= 4 && !g.cardDice.isEmpty(); }
+  static boolean diceStep(Game g) { return g.epic != null && g.option(Game.EPIC_RULES) && Seats.players(g) >= 4 && g.allies == null && !g.cardDice.isEmpty(); }
   static boolean mustUseDice(Game g) {
     if (!diceRule(g) || g.effective != Card.I_AM_SPARTACUS) return false;
     for (Piece p : g.own(g.active)) if (!p.ordered && !p.detached && canAdd(g, p)) return true;
@@ -1323,6 +1325,7 @@ final class Orders {
   }
   static boolean rallyable(Game g, Piece u) {
     if (u.gone || u.isLeader() || u.blocks >= XRules.rallyMax(g, u) || u.kind.elephant() || u.kind.chariot()) return false;   // X29: RALLY_MAX
+    if (g.allies != null && !g.allies.mine(g, u)) return false;   // four players: the card player's own army
     if (g.epic != null) return true;   // Epic Rally: anywhere, no leader needed
     boolean stacked = g.option("RALLY_STACKED");   // JD41 Night Rules: only units with a leader attached
     for (Piece l : g.own(g.active)) if (l.isLeader() && l.hex != null && (l.hex.equals(u.hex) || !stacked && g.board.adjacent(l.hex, u.hex))) return true;

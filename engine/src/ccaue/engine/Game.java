@@ -1863,6 +1863,7 @@ public final class Game {
     boolean epicDeck = scenario.cols >= 20;
     for (Card c : Card.values()) { int n = epicDeck ? c.epicCount : c.count; if (n > 0) m.put(c, n); }
     for (String o : scenario.options) if (o.startsWith("DECK_REMOVE:")) for (String kv : o.substring(12).split(",")) { String[] f = kv.split("="); Card c = Card.valueOf(f[0]); m.merge(c, -(f.length > 1 ? Integer.parseInt(f[1]) : 1), Integer::sum); if (m.get(c) <= 0) m.remove(c); }
+    if (Allies.wanted(this)) Allies.deckRemove(this, m);   // the four-player game takes more out
     return m;
   }
   public int deckSize() { return deck.size() + deckTop.size(); }
@@ -2190,7 +2191,10 @@ public final class Game {
   public char logMark(int i) { return i < logMark.size() ? logMark.get(i) : ' '; }
   public boolean secureGame() { for (Action a : history) if (a.secured()) return true; return false; }
   public String en(Msg m) { return Text.EN.render(this, m); }
-  Decision dec(Kind k, Side s, String key, Object... args) { Msg m = new Msg(key, args); return new Decision(k, s, m, en(m)); }
+  Decision dec(Kind k, Side s, String key, Object... args) {
+    if (k == Kind.GAME_OVER && allies != null && !allies.resulted) { allies.resulted = true; allies.result(this); }   // four players: each player's total
+    Msg m = new Msg(key, args); return new Decision(k, s, m, en(m));
+  }
   GameError err(String key, Object... args) { Msg m = new Msg(key, args); return new GameError(m, en(m)); }
   void need(boolean ok, String key, Object... args) { if (!ok) throw err(key, args); }
 
@@ -2257,6 +2261,7 @@ public final class Game {
       case CHAMPION_BLOCK: championBlock(a); break;
       case SOLO_FLIP: solo.acceptFlip(this, a); break;
       case EPIC_PLAY: case EPIC_INITIATIVE: case EPIC_KEEP: case EPIC_ALLOT: epic.accept(this, a); break;
+      case ALLY: need(allies != null, "err.notLegalNow"); allies.accept(this, a); break;
       case SOLO_KEEP: solo.acceptKeep(this, a); endTurn(); break;
       case SOLO_FIRST_STRIKE: solo.acceptPo3Strike(this, a); break;
       case ORDER: Orders.accept(this, a); break;
@@ -2361,7 +2366,9 @@ public final class Game {
       need(diceGame() != null && HiddenHands.supported(this), "err.notLegalNow");
       hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); if (options.contains(HiddenHands.ROLLS)) hh.rolls = 0; hh.keep(hhBefore); hh.begin(this, current);
     }
+    allies = Allies.of(this);
     if (solo != null) solo.deal(this);
+    else if (allies != null) allies.deal(this);   // four players: each army its own hand, at random (no Line Command given)
     else for (Side s : Side.values()) {
       int n = baseCards(s);
       for (String o : rules()) if (o.startsWith("START_CARD:" + s + "=")) for (String cn : o.substring(o.indexOf('=') + 1).split(",")) { Card c = Card.valueOf(cn); if (deckFor(s).remove(c)) { hands.get(s).add(c); n--; } }   /* X12: =LINE_COMMAND,LINE_COMMAND */   // AC19: the Romans start with a Line Command card (one of their hand)
@@ -2373,13 +2380,14 @@ public final class Game {
     if (!scenario.optionals.isEmpty() && options.contains(OPTIONAL_RULES)) log("log.optionalRulesOn");
     if (option(TOUCH_MOVE)) log("log.optTouchMove");
     if (confirmRolls()) log("log.optConfirmRolls");
-    if (Seats.players(this) > 2) { log("log.teamGuide", Seats.players(this)); if (option("HISTORICAL_COMMAND")) log("log.teamHistorical"); }
+    if (Seats.players(this) > 2 && allies == null) { log("log.teamGuide", Seats.players(this)); if (option("HISTORICAL_COMMAND")) log("log.teamHistorical"); }
     for (String o : options) if (o.startsWith(Starter.BY)) {   // who pressed Start (games from 0.1.27; #30)
       String[] b = o.substring(Starter.BY.length()).split(":", 3);
       if (b.length < 3) break;
       Side by; try { by = Side.valueOf(b[0]); } catch (RuntimeException e) { throw Action.bad(); }   // #129
       String who = b[2].isEmpty() ? "?" : b[2];
-      if (Seats.players(this) > 2) log("log.startedBySeat", who, by, Msg.k("ui.seat." + b[1])); else log("log.startedBy", who, by);
+      if (allies != null && !b[1].isEmpty()) log("log.startedBySeat", who, by, allies.seatArmy(by, b[1].charAt(0) == 'F' ? 1 : 0));   // four players: the commander's name
+      else if (Seats.players(this) > 2) log("log.startedBySeat", who, by, Msg.k("ui.seat." + b[1])); else log("log.startedBy", who, by);
       break;
     }
     XRules.campBuildStart(this);   // JB19: the banners held until the camp is built
@@ -2592,7 +2600,7 @@ public final class Game {
       return XRules.leaderAlone(this, p) ? u == null : u == null || u.side == p.side;
     }
     if (p.isLeader()) return u != null && u.side == p.side && leaderAt(h) == null && !XRules.setupWithBars(this, p, u);   // X72: Scipio with a medium cavalry unit
-    if (XRules.setupMustBars(this, p, h)) return false;   // JB21: hexes that must start held
+    if (XRules.setupMustBars(this, p, h) || XRules.aloneLeaderBars(this, p, h)) return false;   // JB21: hexes that must start held; the last hex left for a leader set up alone
     return u == null && leaderAt(h) == null && (board.terrain(h) != Board.Terrain.CAMP || option("CAMP_SETUP")) && board.terrain(h) != Board.Terrain.LAAGER && !adjacentEnemyUnit(h, p.side);   // C3i19: not next to the enemy
   }
   /** A leader is placed with a friendly unit that has none, or alone on an empty hex next to a friendly unit. */
@@ -2635,7 +2643,7 @@ public final class Game {
     for (Map.Entry<Card, Integer> e : makeup().entrySet()) {
       Card c = e.getKey(); int k = e.getValue();
       for (Card x : d) if (x == c) k--;
-      for (Card x : hands.get(s)) if (x == c) k--;
+      for (List<Card> h : allies != null ? allies.sideHands(s) : Collections.singletonList(hands.get(s))) for (Card x : h) if (x == c) k--;   // four players: both partners' hands
       if (played == c && active == s) k--;
       for (; k > 0 && discard.remove(c); k--) d.add(c);
     }
@@ -2719,7 +2727,7 @@ public final class Game {
   }
   /** The rest of the turn's start: the card phase. */
   void turnCards() {
-    if (epic != null) { curIssue = 0; epic.start(this); return; }
+    if (epic != null) { if (allies != null) allies.cardPhase(this); curIssue = 0; epic.start(this); return; }
     if (XRules.rollOrdersOn(this, active)) { XRules.rollOrders(this); return; }   // X45: no cards, a die for the orders
     if (option("DICE_ORDERS:" + active)) { phase = Phase.ORDER; push(new Orders.DiceStart()); return; }   // 310: no cards, two dice
     if (freeCard()) return;   // JD11: the first turn's card is given, none is played or drawn
@@ -3130,6 +3138,9 @@ public final class Game {
   public boolean confirmRolls() { return options.contains(CONFIRM_ROLLS); }
   /** END_CONFIRM: this turn's player has ended it. */
   boolean endHeld;
+  /** A scenario's four-player game (JB21): the four armies' hands and the joint turn, or null. */
+  Allies allies;
+  public Allies allies() { return allies; }
   void endTurn() {
     if (XRules.secondCardDue(this)) { XRules.secondCard(this); return; }   // X50: the surprise turn's second card
     if (!endHeld && phase != Phase.OVER && ccue.engine.PlayFlow.askEndTurn(false, false, !option(END_CONFIRM))) { procs.clear(); push(new HoldEndProc()); return; }
@@ -3141,6 +3152,7 @@ public final class Game {
     if (XRules.endExitDue(this)) { push(new XRules.EndExit()); return; }   // X55: Lupus' men leave by the bridge
     if (XRules.lineRallyDue(this)) { push(new XRules.LineRally()); return; }   // X01: the Line Command rally, before the draw
     if (solo != null && solo.needsKeep(this)) { solo.askKeep(this); return; }   // Power of Three: keep one card
+    if (allies != null) { allies.endSub(this); return; }   // four players: the partner's card, or the joint turn's draws, trade and loans
     if (epic != null) { if (epic.endTurnDraw(this)) return; finishEndTurn(); return; }
     boolean free = scored.contains("freecard:" + turn);
     if (played != null) {
@@ -3206,6 +3218,7 @@ public final class Game {
   }
   void gainBanner(Side s, Msg why) {
     banners.put(s, banners.get(s) + 1); bannerLog.get(s).add(why); noteBanner(s, why);
+    if (allies != null) allies.credit(this, s);   // four players: the army that won it
     log("log.banner", s, banners.get(s), bannersNeeded(s));
     bannerCards(s);
     checkVictory();

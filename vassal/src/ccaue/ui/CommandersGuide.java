@@ -17,7 +17,7 @@ public final class CommandersGuide {
   private CommandersGuide() {}
   private static JFrame frame;
 
-  public static boolean applies(Game g) { return g != null && Seats.players(g) > 2; }
+  public static boolean applies(Game g) { return g != null && Seats.players(g) > 2 && g.allies() == null; }   // a scenario's four-player game has no Overall Commander or Field Generals
   public static boolean historical(Game g) { return g != null && g.option("HISTORICAL_COMMAND"); }
 
   /** The guide as seen from a seat (side null or pos 0: no seat of one's own, e.g. solo or observer). */

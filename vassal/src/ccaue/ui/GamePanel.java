@@ -824,13 +824,23 @@ public final class GamePanel extends JPanel {
   /** Classic Vassal's Draw 1 &amp; end turn (F12): the phase's finish button, as F12. */
   public void classicFinish() { finishKey(); }
   /** Classic Vassal's Card Manifest: the Command cards, where each copy is. */
-  public void classicManifest() { CardManifest.toggle(this, c::game, this::faceUp, this::manifestViewer); }
+  public void classicManifest() { CardManifest.toggle(this, c::game, this::faceUp, this::manifestViewer, this::handOf); }
+  /** The hand this screen shows for side s: in a scenario's four-player game, the army this player commands there (one of
+   *  his own army's, never his partner's; one person holding both: the army deciding now). */
+  java.util.List<Card> handOf(Side s) { Game g = c.game(); return g == null ? java.util.Collections.<Card>emptyList() : handOf(g, s); }
+  java.util.List<Card> handOf(Game g, Side s) {
+    ccaue.engine.Allies al = g.allies();
+    return al == null ? g.hand(s) : al.hand(armyShown(g, s));
+  }
+  /** Four players: the army whose hand this screen shows for side s. */
+  String armyShown(Game g, Side s) { ccaue.engine.Allies al = g.allies(); return al == null ? null : al.armyForSeats(g, s, c.seats(s)); }
   /** Who is looking, for the card manifest (core v0.214.0): the sides this computer plays, observer, pass and play, and which
    *  hands show face up now. Any change rebuilds the list at once, so nothing of the last viewer's list stays on screen. */
   String manifestViewer() {
     if (c.game() == null) return "";
     return (c.isObserver() ? "observer" : (c.canAct(Side.TOP) ? "T" : "") + (c.canAct(Side.BOTTOM) ? "B" : ""))
-        + "|pp=" + passPlay() + "|up=" + faceUp(Side.TOP, null) + "," + faceUp(Side.BOTTOM, null);
+        + "|pp=" + passPlay() + "|up=" + faceUp(Side.TOP, null) + "," + faceUp(Side.BOTTOM, null)
+        + (c.game().allies() == null ? "" : "|army=" + armyShown(c.game(), Side.TOP) + "," + armyShown(c.game(), Side.BOTTOM));   // four players: another army's hand is another viewer
   }
   /** Classic Vassal's Charts: the player aids (F1). */
   public void classicCharts() { PlayerAids.toggle(this); }
@@ -1513,6 +1523,16 @@ public final class GamePanel extends JPanel {
       case PASS_DISCARD:
         for (ccaue.engine.Card cd : d.cards) button(I18n.t("ui.panel.passDiscard", I18n.card(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())), false);
         break;
+      case ALLY: {   // a scenario's four-player game: discard three, the trade, the loans (the units are clicked on the battlefield)
+        ccaue.engine.Allies al = g.allies(); String held = c.seats(d.side);
+        for (String o : d.options) if (o.startsWith("GIVE:") && al != null && held.indexOf(al.seat(o.substring(5))) >= 0)   // only the armies this player commands
+          button(I18n.t("ui.panel.allyGives", o.substring(5)), () -> act(new Action(Action.Type.CHOOSE_CARD, o)), false);
+        boolean discarding = !d.cards.isEmpty() && d.max > 0;
+        java.util.LinkedHashSet<Card> once = new java.util.LinkedHashSet<>(d.cards);
+        for (Card cd : once) button(I18n.t(discarding ? "ui.panel.passDiscard" : "ui.panel.allyGiveCard", I18n.card(cd)), () -> act(new Action(Action.Type.CHOOSE_CARD, cd.name())), false);
+        if (d.canDecline) button(I18n.t(!d.pieces.isEmpty() ? "ui.panel.allyLendDone" : "ui.panel.allyNoTrade"), () -> act(new Action(Action.Type.DECLINE)), ccue.ui.PromptKit.Role.DECLINE, null);
+        break;
+      }
       case EPIC_PLAY: {   // the sections are chosen on the card itself (HandBar.playButtons)
         if (counterChoosing) {
           if (flashText == null) promptText.setText(I18n.t("ui.chooser.counterPrompt"));
@@ -1530,6 +1550,8 @@ public final class GamePanel extends JPanel {
         }
         if (flashText == null) promptText.setText(g.solo != null && selectedCard == null ? dp : I18n.t(selectedCard != null ? "ui.panel.epicPickSection" : d.options.isEmpty() ? "ui.panel.clickCard" : "ui.panel.epicClickMore", dp));   // CDG solo: the Fate Die's result
         if (d.options.contains("FATE")) button(I18n.t("ui.panel.soloFate"), () -> { selectedCard = null; act(new Action(Action.Type.ROLL)); }, true).setToolTipText(I18n.t("ui.panel.soloFateTip"));
+        if (d.options.contains("DISCARD3") && g.allies() != null) button(I18n.t("ui.panel.allyDiscard3"), () -> { selectedCard = null; act(new Action(Action.Type.CHOOSE_CARD, "DISCARD3")); }, false)
+            .setToolTipText(I18n.t("ui.panel.allyDiscard3Tip", g.allies().discardsLeft(g.allies().acting())));   // four players: three cards for three
         if (d.options.contains("DONE")) button(I18n.t("ui.panel.epicDone"), () -> { selectedCard = null; act(new Action(Action.Type.DECLINE)); }, selectedCard == null);
         if (d.options.contains("PASS")) button(I18n.t("ui.panel.epicPass"), () -> act(new Action(Action.Type.DECLINE)), true);
         break;
@@ -1978,7 +2000,7 @@ public final class GamePanel extends JPanel {
   /** Order One Unit's keep (Epic): every card drawn as its picture in a window of its own (a pair as two cards). */
   /** The play buttons for a card: Counter Attack with its copy chosen shows only that copy's plays. */
   /** Epic cards first: cards are chosen, then played together (games without EPIC_SEQ play each card at once). */
-  static boolean staging(Game g) { return g.epic != null && g.option(Epic.SEQ) && g.solo == null; }   // CDG solo: one card per Fate Die roll
+  static boolean staging(Game g) { return g.epic != null && g.option(Epic.SEQ) && g.solo == null && g.allies() == null; }   // four players: one card each, played at a click   // CDG solo: one card per Fate Die roll
   static int playCost(String p) { String[] f = p.split(":"); return f[0].equals("A") || f[0].equals("R") ? 3 : f.length > 2 && f[2].equals("I") ? 2 : f[1].length(); }
   /** The staged plays end the card phase (an Army play, or every Field General given a card). */
   boolean stagedEnds() {
@@ -2830,7 +2852,7 @@ public final class GamePanel extends JPanel {
      *  then cards for more than one section by name; then tactic cards by name. Places in the hand (selectedAt, staged)
      *  count in this order. The solo modes whose cards lie in dealt places keep the hand's own order. */
     List<Card> shown(Game g, Side s) {
-      List<Card> h = g.hand(s);
+      List<Card> h = handOf(g, s);   // four players: this player's own army's hand
       if (g.solo != null && (g.solo.mode == Solo.Mode.PO3 || g.solo.mode == Solo.Mode.CDG)) return h;
       List<Card> l = new ArrayList<>(ccue.engine.HandOrder.sort(h, GamePanel::handCard));
       int fs = 0; while (l.remove(Card.FIRST_STRIKE)) fs++;   // First Strike, played in the other player's turn, last (Mark, 22 Nov 2026)
@@ -2845,8 +2867,8 @@ public final class GamePanel extends JPanel {
     boolean hidden(Game g, Side s) {
       if (g.phase() == Game.Phase.OVER) return false;
       if (g.solo != null && (g.solo.mode == Solo.Mode.PO3 || g.solo.mode == Solo.Mode.CDG)) return false;
-      for (Card cd : g.hand(s)) if (faceUp(s, cd)) return false;
-      return !g.hand(s).isEmpty();
+      for (Card cd : handOf(g, s)) if (faceUp(s, cd)) return false;
+      return !handOf(g, s).isEmpty();
     }
     Side handSide() {
       Game g = c.game(); if (g == null) return Side.BOTTOM;
@@ -3084,11 +3106,12 @@ public final class GamePanel extends JPanel {
         public String deciding() {
           Game g = c.game(); if (g == null) return null;
           Decision d = g.decision();
+          if (d != null && d.side != null && g.allies() != null) { String a = g.allies().deciding(g, d); if (a != null) return a; }   // four players: the army's own player
           if (d != null && d.side != null) return d.side.name();
           return d == null && g.active() != null && g.historySize() == 0 ? g.active().name() : null;
         }
-        public String sideName(String side) { Game g = c.game(); return g == null ? side : I18n.side(g, Side.valueOf(side)); }
-        public Color sideColour(String side) { return board.sideColor(Side.valueOf(side)); }
+        public String sideName(String side) { Game g = c.game(); if (g != null && g.allies() != null && g.allies().side(side) != null) return side; return g == null ? side : I18n.side(g, Side.valueOf(side)); }
+        public Color sideColour(String side) { Game g = c.game(); if (g != null && g.allies() != null && g.allies().side(side) != null) return board.sideColor(g.allies().side(side)); return board.sideColor(Side.valueOf(side)); }
         public boolean busy() { return board.busy(); }
         public void revealed(String side) { GamePanel.this.refresh(); repaintAll(); ccue.ui.CardManifest.refreshAll(); }
         public String text(String key, Object... args) { return I18n.has(key) ? I18n.t(key, args) : null; }
@@ -3104,7 +3127,7 @@ public final class GamePanel extends JPanel {
   boolean faceUp(Side s, Card cd) {
     Game g = c.game(); if (g != null && g.phase() == Game.Phase.OVER) return true;   // the game over: every hand shown
     if (g == null || !c.canAct(s) || !c.canSeeHand(s)) return false;   // team play: the Overall Commander's hand is his alone
-    if (passPlay()) return handOver().mayShow(s.name());   // pass and play: the side whose player pressed sees its whole hand, nobody else any
+    if (passPlay()) return handOver().mayShow(g.allies() != null ? armyShown(g, s) : s.name());   // four players: each army's player presses for his own hand   // pass and play: the side whose player pressed sees its whole hand, nobody else any
     if (!(c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))) return true;   // not solo: your own hand
     if (ViewOptions.on(ViewOptions.Opt.SOLO_SHOW_HANDS)) return true;
     Decision d = g.decision();
@@ -3131,7 +3154,7 @@ public final class GamePanel extends JPanel {
     /** The card manifest's small button (core v0.214.0; Mark, 31 Dec 2026: "a small button within the played cards/decks
      *  area"): laid over the top right corner, beside the Command cards heading, so nothing moves or resizes. */
     static final int MB = 22;
-    final ccue.ui.ReadableButton manifest = ccue.ui.CardManifest.button(CardManifest.host(() -> c.game(), GamePanel.this::faceUp, GamePanel.this::manifestViewer), MB, GamePanel.this::classicManifest);
+    final ccue.ui.ReadableButton manifest = ccue.ui.CardManifest.button(CardManifest.host(() -> c.game(), GamePanel.this::faceUp, GamePanel.this::manifestViewer, GamePanel.this::handOf), MB, GamePanel.this::classicManifest);
     @Override public void doLayout() { int m = (int) Math.round(8 * k); manifest.setBounds(getWidth() - m - MB, (int) Math.round(3 * k), MB, MB); }   // above the discards (they start 26 down)
     CardTable() {
       setLayout(null); add(manifest);

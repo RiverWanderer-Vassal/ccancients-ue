@@ -668,7 +668,7 @@ final class Combat {
           if (o.equals("FIRST_STRIKE_TRY") && !g.solo.tryFs(g, d.side)) { fogTried = true; stage = 11; return true; }
           if (o.equals("FIRST_STRIKE") || o.equals("FIRST_STRIKE_TRY")) {
             if (g.solo != null) { g.solo.removeFs(g, d.side); g.discard.add(Card.FIRST_STRIKE); if (g.solo.mode == Solo.Mode.PO3) g.firstStrikeDraws.add(d.side); }
-            else { g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); }
+            else { g.need(g.hands.get(d.side).contains(Card.FIRST_STRIKE), "err.cardNotInHand"); g.hands.get(d.side).remove(Card.FIRST_STRIKE); g.discard.add(Card.FIRST_STRIKE); g.firstStrikeDraws.add(d.side); if (g.allies != null) g.allies.fsPlayed(d); }
             g.log("log.firstStrike", d.side, Msg.p(d));
             XRules.assassinCard(g, d.side);   // X80: the centurion tries after the strike
             firstStrike = new Strike(seq, d, at, Strike.Type.FIRST_STRIKE);
@@ -723,6 +723,7 @@ final class Combat {
      *  cards): never from the attacker's hand or the deck, which would tell the defender where the copies are (core
      *  v0.202.3, reactions row). */
     private boolean respondPossible(Game g, Piece a, Piece d) {
+      if (g.allies != null) g.allies.point(g, d.side, g.allies.armyOf(d));
       if (g.options.contains(Game.RS1) && ambushPossible(g, a, d)) return true;   // C3i21: the ambush too, from what both players see
       if (!g.options.contains("FS_PAUSE") || g.solo != null || g.hands.get(d.side).isEmpty() || g.surprise(d.side)) return false;   // JD41: no First Strike when surprised
       int fs = g.board.isEpic() ? Card.FIRST_STRIKE.epicCount : Card.FIRST_STRIKE.count;
@@ -742,6 +743,7 @@ final class Combat {
       return false;
     }
     private List<String> responses(Game g, Piece a, Piece d) {
+      if (g.allies != null) g.allies.point(g, d.side, g.allies.armyOf(d));   // four players: the First Strike comes from the attacked unit's army's hand
       List<String> o = new ArrayList<>(); o.add("STAND");
       if (canEvade(g, d, a)) o.add("EVADE");
       if (g.surprise(d.side)) { }   // JD41: surprised, no First Strike
@@ -916,6 +918,7 @@ final class Combat {
 
     @Override public Decision run(Game g) {
       Piece a = g.piece(att), d = g.piece(def);
+      if (g.allies != null) g.allies.striker = att;   // four players: its banners go to its army
       seq.hero = close() && !a.isLeader() && g.attachedLeader(a) != null;
       switch (stage) {
         case 0: {

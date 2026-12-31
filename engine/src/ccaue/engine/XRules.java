@@ -1573,7 +1573,8 @@ final class XRules {
     if (c == null || !c.section() || g.oneUnit(p)) return l;
     for (Hex h : g.board.neighbours(p.hex)) {
       Piece u = g.unitAt(h);
-      if (u == null || u == p || u.emplaced || u.side != p.side || u.ordered || u.moved > 0 || u.moveDone || !legion(g, u, "RELIEF") || unorderable(g, u)) continue;
+      if (u == null || u == p || u.emplaced || u.side != p.side || u.ordered || u.moved > 0 || u.moveDone || !legion(g, u, "RELIEF") || unorderable(g, u)
+          || (g.allies != null && !g.allies.mine(g, u))) continue;   // four players: only with a unit of the card player's own army
       if (g.adjacentEnemyUnit(p.hex, p.side) && g.adjacentEnemyUnit(h, p.side)) continue;
       if (hedged(g, p.hex, h)) continue;   // X29: never across a hedge
       l.add(h);
@@ -4379,6 +4380,18 @@ final class XRules {
   }
   /** SETUP_ALONE:name (JB21: Cassius, Octavian): that leader is set up alone, with no unit in his hex. */
   static boolean leaderAlone(Game g, Piece l) { return l.isLeader() && g.option("SETUP_ALONE:" + l.name.replace(' ', '_')); }
+  /** SETUP_ALONE (JB21, Octavian alone in his camp): a unit never takes the last empty hex left for a leader still to be
+   *  set up alone there (with the optional war machines a unit could take the camp before him). */
+  static boolean aloneLeaderBars(Game g, Piece p, Hex h) {
+    if (p.isLeader()) return false;
+    for (Piece l : g.pieces) {
+      if (l.gone || l.hex != null || l.side != p.side || !leaderAlone(g, l) || !Scenario.PLACE.equals(l.reserve) || l.placeAt == null || !l.placeAt.contains(h)) continue;
+      boolean other = false;
+      for (Hex x : l.placeAt) if (!x.equals(h) && g.unitAt(x) == null && g.leaderAt(x) == null && !g.board.blocked(x) && !g.board.terrain(x).impassable()) { other = true; break; }
+      if (!other) return true;
+    }
+    return false;
+  }
   /** SETUP_MUST:SIDE=hexes=KIND/KIND (JB21: Antony's legions on the ramparts by Cassius' marsh): each of those hexes must
    *  start held by a unit of those kinds; a placement that would leave too few such units to hold them is refused. */
   static boolean setupMustBars(Game g, Piece p, Hex h) {

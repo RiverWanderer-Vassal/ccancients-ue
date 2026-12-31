@@ -3211,6 +3211,8 @@ public final class ScriptedRules {
     Game j21m = game("option: ZONE_SETUP SETUP_MUST:BOTTOM=5,8=MI", "unit: BOTTOM MI 6,8 zone=5,8/6,8", "unit: BOTTOM LC 4,8 zone=4,8/5,8", "unit: TOP MI 6,1");
     Piece j21mu = j21m.piece(j21m.decision().subject);
     yes("SETUP_MUST: the hexes that must start held by legions are kept for them", j21mu.kind == Kind.MI ? j21m.decision().hexes.equals(java.util.List.of(Board.parse("5,8"))) : !j21m.decision().hexes.contains(Board.parse("5,8")));
+    Game j21o = game("option: ZONE_SETUP SETUP_LEADER_ANY SETUP_ALONE:Octavian", "unit: BOTTOM WM 6,8 zone=5,8/6,8", "leader: BOTTOM Octavian 5,8 zone=5,8", "unit: TOP MI 6,1");
+    yes("SETUP_ALONE: a unit never takes the last hex left for a leader set up alone there", j21o.piece(j21o.decision().subject).kind == Kind.WM && j21o.decision().hexes.equals(java.util.List.of(Board.parse("6,8"))));
     Game j21w = game("option: WM_SWAMP_CLEAR", "terrain: MARSH 4,4", "unit: BOTTOM WM 6,8", "unit: BOTTOM MI 7,8", "unit: TOP MI 6,1");
     Piece j21wp = at(j21w, "6,8");
     yes("WM_SWAMP_CLEAR: war machines keep clear of the marsh, other units do not", XRules.wmSwampBars(j21w, j21wp, Board.parse("5,4")) && XRules.wmSwampBars(j21w, j21wp, Board.parse("4,4")) && !XRules.wmSwampBars(j21w, j21wp, Board.parse("7,4")) && !XRules.wmSwampBars(j21w, at(j21w, "7,8"), Board.parse("5,4")));

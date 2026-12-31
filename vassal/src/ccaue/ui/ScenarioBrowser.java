@@ -35,7 +35,7 @@ public final class ScenarioBrowser extends JPanel {
   public static String sideText(String sd, Scenario s) {
     if (sd != null && (sd.startsWith(TOP + " ") || sd.startsWith(BOTTOM + " "))) {   // a Field General's seat (Epic team play)
       String base = sd.substring(0, sd.indexOf(' '));
-      return sideText(base, s) + " — " + I18n.t("ui.seat." + seatOf(sd));
+      return sideText(base, s) + " — " + seatName(s, TOP.equals(base) ? Side.TOP : Side.BOTTOM, seatOf(sd), seatOf(sd) == 'F' ? 4 : 0);
     }
     // just the army's name (Mark, 16 Nov 2026); "Top:" / "Bottom:" only when both armies have the same name
     boolean same = s != null && army(s, Side.TOP).equals(army(s, Side.BOTTOM));
@@ -50,6 +50,16 @@ public final class ScenarioBrowser extends JPanel {
   public static final String[] SEAT_SUFFIX = { "", " Left", " Center", " Right", " Left+Right" };
   public static final String SEAT_POS = "OLCRF";
   /** The position letter of a side choice ("Top" -> O, "Top Left" -> L, "Bottom Left+Right" -> F). */
+  /** A seat's name: a scenario's own four-player game names its seats after its commanders (position O or seat O: the side's
+   *  first army, position F or seat L: its second); else the team-play seat. */
+  public static String seatName(Scenario s, Side side, char pos, int players) {
+    if (s != null && side != null && players == 4 && ccaue.engine.Allies.spec(s) != null) {
+      java.util.List<String> a = ccaue.engine.Allies.armies(s, side); int i = pos == 'F' || pos == 'L' ? 1 : 0;
+      if (i < a.size()) return I18n.t("ui.seat.army", a.get(i));
+    }
+    return I18n.t("ui.seat." + pos);
+  }
+  public static String seatName(Game g, Side side, char pos) { return g == null ? I18n.t("ui.seat." + pos) : seatName(g.scenario, side, pos, Seats.players(g)); }
   public static char seatOf(String choice) {
     if (choice == null) return 'O';
     for (int i = SEAT_SUFFIX.length - 1; i > 0; i--) if (choice.endsWith(SEAT_SUFFIX[i])) return SEAT_POS.charAt(i);
@@ -607,7 +617,7 @@ public final class ScenarioBrowser extends JPanel {
     start.setText(I18n.t(HERE.equals(where()) ? "ui.browser.start" : "ui.browser.start." + where()));
   }
   private void opponentEnable() {
-    opponent.setEnabled(!opponentLevels.isEmpty() && sideChosen() && playerCount() == 2 && HERE.equals(where()));
+    opponent.setEnabled(!opponentLevels.isEmpty() && sideChosen() && (playerCount() == 2 || fourArmies()) && HERE.equals(where()));
   }
   private void optionalEnable() {
     boolean any = selected != null && !selected.optionals.isEmpty();
@@ -616,6 +626,8 @@ public final class ScenarioBrowser extends JPanel {
     if (any) for (String r : selected.specialRules) if (r.toLowerCase(java.util.Locale.ROOT).startsWith("optional")) t.append("<li>").append(BattleNotes.esc(r)).append("</li>");
     optionalRules.setToolTipText("<html><body style='width:380px'>" + I18n.t(any ? "ui.browser.optionalRulesTip" : "ui.browser.optionalRulesNone") + (t.length() > 0 ? "<ul>" + t + "</ul>" : "") + "</body></html>");
   }
+  /** A scenario's own four-player game chosen: Varrobot may take the other side (both its armies), the player both of his. */
+  boolean fourArmies() { return selected != null && playerCount() == 4 && ccaue.engine.Allies.spec(selected) != null; }
   int playerCount() { return players.isEnabled() ? Integer.parseInt((String) players.getSelectedItem()) : 2; }
   private void seatsEnable() {
     boolean epic = selected != null && selected.cols >= 20;
@@ -623,10 +635,11 @@ public final class ScenarioBrowser extends JPanel {
     String keep = seat.getSelectedItem() == null ? null : seat.getSelectedItem().toString();
     seat.removeAllItems();
     int n = playerCount();
-    for (char p : Seats.positions(n).toCharArray()) seat.addItem(I18n.t("ui.seat." + p));
+    Side chosen = sideButtons.get(TOP) != null && sideButtons.get(TOP).isSelected() ? Side.TOP : sideButtons.get(BOTTOM) != null && sideButtons.get(BOTTOM).isSelected() ? Side.BOTTOM : null;
+    for (char p : Seats.positions(n).toCharArray()) seat.addItem(seatName(selected, chosen, p, n));   // four players: the commanders' names
     if (keep != null) seat.setSelectedItem(keep);
     JRadioButton top = sideButtons.get(TOP), bottom = sideButtons.get(BOTTOM);
-    historical.setEnabled(epic && n > 2);
+    historical.setEnabled(epic && n > 2 && !fourArmies());
     seat.setEnabled(epic && n > 2 && sideChosen());
     opponentEnable();
   }
@@ -644,6 +657,7 @@ public final class ScenarioBrowser extends JPanel {
       if ((i == 1 || po3) && fsFog.isSelected()) o.add("FS_FOG");
     }
     if (playerCount() > 2) o.add("PLAYERS:" + playerCount());
+    if (fourArmies()) o.add(ccaue.engine.Allies.OPTION);   // the scenario's own four-player game
     if (playManual.isSelected() && (playManual.isEnabled() || tourLocked.contains(playManual))) o.add(PLAY_MANUAL);
     Schedule.Slot sl = slot();
     if (sl != null) {   // a tournament game: which tournament, round, game and players (core ccue.tournament)
@@ -651,7 +665,7 @@ public final class ScenarioBrowser extends JPanel {
       o.add(tourItem.t.gameOption(sl, top != null && top.isSelected() ? Schedule.TOP : Schedule.BOTTOM));
       return o;
     }
-    if (OFFER_HISTORICAL && playerCount() > 2 && historical.isSelected()) o.add("HISTORICAL_COMMAND");
+    if (OFFER_HISTORICAL && playerCount() > 2 && !fourArmies() && historical.isSelected()) o.add("HISTORICAL_COMMAND");
     if (optionalRules.isEnabled() && optionalRules.isSelected()) o.add(Game.OPTIONAL_RULES);
     int oi = opponent.getSelectedIndex();
     if (opponent.isEnabled() && oi > 0 && oi <= opponentLevels.size()) {
@@ -1498,7 +1512,7 @@ public final class ScenarioBrowser extends JPanel {
     preview.probe = sheet ? SetupSheet.probe(pg, 1600) : BoardCanvas.probe(pg, 1600, flip, tilt);
     // team play: the hexes outside the chosen seat's sections shaded, on either view
     List<Board.Hex> shade = new ArrayList<>();
-    if (side != null && s.cols >= 20 && playerCount() > 2 && seat.getSelectedIndex() >= 0) {
+    if (side != null && s.cols >= 20 && playerCount() > 2 && seat.getSelectedIndex() >= 0 && !(playerCount() == 4 && ccaue.engine.Allies.spec(s) != null)) {   // four players: armies, not sections
       int n = playerCount(); char pos = Seats.positions(n).charAt(Math.min(seat.getSelectedIndex(), Seats.positions(n).length() - 1));
       String secs = Seats.held(n, pos).replace("O", "");
       if (!secs.isEmpty()) for (Board.Hex hx : pg.board.allHexes()) {

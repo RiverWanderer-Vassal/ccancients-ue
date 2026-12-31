@@ -67,6 +67,7 @@ public final class Soak {
     if (fails > 0) System.exit(1);
   }
   static void check(Game g) {   // X45: two units may share a hex only mid-retreat or evade through the oxen carts
+    if (g.allies != null) allies(g);
     Set<Board.Hex> units = new HashSet<>(), leaders = new HashSet<>();
     for (Piece p : g.pieces()) {
       if (p.gone || (p.hex == null && p.reserve != null)) continue;
@@ -75,5 +76,19 @@ public final class Soak {
       if (p.isLeader()) { if (!leaders.add(p.hex) && !(XRules.pairOn(g) && g.leadersAt(p.hex).size() == 2)) throw new IllegalStateException("two leaders " + p.hex); }   // X45: LEADER_PAIR allows two
       else { if (!p.emplaced && !units.add(p.hex) && !(XRules.passHex(g, p.hex) && g.phase == Game.Phase.COMBAT)) throw new IllegalStateException("two units " + p.hex); if (p.blocks < 1 || p.blocks > p.startBlocks) throw new IllegalStateException("blocks " + p); }
     }
+  }
+  /** A scenario's four-player game: no hand above its size, every card somewhere once, only the card player's army
+   *  ordered, and the players' banners add up to their side's. */
+  static void allies(Game g) {
+    Allies al = g.allies;
+    int n = g.deck.size() + g.deckTop.size() + g.discard.size() + (g.epic == null ? 0 : g.epic.playedCards.size()) + g.epic.drawn.size();
+    for (String a : al.armies()) { int h = al.hand(a).size(); n += h; if (h > al.handSize(a) + (al.stage == 2 ? 1 : 0)) throw new IllegalStateException(a + " holds " + h + " cards"); }
+    int all = 0; for (int c : g.makeupAll().values()) all += c;
+    if (n != all) throw new IllegalStateException("cards " + n + " of " + all);
+    for (Side s : Side.values()) if (g.hands.get(s) != al.hands.get(al.pointed.get(s))) throw new IllegalStateException("hand pointer " + s);
+    if (al.acting() != null && al.side(al.acting()) != g.active && g.phase() != Game.Phase.OVER && g.turn() > 0) throw new IllegalStateException("acting " + al.acting() + " on the wrong side");
+    if (g.phase() == Game.Phase.ORDER || g.phase() == Game.Phase.MOVE || g.phase() == Game.Phase.COMBAT)
+      for (Piece p : g.pieces()) if (!p.gone && p.side == g.active && (p.ordered || p.detached) && !al.acting().equals(al.armyOf(p))) throw new IllegalStateException(p + " of " + al.armyOf(p) + " ordered in " + al.acting() + "'s card");
+    for (Side s : Side.values()) { int w = 0; for (String a : al.armies(s)) w += al.won(a); if (w != g.banners(s)) throw new IllegalStateException(s + " players' banners " + w + " vs " + g.banners(s)); }
   }
 }
