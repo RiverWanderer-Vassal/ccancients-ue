@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "Du bist im Hauptraum von Vassal: Ein hier gestartetes Spiel wird an niemanden gesendet. Erstelle zuerst einen Spielraum oder tritt einem bei, oder trenne die Verbindung, um an diesem Computer zu spielen.",
  "ui.browser.mainRoomShort": "Du bist im Hauptraum von Vassal: wähle <b>Online</b>, um diese Schlacht auszurichten, oder trenne die Verbindung, um an diesem Computer zu spielen (gegen den Computer, solo oder abwechselnd).",
  "ui.browser.mode": "Wie möchtest du spielen?",
- "ui.browser.mode.COMPUTER": "Gegen den Computer",
  "ui.browser.mode.COMPUTER.tip": "Varrobot spielt die andere Armee",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "du spielst beide Armeen",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "Ersteigbare Stadtmauern: keine Reiterei und keine Kriegsmaschine auf einem Mauerfeld",
  "why.wallHorseCombat": "Ersteigbare Stadtmauern: Reiterei und Kriegsmaschinen dürfen eine Einheit auf einem Mauerfeld nur im Nahkampf angreifen, wenn sie den Zug neben ihr begonnen haben",
  "why.wallOff": "Ersteigbare Stadtmauern: Eine Einheit, die ein Mauerfeld verlässt, darf nur auf ein angrenzendes Feld ziehen",
- "why.wallStop": "Ersteigbare Stadtmauern: Das Betreten eines Mauerfelds beendet die Bewegung"
+ "why.wallStop": "Ersteigbare Stadtmauern: Das Betreten eines Mauerfelds beendet die Bewegung",
+ "ui.browser.mode.COMPUTER": "Gegen den Computer"
 }

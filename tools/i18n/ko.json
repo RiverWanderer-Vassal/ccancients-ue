@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "Vassal의 메인 룸에 있습니다. 여기서 시작한 게임은 아무에게도 전송되지 않습니다. 먼저 게임 룸을 만들거나 참가하고, 이 컴퓨터에서 하려면 연결을 끊으십시오.",
  "ui.browser.mainRoomShort": "Vassal 메인 룸에 있습니다. <b>온라인</b>을 골라 이 전투를 열거나, 연결을 끊고 이 컴퓨터에서 하십시오(컴퓨터 상대, 솔로, 번갈아 하기).",
  "ui.browser.mode": "어떻게 하시겠습니까?",
- "ui.browser.mode.COMPUTER": "컴퓨터 상대",
  "ui.browser.mode.COMPUTER.tip": "Varrobot이 상대 군대를 맡음",
  "ui.browser.mode.SOLO": "솔로",
  "ui.browser.mode.SOLO.tip": "양쪽 군대를 직접 맡음",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "오를 수 있는 성벽: 성벽 헥스에는 기병과 공성 병기가 들어갈 수 없다",
  "why.wallHorseCombat": "오를 수 있는 성벽: 기병과 공성 병기는 그 부대에 인접해 턴을 시작한 경우에만 성벽 헥스의 부대와 근접전을 할 수 있다",
  "why.wallOff": "오를 수 있는 성벽: 성벽 헥스를 떠나는 부대는 인접 헥스로만 이동할 수 있다",
- "why.wallStop": "오를 수 있는 성벽: 성벽 헥스에 들어가면 이동이 끝난다"
+ "why.wallStop": "오를 수 있는 성벽: 성벽 헥스에 들어가면 이동이 끝난다",
+ "ui.browser.mode.COMPUTER": "컴퓨터 상대"
 }

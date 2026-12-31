@@ -1858,7 +1858,6 @@
  "ui.browser.mainRoom": "Jesteś w głównym pokoju Vassala: gra rozpoczęta tutaj nie jest nikomu wysyłana. Najpierw utwórz pokój gry lub dołącz do niego albo rozłącz się, aby grać na tym komputerze.",
  "ui.browser.mainRoomShort": "Jesteś w głównym pokoju Vassala: wybierz <b>Online</b>, by poprowadzić tę bitwę, albo rozłącz się, by grać na tym komputerze (z komputerem, solo lub na zmianę).",
  "ui.browser.mode": "Jak chcesz grać?",
- "ui.browser.mode.COMPUTER": "Z komputerem",
  "ui.browser.mode.COMPUTER.tip": "Varrobot gra drugą armią",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "grasz obiema armiami",
@@ -4230,5 +4229,6 @@
  "why.wallHorse": "Mury miejskie do wspinaczki: żadnej kawalerii ani machin wojennych na heksie muru",
  "why.wallHorseCombat": "Mury miejskie do wspinaczki: kawaleria i machiny wojenne mogą walczyć wręcz z jednostką na heksie muru tylko, jeśli zaczęły turę obok niej",
  "why.wallOff": "Mury miejskie do wspinaczki: jednostka opuszczająca heks muru może przejść tylko na sąsiedni heks",
- "why.wallStop": "Mury miejskie do wspinaczki: wejście na heks muru kończy ruch"
+ "why.wallStop": "Mury miejskie do wspinaczki: wejście na heks muru kończy ruch",
+ "ui.browser.mode.COMPUTER": "Z komputerem"
 }
