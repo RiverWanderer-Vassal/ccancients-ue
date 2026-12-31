@@ -27,8 +27,10 @@ final class Combat {
     g.decision = due != null ? g.dec(Decision.Kind.COMBAT, g.active, "prompt.dsSecond", g.active, Msg.p(due)) : g.dec(Decision.Kind.COMBAT, g.active, "prompt.combat", g.active);
     for (Piece p : g.units(g.active)) if (!targets(g, p).isEmpty() || (due == null && !rollingPaths(g, p).isEmpty())) g.decision.pieces.add(p.id);
     if (due != null) g.decision.options.add(CANCEL_SECOND);
-    // no (more) battles: the turn ends at once only if there was no battle; after one the player ends the turn (Done)
-    if (g.decision.pieces.isEmpty() && !anyBattled(g) && !Orders.anySpare(g)) finish(g);   // EPIC_SIM: not while a spare order could be given
+    // no (more) battles: the phase ends at once. Games before 0.1.399 (no CE1) did so only if there was no battle; after
+    // one the player pressed Finish combat. Mark, 31 Dec 2026: "if the combat phase is completely over, don't ask to end
+    // it" (core combat.endsItself): the skip is part of the last fight's own step, the turn still waits for End turn
+    if (g.decision.pieces.isEmpty() && g.decision.options.isEmpty() && (!anyBattled(g) || g.option(Game.CE1)) && !Orders.anySpare(g)) finish(g);   // EPIC_SIM: not while a spare order could be given
   }
   /** DS2 (games from 0.1.79; Mark, 18 Nov 2026): under Darken the Sky each unit fires both its rounds before another
    *  unit battles. The unit that has fired once and still has a target in range; until it fires again or its second

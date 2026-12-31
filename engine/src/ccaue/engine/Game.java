@@ -1497,6 +1497,10 @@ public final class Game {
    *  have none, order 1 unit of your choice") cannot be played to a section with none of them while the side has any on
    *  the battlefield, and "order 1 unit" applies only when it has none on the battlefield, in every format. */
   public static final String OB1 = "OB1";
+  /** Start marker (games from 0.1.399; Mark, 31 Dec 2026, core combat.endsItself): a combat phase with nothing left to
+   *  battle or give ends by itself, also after a battle, so no Finish combat press is asked; the turn still waits for
+   *  End turn before the draw. Older games replay as they were played (Finish combat pressed after a battle). */
+  public static final String CE1 = "CE1";
   /** Start marker (games from 0.1.393; core v0.202.3/v0.203.0, known and unknown cards): the First Strike pause counts
    *  only the cards both players see (the discard pile and face-up cards), never the attacker's hand. Older games keep
    *  counting the attacker's hand too, so they replay as they were played. */
@@ -1542,6 +1546,7 @@ public final class Game {
     o.add(EP3);          // games from 0.1.94: Epic initiative, line units and Double Time as Mark ruled (Issus Game 010)
     o.add(EP4);          // games from 0.1.96: Manual dice count leader hits (Issus Game 011)
     o.add(RS1);          // games from 0.1.393: the First Strike pause counts only cards both players see (core v0.203.0)
+    o.add(CE1);          // games from 0.1.399: combat ends by itself when nothing is left (Mark, 31 Dec 2026; core combat.endsItself)
     o.add(OB1);          // games from 0.1.383: "if you have none, order 1 unit" counts the whole battlefield (Mark, 30 Dec 2026)
     o.add(LR1);          // games from 0.1.298: a leader evades by the way he is least likely to be lost (Mark, 7 Dec 2026)
     o.add(RV1);          // games from 0.1.71: Mark's rulings on the rules review of 18 Nov 2026
