@@ -66,13 +66,37 @@ public final class ManifestPrivacyCheck {
 
   static boolean refreshed(GamePanel p) { p.refresh(); return true; }
 
+  /** The open card manifest window, after the game's refresh (hand-over, change of side): its lines are exactly the list for
+   *  this screen's viewer now (built from the same faces), shut or open, shown or minimised. */
+  static List<String> window(String what, GamePanel p, java.awt.Window[] win) throws Exception {
+    List<String> bad = new ArrayList<>(); if (win[0] == null) return bad;
+    List<String> got = new ArrayList<>(), want = new ArrayList<>();
+    javax.swing.SwingUtilities.invokeAndWait(() -> {
+      ccue.ui.CardManifest.refreshAll();
+      javax.swing.JTree t = find(win[0]);
+      if (t == null) return;
+      java.util.Enumeration<?> e = ((javax.swing.tree.DefaultMutableTreeNode) t.getModel().getRoot()).preorderEnumeration();
+      while (e.hasMoreElements()) { Object o = ((javax.swing.tree.DefaultMutableTreeNode) e.nextElement()).getUserObject(); if (o != null) got.add(o.toString()); }
+      for (ccue.ui.CardManifest.Line l : ccue.ui.CardManifest.build(CardManifest.host(p.c::game, p::faceUp, p::manifestViewer))) want.add(l.text);
+    });
+    if (!got.equals(want)) bad.add(what + ": the window shows " + got.size() + " lines, not this viewer's " + want.size() + (got.isEmpty() ? "" : " (first " + got.get(0) + ")"));
+    return bad;
+  }
+  static javax.swing.JTree find(java.awt.Container c) {
+    for (java.awt.Component k : c.getComponents()) {
+      if (k instanceof javax.swing.JTree) return (javax.swing.JTree) k;
+      if (k instanceof java.awt.Container) { javax.swing.JTree t = find((java.awt.Container) k); if (t != null) return t; }
+    }
+    return null;
+  }
+
   public static void main(String[] a) throws Exception {
     String art = System.getProperty("ccaue.art"); if (art != null) Standalone.setArt(art);
     F_DECK = Game.class.getDeclaredField("deck"); F_HANDS = Game.class.getDeclaredField("hands");
     F_DECK.setAccessible(true); F_HANDS.setAccessible(true);
     ViewOptions.setQuiet(ViewOptions.Opt.SOLO_SHOW_HANDS, false);
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false);
-    int views = 0, soloViews = 0, coverViews = 0, reshuffles = 0; List<String> problems = new ArrayList<>();
+    int views = 0, soloViews = 0, coverViews = 0, pressViews = 0, windowViews = 0, reshuffles = 0; List<String> problems = new ArrayList<>();
     String[] codes = System.getProperty("codes", "001,002,003,004,005,EPIC01,EPIC02,JB21").split(",");
     for (boolean pass : Boolean.getBoolean("noPass") ? new boolean[] { false } : new boolean[] { false, true }) {
       ViewOptions.setQuiet(ViewOptions.Opt.PASS_AND_PLAY, pass);
@@ -88,7 +112,15 @@ public final class ManifestPrivacyCheck {
                 public Game game() { return s.game; } public boolean canAct(Side x) { return false; } public Side viewSide() { return Side.BOTTOM; }
                 public void act(Action x) { } public void requestUndo() { } public void requestOverride(Action x) { } }),
               solo = new GamePanel(seat(s, null, true));
-          int lastDiscard = 0;
+          // pass and play needs a shown screen (HandOver.on: isShowing); the card manifest window opened from the card table
+          javax.swing.JFrame frame = null; Object gate = null; java.lang.reflect.Method reveal = null; java.awt.Window[] win = { null };
+          if (pass) {
+            javax.swing.JFrame f = new javax.swing.JFrame(); frame = f;
+            javax.swing.SwingUtilities.invokeAndWait(() -> { f.setContentPane(solo); f.setBounds(0, 0, 1440, 875); f.setVisible(true); });
+            java.lang.reflect.Field gf = ccue.ui.HandOver.class.getDeclaredField("gate"); gf.setAccessible(true);
+            gate = gf.get(solo.handOver()); reveal = gate.getClass().getDeclaredMethod("reveal", String.class); reveal.setAccessible(true);
+          }
+          int lastDiscard = 0, presses = 0;
           for (int i = 0; i < Integer.getInteger("steps", 1500) && g.phase() != Game.Phase.OVER && g.decision() != null; i++) {
             Action x = null;
             for (int t = 0; t < 20 && x == null; t++) { Action y = new RandomPlayer(new Random(r.nextLong())).choose(g); if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
@@ -112,20 +144,54 @@ public final class ManifestPrivacyCheck {
                 problems.addAll(ManifestPrivacy.check(code + " step " + i + " solo, hands hidden", () -> CardManifest.decks(g, solo::faceUp), known(g, sees), rd[0], rd[1]));
                 soloViews++;
               }
-            } else if (refreshed(solo) && solo.handOver().active() && solo.handOver().covered()) {   // pass and play under the cover: no hand at all
+            } else if (refreshed(solo) && solo.handOver().active() && solo.handOver().covered() && (i / 7) % 2 == 0) {   // pass and play under the cover: no hand at all
               Set<Side> sees = EnumSet.noneOf(Side.class);
               Runnable[] rd = redeal(g, sees, i * 7L + run);
               problems.addAll(ManifestPrivacy.check(code + " step " + i + " pass and play, covered", () -> CardManifest.decks(g, solo::faceUp), known(g, sees), rd[0], rd[1]));
               coverViews++;
+              if (win[0] != null) { problems.addAll(window(code + " step " + i + " covered", solo, win)); windowViews++; }
+            } else if (solo.handOver().active()) {   // pass and play, a side's player has pressed: that side only
+              Side pressed = presses++ % 2 == 0 ? Side.TOP : Side.BOTTOM;
+              reveal.invoke(gate, pressed.name());
+              Set<Side> sees = EnumSet.noneOf(Side.class); for (Side z : Side.values()) if (solo.faceUp(z, null)) sees.add(z);
+              if (!EnumSet.of(pressed).containsAll(sees)) problems.add(code + " step " + i + " pass and play: " + pressed + " pressed but " + sees + " shown");
+              Runnable[] rd = redeal(g, sees, i * 11L + run);
+              problems.addAll(ManifestPrivacy.check(code + " step " + i + " pass and play, " + pressed + " pressed", () -> CardManifest.decks(g, solo::faceUp), known(g, sees), rd[0], rd[1]));
+              pressViews++;
+              if (run == 0 && win[0] == null) {   // the button in the card table opens the window: it shows what the list shows
+                javax.swing.SwingUtilities.invokeAndWait(() -> solo.table.manifest.doClick());
+                for (java.awt.Window w : java.awt.Window.getWindows()) if ("ccue.cardManifest".equals(w.getName()) && w.isDisplayable()) win[0] = w;
+                if (win[0] == null) problems.add(code + ": the card table's button opened no window");
+                String shot = System.getProperty("shot");   // a picture of the card table with its button (2x)
+                if (shot != null) javax.swing.SwingUtilities.invokeAndWait(() -> { try {
+                  java.awt.Component tb = solo.table; java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(tb.getWidth() * 2, tb.getHeight() * 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+                  java.awt.Graphics2D g2 = im.createGraphics(); g2.scale(2, 2); tb.paint(g2); g2.dispose(); javax.imageio.ImageIO.write(im, "png", new java.io.File(shot));
+                } catch (Exception ex) { ex.printStackTrace(); } });
+              }
+              if (win[0] != null && presses == 6 && win[0] instanceof java.awt.Frame) {   // minimised across the hand-overs that follow
+                java.awt.Frame wf = (java.awt.Frame) win[0]; javax.swing.SwingUtilities.invokeAndWait(() -> wf.setExtendedState(java.awt.Frame.ICONIFIED));
+              }
+              if (win[0] != null) { problems.addAll(window(code + " step " + i + " " + pressed + " pressed" + (presses >= 6 ? ", minimised" : ""), solo, win)); windowViews++; }
             }
           }
+          if (win[0] != null) {   // the button brings a minimised window back, still showing this viewer's list
+            java.awt.Window w = win[0];
+            javax.swing.SwingUtilities.invokeAndWait(() -> solo.table.manifest.doClick());
+            Thread.sleep(300);
+            if (!w.isDisplayable()) problems.add(code + ": the button closed a minimised window instead of bringing it back");
+            problems.addAll(window(code + " restored", solo, win)); windowViews++;
+            javax.swing.SwingUtilities.invokeAndWait(ccue.ui.CardManifest::closeAll);
+            if (w.isDisplayable()) problems.add(code + ": closeAll left the window open");
+          }
+          if (frame != null) { javax.swing.JFrame f = frame; javax.swing.SwingUtilities.invokeAndWait(f::dispose); }
         }
       }
     }
     for (String p : problems.subList(0, Math.min(20, problems.size()))) System.out.println("BAD " + p);
-    System.out.println("views " + views + ", solo views " + soloViews + ", pass-and-play covered views " + coverViews + ", reshuffles " + reshuffles);
-    boolean ok = problems.isEmpty() && views > 0 && soloViews > 0 && reshuffles > 0;
-    System.out.println(ok ? "ALL OK (" + (views + soloViews + coverViews) + " views)" : "FAILED " + problems.size());
+    System.out.println("views " + views + ", solo views " + soloViews + ", pass-and-play covered views " + coverViews + ", pressed views " + pressViews + ", window views " + windowViews + ", reshuffles " + reshuffles);
+    boolean pass = !Boolean.getBoolean("noPass");
+    boolean ok = problems.isEmpty() && views > 0 && soloViews > 0 && reshuffles > 0 && (!pass || pressViews > 0 && windowViews > 0);
+    System.out.println(ok ? "ALL OK (" + (views + soloViews + coverViews + pressViews) + " views)" : "FAILED " + problems.size());
     System.exit(ok ? 0 : 1);
   }
 }

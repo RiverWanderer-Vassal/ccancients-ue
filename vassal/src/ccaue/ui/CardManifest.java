@@ -19,11 +19,19 @@ public final class CardManifest {
   private CardManifest() {}
 
   /** Opens the manifest, or closes it when it is open. */
-  public static void toggle(Component near, java.util.function.Supplier<Game> game, java.util.function.BiPredicate<Side, Card> seen) {
-    ccue.ui.CardManifest.toggle(near, I18n.t("ui.manifest.title"), new ccue.ui.CardManifest.Host() {
+  public static void toggle(Component near, java.util.function.Supplier<Game> game, java.util.function.BiPredicate<Side, Card> seen, java.util.function.Supplier<String> viewer) {
+    ccue.ui.CardManifest.toggle(near, I18n.t("ui.manifest.title"), host(game, seen, viewer), NODE);
+  }
+  /** The one place the window keeps its size and place, for the Classic toolbar's button and the card table's alike. */
+  static final String NODE = "ccaue/manifest";
+  /** The list as the game supplies it; {@code viewer} names who is looking (core v0.214.0: a new viewer rebuilds the list at
+   *  once with every twisty shut). */
+  static ccue.ui.CardManifest.Host host(java.util.function.Supplier<Game> game, java.util.function.BiPredicate<Side, Card> seen, java.util.function.Supplier<String> viewer) {
+    return new ccue.ui.CardManifest.Host() {
       @Override public java.util.List<ccue.ui.CardManifest.Deck> decks() { Game g = game.get(); return g == null ? java.util.Collections.emptyList() : java.util.Collections.singletonList(deck(g, seen)); }
       @Override public String text(String key, Object... args) { String t = I18n.t(key, args); return t == null || t.equals(key) ? null : t; }
-    }, "ccaue/manifest");
+      @Override public String viewer() { return viewer == null ? "" : viewer.get(); }
+    };
   }
 
   /** The list for a viewer whose screen shows the faces {@code seen} shows (the privacy harness reads it). */
