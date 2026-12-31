@@ -3793,3 +3793,7 @@ Next build - Solo Rules
 - With the dice shown on the battlefield, only a die or a caption takes a click or drag; a unit beside or between the
   rolls gets its own press again (before, one box round all the rolls moved or cleared the dice instead). Core v0.202.0,
   found in Neptune. New harness/ccaue/ui/DicePressCheck: 120 rolls, 37 presses on units inside the dice's box.
+
+0.1.389 (31 Dec 2026) - No flank letters on the battlefield
+- The big L and R printed in the battlefield's side borders are gone, on the standard, Epic and larger custom boards;
+  the border is filled in where they were (Mark, 31 Dec 2026, as Medieval 0.0.141).
