@@ -3956,6 +3956,14 @@ Next build - Solo Rules
   hidden, pass and play under the cover, and onlookers learn nothing from it.
 - In every language.
 
-Next build
+0.1.405 (31 Dec 2026) - Philippi played under all its own rules but the four-player game; CDG slot safety net
 - Solo card display (CDG): a slot that is doubled again after losing its second card never gets a third card. In games
   started since 0.1.71 the second card was already discarded when a slot stopped being doubled, so this is a safety net.
+- Philippi (JB21): the scenario's own rules that were left out in 0.1.404 are now played. Each side draws from its own
+  deck, with its own discards shuffled back in. The armies set up in turn, Cassius, Antony, Octavian, then Brutus, each
+  piece in the area the scenario gives it, with Cassius alone by his camp, Octavian alone in his, and Antony's legions on
+  the three ramparts by the marsh. While Cassius stands alone, each enemy unit that comes within 2 hexes of him makes
+  him roll a die: on a sword he takes his own life. The optional war machines can be chosen at the start: two for each
+  army, firing up to 4 hexes and never next to the marsh. Only the four-player game is still not played (the Battle
+  notes say so).
+- In every language.

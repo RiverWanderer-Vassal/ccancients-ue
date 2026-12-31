@@ -3183,6 +3183,37 @@ public final class ScriptedRules {
     Game j21v = game("option: VET_INIT:BOTTOM=99:ELITE", "unit: BOTTOM HI 6,8 blocks=5 special=Elite", "unit: BOTTOM HI 7,8", "unit: TOP MI 1,1");
     play(j21v, Card.LINE_COMMAND); order(j21v, at(j21v, "6,8"), at(j21v, "7,8"));
     yes("VET_INIT =n:ELITE: only the elite heavy infantry move 2 and battle", Moves.allowance(j21v, at(j21v, "6,8")) == 2 && Moves.allowance(j21v, at(j21v, "7,8")) == 1);
+    Game j21d = game("option: SIDE_DECKS", "unit: BOTTOM MI 6,8", "unit: TOP MI 6,1");
+    int j21db = j21d.deck.size(), j21dt = j21d.deckTop.size();
+    Card j21dc = j21d.drawCard(Side.TOP);
+    boolean j21own = j21db == j21dt && j21d.deckTop.size() == j21dt - 1 && j21d.deck.size() == j21db;
+    j21d.discard.add(j21dc); j21d.discard.addAll(j21d.deckTop); j21d.deckTop.clear(); j21d.discard.add(j21d.deck.remove(0));
+    j21d.drawCard(Side.TOP);
+    yes("SIDE_DECKS: each side draws from its own deck, and only its own discards are reshuffled into it", j21own && j21d.deckTop.size() == j21dt - 1 && j21d.discard.size() == 1 && j21d.deck.size() == j21db - 1);
+    Game j21s = game("option: LEADER_DESPAIR:Cassius=2", "leader: TOP Cassius 6,3", "unit: TOP MI 1,1", "unit: BOTTOM MI 6,6", "unit: BOTTOM MI 12,8");
+    Piece j21cas = j21s.leaderAt(Board.parse("6,3"));
+    play(j21s, Card.ORDER_1_CENTER); order(j21s, at(j21s, "6,6")); act(j21s, "MOVE|" + at(j21s, "6,6").id + "|6,5", "S");
+    boolean j21dead = j21cas.gone && j21s.banners(Side.BOTTOM) == 1;
+    Game j21h = game("option: LEADER_DESPAIR:Cassius=2", "leader: TOP Cassius 6,3", "unit: TOP MI 6,3", "unit: BOTTOM MI 6,6", "unit: BOTTOM MI 12,8");
+    play(j21h, Card.ORDER_1_CENTER); order(j21h, at(j21h, "6,6")); act(j21h, "MOVE|" + at(j21h, "6,6").id + "|6,5", "S");
+    yes("LEADER_DESPAIR: Cassius alone rolls as an enemy comes within 2 hexes, and a sword eliminates him", j21dead && !j21h.leaderAt(Board.parse("6,3")).gone && j21h.banners(Side.BOTTOM) == 0);
+    Game j21z = game("option: ZONE_SETUP SETUP_LEADER_ANY SETUP_ALONE:Cassius SETUP_ORDER=Cassius/Antony", "unit: TOP MI 2,2 army=Cassius zone=2,2/3,2", "leader: TOP Cassius 4,2 army=Cassius zone=3,2/4,2",
+        "unit: BOTTOM MI 2,8 army=Antony zone=2,8/3,8", "unit: TOP WM 6,2 army=Cassius if=WAR_MACHINES zone=6,2");
+    boolean j21wm = j21z.pieces.stream().noneMatch(q -> q.kind == Kind.WM);
+    Piece j21zu = j21z.piece(j21z.decision().subject);
+    boolean j21first = j21zu.side == Side.TOP && !j21zu.isLeader() && new java.util.HashSet<>(j21z.decision().hexes).equals(java.util.Set.of(Board.parse("2,2"), Board.parse("3,2")));
+    act(j21z, "SELECT_HEX|3,2");
+    Piece j21zl = j21z.piece(j21z.decision().subject);
+    boolean j21alone = j21zl.isLeader() && j21z.decision().hexes.equals(java.util.List.of(Board.parse("4,2")));
+    act(j21z, "SELECT_HEX|4,2");
+    yes("ZONE_SETUP: pieces set up in their own areas, army by army, units before leaders; SETUP_ALONE; if=: an optional unit leaves when its rule is off",
+        j21wm && j21first && j21alone && j21z.piece(j21z.decision().subject).side == Side.BOTTOM);
+    Game j21m = game("option: ZONE_SETUP SETUP_MUST:BOTTOM=5,8=MI", "unit: BOTTOM MI 6,8 zone=5,8/6,8", "unit: BOTTOM LC 4,8 zone=4,8/5,8", "unit: TOP MI 6,1");
+    Piece j21mu = j21m.piece(j21m.decision().subject);
+    yes("SETUP_MUST: the hexes that must start held by legions are kept for them", j21mu.kind == Kind.MI ? j21m.decision().hexes.equals(java.util.List.of(Board.parse("5,8"))) : !j21m.decision().hexes.contains(Board.parse("5,8")));
+    Game j21w = game("option: WM_SWAMP_CLEAR", "terrain: MARSH 4,4", "unit: BOTTOM WM 6,8", "unit: BOTTOM MI 7,8", "unit: TOP MI 6,1");
+    Piece j21wp = at(j21w, "6,8");
+    yes("WM_SWAMP_CLEAR: war machines keep clear of the marsh, other units do not", XRules.wmSwampBars(j21w, j21wp, Board.parse("5,4")) && XRules.wmSwampBars(j21w, j21wp, Board.parse("4,4")) && !XRules.wmSwampBars(j21w, j21wp, Board.parse("7,4")) && !XRules.wmSwampBars(j21w, at(j21w, "7,8"), Board.parse("5,4")));
     // X28: Ruspina
     Game x28 = game("option: BATTLE_DAYS=1 EXIT_AFTER_SHUFFLE:TOP EXIT_NEAR:TOP=2", "exit: TOP start banners=1 hexes=9,1/10,1", "unit: TOP HI 9,4", "unit: BOTTOM MI 1,8");
     Piece x28u = at(x28, "9,4");

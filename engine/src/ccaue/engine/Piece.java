@@ -38,6 +38,8 @@ public final class Piece implements ccue.engine.Msg.Ref, java.io.Serializable {
   public java.util.Set<Board.Hex> confine;
   /** Set up before the first turn on one of these hexes (C3i21: a leader with one of the units named), or null. */
   public java.util.Set<Board.Hex> placeAt;
+  /** ZONE_SETUP (JB21): the hexes this piece may be set up on before play; IF (optional units): the start option it needs. */
+  public java.util.Set<Board.Hex> zone; public String ifOpt;
   /** Roman legion rules (Marius, Imperial, Julian Legions): heavy and medium infantry armed with pilum and sword
    *  (missile capable, range 2, 1 die whether holding or moving); Julian legions may also move 2 hexes without battling. */
   public boolean pilum, julian;
@@ -138,7 +140,7 @@ public final class Piece implements ccue.engine.Msg.Ref, java.io.Serializable {
   public Piece drawnAs(int shownBlocks, Board.Hex at) { Piece p = copy(); p.blocks = shownBlocks; p.gone = false; if (at != null) p.hex = at; return p; }
   Piece copy() {
     Piece p = new Piece(id, side, kind, name, art, hex);
-    p.blocks = blocks; p.startBlocks = startBlocks; p.gone = gone; p.reserve = reserve; p.noRanged = noRanged; p.bow = bow; p.javelin = javelin; p.emplaced = emplaced; p.special = special; p.army = army; p.fixed = fixed; p.dormant = dormant; p.contact = contact; p.placeAt = placeAt; p.confine = confine;
+    p.blocks = blocks; p.startBlocks = startBlocks; p.gone = gone; p.reserve = reserve; p.noRanged = noRanged; p.bow = bow; p.javelin = javelin; p.emplaced = emplaced; p.special = special; p.army = army; p.fixed = fixed; p.dormant = dormant; p.contact = contact; p.placeAt = placeAt; p.confine = confine; p.zone = zone; p.ifOpt = ifOpt;
     p.pilum = pilum; p.julian = julian; p.hoplite = hoplite; p.testudo = testudo; p.oil = oil; p.testudoSet = testudoSet;
     p.ordered = ordered; p.moved = moved; p.moveDone = moveDone; p.battled = battled; p.noBattle = noBattle; p.ditchOnly = ditchOnly; p.mustBattle = mustBattle;
     p.detached = detached; p.leaderJoined = leaderJoined; p.fires = fires; p.extraDice = extraDice; p.secondMoveDone = secondMoveDone;
