@@ -3860,3 +3860,5 @@ Next build - Solo Rules
   it began, before that combat's hits and any retreat losses (core v0.206.3).
 - Not applied: the Community rules Battle notes tab (Ancients has no Community rules window; its battle notes already
   link the battle's page).
+- Unit details with the Shift key (core v0.208.0, from main): hover over a piece is now a setting, With Shift key (the
+  default), On hover or Off; holding Shift shows the full card beside the unit.
