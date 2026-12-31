@@ -3406,6 +3406,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - v4 counters: one block for each unit, its strength as block icons [ui.opt.V4_COUNTERS]
 - v4 counters: strength as a number [ui.opt.V4_NUMBER]
 - Move and zoom the battlefield: drag or scroll to move it, Ctrl/Cmd + scroll to zoom, Ctrl/Cmd + 0 for the whole battlefield [ui.opt.WHEEL_ZOOM]
+- Only ask when I hold a reaction card [ui.opt.ASK_ONLY_WITH_CARD]
 
 ## ui.order
 
@@ -3592,7 +3593,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Release the force [ui.panel.respond.RELEASE]
 - Seen [ui.panel.respond.SEEN]
 - Stand [ui.panel.respond.STAND]
-- Ask me about reactions again [ui.panel.resumeReactions]
 - Retreat in full [ui.panel.retreatInFull]
 - Off the battlefield [ui.panel.retreatOff]
 - Stop here (1 hex for this flag) [ui.panel.retreatStop]
@@ -3602,10 +3602,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Tell your Overall Commander you have finished this step; he moves the game on. [ui.panel.seatReadyTip]
 - Show tour [ui.panel.showTour]
 - Single Combat [ui.panel.singleCombat]
-- Stand; skip reactions until further notice [ui.panel.skipAlways]
 - No second card (end the turn) [ui.panel.skipCard]
-- You are asked every time a First Strike could be in your hand, so that your opponent learns nothing from the pause. These choices answer Stand for you whatever you hold (an Evade still asks). [ui.panel.skipTip]
-- Stand; skip reactions this turn [ui.panel.skipTurn]
 - Roll the Fate Die for another card [ui.panel.soloFate]
 - CDG Solo System: each further Field Command card is chosen by its own Fate Die roll (up to three Field Commands, one per section). Done ends the card phase. [ui.panel.soloFateTip]
 - Solo: the defender plays First Strike! [ui.panel.soloFirstStrike]
@@ -3639,6 +3636,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - You are playing: {0} [ui.panel.youArePlaying]
 - Order 1 unit of your choice [ui.panel.oneUnit]
 - The card's other choice: order any 1 unit instead of a Leader and the units around him. [ui.panel.oneUnitTip]
+- On: you are asked about First Strike only when you hold one, and you are always asked when you do. Your opponent may learn from the pause whether you hold one. Off: you are asked whenever you could hold one. [ui.panel.askOnlyTip]
 
 ## ui.photo
 
