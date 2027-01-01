@@ -4208,13 +4208,10 @@ public final class BoardCanvas extends JComponent {
     BufferedImage ui = u == null ? null : art(u);
     ccue.ui.PieceSizes.Kind k = ui == null ? null : sharedKind(ui);
     if (k == ccue.ui.PieceSizes.Kind.LEADER) k = ccue.ui.PieceSizes.Kind.FOOT;
-    if (k == null && l == null) {   // a base block alone (not in core's table): in the middle of the hex
-      ccue.ui.OneBlockLayout.Places b = new ccue.ui.OneBlockLayout.Places();
-      b.base = tilted ? new double[] { 0, ccue.ui.OneBlockLayout.baseH() / 2 } : new double[] { 0, 0 };
-      return b;
-    }
     return ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(k, l != null, specialMarked(u) ? ccue.ui.OneBlockLayout.Marker.SQUARE : ccue.ui.OneBlockLayout.Marker.NONE, false, base, tilted));
   }
+  /** A base block alone, tilted: its near edge's centre (mm from the hex centre), from core's table (v0.243.2). */
+  static double[] baseAloneTilted() { return ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(null, false, ccue.ui.OneBlockLayout.Marker.NONE, false, true, true)).base; }
   /** The One block Leader's face centre (board units from p, the hex centre; tilted, in the hex's upright frame: his
    *  foot on the ground, his face half his height above it, carried right when he stands on the base block). */
   Point2D oneLeaderAt(Point2D p) {
@@ -4535,7 +4532,7 @@ public final class BoardCanvas extends JComponent {
     for (Piece w : gm.wagons()) if (!w.gone && w.hex != null) {   // Expansion 4: under any unit that shares its hex
       if (oneView() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, onePlaces(null, null, true, false).base, false); continue; }   // One block: drawn in its hex as the base block
       if (flat && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintWagonBase(g0, w, d, mw, FLAT.solve(flatAsk(null, null, true))); continue; }   // flat Blocks: drawn in its hex as the base block (below); on its way, alone
-      if (tiltBlocks() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, new double[] { 0, ccue.ui.OneBlockLayout.baseH() / 2 }, true); continue; }   // tilted Blocks: lying on the board as the base block, drawn in its hex (trial)
+      if (tiltBlocks() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, baseAloneTilted(), true); continue; }   // tilted Blocks: lying on the board as the base block, drawn in its hex
       if (!tilted) { paintWagon(g0, w, d); continue; }
       Point2D mw = movingAt(w.id); Graphics2D gw = (Graphics2D) g0.create(); gw.transform(tilt.upright(mw != null ? mw : centre(w.hex)));
       try { paintWagon(gw, w, d); } finally { gw.dispose(); }
@@ -4561,9 +4558,9 @@ public final class BoardCanvas extends JComponent {
       if (mv != null) p = mv;
       if (u == null && l == null && one) { ccue.ui.OneBlockLayout.Places b0 = onePlaces(null, null, true, tilted); Point2D hc = centre(h); paintOneBase(g0, baseIm, hc, b0.base, tilted); if (bw != null) wagonOutline(g0, bw, d, hc, b0.base, tilted); continue; }   // One block: a base block alone
       tiltBase = null; tiltMarkFor = null;
-      if (u == null && l == null && tb) { Point2D hc = centre(h); double[] c0 = { 0, ccue.ui.OneBlockLayout.baseH() / 2 }; paintOneBase(g0, baseIm, hc, c0, true); if (bw != null) wagonOutline(g0, bw, d, hc, c0, true); continue; }   // tilted Blocks: a base block alone, in the hex's middle
-      if (tb && (u != null ? art(u) != null : l != null)) {   // tilted Blocks (trial): the base block lying on the board under the pieces, the special marker on the board
-        if (baseIm != null && mv != null) { Point2D hc = centre(h); paintOneBase(g0, baseIm, hc, new double[] { 0, ccue.ui.OneBlockLayout.baseH() / 2 }, true); }
+      if (u == null && l == null && tb) { Point2D hc = centre(h); double[] c0 = baseAloneTilted(); paintOneBase(g0, baseIm, hc, c0, true); if (bw != null) wagonOutline(g0, bw, d, hc, c0, true); continue; }   // tilted Blocks: a base block alone, in the hex's middle
+      if (tb && (u != null ? art(u) != null : l != null)) {   // tilted Blocks: the base block lying on the board under the pieces, the special marker on the board
+        if (baseIm != null && mv != null) { Point2D hc = centre(h); paintOneBase(g0, baseIm, hc, baseAloneTilted(), true); }
         tiltPieces(g0, gm, u, l, p, baseIm != null && mv == null ? baseIm : null, bw, d);
       }
       if (u == null && l == null) { flatNow = FLAT.solve(flatAsk(null, null, true)); if (bw != null) paintWagonBase(g, bw, d, p, flatNow); else paintBaseBlock(g, baseIm, p, flatNow.base); flatNow = null; continue; }   // a base block alone
