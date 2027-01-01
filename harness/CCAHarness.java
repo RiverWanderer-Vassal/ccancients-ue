@@ -723,7 +723,7 @@ public class CCAHarness {
           Thread.sleep(300);
           for (Window w : Window.getWindows()) if (w instanceof JDialog && w.isVisible()) {
             JDialog d = (JDialog) w;
-            if (Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccaue.keep"))) continue;
+            if (Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccaue.keep")) || Boolean.TRUE.equals(d.getRootPane().getClientProperty("ccue.keep"))) continue;
             if (keepTitle != null && java.util.Arrays.stream(keepTitle.split("\\|")).anyMatch(k -> String.valueOf(d.getTitle()).startsWith(k))) continue;   // a window under test (FrontCheck)   // the module's own windows (log, hand, video)
             List<JButton> bs = new ArrayList<>(); buttons(d.getContentPane(), bs);
             StringBuilder sb = new StringBuilder(); for (JButton b : bs) sb.append("[").append(b.getText()).append("] ");
@@ -790,7 +790,9 @@ public class CCAHarness {
     java.lang.reflect.Method dh = ccaue.ui.GamePanel.class.getDeclaredMethod("detachHand"); dh.setAccessible(true);
     SwingUtilities.invokeAndWait(() -> { try { dl.invoke(p); } catch (Exception e) { e.printStackTrace(log); } });
     idle(); Thread.sleep(800); idle(); snap(gm, out + "/7_log_window.png");
-    log.println("WINDOWS log out: board width " + p.board().getWidth() + " of " + p.getWidth());
+    { java.lang.reflect.Field lw = ccaue.ui.GamePanel.class.getDeclaredField("logWindow"); lw.setAccessible(true); ccue.ui.LogWindow w = (ccue.ui.LogWindow) lw.get(p);
+      java.lang.reflect.Field lb = ccaue.ui.GamePanel.class.getDeclaredField("logBox"); lb.setAccessible(true); javax.swing.JComponent box = (javax.swing.JComponent) lb.get(p);
+      log.println("WINDOWS log out: board width " + p.board().getWidth() + " of " + p.getWidth() + "; logWin " + (p.logWin != null) + " core out " + w.out() + " showing " + (w.window() != null && w.window().isShowing()) + " log in window " + (javax.swing.SwingUtilities.getWindowAncestor(box) == w.window())); }
     SwingUtilities.invokeAndWait(() -> { try { dh.invoke(p); } catch (Exception e) { e.printStackTrace(log); } });
     idle(); Thread.sleep(800); idle(); snap(gm, out + "/8_hand_window.png");
     // the hand window at several sizes: the cards fitted both ways, as a centred block (CCN UE's window layout)
@@ -808,6 +810,7 @@ public class CCAHarness {
       });
     }
     int open = 0; for (java.awt.Window w : java.awt.Window.getWindows()) if (w.isShowing() && w instanceof javax.swing.JDialog) open++;
+    log.println("CORE PARTS online button hooked " + ccue.vassal.OnlineButton.hooked() + ", retire hidden " + ccue.vassal.RetireHidden.hidden());
     log.println("WINDOWS hand out: dialogs open " + open + "; handWin " + (p.handWin != null) + " showing " + (p.handWin != null && p.handWin.isShowing()) + "; logWin " + (p.logWin != null) + "; hand in " + (p.hand.getParent() == null ? "null" : p.hand.getParent().getClass().getName()) + "; same panel " + (pf.get(m) == p));
     SwingUtilities.invokeAndWait(p::closeWindows);
     idle(); log.println("WINDOWS closed: board width " + p.board().getWidth() + " of " + p.getWidth());
