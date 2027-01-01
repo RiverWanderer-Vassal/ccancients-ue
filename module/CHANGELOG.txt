@@ -4002,3 +4002,9 @@ Next build - Solo Rules
 - Hidden hands: checked that every hidden card stays locked in saves, logs, what is sent and what is shown (the Command
   deck is Ancients' only deck with hidden cards).
 - Philippi four-player: Brutus' light cavalry set up with his medium cavalry, as before (confirmed).
+
+0.1.409 (1 Jan 2027) - The unit card waits for Shift again
+- Unit details "With Shift key": if the module missed the moment Shift was let go (a Mac screenshot uses Shift, and can
+  take the key away from the module), it kept showing the full unit card on every hover. Now each move of the mouse
+  checks the Shift key, so the small label comes back at once.
+- Core v0.217.0: the Card manifest button brings its window back when it is minimised.
