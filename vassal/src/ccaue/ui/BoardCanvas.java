@@ -837,8 +837,13 @@ public final class BoardCanvas extends JComponent {
     for (Hex h : hs) { if (h == null) return false; Point2D c = centre(h); if (c.getX() < v.getMinX() - R * 0.5 || c.getX() > v.getMaxX() + R * 0.5 || c.getY() < v.getMinY() - R * 0.5 || c.getY() > v.getMaxY() + R * 0.5) return false; }
     return true;
   }   // a close-up held open for a battle still to be decided is not busy
-  /** Dice still in the air (as last painted). */
-  boolean diceFlying;
+  /** Dice still in the air, as last painted, and when that was (Clock). Read through {@link #diceFlying()}: the flag is
+   *  only set where the dice are painted, so once they stop being painted (light graphics switched on in mid-throw, the
+   *  dice clicked away, the dice on the board turned off) it lapses instead of holding every prompt and log line for
+   *  COMBAT_HOLD_MAX (found on Mark's slow games of 1 Jan 2027, fixed in 0.1.425). */
+  boolean diceMoving; long dicePaintedAt;
+  static final long DICE_PAINT_LAPSE_MS = 400;
+  boolean diceFlying() { return diceMoving && Clock.now() - dicePaintedAt <= DICE_PAINT_LAPSE_MS; }
 
   /**
    * A frame of a film (GameFilm, on the film clock: {@link Clock}): what the animation timers do at the table, done now,
@@ -855,7 +860,7 @@ public final class BoardCanvas extends JComponent {
     anims.removeIf(CombatAnim::done);
     filmCamera(now); balloonTick(now);
     dust.removeIf(d -> now - (long) d[2] > DUST_MS);
-    return busy() || diceFlying || firstStrikeFading(now);
+    return busy() || diceFlying() || firstStrikeFading(now);
   }
   /** Dust still settling (a film): drawn on into the next step rather than holding the film up (Mark, 25 Nov 2026: "lots
    *  of stoppages"; each cavalry move waited a second for its dust to clear). */
@@ -1423,7 +1428,7 @@ public final class BoardCanvas extends JComponent {
   }
   /** Whether the step's battle is still being shown: dice in the air or not yet read, volleys, falling blocks, moves. */
   public boolean showingResults() {
-    return Clock.now() < resultsAt || !anims.isEmpty() || pendingAnims > 0 || !losses.isEmpty() || !moving.isEmpty() || diceFlying;
+    return Clock.now() < resultsAt || !anims.isEmpty() || pendingAnims > 0 || !losses.isEmpty() || !moving.isEmpty() || diceFlying();
   }
   /** The held attack, while it is still being shown (null otherwise). */
   Object[] combatHeld(Game gm) {
@@ -1645,10 +1650,10 @@ public final class BoardCanvas extends JComponent {
     // it starts to fade as the fallen unit's last figures are still going over, so it has gone by the time they have: the
     // hex is never seen empty in it (Mark, 29 Nov 2026: "i still saw that same empty hex in a combat balloon ... ranged
     // combat")
-    if (bClose < 0 && now - bStart > B_IN && now >= Math.max(resultsAt, fallsUntil) - B_OUT * 9 / 10 && !diceFlying && !battleOpen() && balloonHexLeaving()) { bClose = now; if (film && Boolean.getBoolean("film.debug")) { Game gm = g(); System.out.println("BCLOSE leaving step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now)); } }
+    if (bClose < 0 && now - bStart > B_IN && now >= Math.max(resultsAt, fallsUntil) - B_OUT * 9 / 10 && !diceFlying() && !battleOpen() && balloonHexLeaving()) { bClose = now; if (film && Boolean.getBoolean("film.debug")) { Game gm = g(); System.out.println("BCLOSE leaving step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now)); } }
     if (film && Boolean.getBoolean("film.debug") && bStart >= 0 && balloonHexEmpty()) { Game gm = g(); System.out.println("EMPTYBALLOON step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " closing=" + (bClose >= 0) + " ranged=" + bRanged + " A=" + hexNear(bA) + " B=" + hexNear(bB) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now) + " moving=" + moving.size() + " open=" + battleOpen() + " ids=" + bIdA + "@" + (bIdA == null || gm.piece(bIdA) == null ? null : gm.piece(bIdA).hex) + "," + bIdB + "@" + (bIdB == null || gm.piece(bIdB) == null ? null : gm.piece(bIdB).hex)); }
     if (bClose < 0) {
-      boolean played = anims.isEmpty() && pendingAnims == 0 && losses.isEmpty() && moving.isEmpty() && !diceFlying;
+      boolean played = anims.isEmpty() && pendingAnims == 0 && losses.isEmpty() && moving.isEmpty() && !diceFlying();
       if (now >= bHold && played && now >= bStart + B_TGT + B_IN && !battleOpen()) bClose = now;
     } else if (now >= bClose + B_OUT) { bStart = -1; bClose = -1; }
   }
@@ -5563,8 +5568,8 @@ public final class BoardCanvas extends JComponent {
     }
     cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
     cwParts = parts;   // but only on a die or a caption, never the board between them (core DiceLanding.pressed, v0.202.0; Neptune found it)
-    if (diceFlying && !moving) SwingUtilities.invokeLater(this::repaint);   // landed: what waited for them (the attack's outlines) is drawn once more
-    diceFlying = moving;
+    if (diceFlying() && !moving) SwingUtilities.invokeLater(this::repaint);   // landed: what waited for them (the attack's outlines) is drawn once more
+    diceMoving = moving; dicePaintedAt = Clock.now();
     if (moving) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
   }
   /** The rolls on show: those of the latest step that rolled ({@link #rollBatch} on), until a card is drawn after them. */
