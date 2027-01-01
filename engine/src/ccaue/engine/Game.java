@@ -1707,19 +1707,30 @@ public final class Game {
   public boolean hiddenHands() { return hh != null; }
   /** Hidden hands: this computer's own cards (k to {card, salt}, or null) and its side, so its own hand shows the cards
    *  they are; omniscient once the game's cards are published. */
-  public void hiddenView(java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
+  public void hiddenView(java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) { hiddenViewSeat(opener, viewer == null ? null : HiddenHands.seat(viewer), omniscient); }
+  /** The same with this computer's seat: a side's name, or in a four-army game its army's. */
+  public void hiddenViewSeat(java.util.function.IntFunction<String[]> opener, String viewer, boolean omniscient) {
     HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.viewer = viewer; v.omniscient = omniscient; hhBefore = v;
     if (hh != null) hh.keep(v);
   }
-  public List<ccue.engine.Hands.Slot> hiddenHeld(Side s) { return hh == null ? Collections.emptyList() : hh.held(s); }
+  public List<ccue.engine.Hands.Slot> hiddenHeld(String seat) { return hh == null ? Collections.emptyList() : hh.held(seat); }
   public ccue.engine.Hands.Slot hiddenSlot(int k) { return hh == null ? null : hh.slots.get(k); }
-  public Side hiddenOwner(int k) { return hh == null ? null : hh.owner.get(k); }
+  /** The seat holding card k (a side's name, or an army's), or null. */
+  public String hiddenOwner(int k) { return hh == null ? null : hh.owner.get(k); }
+  /** Hidden hands in a four-army game: each army a seat, each side's deck a service game of its own. */
+  public boolean hiddenArmies() { return hh != null && hh.armies(); }
+  /** The service game card k was dealt from, and the service's own number for it. */
+  public String hiddenGameOf(int k) { return hh == null ? null : hh.gameOf(k); }
+  /** The service games of the game's decks (one but in a four-army game: the bottom side's, then the top side's). */
+  public List<String> hiddenGames() { return hh == null ? Collections.emptyList() : hh.armies() ? Arrays.asList(hh.games) : Collections.singletonList(hh.gameId); }
+  /** The seat this computer's cards are dealt to for a side, or army. */
+  public String hiddenSeatOf(Side s, String army) { return hh != null && hh.armies() ? army : s == null ? null : HiddenHands.seat(s); }
   /** Hidden hands: whether the deals are signed with their place in the game (every CCA game with hidden hands), and that place. */
   public boolean hiddenProof() { return hh != null && hh.proof; }
   public String hiddenPlace() { return hh == null ? ccue.engine.Hands.OPENING : hh.place; }
   /** Whether the game has shown card k (played, discarded), or published every card. */
   public boolean hiddenWasShown(int k) { return hh != null && (hh.published || hh.shown.containsKey(k)); }
-  public int hiddenLastDeal() { return hh == null ? 0 : hh.lastDeal; }
+  public int hiddenLastDeal() { return hh == null ? 0 : hh.last[0]; }
   /** Hidden hands: the deals asked for so far that this game never used (a turn taken back, or a card asked for early). */
   public int hiddenUnused() { return hh == null ? 0 : hh.unused(); }
   public int hiddenK(Card standIn) { return hh == null ? -1 : hh.kOf(standIn); }
@@ -1738,23 +1749,33 @@ public final class Game {
     boolean hidden = false; for (Card x : h) if (x.isHidden()) { hidden = true; break; }
     if (!hidden) return false;
     int seen = Collections.frequency(discard, c) + (played == c ? 1 : 0);
-    for (Side sd : Side.values()) seen += Collections.frequency(hands.get(sd), c);
-    return seen < c.count;
+    if (allies != null) for (List<Card> ah : allies.hands.values()) seen += Collections.frequency(ah, c);   // four armies: every army's hand (and both decks' copies)
+    else for (Side sd : Side.values()) seen += Collections.frequency(hands.get(sd), c);
+    if (!options.contains(HiddenHands.COUNTS)) return seen < c.count;   // (games before 0.1.418: the standard deck's count, which an Epic battle's second First Strike outnumbers)
+    return seen < makeupAll().getOrDefault(c, 0);   // the battle's own deck: Epic's counts, cards taken out, both decks
   }
   /** Hidden hands: a stand-in is turned into the card it is wherever it lies (every computer, as the action reveals it). */
   void swapCard(Card ph, Card c) {
     for (Side sd : Side.values()) Collections.replaceAll(hands.get(sd), ph, c);
+    if (allies != null) for (List<Card> ah : allies.hands.values()) Collections.replaceAll(ah, ph, c);   // four armies: each army's own hand
     if (decision != null) Collections.replaceAll(decision.cards, ph, c);
     if (epic != null) Collections.replaceAll(epic.drawn, ph, c);   // Epic Order One Unit: a card drawn face down, shown as it is discarded
   }
   /** Replays a history with hidden hands seen by this computer (opener: its own cards, or every card once published). */
-  public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
+  public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) { return replayHiddenSeat(s, encoded, opener, viewer == null ? null : HiddenHands.seat(viewer), omniscient); }
+  public static Game replayHiddenSeat(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, String viewer, boolean omniscient) {
     HiddenHands v = new HiddenHands("", "", true); v.opener = opener; v.viewer = viewer; v.omniscient = omniscient;
     return replay(s, encoded, new SecureRandom(), v);
   }
   /** Hidden hands: the game's cards have been published into it (the game is over). */
   public boolean hiddenPublished() { return hh != null && hh.published; }
   public String diceGame() { for (String o : options) if (o.startsWith("DICE:")) return o.substring(5); return null; }
+  /** A four-army game with hidden hands: the service game of the top side's deck (HiddenHands.PILE2), or null. */
+  public String hiddenPile2() { for (String o : options) if (o.startsWith(HiddenHands.PILE2)) return o.substring(HiddenHands.PILE2.length()); return null; }
+  /** Four armies with hidden hands: the army a draw is for (Allies sets it around its draws), else null. */
+  transient String drawSeat;
+  /** A card drawn for an army of side s (four armies). */
+  Card drawCard(Side s, int want, String army) { String was = drawSeat; drawSeat = army; try { return draw(s, want); } finally { drawSeat = was; } }
   public int nextServiceSeq() { return lastServiceN() + 1; }
   /** The highest dice-service number used so far in this game's history (numbers taken by undone actions are not
    *  seen here; the service then says which number comes next). */
@@ -1792,14 +1813,14 @@ public final class Game {
   // ------------------------------------------------------------------ public queries
 
   public Decision decision() {
-    if (hh != null && decision != null && decision.kind == Kind.RESPOND && decision.side != null && (hh.viewer == decision.side || epic != null)) {   // hidden hands: a reply only with the card in the seen hand (Epic team play: a Field General answering holds no card)
-      List<Card> mine = hh.viewer == decision.side ? hh.seen(hands.get(decision.side)) : Collections.<Card>emptyList();
+    if (hh != null && decision != null && decision.kind == Kind.RESPOND && decision.side != null && (hh.views(this, decision.side) || epic != null)) {   // hidden hands: a reply only with the card in the seen hand (Epic team play: a Field General answering holds no card)
+      List<Card> mine = hh.views(this, decision.side) ? hh.seen(hands.get(decision.side)) : Collections.<Card>emptyList();
       Decision d = decision.copyWithCards(decision.cards);
       if (!mine.contains(Card.FIRST_STRIKE)) d.options.remove("FIRST_STRIKE");
       if (!mine.contains(Card.ORDER_LIGHT)) d.options.remove("AMBUSH");
       return d;
     }
-    if (hh != null && decision != null && decision.kind == Kind.EPIC_PLAY && epic != null && hh.viewer == decision.side && decision.side != null) {   // hidden hands, Epic: the Overall Commander's own playable cards; Pass only when none is
+    if (hh != null && decision != null && decision.kind == Kind.EPIC_PLAY && epic != null && hh.views(this, decision.side)) {   // hidden hands, Epic: the Overall Commander's own playable cards; Pass only when none is
       Decision d = decision.copyWithCards(hh.seen(decision.cards));
       d.cards.removeIf(c -> c.isHidden() || epic.plays(this, c).isEmpty());
       if (d.cards.isEmpty() && epic.issues.isEmpty() && !d.options.contains("PASS")) d.options.add("PASS");
@@ -1807,7 +1828,7 @@ public final class Game {
       d.canDecline = !d.options.isEmpty();
       return d;
     }
-    if (hh != null && decision != null && decision.options.contains("SINGLE_COMBAT") && hh.viewer == decision.side) {   // X58 hidden: called only with a Leadership card in the seen hand
+    if (hh != null && decision != null && decision.options.contains("SINGLE_COMBAT") && hh.views(this, decision.side)) {   // X58 hidden: called only with a Leadership card in the seen hand
       boolean lead = false; for (Card c : hh.seen(hands.get(decision.side))) if (c.group == Card.Group.LEADERSHIP) lead = true;
       if (!lead) { Decision d = decision.copyWithCards(hh.seen(decision.cards)); d.options.remove("SINGLE_COMBAT"); return d; }
     }
@@ -2071,6 +2092,9 @@ public final class Game {
   /** Apply an action that may carry recorded randomness (from the network, a log or a save). */
   public void applyRecorded(Action a) {
     List<String> before = encodedHistory();
+    // hidden hands: a step that waits for the dealer (a HiddenHands.Need) is put back from a copy taken now, not by a
+    // replay of the whole game, which on a big board (Philippi) took minutes late in the battle, on every card drawn
+    Game snap = hh != null && !noRestore ? GameCopy.of(this) : null;
     try {
       current = a; a.resetDraws();
       if (a.prov == 'P') {
@@ -2099,7 +2123,7 @@ public final class Game {
       if (hh != null) { hh.end(this); if (hh.unusedNow > 0) log("log.handsUnused", hh.unusedNow); hh.moved(a); }   // hidden hands: every deal used, every card that left its owner's hand shown
       history.add(a); stepActor.add(actor); stepTurn.add(atTurn); stepPhase.add(atPhase); if (shownNow) stepShown.add(history.size() - 1); beforeLast = was;
     } catch (RuntimeException ex) {
-      if (!noRestore) restore(before);   // a lesson (LessonGame) rebuilds itself: its hands are not the scenario's
+      if (!noRestore) { if (snap != null && ex instanceof HiddenHands.Need) restoreFrom(snap, hh != null ? hh : hhBefore); else restore(before); }   // a lesson (LessonGame) rebuilds itself: its hands are not the scenario's
       throw ex instanceof IllegalArgumentException ? ex : new IllegalArgumentException(ex.toString(), ex);
     } finally { current = null; }
   }
@@ -2110,7 +2134,10 @@ public final class Game {
   /** Put the game back as it was (after a rejected action): replay, then take every field of the replayed game. */
   private void restore(List<String> enc) {
     HiddenHands oldHh = hh != null ? hh : hhBefore;
-    Game g = replay(scenario, enc, new SecureRandom(), oldHh);
+    restoreFrom(replay(scenario, enc, new SecureRandom(), oldHh), oldHh);
+  }
+  /** Take every field of g (a replay, or a copy taken before the step). */
+  private void restoreFrom(Game g, HiddenHands oldHh) {
     try {
       for (Field f : Game.class.getDeclaredFields()) {
         int m = f.getModifiers();
@@ -2377,11 +2404,16 @@ public final class Game {
     need(turn == 0, "err.alreadyStarted");
     if (board.isEpic()) epic = new Epic();
     solo = Solo.of(this);
+    boolean hhNew = false;
     if (options.contains(HiddenHands.OPTION) && hh == null) {   // hidden hands: the service deals from here on
       need(diceGame() != null && HiddenHands.supported(this), "err.notLegalNow");
-      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); if (options.contains(HiddenHands.ROLLS)) hh.rolls = 0; hh.keep(hhBefore); hh.begin(this, current);
+      hh = new HiddenHands(Fair.SERVICE_MODULE, diceGame(), true); if (options.contains(HiddenHands.ROLLS)) hh.rolls = 0; hh.keep(hhBefore); hhNew = true;
     }
     allies = Allies.of(this);
+    if (hhNew) {   // (the opening deals read once the armies are known)
+      if (allies != null) { need(options.contains(HiddenHands.ARMIES), "err.notLegalNow"); hh.armies(allies, hiddenPile2()); }
+      hh.begin(this, current);
+    }
     if (solo != null) solo.deal(this);
     else if (allies != null) allies.deal(this);   // four players: each army its own hand, at random (no Line Command given)
     else for (Side s : Side.values()) {
@@ -2655,6 +2687,11 @@ public final class Game {
    *  there are the copies it owns less those in its deck, its hand and in play by it. */
   void reshuffleSide(Side s, String logKey) {
     List<Card> d = deckFor(s);
+    if (hh != null) {   // hidden hands: the side's cards in the discard pile are those its pile dealt and showed (HiddenHands.reshuffle)
+      for (Card c : hh.reshuffle(this, s)) { discard.remove(c); d.add(c); }
+      if (logKey != null) log("log.deckExhaustedSide", s);
+      return;
+    }
     for (Map.Entry<Card, Integer> e : makeup().entrySet()) {
       Card c = e.getKey(); int k = e.getValue();
       for (Card x : d) if (x == c) k--;
@@ -2679,6 +2716,11 @@ public final class Game {
       List<Card> d = deckFor(s);
       if (d.isEmpty()) reshuffleSide(s, "log.deckExhausted");
       if (d.isEmpty()) throw new IllegalStateException("No cards left");
+      if (hh != null) {   // four armies, hidden (0.1.418): the side's own pile at the service picks the card
+        Card c = hh.draw(this, s, Math.min(want, d.size()));
+        d.remove(d.size() - 1);
+        return c;
+      }
       return d.remove(rand(d.size(), () -> { Card c = steerCard == null ? null : steerCard.get(); return c == null ? -1 : d.indexOf(c); }));
     }
     if (deck.isEmpty()) { reshuffleDiscards("log.deckExhausted"); XRules.dayShuffle(this); }   // X26: a battle day ends at its second reshuffle

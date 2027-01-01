@@ -36,7 +36,11 @@ public final class HiddenOnlineCheck {
   static boolean on(String f) { return new File(out, f).exists(); }
   static void mark(String f) throws IOException { new File(out, f).createNewFile(); }
   /** The computers taking part: host and join, and join2 with -Dthree=true (Epic team play: a Field General's computer). */
-  static String[] roles() { return Boolean.getBoolean("three") ? new String[] { "host", "join", "join2" } : new String[] { "host", "join" }; }
+  static String[] roles() { return FOUR ? new String[] { "host", "join", "join2", "join3" } : Boolean.getBoolean("three") ? new String[] { "host", "join", "join2" } : new String[] { "host", "join" }; }
+  /** -Dfour=true: the four-army game (JB21 Philippi, 0.1.418), four computers, one an army; played to {@code stop} actions
+   *  (a whole battle is far longer), then every computer must hold the same game, and none must ever have seen another
+   *  army's card that the game had not shown. */
+  static final boolean FOUR = Boolean.getBoolean("four");
   static boolean allOn(String f) { for (String r : roles()) if (!on(f + "-" + r)) return false; return true; }
   static void both(String f, int secs) throws Exception { mark(f + "-" + role); for (int i = 0; i < secs * 4 && !allOn(f); i++) Thread.sleep(250); }
 
@@ -55,7 +59,7 @@ public final class HiddenOnlineCheck {
     long t0 = System.currentTimeMillis();
     while (GameModule.getGameModule() == null || GameModule.getGameModule().getPlayerWindow() == null || !GameModule.getGameModule().getPlayerWindow().isVisible()) { Thread.sleep(300); if (System.currentTimeMillis() - t0 > 120000) throw new IllegalStateException("the module did not open"); }
     GameModule gm = GameModule.getGameModule(); CCAUEModule m = CCAUEModule.getInstance();
-    String who = host ? "Mark" : role.equals("join2") ? "Anna" : "Nick";
+    String who = host ? "Mark" : role.equals("join2") ? "Anna" : role.equals("join3") ? "Leo" : "Nick";
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue(GameModule.REAL_NAME, who); gm.getPrefs().setValue(GameModule.SECRET_NAME, who + "-pw"); GameModule.setUserId(who + "-pw");
       gm.getPlayerWindow().setSize(1440, 875);
       Properties p = new Properties(); p.setProperty(VASSAL.chat.ChatServerFactory.TYPE_KEY, VASSAL.chat.node.PrivateNodeClientFactory.PRIVATE_TYPE);
@@ -67,6 +71,7 @@ public final class HiddenOnlineCheck {
       keep.setDaemon(true); keep.start(); }
     Set<String> opts = new TreeSet<>(Collections.singleton("SECURE_DICE"));
     if (Boolean.getBoolean("epic")) { opts.add(Game.EPIC_RULES); String pl = System.getProperty("players"); if (pl != null) opts.add("PLAYERS:" + pl); }   // Epic (0.1.416)
+    if (FOUR) { opts.add(Game.EPIC_RULES); opts.add("PLAYERS:4"); opts.add(ccaue.engine.Allies.OPTION); }
     if (mail) { mail(gm, m, code, opts, host); return; }
     Side me;
     if (host) {
@@ -116,7 +121,18 @@ public final class HiddenOnlineCheck {
     check(m.game() != null && m.game().hiddenHands(), "the game uses hidden hands (" + (m.game() == null ? null : m.game().historySize() + " actions, my side " + me) + ")");
     if (m.game() == null || !m.game().hiddenHands() || me == null) return;
     final Side hs = m.handSide();
-    log.println("seats " + m.seats(me) + ", holds the hand: " + hs + (th(m) == null ? "" : ", my tag " + th(m).myTag()));
+    log.println("seats " + m.seats(me) + ", holds the hand: " + hs + (th(m) == null ? "" : ", my tag " + th(m).myTag()) + (FOUR ? ", armies " + m.handArmies() : ""));
+    if (FOUR) {
+      check(m.game().hiddenArmies() && m.handArmies().size() == 1, "four armies: hidden, and this computer holds one army (" + m.handArmies() + ")");
+      int[] n = play(m, me, stop, 1500, host ? 1 : role.equals("join") ? 2 : role.equals("join2") ? 3 : 4, true);
+      log.println("PLAYED " + n[0] + " actions here, " + n[1] + " refused, " + m.game().historySize() + " in the game, " + m.game().phase());
+      check(n[1] == 0, "no step refused"); check(n[2] == 0, "no other army's card seen here (" + n[3] + " looks)");
+      check(m.game().historySize() >= stop, "the game reached " + stop + " actions");
+      both("paused", 120); Thread.sleep(5000);
+      write("end-" + role, new StringBuilder(digest(m.game()))); both("ended", 60);
+      for (String r : roles()) check(read("end-host").equals(read("end-" + r)), "the computers hold the same game (" + r + ")");
+      return;
+    }
     if (hs == null) for (Card c : m.game().hand(me)) check(c.isHidden(), "a Field General's computer sees none of its army's cards");
     int[] n = play(m, me, stop, 1200, host ? 1 : role.equals("join") ? 2 : 3, true);
     log.println("PLAYED " + n[0] + " actions here, " + n[1] + " refused, " + m.game().historySize() + " in the game, " + m.game().phase());
@@ -133,24 +149,29 @@ public final class HiddenOnlineCheck {
    *  {@code stop} (once) the unseen and own cards are noted and the heap dumped. */
   static int[] play(CCAUEModule m, Side me, int stop, int secs, long seed, boolean live) throws Exception {
     HeuristicBot bot = new HeuristicBot(); Random r = new Random(seed); RandomPlayer rp = new RandomPlayer(r);
-    int[] n = new int[4]; long quiet = System.currentTimeMillis(); int seen = -1; boolean dumped = !live || stop <= 0;
+    int[] n = new int[4]; long quiet = System.currentTimeMillis(); int seen = -1; boolean dumped = !live || stop <= 0 || FOUR;
     long end = System.currentTimeMillis() + secs * 1000L;
     while (System.currentTimeMillis() < end && m.game().phase() != Game.Phase.OVER) {
       int[] st = { 0 };
+      if (FOUR && m.game().historySize() >= stop) break;
       if (!dumped && m.game().historySize() >= stop) { dump(m, me); dumped = true; }
       SwingUtilities.invokeAndWait(() -> {
         Game g = m.game();
-        for (Side sd : m.handSide() == null ? Side.values() : new Side[] { me.other() })   // (a Field General: his own army's hand too)
+        if (FOUR) { for (String a : g.allies().armies()) if (!m.handArmies().contains(a)) for (Card c : g.allies().hand(a)) if (c.isHidden() && !g.seen(c).isHidden()) n[2]++; }   // four armies: another army's card as it is
+        else for (Side sd : m.handSide() == null ? Side.values() : new Side[] { me.other() })   // (a Field General: his own army's hand too)
           for (Card c : g.hand(sd)) if (!c.isHidden() && g.hiddenShown().values().stream().noneMatch(x -> x[0].equals(c.name()))) n[2]++;
         n[3]++;
         Decision d = g.decision(); if (d == null || !m.canAct(d.side) || !m.canActOn(d) || m.serviceBusy || !m.rollPending.isEmpty() || !m.awaitingCommit.isEmpty() || m.server.playingBack()) return;
-        for (Card c : g.hand(me)) if (c.isHidden()) return;   // still being opened
-        Action x = null;
+        if (FOUR) { for (String a : m.handArmies()) for (Card c : g.allies().hand(a)) if (g.seen(c).isHidden()) return; }   // still being opened
+        else for (Card c : g.hand(me)) if (c.isHidden()) return;   // still being opened
+        final int h0 = g.historySize(); Action x = null;
         for (int i = 0; i < 20 && x == null; i++) { Action y; try { y = i < 3 ? bot.choose(g, r) : rp.choose(g); } catch (RuntimeException e) { continue; } if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
         if (x == null) return;
         if (n[0] < 100000) { Game c = g.copy(); Action t = Action.decode(x.core());   // what the module's own check will find (it refuses on a worker, out of sight)
-          if (c != null) try { HiddenHands.prepare(c, t); c.applyRecorded(t); } catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedReveal e) { } catch (RuntimeException e) { if (n[1]++ < 20) log.println("REFUSED (check) " + x + " at " + g.historySize() + " " + d + ": " + e); } }
-        try { m.act(x); n[0]++; st[0] = 1; } catch (IllegalArgumentException e) { n[1]++; log.println("REFUSED " + x + " at " + d + ": " + e.getMessage()); }
+          if (c != null) try { c.noRestore = true; HiddenHands.prepare(c, t); c.applyRecorded(t); } catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedReveal | HiddenHands.NeedPass e) { } catch (RuntimeException e) { if (n[1]++ < 20) log.println("REFUSED (check) " + x + " at " + g.historySize() + " " + d + ": " + e); } }
+        try { m.act(x); n[0]++; st[0] = 1; } catch (IllegalArgumentException e) {
+          if (m.game().decision() != d || m.game().historySize() != h0) log.println("LATE " + x + " (a step received first changed the position): " + e.getMessage());   // as a player clicking as the partner answers
+          else { n[1]++; log.println("REFUSED " + x + " at " + d + ": " + e.getMessage()); } }
       });
       int h = m.game().historySize(); if (h != seen) { if (h / 50 != seen / 50) log.println("at " + h + " actions, " + m.game().phase() + " " + new Date()); seen = h; quiet = System.currentTimeMillis(); }
       if (System.currentTimeMillis() - quiet > (live ? 45000 : 8000)) {
@@ -166,6 +187,10 @@ public final class HiddenOnlineCheck {
 
   /** Stuck: what the module holds, and each step of act() for this side's first option, made here and logged. */
   static void diag(CCAUEModule m, Side me) throws Exception {
+    if (m.checking) for (Map.Entry<Thread, StackTraceElement[]> e : Thread.getAllStackTraces().entrySet()) {   // a check that never came back: where each busy thread is
+      StringBuilder b = new StringBuilder(); for (StackTraceElement x : e.getValue()) if (x.getClassName().startsWith("cc")) b.append("\n    ").append(x);
+      if (b.length() > 0) log.println("THREAD " + e.getKey().getName() + " " + e.getKey().getState() + b);
+    }
     SwingUtilities.invokeAndWait(() -> {
       Game g = m.game(); Decision d = g.decision();
       log.println("DIAG checking " + m.checking + ", queued " + m.queued + ", rollPending " + m.rollPending + ", awaiting " + m.awaitingCommit + ", busy " + m.serviceBusy + ", playingBack " + m.server.playingBack() + ", canAct " + (d == null ? null : m.canAct(d.side) + "/" + m.canActOn(d)) + ", hand " + g.hand(me));
@@ -183,7 +208,7 @@ public final class HiddenOnlineCheck {
 
   static void dump(CCAUEModule m, Side me) throws Exception {
     StringBuilder un = new StringBuilder(), own = new StringBuilder();
-    SwingUtilities.invokeAndWait(() -> { for (Side s : Side.values()) for (Hands.Slot x : m.game().hiddenHeld(s)) (s == me && m.handSide() == me ? own : un).append(x.k).append('\n'); });   // (a Field General holds none of his army's cards)
+    SwingUtilities.invokeAndWait(() -> { for (Side s : Side.values()) for (Hands.Slot x : m.game().hiddenHeld(s.name())) (s == me && m.handSide() == me ? own : un).append(x.k).append('\n'); });   // (a Field General holds none of his army's cards)
     write("unseen-" + role, un); write("own-" + role, own);
     File hp = new File(out, role + ".hprof"); hp.delete();
     java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(hp.getPath(), false);

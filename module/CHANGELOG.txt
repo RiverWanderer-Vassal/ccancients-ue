@@ -4096,3 +4096,21 @@ Next build - Solo Rules
 - Fixed: in a live game with hidden hands, the check that both computers have the same game compared the two
   players' own views of their cards, so it could report a difference that was not there (a note that the game was
   reloaded from the host, and a "table difference" file in Reports).
+
+0.1.418 (1 Jan 2027) - Hidden hands in four-army Philippi
+- Hidden hands now cover the four-army game of Philippi (JB21), the last battle that kept open hands for its format:
+  each of the four armies (Brutus, Cassius, Antony, Octavian) is dealt its own cards online, locked to its player's
+  computer, so neither the enemy nor your partner sees your hand. Each side's own deck is dealt from separately, as
+  the scenario says. The card one partner gives the other at the end of a joint turn goes across face down and
+  only the partner can then see it; the card given back does the same.
+- Fixed (new games): with hidden hands in an Epic battle, the second First Strike was not offered once the first had
+  been seen, because the count used the standard deck's one copy instead of the Epic deck's two. Every hidden card is
+  now counted against the battle's own deck.
+- Fixed: at the online Table, the four-army game seated two players a side as one team, so each partner could act for
+  both armies. Each army is now a seat of its own, named by its commander, and its player acts for it alone.
+- Fixed: with hidden hands, each card drawn put the game back by replaying it from the start while the card was dealt,
+  which on a big board late in a battle held the game up for minutes. It now takes a copy instead.
+- New games with these need 0.1.418 on every computer.
+- Still played with open hands: Cleopatra's battle days (X26, X28) and Zama's choice (JD31), which wait for an update
+  to the online dealer that is ready but not yet switched on; and the card-rule battles wait for the one before it.
+  Philippi played by two players, or as an Epic team game with its two decks, also still uses open hands.

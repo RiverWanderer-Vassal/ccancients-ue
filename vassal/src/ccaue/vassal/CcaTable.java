@@ -19,6 +19,8 @@ import java.util.function.Supplier;
  */
 final class CcaTable implements TableGame {
   static final String CARDS = "CARDS";
+  /** The four-army game's second army of a side (seat L in CCA's seats; Allies.seatArmy(side, 1)). */
+  static final String ARMY2 = "L";
   private final Supplier<Game> game;
   CcaTable(Supplier<Game> game) { this.game = game; }
 
@@ -28,6 +30,11 @@ final class CcaTable implements TableGame {
     for (Side s : new Side[] { Side.TOP, Side.BOTTOM }) {
       String army = ScenarioBrowser.army(g.scenario, s);
       List<Command> cs = new ArrayList<>();
+      List<String> four = Allies.wanted(g) ? Allies.armies(g.scenario, s) : Collections.emptyList();
+      if (four.size() == 2) {   // four armies (Philippi, 0.1.418): each army is a seat of its own, O and L, with its own hand
+        cs.add(new Command(CARDS, four.get(0), true)); cs.add(new Command(ARMY2, four.get(1), false));
+        l.add(new Army(s.name(), army, cs)); continue;
+      }
       cs.add(new Command(CARDS, cicName(g.scenario, s, army, epic), true));
       if (epic) for (String sec : new String[] { "L", "C", "R" }) cs.add(new Command(sec, army + " " + I18n.t("epic.short." + sec), false));
       l.add(new Army(s.name(), army, cs));

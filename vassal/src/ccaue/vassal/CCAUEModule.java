@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.417";
+  public static final String VERSION = "0.1.418";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2018,6 +2018,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(ccaue.engine.HiddenHands.DECK1)) v = max(v, "0.1.410");   // hidden hands: the battle's own deck (DECK_REMOVE)
         else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");
         else if (o.equals(ccaue.engine.HiddenHands.EPIC)) v = max(v, "0.1.416");
+        else if (o.equals(ccaue.engine.HiddenHands.ARMIES) || o.equals(ccaue.engine.HiddenHands.COUNTS) || o.startsWith(ccaue.engine.HiddenHands.PILE2)) v = max(v, "0.1.418");   // hidden hands in the four-army game; a card's count against the battle's own deck
         else if (o.equals(ccaue.engine.HiddenHands.MORE)) v = max(v, "0.1.417");   // hidden hands with more card rules (TURN_FIGHT, SINGLE_COMBAT, BATTLE_DAYS, FIRST_CARD, SPARTACUS_DRAW)   // hidden hands in Epic and team play   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
         else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
@@ -3500,6 +3501,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
    *  command (with two a side both move any unit, but only the CiC sees and plays the cards; hidden hands, 0.1.416). */
   @Override public boolean canSeeHand(Side s) {
     ccue.table.TableHost th = liveTable();
+    if (th != null && game != null && game.allies() != null) return Controller.super.canSeeHand(s);   // four armies: each army's player his own hand (seats O, L)
     if (th != null && game != null && s != null && canAct(s) && th.record().playing(s.name()).size() > 1) {
       ccue.table.SeatRecord.Row r = th.record().row(th.myTag());
       return r != null && r.holds.contains(s.name() + ":" + CcaTable.CARDS);
@@ -3514,6 +3516,16 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The side whose hand this computer holds (hidden hands): its own side when it sees that hand (the Overall Commander in
    *  Epic team play; the player in every other game), else null: a Field General holds no card. */
   Side handSide() { Side s = mySide(); return s != null && canSeeHand(s) ? s : null; }
+  /** Four armies with hidden hands: the armies whose seats this computer holds on its side (their cards are its own). */
+  List<String> handArmies() {
+    Side s = mySide(); if (game == null || game.allies() == null || s == null) return Collections.emptyList();
+    String st = seats(s); List<String> l = new ArrayList<>();
+    if (st.indexOf('O') >= 0 && game.allies().seatArmy(s, 0) != null) l.add(game.allies().seatArmy(s, 0));
+    if (st.indexOf('L') >= 0 && game.allies().seatArmy(s, 1) != null) l.add(game.allies().seatArmy(s, 1));
+    return l;
+  }
+  /** Four armies: the army whose hand this computer shows now (its own, or the deciding one of two it holds), or null. */
+  String armyShown() { Side s = mySide(); return game == null || game.allies() == null || s == null || handArmies().isEmpty() ? null : game.allies().armyForSeats(game, s, seats(s)); }
   @Override public void beforeRefresh() { if (game != null && game.hiddenHands()) hidden.attach(game, handSide()); }
 
   /** The engine side this client plays, or null for solo/hot-seat (both) or observer. */
@@ -3556,6 +3568,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   String tableSeats(ccue.table.TableHost th, Side s) {
     Set<String> c = th.controls(th.myTag(), s.name());
     if (c.isEmpty()) return "";
+    if (game.allies() != null) {   // four armies: the armies this computer holds, whoever else plays the side (in two a side FREE would give both)
+      ccue.table.SeatRecord.Row r = th.record().row(th.myTag()); StringBuilder b = new StringBuilder();
+      if (r != null) for (String k : r.holds) if (ccue.table.TableGame.armyOf(k).equals(s.name())) b.append(CcaTable.position(k.substring(k.indexOf(':') + 1)));
+      if (b.indexOf("O") < 0 && b.indexOf("L") < 0 || th.record().playing(s.name()).size() <= 1) return Seats.ALL;   // alone on the side: both armies
+      return b.toString();
+    }
     if (th.mode(s.name()) != ccue.table.TableHost.Mode.SECTIONS) return Seats.ALL;
     StringBuilder b = new StringBuilder(); for (String k : c) b.append(CcaTable.position(k));
     return b.toString();
@@ -3758,9 +3776,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       final Game snap = at.copy();   // a copy with this computer's view, in a moment; a replay only when it cannot be copied
       checking = true; if (panel != null) panel.note(I18n.t("ui.module.checking"));
       ccue.engine.Workers.run(() -> {
-        Game r = snap != null ? snap : Game.replayHidden(at.scenario, h, hidden::opener, me, false); Action t = Action.decode(core); HiddenHands.prepare(r, t);
+        Game r = snap != null ? snap : Game.replayHidden(at.scenario, h, hidden::opener, me, false); r.noRestore = true; Action t = Action.decode(core); HiddenHands.prepare(r, t);   // (a copy thrown away: never put back)
         try { r.applyRecorded(t); return t.random(); }
-        catch (HiddenHands.NeedDeal | HiddenHands.NeedBack n) { return true; }
+        catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedPass n) { return true; }
         catch (HiddenHands.NeedReveal n) { return t.random(); }
       }, SwingUtilities::invokeLater, rolls -> {
         checking = false;

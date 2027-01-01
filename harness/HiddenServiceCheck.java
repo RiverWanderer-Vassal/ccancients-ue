@@ -84,7 +84,7 @@ public final class HiddenServiceCheck {
     System.out.println("copies made " + COPIES[0] + ", none " + COPIES[1] + ", history differs " + COPIES[2] + ", decision differs " + COPIES[3]); check(COPIES[2] == 0 && COPIES[3] == 0 && COPIES[0] > 0, "copies of the hidden game match it");
     System.out.println(fails == 0 ? "HiddenServiceCheck ALL OK (" + oks + ")" : "HiddenServiceCheck FAILURES: " + fails); System.exit(fails == 0 ? 0 : 1);
   }
-  static String view(Game g) { StringBuilder b = new StringBuilder(); b.append(g.phase()).append(g.turn()).append(g.active()).append(g.hiddenPlace()).append(g.hiddenLastDeal()); for (Side s : Side.values()) b.append(g.banners(s)).append(g.hiddenHeld(s)); for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks); return b.toString(); }
+  static String view(Game g) { StringBuilder b = new StringBuilder(); b.append(g.phase()).append(g.turn()).append(g.active()).append(g.hiddenPlace()).append(g.hiddenLastDeal()); for (Side s : Side.values()) b.append(g.banners(s)).append(g.hiddenHeld(s.name())); for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks); return b.toString(); }
   static void game(String t, int steps, boolean old) throws Exception {
     Scenario sc = Scenario.parse(t); Set<String> o = new TreeSet<>();
     { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Collections.singleton(HiddenHands.RULES))); if (!HiddenHands.supported(probe)) { System.out.println(sc.code + ": skipped (hidden hands not supported)"); return; } }
@@ -132,7 +132,7 @@ public final class HiddenServiceCheck {
       return;
     }
     if (old) return;
-    Hands.Slot s = A.game.hiddenHeld(Side.TOP).get(0);   // the opponent has the service show one of this player's cards: this player is told
+    Hands.Slot s = A.game.hiddenHeld(Side.TOP.name()).get(0);   // the opponent has the service show one of this player's cards: this player is told
     HandService.reveal(gid, s.k, Fair.actionHash("PEEK"), "a look", HandService.Caller.seat("BOTTOM", Hands.seatKey(B.id.secret(Hands.VERSION), Fair.SERVICE_MODULE, gid)));
     for (int j = 0; j < 60 && A.warned.isEmpty() && A.game.phase() != Game.Phase.OVER; j++) {
       Client me = A.game.decision().side == Side.TOP ? A : B; edt(() -> { Action x = choose(me); if (x != null) me.act(x); }); settle(me);
