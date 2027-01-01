@@ -1120,7 +1120,8 @@ public final class ScenarioBrowser extends JPanel {
       @Override public boolean enabled(ccue.ui.MapButtons.Kind k) {
         switch (k) {
           case TERRAIN_ONLY: return !listShown();
-          case SWAP: case TILT: return !listShown() && view != 1;   // the GMT sheet stays as printed
+          case SWAP: return !listShown() && view != 1;   // the GMT sheet stays as printed
+          case TILT: return !listShown() && view != 1 && ViewOptions.tiltView();   // (not with Labels, core v0.237.0)
           case SAVE_LIST: return listOn && selected != null;
           default: return true;
         }

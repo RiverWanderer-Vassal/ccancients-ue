@@ -1,4 +1,1 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
-# core v0.230.0/v0.232.0 piece drawing: waits for core's next version (Mark 1 Jan 2027 12:06: One block may stay tilted, Labels not; better Leader position)
-one.sizes
-tilt.blocksFigures

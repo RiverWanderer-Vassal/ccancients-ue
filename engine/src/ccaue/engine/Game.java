@@ -1959,7 +1959,7 @@ public final class Game {
   /** Step i rolled dice or drew cards (hidden information revealed): Undo stops there (core Undo). */
   /** A Manual step (an override: Manual on or off, or a correction): Undo stops at it (core v0.18.0, Mark, 19 Nov 2026). */
   public boolean stepCorrection(int i) { return i >= 1 && i < history.size() && history.get(i).type == Action.Type.OVERRIDE; }
-  public boolean stepRevealed(int i) { if (i < 0 || i >= history.size()) return false; Action a = history.get(i); return !a.rolls.isEmpty() || a.seed != null || a.hiddenParts() || stepShown.contains(i); }
+  public boolean stepRevealed(int i) { if (i < 0 || i >= history.size()) return false; Action a = history.get(i); return !a.rolls.isEmpty() || a.seed != null || (a.hiddenParts() && !a.onlyPlayedCardShown()) || stepShown.contains(i); }   // (a card play that only shows the played card: taken back, the card is hidden again; core v0.237.0)
   /** The smallest record length the player on side me may undo back to (core Undo.limit; null: solo and hot-seat). */
   public int undoLimit(Side me) { return ccue.engine.Undo.limit(history.size(), this::stepRevealed, this::stepActor, me); }
   /** The first action of the record (which game a redo list belongs to), or null. */

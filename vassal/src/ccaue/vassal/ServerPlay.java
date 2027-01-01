@@ -41,6 +41,22 @@ import VASSAL.configure.StringConfigurer;
 final class ServerPlay {
   static final Logger LOG = Logger.getLogger(ServerPlay.class.getName());
   static final String PREF_GAMES = "ccaue.serverGames";
+  /** Player names, invitations and the account's game list: core's (v0.236.0), with this game's words and rooms. The
+   *  module has one ServerPlay (CCAUEModule.server); the list from the last check is kept for every caller. */
+  static final ccue.vassal.ServerNames NAMES = new ccue.vassal.ServerNames(new ccue.vassal.ServerNames.Host() {
+    ServerPlay sp() { return CCAUEModule.getInstance().server; }
+    @Override public String prefix() { return "ccaue"; }
+    @Override public ccue.ui.Strings words() { return I18n::t; }
+    @Override public String playerSecret() { return ServerPlay.playerSecret(); }
+    @Override public String reason(Exception e) { return ServerPlay.reason(e); }
+    @Override public void fail(Component near, String why) { ServerPlay.fail(near, why); }
+    @Override public String when(String iso) { return ServerPlay.when(iso); }
+    @Override public void showCode(String id) { sp().showCode(id); }
+    @Override public void chooseLocal(Component near) { sp().chooseLocal(near); }
+    @Override public void open(String game, Component near, String seat, boolean elsewhere) { sp().open(game, near, seat, elsewhere); }
+    @Override public void enterCode(Component near) { sp().enterCode(near); }
+    @Override public Logger log() { return LOG; }
+  });
 
   final CCAUEModule m;
   RoomLink link; String seat; RoomLink.SeatToken token; volatile WebSocket socket; volatile boolean closing;
@@ -241,7 +257,7 @@ final class ServerPlay {
         String theirs = null; for (Side x : Side.values()) if (x != me) theirs = x.name();
         final String other = theirs;
         // signed in with Discord: invite the opponent by name (Mark, 7 Dec 2026); else, or "Anyone with the code", the code
-        SwingUtilities.invokeLater(() -> { timers(st, false); ServerNames.whoAreYouPlaying(this, id, other, m.holder); });
+        SwingUtilities.invokeLater(() -> { timers(st, false); NAMES.whoAreYouPlaying(id, other, m.holder); });
       } catch (Exception e) {
         LOG.log(Level.INFO, "room not opened", e);
         // sign-in needed for Fair Play (offered once a session) or banned (core v0.95.0, docs/fair-play.md rule 14)
@@ -507,11 +523,11 @@ final class ServerPlay {
       identityCheck(openNow);   // signed in with Discord: the account identity, and this computer's seats moved onto it
       List<String> w = new ArrayList<>(), gone = new ArrayList<>();
       // signed in with Discord (service 0.6.0): the account's games on every computer, and invitations, from one call
-      RoomLink.Players.Games acc = ServerNames.fetch();
+      RoomLink.Players.Games acc = NAMES.fetch();
       java.util.Set<String> known = new java.util.HashSet<>();
       // a check that could not reach the service is no answer: the games it could not ask about keep their last count
       // (Mark, 8 Dec 2026: the Dock's "1" went while the Start Screen still said "Your move: 1", with no move made)
-      boolean unsure = acc == null && ServerNames.last != null;
+      boolean unsure = acc == null && NAMES.last != null;
       if (acc != null) {
         for (RoomLink.Players.Game x : acc.games) {
           if (!ccue.engine.Fair.SERVICE_MODULE.equals(x.module)) continue;
@@ -572,7 +588,7 @@ final class ServerPlay {
 
   /** Games on the server… limited to the games waiting for this player (the Start Screen's button). */
   void chooseWaiting(Component near) {
-    if (ServerNames.last != null) { choose(near); return; }   // signed in: the list, invitations first
+    if (NAMES.last != null) { choose(near); return; }   // signed in: the list, invitations first
     List<String> w = waiting;
     if (w == null || w.isEmpty()) { choose(near); return; }
     if (w.size() == 1) { open(w.get(0), near); return; }
@@ -591,7 +607,7 @@ final class ServerPlay {
   /** The waiting games' scenario names, one per line (the button's tip). */
   static String waitingList() {
     Map<String, String> g = games(); StringBuilder b = new StringBuilder();
-    RoomLink.Players.Games acc = ServerNames.last;
+    RoomLink.Players.Games acc = NAMES.last;
     List<String> w = waiting; if (w != null) for (String id : w) {
       String v = g.get(id), name = v != null ? v.split("\t")[0] : null;
       if (acc != null) {
@@ -664,7 +680,7 @@ final class ServerPlay {
     }, "ccaue-discord").start());
     unlink.addActionListener(e -> new Thread(() -> { try { RoomLink.Notes.unlink(url, secret); } catch (Exception ex) { LOG.log(Level.INFO, "unlink", ex); } load.run(); }, "ccaue-discord").start());
     refresh.addActionListener(e -> load.run());
-    rename.addActionListener(e -> ServerNames.rename(p, myName[0], n -> { myName[0] = n; status.setText(I18n.t("ui.names.signedInAs", n)); }));
+    rename.addActionListener(e -> NAMES.rename(p, myName[0], n -> { myName[0] = n; status.setText(I18n.t("ui.names.signedInAs", n)); }));
     def.addActionListener(e -> { if (!loading[0]) saveMode.accept(def.getSelectedIndex() == 1 ? "none" : "dm"); });
     if (hereBox != null) hereBox.addActionListener(e -> { int i = hereBox.getSelectedIndex(); String mode = i == 0 ? null : i == 1 ? "dm" : "none";
       new Thread(() -> { try { l.notify(st, tk, mode); } catch (Exception ex) { SwingUtilities.invokeLater(() -> status.setText(I18n.t("ui.discord.failed", reason(ex)))); } }, "ccaue-discord").start(); });
@@ -678,7 +694,7 @@ final class ServerPlay {
   // ------------------------------------------------------------ opening a game from the server
 
   /** Turn-based games…: signed in with Discord, the account's games and invitations from the server; else this computer's list. */
-  void choose(Component near) { ServerNames.list(this, near); }
+  void choose(Component near) { NAMES.list(near); }
 
   /** This computer's games (not signed in with Discord), or a code from the opponent. */
   void chooseLocal(Component near) {

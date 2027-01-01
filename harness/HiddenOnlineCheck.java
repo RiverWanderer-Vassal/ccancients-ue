@@ -41,6 +41,10 @@ public final class HiddenOnlineCheck {
    *  (a whole battle is far longer), then every computer must hold the same game, and none must ever have seen another
    *  army's card that the game had not shown. */
   static final boolean FOUR = Boolean.getBoolean("four");
+  /** -DtakeBack=N: this computer takes back up to N of its own card plays with Back (core v0.237.0), checking the card
+   *  is in its hand again; the other computer's checks (no card of this side seen as it is) run as ever. */
+  static final int TAKE_BACK = Integer.getInteger("takeBack", 0);
+  static Card backCard, backCheck; static int backAt = -1, takenBack, backWait;
   static boolean allOn(String f) { for (String r : roles()) if (!on(f + "-" + r)) return false; return true; }
   static void both(String f, int secs) throws Exception { mark(f + "-" + role); for (int i = 0; i < secs * 4 && !allOn(f); i++) Thread.sleep(250); }
 
@@ -50,6 +54,7 @@ public final class HiddenOnlineCheck {
     boolean host = role.equals("host"), mail = Boolean.getBoolean("mail");
     new File(out).mkdirs(); log = new PrintStream(new FileOutputStream(out + "/" + role + (mail ? "-mail" : "") + ".log", mail), true, "UTF-8");
     try { run(vmod, port, code, stop, host, mail); } catch (Throwable t) { t.printStackTrace(log); fails++; }
+    if (TAKE_BACK > 0) { log.println("card plays taken back: " + takenBack); check(takenBack > 0, "some card play taken back"); }
     log.println(fails == 0 ? "ALL OK" : "FAILURES " + fails); Thread.sleep(500); Runtime.getRuntime().halt(fails == 0 ? 0 : 1);
   }
 
@@ -165,10 +170,20 @@ public final class HiddenOnlineCheck {
         if (FOUR) { for (String a : m.handArmies()) for (Card c : g.allies().hand(a)) if (g.seen(c).isHidden()) return; }   // still being opened
         else for (Card c : g.hand(me)) if (c.isHidden()) return;   // still being opened
         final int h0 = g.historySize(); Action x = null;
+        if (backCheck != null) {   // Back asked for: wait until the game is back before the play, then look at the hand
+          if (h0 == backAt) { check(g.hand(me).contains(backCheck) && g.hand(me).stream().noneMatch(Card::isHidden), "card play " + backCheck + " taken back with Back, the card in the hand again, face up (" + h0 + " actions)"); backCheck = null; takenBack++; }
+          else if (++backWait > 300) { check(false, "card play " + backCheck + " not taken back (" + h0 + " actions, wanted " + backAt + ")"); backCheck = null; }
+          return;
+        }
+        if (backCard != null && h0 == backAt + 1 && m.canUndo()) {   // the card play is in: take it back
+          backCheck = backCard; backCard = null; backWait = 0; m.requestUndo(); st[0] = 1; return;
+        }
+        if (backCard != null && h0 != backAt) { log.println("take-back skipped (" + backCard + ": " + (h0 == backAt + 1 ? m.undoWhyNot() : "the play went on") + ")"); backCard = null; }
         for (int i = 0; i < 20 && x == null; i++) { Action y; try { y = i < 3 ? bot.choose(g, r) : rp.choose(g); } catch (RuntimeException e) { continue; } if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
         if (x == null) return;
         if (n[0] < 100000) { Game c = g.copy(); Action t = Action.decode(x.core());   // what the module's own check will find (it refuses on a worker, out of sight)
           if (c != null) try { c.noRestore = true; HiddenHands.prepare(c, t); c.applyRecorded(t); } catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedReveal | HiddenHands.NeedPass | HiddenHands.NeedPutBack e) { } catch (RuntimeException e) { if (n[1]++ < 20) log.println("REFUSED (check) " + x + " at " + g.historySize() + " " + d + ": " + e); } }
+        if (TAKE_BACK > takenBack && backCard == null && x.type == Action.Type.PLAY_CARD && d.kind == Decision.Kind.PLAY_CARD && r.nextInt(2) == 0) { try { backCard = Card.valueOf(x.arg(0)); backAt = h0; } catch (IllegalArgumentException e) { backCard = null; } }
         try { m.act(x); n[0]++; st[0] = 1; } catch (IllegalArgumentException e) {
           if (m.game().decision() != d || m.game().historySize() != h0) log.println("LATE " + x + " (a step received first changed the position): " + e.getMessage());   // as a player clicking as the partner answers
           else { n[1]++; log.println("REFUSED " + x + " at " + d + ": " + e.getMessage()); } }

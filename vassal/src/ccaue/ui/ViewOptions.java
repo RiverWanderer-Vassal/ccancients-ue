@@ -147,7 +147,10 @@ public final class ViewOptions {
   private ViewOptions() {}
 
   /** Is the option in effect now: the player's choice, unless light graphics has it off ({@link #heavyOff}). */
-  public static boolean on(Opt o) { return !heavyOff(o) && raw(o); }
+  public static boolean on(Opt o) { return !heavyOff(o) && !(o == Opt.TILT && !tiltView()) && raw(o); }
+  /** The tilted board in every view but Labels (core v0.237.0 PieceSizes.tiltFor; Mark, 1 Jan 2027, 12:06: One block may
+   *  tilt, "just not for labels"). The saved choice is kept for the other views. */
+  public static boolean tiltView() { return ccue.ui.PieceSizes.tiltFor(Several.PIECES.mode()); }
   /** The player's own choice (saved, or the default), whatever light graphics says. */
   public static boolean raw(Opt o) { return vals.getOrDefault(o, o.def); }
   public static void set(Opt o, boolean v) { setQuiet(o, v); if (saver != null) saver.accept(o, v); }

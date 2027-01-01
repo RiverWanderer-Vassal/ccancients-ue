@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.420";
+  public static final String VERSION = "0.1.421";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -636,6 +636,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (child == null || !(up instanceof VASSAL.configure.BooleanConfigurer)) continue;
       VASSAL.configure.BooleanConfigurer pc = (VASSAL.configure.BooleanConfigurer) up;
       subOf(child, () -> Boolean.TRUE.equals(pc.booleanValue()), pc);
+    }
+    if (optCfgs.get(ViewOptions.Opt.TILT) != null && severalCfgs.get(ViewOptions.Several.PIECES) != null) {   // the tilted board: not with Labels (core v0.237.0)
+      VASSAL.configure.StringEnumConfigurer pc = severalCfgs.get(ViewOptions.Several.PIECES);
+      String labels = ViewOptions.Several.PIECES.text("LABELS");
+      subOf(optCfgs.get(ViewOptions.Opt.TILT), () -> !labels.equals(pc.getValueString()), pc);
     }
     if (severalCfgs.get(ViewOptions.Several.CLOSEUP_STYLE) != null && severalCfgs.get(ViewOptions.Several.FIGHTS) != null) {   // the close-up's style: only with the close-up
       VASSAL.configure.StringEnumConfigurer fc = severalCfgs.get(ViewOptions.Several.FIGHTS);
