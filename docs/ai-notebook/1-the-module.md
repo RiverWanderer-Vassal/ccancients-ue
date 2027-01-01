@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.424: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.425: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.244.0 (080ffc9)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.246.0 (eaf66ff)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.424; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.244.0 (080ffc9))
+- **Version:** 0.1.425; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.246.0 (eaf66ff))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,15 +20,18 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.424
+### What is new in 0.1.425
 
 ```
-0.1.424 (1 Jan 2027) - Labels laid out as agreed for every Commands & Colors module
-- This build also carries 0.1.423 (above).
-- Labels: the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are placed as in the
-  layout agreed for every Commands & Colors module, at the Labels sizes.
-- Labels: each label, the red star marker and the Baggage Wagon lie face-on with a bevel along their edges; the Baggage
-  Wagon shows its picture inside a black border.
+0.1.425 (2 Jan 2027) - Combat no longer slows down after switching to light graphics
+- This build also carries 0.1.423 and 0.1.424 (above).
+- If light graphics came on (by itself on a busy computer, or from Settings) while dice were in the air, or the dice were
+  clicked away in mid-throw, the game went on treating them as still rolling: every choice after a battle (flags,
+  retreats, battle back, momentum advance) and every battle log line then waited about 9 seconds. The dice now stop
+  counting as rolling once their throw has landed, whether or not they are shown, and at once when clicked away.
+- Light graphics are no longer switched on by themselves during play. Whether this computer needs them is checked once,
+  the first time a Commands & Colors module is opened on it, and kept; only the Graphics setting changes them after
+  that. A computer wrongly judged slow before gets full graphics back by itself.
 - Quit the module before replacing the file.
 ```
 
