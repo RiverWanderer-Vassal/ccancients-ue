@@ -3545,7 +3545,13 @@ final class XRules {
   static void redeployDone(Game g) {
     setupDone(g);   // X31: the end of a free set-up
     if (day(g) < 2 || !g.scored.add("redeployed:" + day(g))) return;
-    for (Side s : Side.values()) { int n = g.commandNow(s); for (int i = 0; i < n; i++) g.hands.get(s).add(g.hh != null ? g.drawCard(s, n - i) : g.drawCard()); }   // (hidden hands: dealt to the side's seat)
+    for (Side s : Side.values()) {
+      int n = g.commandNow(s);
+      String was = g.hh == null ? null : g.hh.dealKind;
+      if (g.hh != null && g.hh.freshFor(g, s)) g.hh.dealKind = ccue.engine.Hands.FRESH;   // HiddenHands.DAYS: a new hand without the cards this side keeps out
+      try { for (int i = 0; i < n; i++) g.hands.get(s).add(g.hh != null ? g.drawCard(s, n - i) : g.drawCard()); }   // (hidden hands: dealt to the side's seat)
+      finally { if (g.hh != null) g.hh.dealKind = was; }
+    }
     startHands(g);
     int d = day(g); g.scored.removeIf(k -> k.startsWith("dayShuffle:" + d + ":"));   // the deal itself is no reshuffle
   }

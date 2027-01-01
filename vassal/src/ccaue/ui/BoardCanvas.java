@@ -590,12 +590,20 @@ public final class BoardCanvas extends JComponent {
   Object[] forced;
   static final int FORCED_MS = 1500;
   /** The forced-retreat notice: the unit ringed, its one way drawn, its end hex lit, and the words over it. */
-  void paintForced(Graphics2D g) {
+  /** How far above a hex's centre its retreat label stands in the tilted view (hex radii), clear of the blocks. */
+  static final double LABEL_LIFT = 1.2;
+  void paintForced(Graphics2D g) { paintForced(g, g); }
+  /** g: what lies on the board (the tilted view's PLANE graphics); up: the labels held up to the player (UPRIGHT). */
+  void paintForced(Graphics2D g, Graphics2D up) {
     // core "Point-and-click retreats": each lit hex labelled, over the pieces, at the top of the hex in the dice labels'
     // look (core v0.69.0 HexLabel), the flags ignored as the "May Ignore" mark and its count (core v0.68.0)
     for (Map.Entry<Hex, String> e : retreatLabels.entrySet()) {
       Point2D ct = centre(e.getKey());
-      ccue.ui.HexLabel.paint(g, ct.getX(), ct.getY() - R * 0.80, R * 0.40, retreatFlags.contains(e.getKey()) ? ignoreFlagImage() : null, e.getValue(), null);
+      // tilted: held up over the standing blocks, above the hex's centre, not on the block's face
+      boolean standing = up instanceof ccue.ui.ProjectingGraphics;
+      Graphics2D lu = standing ? ((ccue.ui.ProjectingGraphics) up).anchored(ct) : up;
+      ccue.ui.HexLabel.paint(lu, ct.getX(), ct.getY() - R * (standing ? LABEL_LIFT : 0.80), R * 0.40, retreatFlags.contains(e.getKey()) ? ignoreFlagImage() : null, e.getValue(), null);
+      if (standing) lu.dispose();
     }
     Object[] f = forced; if (f == null) return;
     long now = Clock.now(); if (now > (Long) f[3]) { forced = null; return; }
@@ -609,7 +617,7 @@ public final class BoardCanvas extends JComponent {
     for (int k = 1; k < way.size(); k++) { Point2D q = centre(way.get(k)); line.lineTo(q.getX(), q.getY()); }
     g.setColor(new Color(120, 60, 0, 220)); g.setStroke(new BasicStroke(5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 2, 10 }, 0)); g.draw(line);
     g.setColor(new Color(255, 230, 90, 230)); g.setStroke(new BasicStroke(4f)); g.draw(hexPath(p0, R - 5));
-    siegeTag(g, from, I18n.t("ui.board.forcedRetreat", I18n.piece(g(), p), way.size() - 1), new Color(0x5e5e5e), -0.62);
+    siegeTag(up, from, I18n.t("ui.board.forcedRetreat", I18n.piece(g(), p), way.size() - 1), new Color(0x5e5e5e), -0.62);
     repaint();
   }
   /** The hexes a piece went through in a film's step (a retreat or evade of several hexes played as one movement):
@@ -2921,6 +2929,7 @@ public final class BoardCanvas extends JComponent {
     if (ViewOptions.on(Opt.EDGE_BANNERS)) paintEdgeBanners(g);
     paintStillToMove(g);
     paintForced(g);
+    paintHoldMark(g);
     if (ViewOptions.on(Opt.DICE_PREVIEW)) paintTargetsInfo(g);
     for (CombatAnim a : anims) a.paint(g, R);
     if (film && !inBalloon) paintSegueLegends(g);
@@ -3018,6 +3027,12 @@ public final class BoardCanvas extends JComponent {
     } finally { pg.dispose(); }
     paintPieces(g);   // each hex upright (see paintPieces)
     ProjectingGraphics ug = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.UPRIGHT);
+    ProjectingGraphics fg = new ProjectingGraphics((Graphics2D) g.create(), tilt, ProjectingGraphics.Mode.PLANE);
+    try {   // over the pieces, lying on the board: the hold outline and a forced retreat; their labels upright (before 0.1.419
+            // the tilted view drew neither the retreat labels nor the forced retreat, and the hold outline upright)
+      paintHoldMark(fg);
+      paintForced(fg, ug);
+    } finally { fg.dispose(); }
     try {
       if (ViewOptions.on(Opt.MOVE_SIGNS)) paintMoveSigns(ug);
       emitDust(); if (figures()) paintDust(ug);
@@ -3459,9 +3474,7 @@ public final class BoardCanvas extends JComponent {
       Piece fu = g().piece(d.subject);
       for (Map.Entry<Hex, Object[]> e : ends.entrySet()) if (fu == null || !e.getKey().equals(fu.hex)) hs.add(e.getKey());
       col = new Color(255, 160, 40, 150);
-      if (fu != null && fu.hex != null && ends.containsKey(fu.hex)) {   // Stay: the unit's own hex, dashed green
-        g.setColor(new Color(60, 170, 70, 230)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 9, 6 }, 0)); g.draw(hexPath(centre(fu.hex), R - 9));
-      }
+      // Stay (the unit's own hex): its dashed green outline is drawn once, above the pieces (paintHoldMark)
       for (Map.Entry<Hex, Object[]> e : ends.entrySet()) {   // each lit hex says what it is: Stay, or how far
         boolean st = fu != null && e.getKey().equals(fu.hex);
         int k = e.getValue()[0] instanceof Integer ? (Integer) e.getValue()[0] : 0;
@@ -4842,15 +4855,20 @@ public final class BoardCanvas extends JComponent {
     ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), p.getX(), p.getY(), dia);
   }
 
+  /** The unit to click to hold on a flag question: one dashed green outline, above the pieces, lying on the board (g: flat,
+   *  or the tilted view's PLANE graphics; before 0.1.419 it was drawn twice, once upright over the tilted board). */
+  void paintHoldMark(Graphics2D g) {
+    Decision d = g().decision();
+    if (d == null || d.kind != Kind.IGNORE_FLAGS || d.subject <= 0 || !c.canActOn(d) || holdPrompt(d)) return;
+    Piece fu = g().piece(d.subject);
+    if (fu != null && fu.hex != null) { g.setColor(new Color(40, 150, 60, 235)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 9, 6 }, 0)); g.draw(hexPath(centre(fu.hex), R - 2)); }
+  }
+
   void paintTargetsInfo(Graphics2D g) {
     Decision d = g().decision();
     if (d != null && holdPrompt(d)) return;   // after the dice it follows (GamePanel.promptHold draws it then)
     if (d != null && d.kind == Kind.LEADER_CHECK && d.subject > 0 && c.canActOn(d)) { paintLeaderDie(g, g().piece(d.subject)); return; }
-    if (d != null && d.kind == Kind.IGNORE_FLAGS && d.subject > 0 && c.canActOn(d)) {   // the unit to click to hold: a dashed green outline, above the pieces
-      Piece fu = g().piece(d.subject);
-      if (fu != null && fu.hex != null) { g.setColor(new Color(40, 150, 60, 235)); g.setStroke(new BasicStroke(4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 9, 6 }, 0)); g.draw(hexPath(centre(fu.hex), R - 2)); }
-      return;
-    }
+    if (d != null && d.kind == Kind.IGNORE_FLAGS && d.subject > 0 && c.canActOn(d)) return;   // (its outline: paintHoldMark)
     if (d == null || d.kind != Kind.COMBAT || selected == null || !c.canActOn(d)) return;
     Piece a = g().piece(selected);
     for (Hex h : g().targets(a)) {

@@ -65,23 +65,40 @@ public class HiddenHandsTest {
     Action start(Set<String> opts) { Action a = Game.startAction(opts); if (rulesText != null) { a.withDeal(rulesText); for (String x : startReveals) a.withReveal(x); } return a; }
     /** A game started before 0.0.14: its deals are signed the old way. */
     boolean old;
-    String deal(HiddenHands.NeedDeal n, Action a) { return deal(n.side, n.count, n.place, Fair.actionHash(a.core()), n.used, n.back); }
-    String signed(int d, String seat, String place, String hash, List<Hands.Slot> sl, String used, String back) {
-      return HiddenHands.dealText(d, seat, sl, sign(old ? Hands.dealMessage(Fair.SERVICE_MODULE, gid, d, hash, seat, sl) : Hands.dealMessage(Fair.SERVICE_MODULE, gid, d, place, hash, seat, sl, used, back)));
+    String deal(HiddenHands.NeedDeal n, Action a) { return deal(n.side, n.count, n.place, Fair.actionHash(a.core()), n.used, n.back, n.kind); }
+    String signed(int d, String seat, String place, String hash, List<Hands.Slot> sl, String used, String back) { return signed(d, seat, place, hash, sl, used, back, ""); }
+    String signed(int d, String seat, String place, String hash, List<Hands.Slot> sl, String used, String back, String kind) {
+      return HiddenHands.dealText(d, seat, sl, sign(old ? Hands.dealMessage(Fair.SERVICE_MODULE, gid, d, hash, seat, sl) : Hands.dealMessage(Fair.SERVICE_MODULE, gid, d, place, hash, seat, sl, used, back, -1, kind)));
     }
-    String deal(Side s, int n, String place, String hash, String used, String back) {
+    String deal(Side s, int n, String place, String hash, String used, String back) { return deal(s, n, place, hash, used, back, ""); }
+    /** Rule steps (DAYS): fresh deals made, by seat; choice cards taken. */
+    final Map<String, Integer> freshes = new HashMap<>(); final Set<Integer> choices = new HashSet<>();
+    String deal(Side s, int n, String place, String hash, String used, String back, String kind) {
       List<Hands.Slot> sl = new ArrayList<>(); faceUp.clear();
       Set<String> no = new HashSet<>();   // the opening deal leaves out the cards the rules keep from this side's opening hand
-      if (rules != null && Hands.OPENING.equals(place)) for (String[] e : rules.notOpening) if (e[0].equals(s.name())) no.add(e[1]);
+      boolean fresh = Hands.FRESH.equals(kind); int choice = kind != null && kind.startsWith("|choice:") ? Integer.parseInt(kind.substring(8)) : -1;
+      if (fresh && (rules == null || Hands.OPENING.equals(place) || freshes.merge(s.name(), 1, Integer::sum) > rules.newHands)) throw new IllegalStateException("a fresh deal the rules do not allow");
+      if (rules != null && (Hands.OPENING.equals(place) || fresh)) for (String[] e : rules.notOpening) if (e[0].equals(s.name())) no.add(e[1]);
+      if (choice >= 0 && (rules == null || choice >= rules.choice.size() || !rules.choice.get(choice)[0].equals(s.name()) || !choices.add(choice) || n != 1)) throw new IllegalStateException("a choice deal the rules do not allow");
       for (int i = 0; i < n; i++) {
-        List<Integer> can = new ArrayList<>(); for (int j = 0; j < pool.size(); j++) if (!no.contains(pool.get(j))) can.add(j);
+        List<Integer> can = new ArrayList<>(); for (int j = 0; j < pool.size(); j++) if (choice >= 0 ? pool.get(j).equals(rules.choice.get(choice)[1]) : !no.contains(pool.get(j))) can.add(j);
+        if (can.isEmpty()) throw new IllegalStateException("no copy of the choice card left");
         String c = pool.remove((int) can.get(r.nextInt(can.size()))); k++;
         String salt = Base64.getEncoder().encodeToString(Fair.sha((gid + "|" + k).getBytes())).substring(0, 22);
         dealt.put(k, new String[] { c, salt, s.name() });
         held.add(k);
         sl.add(new Hands.Slot(k, Hands.fingerprint(Hands.context(Fair.SERVICE_MODULE, gid, k, s.name()), c, salt), null));
+        if (choice >= 0) { held.remove(k); faceUp.add(HiddenHands.revealText(k, c, salt)); }   // shown at once
       }
-      return signed(++d, s.name(), place, hash, sl, used, back);
+      if (fresh) freshDeals++; if (choice >= 0) choiceDeals++;
+      return signed(++d, s.name(), place, hash, sl, used, back, kind);
+    }
+    static int freshDeals, choiceDeals, putBacks;
+    /** A held card back into the deck unseen: the signed record. */
+    String putBack(HiddenHands.NeedPutBack n, Action a) {
+      String[] x = dealt.get(n.k); if (x == null || !held.remove(n.k) || !x[2].equals(n.seat)) throw new IllegalStateException("put back a card not held");
+      pool.add(x[0]); putBacks++;
+      return HiddenHands.putBackText(n.seat, n.k, sign(Hands.putBackMessage(Fair.SERVICE_MODULE, gid, Fair.actionHash(a.core()), n.seat, n.k)));
     }
     String[] open(int kk, Side viewer) { String[] x = dealt.get(kk); return x != null && (viewer == null || x[2].equals(viewer.name())) ? new String[] { x[0], x[1] } : null; }
     String reveal(int kk) { held.remove(kk); String[] x = dealt.get(kk); return HiddenHands.revealText(kk, x[0], x[1]); }
@@ -94,7 +111,7 @@ public class HiddenHandsTest {
     for (int tries = 0; ; tries++) {
       if (tries > 60) throw new IllegalStateException("too many tries: " + a);
       try { actor.applyRecorded(a); break; }
-      catch (HiddenHands.Need n) { if (!(n instanceof HiddenHands.NeedDeal) && !(n instanceof HiddenHands.NeedReveal) && !(n instanceof HiddenHands.NeedBack)) throw n; handle(actor, dl, a, n); continue; }
+      catch (HiddenHands.Need n) { if (!(n instanceof HiddenHands.NeedDeal) && !(n instanceof HiddenHands.NeedReveal) && !(n instanceof HiddenHands.NeedBack) && !(n instanceof HiddenHands.NeedPutBack)) throw n; handle(actor, dl, a, n); continue; }
       catch (IllegalArgumentException e) { if (a.hiddenParts()) System.out.println("REFUSED with hidden parts: " + a + " : " + e.getMessage() + " at " + actor.decision); throw e; }
     }
     for (String r : a.hiddenReveals()) dl.held.remove(Integer.parseInt(r.split("!")[0]));
@@ -105,6 +122,7 @@ public class HiddenHandsTest {
     for (int tries = 0; tries < 1; tries++) {
       try { throw n0; }
       catch (HiddenHands.NeedDeal n) { a.withDeal(dl.deal(n, a)); for (String f : dl.faceUp) a.withReveal(f); }
+      catch (HiddenHands.NeedPutBack n) { a.withDeal(dl.putBack(n, a)); }
       catch (HiddenHands.NeedReveal n) {
         if (!HiddenHands.revealOwn(actor, a, n)) for (int k : n.ks) if (actor.hh.opener.apply(k) == null) a.withReveal(dl.reveal(k));
       }
@@ -134,17 +152,17 @@ public class HiddenHandsTest {
     for (int ai = 2; ai < args.length; ai++) {
       String t = new String(Files.readAllBytes(Paths.get(args[ai])), "UTF-8");
       Scenario sc0 = Scenario.parse(t);
-      { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Arrays.asList(HiddenHands.RULES, HiddenHands.MORE))); if (!HiddenHands.supported(probe)) { skipped++; continue; }
+      { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Arrays.asList(HiddenHands.RULES, HiddenHands.MORE, HiddenHands.DAYS))); if (!HiddenHands.supported(probe)) { skipped++; continue; }
         Map<String, Integer> reg = new TreeMap<>(), mk = new TreeMap<>();   // the registered deck is the battle's (DECK_REMOVE; 0.1.410)
         for (String c : HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>(Arrays.asList(HiddenHands.DECK1, HiddenHands.EPIC)))) reg.merge(c, 1, Integer::sum);
         for (Map.Entry<Card, Integer> e : probe.makeup().entrySet()) mk.put(e.getKey().name(), e.getValue());
         check(reg.equals(mk), sc0.code + ": registered deck " + reg + " is the battle's " + mk);
         check(HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>()).size() == 60, sc0.code + ": a game started before 0.1.410 keeps the whole deck"); }
-      if (first == null && HiddenHands.cardRules(Scenario.parse(t), new TreeSet<>(Arrays.asList(HiddenHands.RULES, HiddenHands.MORE))) == null) { Game p0 = new Game(Scenario.parse(t)); p0.start(); if (HiddenHands.supported(p0)) first = t; }   // (the checks after the games use a battle without card rules)
+      if (first == null && HiddenHands.cardRules(Scenario.parse(t), new TreeSet<>(Arrays.asList(HiddenHands.RULES, HiddenHands.MORE, HiddenHands.DAYS))) == null) { Game p0 = new Game(Scenario.parse(t)); p0.start(); if (HiddenHands.supported(p0)) first = t; }   // (the checks after the games use a battle without card rules)
       for (int gi = 0; gi < games; gi++) {
         long seed = 1000L * gi + sc0.code.hashCode();
         String gid = String.format("%016x", seed & 0xffffffffffffL);
-        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES, HiddenHands.MORE));
+        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES, HiddenHands.MORE, HiddenHands.DAYS));
         if (new Game(Scenario.parse(t)).board.isEpic()) { opts.add(HiddenHands.EPIC); opts.add(Game.EPIC_RULES); if (gi % 2 == 1) opts.add("PLAYERS:" + (gi % 4 == 1 ? 4 : 8)); }   // Epic (0.1.416): two players, and team play
         Hands.Rules rules = HiddenHands.cardRules(Scenario.parse(t), opts);
         Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed, rules);
@@ -216,7 +234,7 @@ public class HiddenHandsTest {
     }
     if (first != null) { wire(); tamper(first); attacks(first); plain(first); }
     if (ruled > 0) rulesRefused(args);
-    System.out.println(skipped + " battles skipped (not supported), " + ruled + " games with card rules, " + played + " games, " + actions + " actions, " + deals + " deals, " + reveals + " reveals, " + backs + " reshuffles, " + "0 cards drawn face up, " + published + " finished games published");
+    System.out.println(skipped + " battles skipped (not supported), " + ruled + " games with card rules, " + played + " games, " + actions + " actions, " + deals + " deals, " + reveals + " reveals, " + backs + " reshuffles, " + "0 cards drawn face up, " + published + " finished games published" + ", " + Dealer.freshDeals + " new hands dealt fresh, " + Dealer.choiceDeals + " choice cards, " + Dealer.putBacks + " cards put back");
     System.out.println(fail == 0 ? "HiddenHandsTest ALL OK (" + pass + ")" : "HiddenHandsTest FAILURES: " + fail);
     if (fail > 0) System.exit(1);
   }

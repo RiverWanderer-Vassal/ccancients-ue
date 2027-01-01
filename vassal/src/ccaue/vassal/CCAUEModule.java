@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.418";
+  public static final String VERSION = "0.1.419";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2019,6 +2019,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");
         else if (o.equals(ccaue.engine.HiddenHands.EPIC)) v = max(v, "0.1.416");
         else if (o.equals(ccaue.engine.HiddenHands.ARMIES) || o.equals(ccaue.engine.HiddenHands.COUNTS) || o.startsWith(ccaue.engine.HiddenHands.PILE2)) v = max(v, "0.1.418");   // hidden hands in the four-army game; a card's count against the battle's own deck
+        else if (o.equals(ccaue.engine.HiddenHands.DAYS)) v = max(v, "0.1.419");   // hidden hands: Cleopatra's battle days and Zama's choice (service 0.6.74)
         else if (o.equals(ccaue.engine.HiddenHands.MORE)) v = max(v, "0.1.417");   // hidden hands with more card rules (TURN_FIGHT, SINGLE_COMBAT, BATTLE_DAYS, FIRST_CARD, SPARTACUS_DRAW)   // hidden hands in Epic and team play   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
         else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
@@ -3778,7 +3779,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       ccue.engine.Workers.run(() -> {
         Game r = snap != null ? snap : Game.replayHidden(at.scenario, h, hidden::opener, me, false); r.noRestore = true; Action t = Action.decode(core); HiddenHands.prepare(r, t);   // (a copy thrown away: never put back)
         try { r.applyRecorded(t); return t.random(); }
-        catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedPass n) { return true; }
+        catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedPass | HiddenHands.NeedPutBack n) { return true; }
         catch (HiddenHands.NeedReveal n) { return t.random(); }
       }, SwingUtilities::invokeLater, rolls -> {
         checking = false;

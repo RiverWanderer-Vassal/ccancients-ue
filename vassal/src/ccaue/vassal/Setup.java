@@ -67,7 +67,7 @@ final class Setup implements CCAUEModule.SetupHook {
         String gid = null; Exception err = null; boolean dealt = false;
         try { gid = DiceService.newGame(label, solo); } catch (Exception e) { err = e; }
         if (gid != null && hide) {   // the service deals the Command cards: registered with the deck and both seats
-          Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION); ho.add(HiddenHands.DECK1); ho.add(HiddenHands.RULES); ho.add(HiddenHands.MORE); if (g.board.isEpic()) ho.add(HiddenHands.EPIC);   // (Epic: the Epic deck)
+          Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION); ho.add(HiddenHands.DECK1); ho.add(HiddenHands.RULES); ho.add(HiddenHands.MORE); ho.add(HiddenHands.DAYS); if (g.board.isEpic()) ho.add(HiddenHands.EPIC);   // (Epic: the Epic deck)
           if (four) ho.add(HiddenHands.ARMIES);
           try { if (four) { pile2[0] = DiceService.newGame(label + " 2", solo); HiddenPlay.register(gid, g.scenario, ho, pile2[0]); } else { HiddenPlay.register(gid, g.scenario, ho); handKey[0] = me == null ? null : m.hidden.claimNew(gid, me); } dealt = true; } catch (Exception e) { System.err.println("CCAUE: hidden hands not used (" + e + ")"); }   // (Epic team play: a Field General who starts the game claims no hand; the Overall Commander claims his)
         }
@@ -87,7 +87,7 @@ final class Setup implements CCAUEModule.SetupHook {
             return;
           }
           o.add("DICE:" + id); m.serviceHigh = 0;
-          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); o.add(HiddenHands.DECK1); o.add(HiddenHands.RULES); o.add(HiddenHands.MORE); o.add(HiddenHands.COUNTS); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); if (g.board.isEpic()) o.add(HiddenHands.EPIC); if (four) { o.add(HiddenHands.ARMIES); o.add(HiddenHands.PILE2 + pile2[0]); } m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
+          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); o.add(HiddenHands.DECK1); o.add(HiddenHands.RULES); o.add(HiddenHands.MORE); o.add(HiddenHands.DAYS); o.add(HiddenHands.COUNTS); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); if (g.board.isEpic()) o.add(HiddenHands.EPIC); if (four) { o.add(HiddenHands.ARMIES); o.add(HiddenHands.PILE2 + pile2[0]); } m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
           m.serviceRoll(hid ? HiddenPlay.withStartCards(id, Game.startAction(o)) : Game.startAction(o), o);
         });
       }, "ccaue-dice").start();
