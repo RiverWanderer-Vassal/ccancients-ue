@@ -4149,6 +4149,17 @@ Next build - Solo Rules
   can't be taken back.
 - Quit the module before replacing the file.
 
+0.1.423 (1 Jan 2027) - Tilted Blocks view with Baggage Wagons and the special unit marker
+- Tilted Blocks view: the Baggage Wagon (and a Wagon Laager in play) lies on the board as a block laid down, with the
+  blocks and Leader of its hex standing across it; on its own it lies in the middle of the hex.
+- Tilted Blocks view: a special unit's red star marker lies on the board beside or behind its blocks, or on the Baggage
+  Wagon, in place of the small badge.
+- The block laid down for a Baggage Wagon or Wagon Laager is drawn with its front face upright and its right side showing,
+  the same in the tilted Blocks and tilted One block views.
+- Tilted One block view: a Leader alone and an elephant alone stand a little further back in the hex, level
+  with a mounted unit alone.
+- Quit the module before replacing the file.
+
 0.1.422 (1 Jan 2027) - Blocks and One block laid out as agreed; Baggage Wagons and the special unit marker
 - This build also carries 0.1.421 (above), which was never sent out.
 - Blocks (flat): each hex's blocks, Leader, special unit marker and Baggage Wagon are placed as in the agreed layout.
