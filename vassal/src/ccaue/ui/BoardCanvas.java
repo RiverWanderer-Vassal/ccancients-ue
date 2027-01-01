@@ -4305,7 +4305,7 @@ public final class BoardCanvas extends JComponent {
     g.dispose();
   }
   /** Labels: the base block face-on, centred at c (mm from p), core LabelLayout's size: the One block flat view's black
-   *  block with the sticker inset, bevelled (core Bevel), as on the approved labels sheet. */
+   *  block with the sticker inset inside a clear black border, bevelled (core Bevel), as on the approved labels sheet. */
   void paintLabelBase(Graphics2D g0, BufferedImage im, Point2D p, double[] c) {
     double W = ccue.ui.LabelLayout.baseW(), H = ccue.ui.LabelLayout.baseH(), x = p.getX() + (c[0] - W / 2) * UNITS_PER_MM, y = p.getY() + (c[1] - H / 2) * UNITS_PER_MM;
     BufferedImage face = LABEL_BASES.computeIfAbsent(im, st0 -> {
@@ -4314,7 +4314,8 @@ public final class BoardCanvas extends JComponent {
       fg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC); fg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
       fg.setColor(new Color(34, 34, 34)); fg.fillRect(0, 0, pw, ph);
       BufferedImage st = st0 == null ? null : st0.getWidth() >= 95 && st0.getHeight() >= 96 ? st0.getSubimage(4, 15, 91, 81) : st0;
-      int m = (int) Math.round(1.0 * k); if (st != null) fg.drawImage(st, m, m, pw - 2 * m, ph - 2 * m, null);
+      int m = (int) Math.round(0.064 * pw);   // a clear black border all round, as the approved labels sheet (12 of its 188 px)
+      if (st != null) fg.drawImage(st, m, m, pw - 2 * m, ph - 2 * m, null);
       fg.dispose(); return ccue.ui.Bevel.of(f);
     });
     drawSmooth(g0, face, x, y, W * UNITS_PER_MM, H * UNITS_PER_MM);
