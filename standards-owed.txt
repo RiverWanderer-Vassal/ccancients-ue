@@ -1,2 +1,1 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
-hand.strip  # core v0.221.0 HandStrip with HandWin (v0.220.0): the next build after 0.1.412, one change for the hand code

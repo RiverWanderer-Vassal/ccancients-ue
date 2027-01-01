@@ -4035,3 +4035,11 @@ Next build - Solo Rules
 - Hidden hands now cover battles whose special rules give a side a start card (such as the Romans' Line Command) or
   keep cards out of a side's opening hand. The start card is dealt face up, so both players see it, as the rules say;
   the other cards stay hidden. New games between two players only; both need this version.
+
+0.1.413 (1 Jan 2027) - The hand's strip and window, the same as every UE module
+- The hand's window and strip now come from the code all the UE modules share (Mark, 1 Jan 2027: "do make the hand
+  window / panel handling absolutely core"). The window opens from the button on the hand's strip, fits its cards as it
+  opens until you size it yourself, docks back with a Shift-drag to the top, left or bottom edge, and can be minimised;
+  where you left it and its size are kept. In every layout the cards and the button always stay on the strip, at any
+  window size, with the last card never running off the end.
+- Switching the hand to the column from another layout could leave the column closed; it now opens at its width.
