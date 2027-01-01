@@ -4137,3 +4137,28 @@ Next build - Solo Rules
   an edge, Shift-drag its window there.
 - Escape now opens and closes your hand's window. It no longer opens the Player Aids.
 - Quit the module before replacing the file.
+
+0.1.421 (1 Jan 2027) - One block and Labels as in Napoleonics; take back a card play
+- One block: every piece is drawn at the same size as in Napoleonics (85% of the Labels size, so the pieces use the
+  whole hex), with its thickness in proportion, and a Leader stands where he can be seen beside his unit.
+- One block can now be shown on the tilted battlefield: each piece stands on the board, bottom edge on the ground, where
+  the flat view puts it. Labels is always drawn flat: the tilt setting is greyed while Labels is chosen.
+- Labels are now flat labels, as in Napoleonics, with no sides or top.
+- With Touch move off, Back (and Reset) right after you play a Command card puts the card back in your hand, also with
+  hidden hands: your opponent sees it face down again. A card play that made you draw a card or roll dice at once still
+  can't be taken back.
+- Quit the module before replacing the file.
+
+0.1.422 (1 Jan 2027) - Blocks and One block laid out as agreed; Baggage Wagons and the special unit marker
+- This build also carries 0.1.421 (above), which was never sent out.
+- Blocks (flat): each hex's blocks, Leader, special unit marker and Baggage Wagon are placed as in the agreed layout.
+  A foot unit of 2 blocks now stands in one column; war machines stay side by side. The tilted Blocks view is unchanged.
+- One block (flat and tilted): the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are
+  placed as in the layout agreed for every Commands & Colors module.
+- A special unit shows the red star marker of the classic Vassal module behind its blocks, in place of the small badge
+  (Blocks and One block; not yet on the tilted Blocks view).
+- The Baggage Wagon (and a Wagon Laager in play) is drawn as a block laid down under the unit or Leader that shares its
+  hex, picture up. On its own it lies in the middle of the hex.
+- Turn-based games held online now run on the code shared by every Commands & Colors module. Nothing you see changes, and
+  games you already have carry on.
+- Quit the module before replacing the file.
