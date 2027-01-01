@@ -514,7 +514,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The settings (by key, without "ccaue.") that are not in Game Display. */
   static final java.util.Set<String> MANUAL_KEYS = new java.util.HashSet<>(Arrays.asList("MANUAL_CLICKOMATIC", "MANUAL_HINTS", "MANUAL_HOVER"));
   static final java.util.Set<String> SETUP_KEYS = new java.util.HashSet<>(Arrays.asList("QUICK_START", "SOLO_SHOW_HANDS", "PASS_AND_PLAY",
-      "SOLO_RANDOM_FIRST_STRIKE", "AUTO_END_PHASE", "ASK_BEFORE_WASTE", "ASK_ONLY_WITH_CARD", "TEST_REPORTS", "LOG_POINTERS", "LOG_POINTERS_EMAIL",
+      "SOLO_RANDOM_FIRST_STRIKE", "AUTO_END_PHASE", "ASK_BEFORE_WASTE", "ASK_ONLY_WITH_CARD", "TEST_REPORTS",   // (pointer flashes in Display: core SettingsTabs.SHARED logPointers, v0.226.0)
       "MATCH_BY_LUCK", "MATCH_BY_OBJECTIVES", "MATCH_BY_LEADERS", "MATCH_BY_BLOCKS", "TOUR_MODE"));
   static final java.util.Set<String> SYSTEM_KEYS = new java.util.HashSet<>(Arrays.asList("AUTO_LOG", "DICE_URL", "START_AT_BROWSER",
       "UPDATE_CHECK", "DOCK_NAME"));
@@ -556,6 +556,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     DISPLAY_TAB = I18n.t("ui.prefs.tabUi"); MANUAL_TAB = I18n.t("ui.prefs.tabManual");   // core SettingsTabs' keys
     SETUP_TAB = I18n.t("ui.prefs.tabGame"); SYSTEM_TAB = I18n.t("ui.prefs.tabSystem");
     PREFS_TAB = SETUP_TAB;
+    // the four tabs in the standard order before any setting is added (core SettingsOrder, v0.226.0; the overnight review
+    // found Ancients' tabs Display, Setup, System, Manual)
+    ccue.vassal.SettingsOrder.open(gm.getPrefs(), I18n::t);
     gm.addCommandEncoder(this);
     installTable();
     gm.getGameState().addGameComponent(this);
@@ -1228,11 +1231,12 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** Help's last entries, in both builds: Report an issue, Privacy, Update this module and About. */
   void addHelpRest(ccue.vassal.ModuleMenus.Help h) {
     h.item(ccue.vassal.ModuleMenus.Place.REPORT, I18n.t("ui.module.menuReportIssue"), BugReports::reportManually);
+    GamePanel.reportIssue = BugReports::reportManually;   // More… › Report an issue too
     h.item(ccue.vassal.ModuleMenus.Place.PRIVACY, I18n.t("ui.privacy.menu"), () -> ccue.ui.PrivacyNotice.show(GameModule.getGameModule().getPlayerWindow(), I18n::t));   // core PrivacyNotice (v0.11.0)
     // Help › Update this module… (core ModuleUpdate; Mark, 26 Nov 2026: "instead of going to the vassal page")
     if (updatesPublished()) h.item(ccue.vassal.ModuleMenus.Place.UPDATE, st("update.menu"), this::showUpdate);
     // About where the system puts it (core ModuleAbout, standards): Vassal's own About entry on every system
-    h.about(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Ancients UE"), this::showAbout);
+    h.about(Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Ancients - Ultimate Edition for Vassal"), this::showAbout);
   }
   /** Help › About (the full module): the box picture, the title line, Credits, Find a copy, Licence and Close. */
   /** The module's picture (art/about.png: the box covers fanned, the title, the credits; tools/build_about.py), or null. */
@@ -1252,7 +1256,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     java.awt.Window owner = GameModule.getGameModule().getPlayerWindow();
     ccue.ui.FrontDoor.AboutSpec a = new ccue.ui.FrontDoor.AboutSpec();
     a.t = I18n::t;
-    a.title = Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Ancients UE");
+    a.title = Edition.GUEST ? I18n.t("ui.guest.aboutTitle") : I18n.t("ui.about.menu", "Commands & Colors: Ancients - Ultimate Edition for Vassal");
     a.name = "Commands & Colors: Ancients";
     String line = Edition.GUEST ? I18n.t("ui.guest.title", VERSION) : I18n.t("ui.browser.version", VERSION);
     int dot = line.lastIndexOf(" · ");
@@ -2036,6 +2040,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.startsWith(Starter.BY)) v = max(v, "0.1.27");
       }
       else if (a.startsWith("ALLOT") || a.startsWith("NOTE")) v = max(v, "0.1.1");
+      else if (a.startsWith("OVERRIDE|CATCHUP") || a.startsWith("OVERRIDE|OPTION")) v = max(v, "0.1.415");   // catch-up and optional rules changed in the game (core InGameRules)
       else if (a.startsWith("OVERRIDE|SWAPC")) v = max(v, "0.1.203");   // a v4.3 log's card correction (V4Import)
       else if (a.startsWith("OVERRIDE|MANUAL|ALL")) v = max(v, "0.1.92");   // the whole table in Manual
       else if (a.startsWith("OVERRIDE|MANUAL") || a.startsWith("OVERRIDE|ORDER")) v = max(v, "0.1.35");

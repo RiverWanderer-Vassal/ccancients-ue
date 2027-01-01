@@ -57,12 +57,14 @@ final class OwnLogger extends BasicLogger {
   static void install(GameModule gm, V4Live live) throws Exception {
     BasicLogger was = gm.getBasicLogger();
     OwnLogger mine = new OwnLogger(live);
+    // through core's one door to Vassal (VassalHooks, core v0.226.0 register vassal.oneDoor): every field of Vassal's logger
+    // copied into ours, then ours put in its place
     for (Class<?> k = BasicLogger.class; k != null && k != Object.class; k = k.getSuperclass())
       for (Field f : k.getDeclaredFields()) {
         if (Modifier.isStatic(f.getModifiers())) continue;
-        f.setAccessible(true); f.set(mine, f.get(was));
+        ccue.vassal.VassalHooks.set(mine, k.getName(), f.getName(), ccue.vassal.VassalHooks.get(was, k.getName(), f.getName()));
       }
-    Field lf = GameModule.class.getDeclaredField("logger"); lf.setAccessible(true); lf.set(gm, mine);
+    if (!ccue.vassal.VassalHooks.set(gm, "VASSAL.build.GameModule", "logger", mine)) throw new IllegalStateException("GameModule.logger");
     current = mine;
   }
 }

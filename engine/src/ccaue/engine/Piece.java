@@ -135,6 +135,13 @@ public final class Piece implements ccue.engine.Msg.Ref, java.io.Serializable {
     fires = 0; extraDice = 0; secondMoveDone = false; testudoSet = false; firstMove = 0; enteredMarshThisMove = false;
     orderCard = null; issue = 0; oneUnit = false; seat = ""; turnHex = hex;
   }
+  /** Catch-up (Game.startCatchUp): this piece's per-turn state as q had it when its side's turn ended. */
+  void copyTurn(Piece q) {
+    ordered = q.ordered; moved = q.moved; moveDone = q.moveDone; battled = q.battled; noBattle = q.noBattle; ditchOnly = q.ditchOnly; mustBattle = q.mustBattle;
+    detached = q.detached; leaderJoined = q.leaderJoined; climbed = q.climbed; fires = q.fires; extraDice = q.extraDice; secondMoveDone = q.secondMoveDone;
+    testudoSet = q.testudoSet; firstMove = q.firstMove; enteredMarshThisMove = q.enteredMarshThisMove;
+    orderCard = q.orderCard; issue = q.issue; oneUnit = q.oneUnit; seat = q.seat; turnHex = q.turnHex;
+  }
   /** A copy for drawing only: the unit with the blocks the board still shows (hits whose dice are still landing), standing on
    *  at (an eliminated unit shown where it stood until its blocks fall). Never part of a game. */
   public Piece drawnAs(int shownBlocks, Board.Hex at) { Piece p = copy(); p.blocks = shownBlocks; p.gone = false; if (at != null) p.hex = at; return p; }

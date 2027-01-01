@@ -331,6 +331,7 @@ public final class GamePanel extends JPanel {
     more.setMargin(new Insets(2, 3, 2, 3));
     more.addActionListener(e -> {
       JPopupMenu m = new JPopupMenu();
+      { JMenuItem pa = new JMenuItem(aids.getText()); pa.setToolTipText(aids.getToolTipText()); pa.addActionListener(ev -> aids.doClick()); m.add(pa); }   // Player Aids here too (the 1 Jan 2027 gap list: as Napoleonics)
       if (comment != null && c.game() != null) { JMenuItem ci = new JMenuItem(I18n.t("ui.comment.menu")); ci.setToolTipText(I18n.t("ui.comment.menuTip")); ci.addActionListener(ev -> comment.run()); m.add(ci); }
       if (ccue.ui.ChatPlace.installed()) m.add(ccue.ui.ChatPlace.submenu());   // where the chat sits (core v0.46.0)
       if (c.onlineTable()) {
@@ -340,7 +341,16 @@ public final class GamePanel extends JPanel {
       if (c.game() != null && c.game().historySize() > 0) { JMenuItem di = new JMenuItem(I18n.t("ui.dice.menu")); di.addActionListener(ev -> diceRecord()); m.add(di); }   // core standards "Dice record"
       if (!Edition.GUEST) { JMenuItem rv = new JMenuItem(I18n.t("ui.review.open")); rv.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.review.openTip"))); rv.addActionListener(ev -> c.openReview()); m.add(rv); }   // review games (CCN #464)
       if (CommandersGuide.applies(c.game())) { JMenuItem gi = new JMenuItem(I18n.t("ui.panel.commandersGuide")); gi.addActionListener(ev -> CommandersGuide.show(this, c)); m.add(gi); }
-      for (JButton b : new JButton[] { flip, tour, sideButton, concede }) { if (!b.isVisible()) continue; /* #32: no banner override (Manual has banners) */ JMenuItem it = new JMenuItem(b.getText()); it.setEnabled(b.isEnabled() && !ccue.ui.FrontDoor.suppressed(b)); it.setToolTipText(b.getToolTipText()); it.addActionListener(ev -> b.doClick()); m.add(it); }
+      { // Flip battlefield: always listed (the 1 Jan 2027 gap list); a player sees why it is greyed (own side at the bottom)
+        boolean obs = c.isObserver(); JMenuItem fi = new JMenuItem(flip.getText()); fi.setEnabled(obs);
+        fi.setToolTipText(ccue.ui.Tip.wrap(I18n.t(obs ? "ui.panel.flipTip" : "ui.panel.flipPlayers"))); fi.addActionListener(ev -> flip.doClick()); m.add(fi);
+      }
+      { // the battlefield in a window of its own (F6), as a menu item too (the 1 Jan 2027 gap list: as Napoleonics)
+        JCheckBoxMenuItem bw = new JCheckBoxMenuItem(I18n.t("ui.battleWin.menu"), ccue.ui.BattlefieldWindow.isOpen());
+        bw.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0)); bw.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.battleWin.menuTip")));
+        bw.addActionListener(ev -> toggleBattleWindow()); m.add(bw);
+      }
+      for (JButton b : new JButton[] { tour, sideButton, concede }) { if (!b.isVisible()) continue; /* #32: no banner override (Manual has banners) */ JMenuItem it = new JMenuItem(b.getText()); it.setEnabled(b.isEnabled() && !ccue.ui.FrontDoor.suppressed(b)); it.setToolTipText(b.getToolTipText()); it.addActionListener(ev -> b.doClick()); m.add(it); }
       { Game rg = c.game(); boolean on = rg != null && rg.historySize() > 0 && c.canRestart();   // core standards, "Game over and what next"
         // Restart is on the game-over window only (Play again, Swap sides): Mark, Issus Game 011, "I don't really want them in the menu"
         if (rg != null && rg.phase() == Game.Phase.OVER) { JMenuItem sc = new JMenuItem(I18n.t("ui.flow.over.title") + "…"); sc.addActionListener(ev -> c.showGameOver()); m.add(sc); }
@@ -399,6 +409,9 @@ public final class GamePanel extends JPanel {
       else if (gm != null && c.canSaveScenario()) {   // set out, not started (no Manual yet): Save scenario on its own sub-menu
         JMenu man = new JMenu(I18n.t("ui.manual.menu")); man.add(saveScenarioItem(gm)); m.add(man);
       }
+      // optional rules changed during the game (a logged override, agreed online) and catch-up: the side whose turn has
+      // just ended finishes it, until the other side plays its card (core InGameRules, v0.225.0)
+      if (gm != null && gm.historySize() > 0) ccue.ui.InGameRules.addTo(m, inGameRules(gm));
       if (gm != null && gm.historySize() > 0 && gm.phase() != Game.Phase.OVER && gm.epic == null && gm.solo == null && !gm.hiddenHands() && (c.canAct(Side.TOP) || c.canAct(Side.BOTTOM)) && !c.isObserver()) {
         // hand corrections (core standard "Hand corrections", PlayFlow.correction; CCN #167): a hand short or long by
         // mistake draws a card, or discards one at random; logged; in a competitive game online, once the opponent agrees
@@ -420,6 +433,7 @@ public final class GamePanel extends JPanel {
         JMenuItem dbg = new JMenuItem(I18n.t("ui.panel.copyDebug")); dbg.setToolTipText(I18n.t("ui.panel.copyDebugTip"));
         dbg.addActionListener(ev -> { copyDebug(gm); flash(I18n.t("ui.panel.copiedDebug")); });
         m.add(dbg);
+        if (reportIssue != null) { JMenuItem rep = new JMenuItem(I18n.t("ui.module.menuReportIssue")); rep.addActionListener(ev -> reportIssue.run()); m.add(rep); }   // as Help › Report an issue (the 1 Jan 2027 gap list)
       }
       if (moreAt != null) m.show(moreAt, 0, moreAt.getHeight()); else m.show(more, 0, -m.getPreferredSize().height);
     });
@@ -435,6 +449,19 @@ public final class GamePanel extends JPanel {
     wrap.add(p, BorderLayout.CENTER); outer.add(wrap, BorderLayout.CENTER);
     return outer;
   }
+  /** Help › Report an issue, offered in More… too (set by the module; null: not offered). */
+  public static Runnable reportIssue;
+  /** Optional rules ▸ and Catch-up in More… (core InGameRules): the engine decides what may change and what catching up allows. */
+  ccue.ui.InGameRules.Host inGameRules(Game gm) { return new ccue.ui.InGameRules.Host() {
+    @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+    @Override public List<String> changeable() { return c.atTable() && !c.isObserver() ? gm.changeableOptions() : java.util.Collections.emptyList(); }
+    @Override public String label(String o) { return I18n.t(Game.optionKey(o)); }
+    @Override public boolean on(String o) { return gm.options().contains(o); }
+    @Override public void change(String o, boolean to) { overrideWithReason("OPTION", o, to ? "1" : "0"); }
+    @Override public String catchUpSide() { Side cu = gm.catchUpSide(); return cu == null ? null : I18n.side(gm, cu); }
+    @Override public boolean catchUpPossible() { Side cu = gm.catchUpSide(); return cu != null && c.canAct(cu) && c.canSeeHand(cu) && !c.isObserver() && gm.catchUpUseful(); }
+    @Override public void catchUp() { overrideWithReason("CATCHUP"); }
+  }; }
   ccue.ui.RulesOffButton rulesOff;
   ccue.ui.RulesOffButton makeRulesOff() { return new ccue.ui.RulesOffButton(new ccue.ui.RulesOffButton.Host() {
     @Override public String t(String key, Object... args) { return I18n.t(key, args); }

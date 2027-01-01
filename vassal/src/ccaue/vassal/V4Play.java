@@ -202,7 +202,7 @@ public class V4Play extends ccue.legacy.V4Driver {
         }
         if (has || bridge != null) continue;   // (the bridge: the other seat is the v4.3 player's)
         as(s); r.add(playerId.get(s), playerName.get(s), seat(s));
-        java.lang.reflect.Method f = PlayerRoster.class.getDeclaredMethod("fireSideChange", String.class, String.class); f.setAccessible(true); f.invoke(r, PlayerRoster.OBSERVER, seat(s));
+        ccue.vassal.VassalHooks.call(r, "VASSAL.build.module.PlayerRoster", "fireSideChange", new Class<?>[] { String.class, String.class }, PlayerRoster.OBSERVER, seat(s));   // core's one door to Vassal
       }
       return null;
     });

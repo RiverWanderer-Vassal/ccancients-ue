@@ -56,7 +56,7 @@ public final class ScriptedRules {
     newScenarioRules();
     siegeRules();
     xSeriesRules();
-    System.out.println(fail == 0 ? "ALL " + pass + " RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed");
+    System.out.println(fail == 0 ? "ALL " + pass + " RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed"); if (fail == 0) System.out.println("ALL OK");   // tools/test-all.sh
     if (fail > 0) System.exit(1);
   }
 

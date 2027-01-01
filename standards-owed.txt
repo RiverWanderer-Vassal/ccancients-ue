@@ -1,2 +1,1 @@
 # What Ancients has not caught up with yet (core v0.163.0 register); it only shrinks.
-more.inGameRules  # core v0.225.0 Optional rules ▸ and Catch-up: need Ancients engine work (changeable options, catch-up of the last turn), next build after 0.1.414

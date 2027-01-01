@@ -11,7 +11,9 @@ public final class GameCopyCheck {
   public static void main(String[] a) {
     int games = a.length > 0 ? Integer.parseInt(a[0]) : 1, fails = 0, copies = 0, nulls = 0;
     long tc = 0, tr = 0; int timed = 0;
+    String only = a.length > 1 ? a[1] : null;   // optional: the codes to check (a pattern); the whole catalogue takes hours
     for (String code : ccaue.ui.Scenarios.all().keySet()) for (int k = 0; k < games; k++) {
+      if (only != null && !code.matches(only)) continue;
       Scenario sc;
       try { sc = Scenario.parse(ccaue.ui.Scenarios.text(code)); } catch (RuntimeException e) { continue; }
       if (!sc.ready()) continue;
@@ -49,7 +51,7 @@ public final class GameCopyCheck {
       } catch (Throwable e) { fails++; System.out.println("FAIL " + code + " game " + k + ": " + e); if (fails <= 2) e.printStackTrace(System.out); }
     }
     System.out.printf(Locale.ROOT, "copies %d (none while a step was half done: %d); copy %.2f ms, replay %.1f ms on average%n", copies, nulls, tc / 1e6 / Math.max(1, timed), tr / 1e6 / Math.max(1, timed));
-    System.out.println(fails == 0 ? "GAME COPY OK" : fails + " FAILED");
+    System.out.println(fails == 0 ? "GAME COPY OK" : fails + " FAILED"); if (fails == 0) System.out.println("ALL OK");   // tools/test-all.sh
     if (fails > 0) System.exit(1);
   }
 }
