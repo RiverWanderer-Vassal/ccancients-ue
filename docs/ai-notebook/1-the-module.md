@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.408: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.409: module description and reuse guide
 
-Generated from the source at packaging (31 Dec 2026, cc-ue-core v0.216.2 (66001a3)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.218.1 (b45a7f6)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.408; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.216.2 (66001a3))
+- **Version:** 0.1.409; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.218.1 (b45a7f6))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,18 +20,17 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.408
+### What is new in 0.1.409
 
 ```
-0.1.408 (1 Jan 2027) - Labels view at its own sizes; set-up tiles fit their words
-- Labels view: foot labels 24 mm and mounted 29.3 mm against the 54 mm hex, the rest in proportion; the Leader tucked
-  in behind his unit and everything inside the hex; the unit's code (MI, HC, LBC...) printed on the label's top in the
-  same style as the strength number, in place of the small box above the counter. One block and Blocks are unchanged.
-- "How do you want to play?": each row of tiles grows to fit its words, so the line under "Against computer" is never
-  cut off; the English title is now "Against computer".
-- Hidden hands: checked that every hidden card stays locked in saves, logs, what is sent and what is shown (the Command
-  deck is Ancients' only deck with hidden cards).
-- Philippi four-player: Brutus' light cavalry set up with his medium cavalry, as before (confirmed).
+0.1.409 (1 Jan 2027) - The hand's window button is back; the window docks with Shift
+- The hand across the top or bottom of the battlefield has its window button again, at the top left of the strip before
+  the cards (it had been drawn just off the strip since 0.1.365). Its hover says how to put the hand back.
+- The hand's window has a normal title bar and can be minimised. It goes back only when you close it or hold Shift and
+  drag it to an edge of the battlefield (the place it would go is lit); an ordinary drag just moves the window.
+- A precaution for Unit details "With Shift key": if the module ever misses the moment Shift is let go, the next move of
+  the mouse puts the small label back.
+- Core v0.217.0 and v0.218.1: the Card manifest button brings its window back when it is minimised.
 ```
 
 ### Materials in the module
@@ -73,7 +72,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1312
 
-**Translations (keys per language):** da 4232, de 4232, en 4232, es 4232, fr 4232, it 4232, ja 4232, ko 4232, nl 4232, pl 4232, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4232
+**Translations (keys per language):** da 4234, de 4234, en 4234, es 4234, fr 4234, it 4234, ja 4234, ko 4234, nl 4234, pl 4234, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4234
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 659 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
