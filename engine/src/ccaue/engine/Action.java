@@ -68,6 +68,15 @@ public final class Action {
   /** Hidden hands: this action carries deals, reveals or cards given back. */
   public boolean hiddenParts() { return !hdeals.isEmpty() || !hreveals.isEmpty() || hback != null; }
   public List<String> hiddenDeals() { return Collections.unmodifiableList(hdeals); }
+  /** Hidden hands: a Command card play whose only hidden part is the played card itself shown (card and salt): Back and
+   *  Reset may take it back, and the card goes back into the hand, hidden again (core v0.237.0; Mark, 1 Jan 2027, 12:01:
+   *  "a played card is revealed. However, that should not stop the card from being taken back to hand and hidden
+   *  again!"). A play that also deals, gives back or shows another card (Epic Inspired Field General's two) is not this. */
+  public boolean onlyPlayedCardShown() {
+    if (type != Type.PLAY_CARD || args.isEmpty() || !hdeals.isEmpty() || hback != null || hreveals.size() != 1) return false;
+    String[] f = hreveals.get(0).split("!", 3);
+    return f.length == 3 && f[1].equals(arg(0));
+  }
   public List<String> hiddenReveals() { return Collections.unmodifiableList(hreveals); }
   public String hiddenBack() { return hback; }
   /** Adds a deal the service made for this action (HiddenHands.dealText). */

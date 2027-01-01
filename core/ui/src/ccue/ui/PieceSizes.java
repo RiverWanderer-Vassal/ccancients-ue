@@ -43,11 +43,14 @@ public final class PieceSizes {
      *  in proportion (Mark, 1 Jan 2027, 11:09, on Ancients' smaller blocks: "the blocks should be bigger in this single
      *  block and label view. Adopt the absolute scaling from CCN for single block and label views (which should be
      *  core!!!)"). The block keeps its drawn thickness ({@link #DEPTH_MM}; Mark, 11:34: "When I say blocks I mean drawn 3d
-     *  isomorphic"), so a large block is {@link #ONE_LARGE_FIT} of its label, the most that leaves it, its Leader and their
-     *  sides inside the hex. The Blocks view keeps GMT's printed sizes ({@link #wMm}). */
-    public double oneW() { return labelW() * (this == LARGE ? ONE_LARGE_FIT : 1); }
+     *  isomorphic"), and every piece is {@link #ONE_FIT} of its label (v0.238.0). The Blocks view keeps GMT's printed sizes ({@link #wMm}). */
+    public double oneW() { return labelW() * ONE_FIT; }
     /** The block's face height in the One block view (mm). */
-    public double oneH() { return labelH() * (this == LARGE ? ONE_LARGE_FIT : 1); }
+    public double oneH() { return labelH() * ONE_FIT; }
+    /** The block's drawn thickness in the One block view (mm): in proportion to its face, {@link #ONE_DEPTH} of its
+     *  shorter side, so the strength icons on its side face keep their shape (Mark, 1 Jan 2027, 12:16: "confirm that
+     *  block thickness is in proportion (it needs to be to incorporate the strength-icons display option)"). */
+    public double oneD() { return Math.min(oneW(), oneH()) * ONE_DEPTH; }
   }
   /** The Labels view's sizes (Mark, 31 Dec 2026, 22:29, from the proofs at 22:09-22:24: "Cav is standard for cav (medium
    *  blocks), inf for foot (small blocks). others are in proportion to the relative block sizes"): a foot label is
@@ -112,21 +115,31 @@ public final class PieceSizes {
         Kind.MARKER.wMm, false, LABEL_LEADER_SHOWS, unit + " and " + l + " (Labels)"));
   }
   /** Whether a Pieces view offers the tilted board (Mark, 1 Jan 2027, 11:34: "3d, I have been using to refer to the tilted
-   *  board - which only applies to multiblock and figures"): only the Blocks view (strength as a number of blocks) and
-   *  Figures; One block and Labels are always drawn on the flat board. {@code view} is the game's Pieces choice id
-   *  ("BLOCKS", "FIGURES", "ONE_NUMBER", "ONE_ICONS", "LABELS"...): the names that begin BLOCKS or FIGURES tilt. */
-  public static boolean tiltFor(String view) { return view != null && (view.startsWith("BLOCKS") || view.startsWith("FIGURES")); }
-  /** A large block in the One block view: this much of its label's size (35.2 mm), so that with its thickness and a
-   *  Leader behind it all stays inside the hex (at the full 36.3 mm it cannot). */
-  public static final double ONE_LARGE_FIT = 0.97;
+   *  board - which only applies to multiblock and figures"; 12:06: "in ancients a single block display can also use tilted.
+   *  That is probably correct, we should allow that, just not for labels though"): Blocks, Figures and One block, whose
+   *  blocks stand on the tilted board with their bottom edges on it; Labels, flat counters, always on the flat board.
+   *  {@code view} is the game's Pieces choice id ("BLOCKS", "FIGURES", "ONE_NUMBER", "ONE_ICONS", "LABELS"...). */
+  public static boolean tiltFor(String view) { return view != null && !view.startsWith("LABELS"); }
+  /** In the One block view, a cavalry, artillery or large unit with a Leader and that Leader are drawn at this much of
+   *  their size, so about 60-75% of the Leader shows beside it (at full size a large block hides nearly all of him);
+   *  a foot unit and any unit on its own keep full size (core v0.237.0). */
+  public static final double ONE_PAIR_FIT = 1;
+  /** Kept for games built on v0.237.0: 1 since v0.238.0, as every One block piece is at {@link #ONE_FIT}. */
+  public static double onePairScale(Kind unit) { return 1; }
+  /** Every piece in the One block view is this much of its Labels size (Mark, 1 Jan 2027, 12:16, from the picture of
+   *  every block at 85%: "ok - go with 85%"): infantry 20.4 mm, cavalry 24.9 mm, with clear ground between hexes and
+   *  the Leader showing beside any unit (core v0.238.0). */
+  public static final double ONE_FIT = 0.85;
+  /** A One block piece's thickness against its face's shorter side: the Napoleonics v5 block's (11 of 79). */
+  public static final double ONE_DEPTH = 11 / 79.0;
   /** The places in the <b>One block</b> view: the blocks at {@link Kind#oneW} with their drawn thickness counted, the Leader
-   *  tucked in behind his unit as in Labels (at most 75% of him showing), his bottom edge never lower than the unit's,
-   *  all inside the hex (core v0.232.0, v0.233.0; Mark, 1 Jan 2027, 11:09 and 11:34). */
+   *  tucked in behind his unit as in Labels (at most 75% of him showing), his bottom edge never lower than the unit's, a
+   *  big unit and its Leader at {@link #onePairScale} (draw them so), all inside the hex (core v0.232.0, v0.233.0; Mark, 1 Jan 2027, 11:09 and 11:34). */
   public static Places onePlaces(Kind unit, Kind leader) {
     Kind l = leader == null ? Kind.LEADER : leader;
     if (unit == null) return new Places(new Point2D.Double(), new Point2D.Double(), onePlaces(Kind.MOUNTED, Kind.LEADER).marker);
     return PLACES.computeIfAbsent(unit + "/" + l + "/one", k -> solve(unit.oneW(), unit.oneH(), l.oneW(), l.oneH(),
-        Kind.MARKER.wMm, true, LABEL_LEADER_SHOWS, unit + " and " + l + " (One block)", true));
+        Kind.MARKER.wMm, unit.oneD(), l.oneD(), LABEL_LEADER_SHOWS, unit + " and " + l + " (One block)", true));
   }
   /** Works out every combination's places on a background thread (about 3 s in all), so the board never waits. */
   public static void warm() {
@@ -144,7 +157,9 @@ public final class PieceSizes {
     double ap = HEX_MM / 2, rc = HEX_MM / Math.sqrt(3), ax = Math.abs(x), ay = Math.abs(y);
     return Math.min(ap - ax, (rc - ay - ax * Math.tan(Math.PI / 6)) * Math.cos(Math.PI / 6));
   }
-  static double boxMargin(double cx, double cy, double w, double h, boolean block) {
+  static double boxMargin(double cx, double cy, double w, double h, boolean block) { return boxMargin(cx, cy, w, h, block ? DEPTH_MM : 0); }
+  static double boxMargin(double cx, double cy, double w, double h, double dep) {
+    boolean block = dep > 0; final double DEPTH_MM = dep;
     double m = Math.min(Math.min(margin(cx - w / 2, cy - h / 2), margin(cx + w / 2, cy - h / 2)), Math.min(margin(cx - w / 2, cy + h / 2), margin(cx + w / 2, cy + h / 2)));
     // the block's depth shows up and to the right; solve() works turned round (Leader on the left), so here it goes left
     if (block) m = Math.min(m, Math.min(Math.min(margin(cx + w / 2 - DEPTH_MM, cy - h / 2 - DEPTH_MM), margin(cx - w / 2 - DEPTH_MM, cy - h / 2 - DEPTH_MM)), margin(cx - w / 2 - DEPTH_MM, cy + h / 2 - DEPTH_MM)));
@@ -168,11 +183,16 @@ public final class PieceSizes {
   /** feetLevel: the Leader's bottom edge never lower than his unit's, so the unit in front never looks hung on him (One
    *  block; Mark, 1 Jan 2027, 11:09, "block bottom edges should always appear grounded to the board"). */
   static Places solve(double uw, double uh, double lw, double lh, double mk, boolean block, double maxShows, String what, boolean feetLevel) {
+    return solve(uw, uh, lw, lh, mk, block ? DEPTH_MM : 0, block ? DEPTH_MM : 0, maxShows, what, feetLevel);
+  }
+  /** As above, the unit's block {@code du} mm thick and the Leader's {@code dl} (0: flat labels). */
+  static Places solve(double uw, double uh, double lw, double lh, double mk, double du, double dl, double maxShows, String what, boolean feetLevel) {
+    double dep = Math.max(du, dl);
     double rc = HEX_MM / Math.sqrt(3);
     java.util.List<double[]> cands = new java.util.ArrayList<>();   // {shows, margin, ux, uy, lx, ly}
     boolean wide = maxShows < LEADER_SHOWS;   // the Labels view's bigger pieces need a wider search
     for (double ux = wide ? -12 : -6; ux <= 12; ux += 1) for (double uy = wide ? -8 : -2; uy <= 16; uy += 1) {
-      double mu = boxMargin(ux, uy, uw, uh, block);
+      double mu = boxMargin(ux, uy, uw, uh, du);
       if (mu < EDGE_MM) continue;
       double st = maxShows < LEADER_SHOWS ? 1.0 : 0.5;
       for (double lx = ux - uw / 2 - lw / 2; lx <= ux; lx += st) for (double ly = uy - uh / 2 - lh / 2 - 4; ly <= (maxShows < LEADER_SHOWS ? uy : uy - uh / 2); ly += st) {
@@ -181,7 +201,7 @@ public final class PieceSizes {
         if (feetLevel && ly + lh / 2 > uy + uh / 2 + 1e-9) continue;   // his foot no lower than the unit's
         double shows = 1 - ov / (lw * lh);
         if (shows > maxShows + 1e-9) continue;
-        double ml = boxMargin(lx, ly, lw, lh, block);
+        double ml = boxMargin(lx, ly, lw, lh, dl);
         if (ml < EDGE_MM) continue;
         cands.add(new double[] { Math.round(shows * 100) / 100.0, Math.min(mu, ml), ux, uy, lx, ly });
       }
@@ -191,13 +211,13 @@ public final class PieceSizes {
     // (a block's sides included), as high and as far out as the hex allows (Mark 17:37: "up a bit, off to the left a
     // bit more. use the same relative spacing away from the other 2 in all cases")
     double[] best = null; double bestM = -1, bestS = -1, bestH = -1e9;
-    double d = block ? DEPTH_MM : 0, G = MARKER_GAP_MM, ms = maxShows < LEADER_SHOWS ? 0.5 : 0.25, tol = ms / 2 + 0.005;   // the Labels view searches coarser (its pieces are bigger), so the board never waits
+    double d = dep, G = MARKER_GAP_MM, ms = maxShows < LEADER_SHOWS ? 0.5 : 0.25, tol = ms / 2 + 0.005;   // the Labels view searches coarser (its pieces are bigger), so the board never waits
     for (int i = 0; i < cands.size() && (i < 400 || best == null); i++) {   // past the best 400 only if none fits yet
       double[] c = cands.get(i); double ux = c[2], uy = c[3], lx = c[4], ly = c[5];
       for (double mx = ux - uw / 2; mx <= ux + uw / 2 + mk + G; mx += ms) for (double my = -rc; my <= uy; my += ms) {
         double gu = gap(mx, my, mk, mk, ux, uy, uw, uh, d), gl = gap(mx, my, mk, mk, lx, ly, lw, lh, d);
         if (Math.abs(gu - G) > tol || Math.abs(gl - G) > tol) continue;
-        double mm = boxMargin(mx, my, mk, mk, block);
+        double mm = boxMargin(mx, my, mk, mk, dep);
         if (mm < EDGE_MM) continue;
         double m = Math.round(c[1] * 10) / 10.0, high = mx - my;   // the unit's and Leader's room first, then the marker out (right, turned round) and up
         if (c[0] > bestS || (c[0] == bestS && (m > bestM || (m == bestM && high > bestH)))) { bestS = c[0]; bestM = m; bestH = high; best = new double[] { ux, uy, lx, ly, mx, my }; }
@@ -209,7 +229,7 @@ public final class PieceSizes {
         double[] c = cands.get(i); double ux = c[2], uy = c[3], lx = c[4], ly = c[5];
         if (lx > ux - uw / 4) continue;              // he still stands to the side (right, once turned round)
         for (double mx = ux - uw / 2; mx <= ux + uw / 2 + mk + G; mx += ms) for (double my = -rc; my <= uy; my += ms) {
-          if (overlap(mx, my, mk, mk, ux, uy, uw, uh) + overlap(mx, my, mk, mk, lx, ly, lw, lh) > 0 || boxMargin(mx, my, mk, mk, block) < EDGE_MM) continue;
+          if (overlap(mx, my, mk, mk, ux, uy, uw, uh) + overlap(mx, my, mk, mk, lx, ly, lw, lh) > 0 || boxMargin(mx, my, mk, mk, dep) < EDGE_MM) continue;
           double g = c[0] * 1000 + Math.min(gap(mx, my, mk, mk, ux, uy, uw, uh, d), gap(mx, my, mk, mk, lx, ly, lw, lh, d)) * 10 + (mx - my) * 0.001;
           if (g > far) { far = g; best = new double[] { ux, uy, lx, ly, mx, my }; }
         }
@@ -220,7 +240,7 @@ public final class PieceSizes {
       for (int i = 0; i < cands.size() && (i < 400 || best == null); i += i < 400 ? 1 : 7) {   // past the best 400 (sampled) only if none fits yet
         double[] c = cands.get(i); double ux = c[2], uy = c[3], lx = c[4], ly = c[5];
         for (double mx = ux - uw / 2 - mk; mx <= ux + uw / 2 + mk; mx += 0.5) for (double my = -rc; my <= rc; my += 0.5) {
-          if (overlap(mx, my, mk, mk, ux, uy, uw, uh) > 0 || boxMargin(mx, my, mk, mk, block) < EDGE_MM) continue;
+          if (overlap(mx, my, mk, mk, ux, uy, uw, uh) > 0 || boxMargin(mx, my, mk, mk, dep) < EDGE_MM) continue;
           double o = overlap(mx, my, mk, mk, lx, ly, lw, lh) * 1000 - c[0] * 100 + (my - mx) * 0.001;
           if (o < least) { least = o; best = new double[] { ux, uy, lx, ly, mx, my }; }
         }
@@ -231,7 +251,7 @@ public final class PieceSizes {
       for (int i = 0; i < cands.size(); i += Math.max(1, cands.size() / 200)) {
         double[] c = cands.get(i); double ux = c[2], uy = c[3], lx = c[4], ly = c[5];
         for (double mx = -HEX_MM / 2; mx <= HEX_MM / 2; mx += 0.5) for (double my = -rc; my <= rc; my += 0.5) {
-          if (boxMargin(mx, my, mk, mk, block) < EDGE_MM) continue;
+          if (boxMargin(mx, my, mk, mk, dep) < EDGE_MM) continue;
           double o = overlap(mx, my, mk, mk, ux, uy, uw, uh) * 3 + overlap(mx, my, mk, mk, lx, ly, lw, lh) - c[0] * 1500;   // the Leader showing counts most
           if (o < least) { least = o; best = new double[] { ux, uy, lx, ly, mx, my }; }
         }

@@ -998,7 +998,7 @@ public final class GamePanel extends JPanel {
   static String tipHtml(String t) { return "<html><body style='width:340px'>" + t + "</body></html>"; }
   /** One option: a tick, or a choice of two (standards, "The same option, the same words"); a sub-option marked. */
   JMenuItem optionItem(ViewOptions.Opt o, boolean sub) {
-    boolean heavyOff = ViewOptions.heavyOff(o), enabled = !heavyOff && (!sub || ViewOptions.parentOn(o));
+    boolean heavyOff = ViewOptions.heavyOff(o), flatView = o == ViewOptions.Opt.TILT && !ViewOptions.tiltView(), enabled = !heavyOff && !flatView && (!sub || ViewOptions.parentOn(o));
     Object[] ch = ViewOptions.choice(o);
     JMenuItem item;
     if (ch != null) {
@@ -1012,6 +1012,7 @@ public final class GamePanel extends JPanel {
     }
     item.setEnabled(enabled);
     if (heavyOff) item.setToolTipText(tipHtml(ViewOptions.lightTip()));
+    else if (flatView) item.setToolTipText(tipHtml(I18n.t("ui.tilt.notLabels")));
     return item;
   }
   /** A choice of several, one radio item each; a heavy choice greyed under light graphics. */

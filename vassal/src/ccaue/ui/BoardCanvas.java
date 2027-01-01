@@ -2944,7 +2944,7 @@ public final class BoardCanvas extends JComponent {
   final TiltView tilt = new TiltView();
   /** Drawing tilted now: the option is on, in a game window (never the scenario browser's preview, a setup sheet, a film
    *  or a close-up's picture). */
-  boolean tilting() { return g() != null && (tiltPreview || panel != null && !film && !inVignette && !inBalloon && ViewOptions.on(Opt.TILT)); }
+  boolean tilting() { return g() != null && ViewOptions.tiltView() && (tiltPreview || panel != null && !film && !inVignette && !inBalloon && ViewOptions.on(Opt.TILT)); }
   /** A scenario browser preview drawn tilted (its own choice, whatever the battlefield's setting; Mark, 25 Nov 2026, as CCN UE). */
   boolean tiltPreview;
   /** A shape in board units as it lies on this canvas (projected onto the tilted board when tilted). */
@@ -4015,7 +4015,7 @@ public final class BoardCanvas extends JComponent {
    *  rectangular 21x26x8 mm), told by the sticker art's size: foot 90 px, mounted 100, elephants 110 square, chariots
    *  110 x 100 (a rectangular block on its long side), Leaders 57 (a rectangular block, 21 mm across). */
   static double blockMm(BufferedImage im) {
-    if (single()) return sharedKind(im).blockMm();   // the One block view: the shared size of its piece type (core PieceSizes)
+    if (single()) return sharedKind(im).oneW();   // the One block view: 85% of the Labels view's sizes, its thickness in proportion (core v0.238.0 Kind.oneW/oneD; the art's depth is 11/79 of its face, as oneD)
     int w = im.getWidth();
     return w <= 70 ? LEADER_MM : w <= 95 ? 16 : w <= 105 ? 21 : 26;
   }
@@ -4029,13 +4029,14 @@ public final class BoardCanvas extends JComponent {
   /** The shared views: one block for each unit, or the v4 counter (the label view). */
   static boolean sharedView() { return (single() || v4()) && !ViewOptions.on(Opt.FIGURES); }
   /** Where the unit, his Leader and a marker stand in the shared views: the Labels view at its own sizes with the Leader
-   *  closer in (core v0.215.0, PieceSizes.labelPlaces; Mark, 31 Dec 2026, 22:29), One block at the block sizes. */
+   *  closer in (core v0.215.0, PieceSizes.labelPlaces; Mark, 31 Dec 2026, 22:29), One block as Napoleonics (core v0.238.0
+   *  onePlaces: 85% of the Labels sizes with the block's sides, the unit's foot level with or below its Leader's). */
   static ccue.ui.PieceSizes.Places sharedPlaces(BufferedImage im) {
-    return v4() ? ccue.ui.PieceSizes.labelPlaces(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER) : ccue.ui.PieceSizes.places(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER, single());
+    return v4() ? ccue.ui.PieceSizes.labelPlaces(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER) : single() ? ccue.ui.PieceSizes.onePlaces(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER) : ccue.ui.PieceSizes.places(sharedKind(im), ccue.ui.PieceSizes.Kind.LEADER, false);
   }
   /** A shared view's width and height of a piece type (mm): the Labels view's own sizes, or the One block's. */
-  static double sharedW(ccue.ui.PieceSizes.Kind k) { return v4() ? k.labelW() : k.wMm; }
-  static double sharedH(ccue.ui.PieceSizes.Kind k) { return v4() ? k.labelH() : k.hMm; }
+  static double sharedW(ccue.ui.PieceSizes.Kind k) { return v4() ? k.labelW() : single() ? k.oneW() : k.wMm; }
+  static double sharedH(ccue.ui.PieceSizes.Kind k) { return v4() ? k.labelH() : single() ? k.oneH() : k.hMm; }
   static final double LEADER_MM = 21;
   /** The scale that draws a block's sticker art at its printed size against the hex (Mark, 30 Dec 2026: true size in
    *  every UE module, "Yes, all three games"); the same in every unit and every view of blocks. */
@@ -4069,6 +4070,14 @@ public final class BoardCanvas extends JComponent {
     // 30 Dec 2026: "the spacing of the blocks is too mean. See CCN for an established standard"; "should be core")
     if (mountedFile(u)) return sb.mountedFile(shown(u), faceMm, leader, LEADER_MM);   // with his block: Napoleonics' echelon (core v0.199.3)
     return sb.ground(shown(u), twoUp(u), faceMm, leader, 0, 1, LEADER_MM);
+  }
+  /** The foot (mm from the hex centre, as StandingBlocks.standOn takes it) of a block picture whose centre the flat view
+   *  puts at (cx, cy) mm, drawn at sc board units a pixel: One block stands tilted where it lies flat, its bottom edge on
+   *  the board (core v0.237.0). */
+  static double[] footOf(double cx, double cy, BufferedImage im, double sc) {
+    ccue.ui.StandingBlocks sb = standing(im); double mm = sc / UNITS_PER_MM;
+    double w = im.getWidth() * mm, h = im.getHeight() * mm, fw = sb.spec.faceWidth(im) * mm, clear = sb.spec.clear * mm;
+    return new double[] { cx - w / 2 + clear + fw / 2, cy + h / 2 - clear };
   }
   /** Mounted units (cavalry, chariots, elephants) in their single file of blocks. */
   static boolean mountedFile(Piece u) { return !u.kind.foot && !twoUp(u) && !single() && !v4() && shown(u) >= 2; }
@@ -4356,6 +4365,7 @@ public final class BoardCanvas extends JComponent {
     double frontX = Double.NaN, frontY = 0;
     boolean one = single(); double dep = iw * 0.12;
     double[][] gr = im != null && !v4() && groundStanding() ? groundOf(u, im, unitWithLeader && !standardOnGround(u)) : null;
+    if (gr != null && single()) gr = new double[][] { footOf(0, 0, im, trueScale(im)) };   // One block tilted: where the flat view has it (p is already its place beside the Leader, core onePlaces)
     if (gr != null) {   // tilted: each block stands on its own place on the ground of its hex, with its shadow (core StandingBlocks, as CCN UE)
       ccue.ui.StandingBlocks sb = standing(im); double sc0 = trueScale(im), fiw = iw, fih = ih;
       for (int k = 0; k < shown(u) && k < gr.length; k++) {   // (with a leader, his place is the last entry: not a block of the unit)
@@ -4382,7 +4392,8 @@ public final class BoardCanvas extends JComponent {
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       // no shadow in flat views (core standard; Mark, 30 Dec 2026: "No shadows for flat (ie not 3d) views")
-      if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
+      if (im != null && v4()) drawLabelFace(g, im, bx - iw / 2, by - ih / 2, iw, ih);   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
+      else if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
@@ -4731,12 +4742,19 @@ public final class BoardCanvas extends JComponent {
     double fw = w * (1 - ART_DEPTH_SHARE), fh = h * (1 - ART_DEPTH_SHARE), fx = x, fy = y + h - fh;
     int d = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
     // the face's real size: One block's shared size, or (multi-block, core v0.198.1) the printed block's 16/21/26 mm
-    double wMm = single() ? k.wMm : blockMm(im), hMm = single() ? k.hMm : wMm * (im.getHeight() - d) / (double) (im.getWidth() - d);
+    double wMm = single() ? k.oneW() : blockMm(im), hMm = single() ? k.oneH() : wMm * (im.getHeight() - d) / (double) (im.getWidth() - d);
     Color c = new Color(im.getRGB(1, d + (im.getHeight() - d) / 2), true);
     Graphics2D g2 = (Graphics2D) g.create(); g2.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue()));
     g2.fill(new Rectangle2D.Double(fx, fy, fw, fh)); g2.dispose();
     double[] r = ccue.ui.PieceSizes.labelOnBlock(fx, fy, fw, fh, fw / wMm);
     drawSmooth(g, ONBLOCK.computeIfAbsent(im.hashCode() + "/" + wMm + "x" + hMm, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), wMm, hMm)), r[0], r[1], r[2], r[3]);
+  }
+  /** Labels: only the sticker's front face (its left and lower 1 - ART_DEPTH_SHARE), where the whole picture (x, y, w, h)
+   *  would put it, so the label lies flat on the board with no side or top (as Napoleonics; core labelPlaces). */
+  static void drawLabelFace(Graphics2D g, BufferedImage im, double x, double y, double w, double h) {
+    int W = im.getWidth(), H = im.getHeight(), sw = (int) Math.round(W * (1 - ART_DEPTH_SHARE)), sy = H - (int) Math.round(H * (1 - ART_DEPTH_SHARE));
+    double fw = w * (1 - ART_DEPTH_SHARE), fh = h * (1 - ART_DEPTH_SHARE), fy = y + h - fh;
+    g.drawImage(im, (int) Math.round(x), (int) Math.round(fy), (int) Math.round(x + fw), (int) Math.round(fy + fh), 0, sy, sw, H, null);
   }
   static void drawSmooth(Graphics2D g0, BufferedImage im, double x, double y, double w, double h) {
     Graphics2D g = (Graphics2D) g0.create();
@@ -4751,12 +4769,12 @@ public final class BoardCanvas extends JComponent {
   void paintTallLeader(Graphics2D g, Piece l, BufferedImage im, Point2D p, boolean attached, Decision d) {
     ccue.ui.PieceSizes.Kind k = ccue.ui.PieceSizes.Kind.LEADER; boolean block = single();
     double f = UNITS_PER_MM, fw = sharedW(k) * f, fh = sharedH(k) * f;   // the Labels view at its own size (core v0.215.0)
-    double x = p.getX() - fw / 2, y = p.getY() - fh / 2, dep = fw * 0.14;   // a block in both views, as this module's units
+    double x = p.getX() - fw / 2, y = p.getY() - fh / 2, dep = block ? fw * 0.14 : 0;   // One block: a block (core oneD); Labels: a flat label, as Napoleonics
     if (!attached) base(g, l, new Point2D.Double(p.getX(), p.getY() + fh * 0.42), fw * 1.6, R * 0.4, d);
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
       base(g, l, new Point2D.Double(p.getX(), p.getY() + fh * 0.42), fw * 1.4, 16, d);
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(fw, fh) * 0.62);
-    ccue.ui.PieceLook.classicBlock(g, armyColour(l), x, y, fw, fh, dep);
+    if (block) ccue.ui.PieceLook.classicBlock(g, armyColour(l), x, y, fw, fh, dep);   // Labels: his label alone, flat and with no shadow
     BufferedImage ua = leaderOf != null ? art(leaderOf) : null;
     double frameMm = ART_FRAME_SHARE * sharedW(ua != null ? sharedKind(ua) : ccue.ui.PieceSizes.Kind.MOUNTED);
     if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
@@ -4785,7 +4803,8 @@ public final class BoardCanvas extends JComponent {
     if (im != null && l == groundLeader && leaderHex != null && leaderAsBlock() && groundStanding() && (attached || !leaderPennant())) {   // tilted: his block on the ground, behind his unit at its left (core StandingBlocks)
       BufferedImage ui = attached && leaderUnit != null ? art(leaderUnit) : null;
       double[] foot;
-      if (ui != null) { double[][] gr = groundOf(leaderUnit, ui, true); foot = gr[gr.length - 1]; }
+      if (ui != null && single()) { Point2D lc = sharedPlaces(ui).leader; foot = footOf(lc.getX(), lc.getY(), im, sc); }   // One block tilted: his place as flat (core onePlaces)
+      else if (ui != null) { double[][] gr = groundOf(leaderUnit, ui, true); foot = gr[gr.length - 1]; }
       else foot = standing(im).ground(1, false, standing(im).spec.faceWidth(im) * sc / UNITS_PER_MM, false, 0, 1)[0];
       st = standing(im).standOn(tilt, uprightAt, leaderHex, foot, im, sc);
       p = new Point2D.Double(st[0], st[1]); sc = st[2];

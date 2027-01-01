@@ -84,8 +84,8 @@ tieBreaks.shared	One set of Match tie-breaks for both players, told before the s
 pieces.sharedSizes	Labels and one block at shared sizes (core PieceSizes)	code	PieceSizes\.	v0.192.0
 hands.allCards	Hidden hands protect every card: every hidden deck dealt locked; harness HiddenCardsCheck (save, log, commands, screen)	code	HiddenCardsCheck	v0.216.2
 labels.sizes	Labels view: foot 24 mm, mounted 25.5 mm, the rest in proportion; Leader closer in (core PieceSizes.labelPlaces)	code	labelPlaces\(	v0.215.0
-one.sizes	One block view at the Labels view's sizes, keeping its block thickness, bottom edge on the board (core PieceSizes.onePlaces, Kind.oneW)	code	onePlaces\(|oneW\(	v0.230.0
-tilt.blocksFigures	The tilted board only in the Blocks and Figures views; One block and Labels always flat (core PieceSizes.tiltFor)	code	tiltFor\(	v0.232.0
+one.sizes	One block view at 85% of the Labels view's sizes, its block thickness in proportion (Kind.oneD), bottom edge on the board (core PieceSizes.onePlaces, Kind.oneW)	code	onePlaces\(|oneW\(	v0.230.0
+tilt.blocksFigures	The tilted board in the Blocks, Figures and One block views, never Labels (core PieceSizes.tiltFor)	code	tiltFor\(	v0.232.0
 labels.code	Labels view: the unit code in the strength numeral's form, one size on every label (core PieceSizes.codeMm)	code	codeMm\(	v0.215.0
 pieces.numeralFixed	Strength numbers: one numeral size in Labels, One block and multi-block (core PieceSizes.numeralMm)	code	numeralMm\(	v0.199.0
 leaders.namePlate	Leader names on a plate, off by default in game (core LeaderName)	code	LeaderName\.	v0.199.0
@@ -136,3 +136,5 @@ vassal.oneDoor	S12. One door to Vassal's internals: no reflection into Vassal ou
 words.quitModule	Player text says "Quit the module", never "quit Vassal" (Mark, 22 Dec 2026; core ModuleReplaced.WORDS)	no-text	(?i)\bquit Vassal\b	v0.226.0
 settings.order	Settings tabs in the standard order: Game Display, Game Manual, Game Setup, Game System (core SettingsOrder.open before any setting)	code	SettingsOrder\.open\(	v0.226.0
 settings.sharedTabs	A setting several games share sits on the same tab in every game (core SettingsTabs.SHARED)	screen	Open Settings: Only ask when I hold a reaction card on Game Setup; Start at the scenario browser on Game System; Click-o-Matic on Game Manual	v0.226.0
+cards.takeBack	With Touch move off, Back takes back a Command card play (card back in hand, hidden again with hidden hands) unless it drew, rolled or showed other hidden cards	screen	Open hands, Touch move off: play a Command card, press Back: the card is back in the hand, the turn at its card play	v0.234.0
+services.serverNames	Turn-based games: player names, invitations and the game list from core (ServerNames with its Host), no copy of its own	code	ServerNames\.Host	v0.236.0
