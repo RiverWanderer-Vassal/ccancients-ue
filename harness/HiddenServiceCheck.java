@@ -87,10 +87,10 @@ public final class HiddenServiceCheck {
   static String view(Game g) { StringBuilder b = new StringBuilder(); b.append(g.phase()).append(g.turn()).append(g.active()).append(g.hiddenPlace()).append(g.hiddenLastDeal()); for (Side s : Side.values()) b.append(g.banners(s)).append(g.hiddenHeld(s)); for (Piece p : g.pieces()) b.append(p.id).append('@').append(p.hex).append('#').append(p.blocks); return b.toString(); }
   static void game(String t, int steps, boolean old) throws Exception {
     Scenario sc = Scenario.parse(t); Set<String> o = new TreeSet<>();
-    { Game probe = new Game(Scenario.parse(t)); probe.start(); if (!HiddenHands.supported(probe)) { System.out.println(sc.code + ": skipped (hidden hands not supported)"); return; } }
+    { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Collections.singleton(HiddenHands.RULES))); if (!HiddenHands.supported(probe)) { System.out.println(sc.code + ": skipped (hidden hands not supported)"); return; } }
     Client A = new Client(Side.TOP), B = new Client(Side.BOTTOM); A.other = B; B.other = A;
     A.game = new Game(Scenario.parse(t), new Random(1)); B.game = new Game(Scenario.parse(t), new Random(2));
-    String gid = DiceService.newGame("hidden hands check"); o.add("DICE:" + gid); o.add(HiddenHands.OPTION); if (!old) o.add(HiddenHands.PROOF);
+    String gid = DiceService.newGame("hidden hands check"); o.add("DICE:" + gid); o.add(HiddenHands.OPTION); o.add(HiddenHands.DECK1); o.add(HiddenHands.RULES); if (!old) o.add(HiddenHands.PROOF);   // as Setup: the battle's own deck, its card rules registered
     HiddenPlay.register(gid, sc, o); final boolean tied = HiddenPlay.tied(gid); if (tied) o.add(HiddenHands.ROLLS);   // each card tied to the dice (service 0.6.72)
     int high = 1;   // (the start may use roll 1)
     if (old) {   // as 0.0.13 registered it, before the service asked for proof: the local database's row set back (-Dservice=folder of the dev server)
@@ -98,7 +98,7 @@ public final class HiddenServiceCheck {
       if (p.waitFor() != 0) throw new IllegalStateException("the row was not set back");
     }
     Hands.SeatKey k = A.hidden.claimNew(gid, Side.TOP);
-    edt(() -> { A.hidden.starting(gid, Side.TOP, k); A.start(Game.startAction(o)); }); settle(A);
+    edt(() -> { A.hidden.starting(gid, Side.TOP, k); A.start(HiddenPlay.withStartCards(gid, Game.startAction(o))); }); settle(A);
     int n = 0, refused = 0; long t0 = System.currentTimeMillis();
     for (; n < steps && A.game.phase() != Game.Phase.OVER; n++) {
       Decision d = A.game.decision(); if (d == null || d.side == null) break;

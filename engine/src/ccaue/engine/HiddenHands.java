@@ -47,6 +47,13 @@ public final class HiddenHands {
   /** Start option (games from 0.1.410): the service deals from the battle's own deck, less the cards the scenario takes
    *  out (DECK_REMOVE). Older games were registered with the whole deck and keep it. */
   public static final String DECK1 = "HANDS_DECK1";
+  /** Start option (games from 0.1.412; core v0.221.0, service 0.6.73): the scenario's card rules are registered with the
+   *  game, so battles with START_CARD (a card a side starts with, face up) or HAND_EXCLUDE (cards kept out of a side's
+   *  opening hand) are played with hidden hands too. The start cards come from the service as deal 0, shown; the
+   *  service leaves the excluded cards out of that side's opening deal. */
+  public static final String RULES = "HANDS_RULES";
+  /** The special rules {@link #RULES} registers with the game. */
+  static final String[] CARD_RULES = { "START_CARD:", "HAND_EXCLUDE:" };
   /** The number of the last service roll used (0: none yet), or -1 in a game not tied to the dice. */
   int rolls = -1;
   /** Tests: deals made by a stand-in dealer carry no service signature. */
@@ -113,8 +120,33 @@ public final class HiddenHands {
    *  no special rule of {@link #OPEN_RULES} (nor the I Am Spartacus redraw option). */
   public static boolean supported(Game g) {
     if (g.solo != null || g.epic != null || g.board.isEpic() || g.option("SPARTACUS_DRAW")) return false;
-    for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r)) return false;
+    boolean registered = g.options.contains(RULES);
+    for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r) && !(registered && cardRule(o))) return false;
     return true;
+  }
+  static boolean cardRule(String o) { for (String r : CARD_RULES) if (o.startsWith(r)) return true; return false; }
+
+  /** The scenario's card rules as the service registers them ({@link #RULES}), or null when it has none: fp is the
+   *  SHA-256 of their lines as the scenario gives them, so both computers work out the same rules from their own copy.
+   *  START_CARD cards, side TOP first, in the order written, are dealt face up; HAND_EXCLUDE cards are kept out of that
+   *  side's opening hand. Nothing is taken out (DECK_REMOVE is the registered deck's, {@link #DECK1}). */
+  public static Hands.Rules cardRules(Scenario sc, Set<String> startOptions) {
+    List<String> lines = new ArrayList<>(sc.options); if (startOptions.contains(Game.OPTIONAL_RULES)) lines.addAll(sc.optionals);
+    lines.removeIf(o -> !cardRule(o));
+    if (lines.isEmpty()) return null;
+    List<String[]> up = new ArrayList<>(), no = new ArrayList<>();
+    for (Side s : Side.values()) for (String o : lines) {
+      if (o.startsWith("START_CARD:" + s + "=")) for (String c : o.substring(o.indexOf('=') + 1).split(",")) up.add(new String[] { seat(s), Card.valueOf(c).name() });
+      if (o.startsWith("HAND_EXCLUDE:" + s + "=")) for (String c : o.substring(o.indexOf('=') + 1).split(",")) { String n = Card.valueOf(c).name(); boolean had = false; for (String[] e : no) had |= e[0].equals(seat(s)) && e[1].equals(n); if (!had) no.add(new String[] { seat(s), n }); }
+    }
+    return new Hands.Rules(Hands.sha256(String.join("\n", lines)), up, Collections.emptyList(), no);
+  }
+  /** The START action's record of the card rules: "0!RULES!k:fp,...!sig" ("-" when no card is dealt face up), with
+   *  each face-up card as a reveal. */
+  public static final String RULES_SEAT = "RULES";
+  public static String rulesText(List<Hands.FaceUp> up, String sig) {
+    List<Hands.Slot> sl = new ArrayList<>(); for (Hands.FaceUp f : up) sl.add(new Hands.Slot(f.k, f.fp, null));
+    return "0!" + RULES_SEAT + "!" + (sl.isEmpty() ? "-" : Hands.wire(sl)) + "!" + sig;
   }
 
   /** The Command deck a game deals from (card names, as the service registers it): the battle's own deck, less the
@@ -163,9 +195,12 @@ public final class HiddenHands {
     pending = new ArrayDeque<>(); backNow = a.hback; faceUp = new HashMap<>();
     String hash = Fair.actionHash(a.core());
     int d0 = lastDeal; Set<Integer> dealtNow = new HashSet<>();
+    startUp = null;
+    if (g.turn == 0 && g.options.contains(RULES) && cardRules(g.scenario, g.options) != null) startCards(g, a);
     for (String t : a.hdeals) {
       String[] f = t.split("!", 4);
       if (f.length != 4) throw new IllegalArgumentException("hidden hands: bad deal");
+      if (f[0].equals("0")) continue;   // the card rules (startCards)
       int d = Integer.parseInt(f[0]); Side s = Side.valueOf(f[1]); List<Hands.Slot> sl = Hands.unwire(f[2]);
       if (d <= d0 || sl.isEmpty()) throw new IllegalArgumentException("hidden hands: deal " + d + " out of order");
       for (Hands.Slot x : sl) { if (slots.containsKey(x.k) || !dealtNow.add(x.k)) throw new IllegalArgumentException("hidden hands: card " + x.k + " dealt twice"); }
@@ -177,6 +212,7 @@ public final class HiddenHands {
       if (f.length != 3) throw new IllegalArgumentException("hidden hands: bad reveal");
       int k = Integer.parseInt(f[0]); Card c = Card.valueOf(f[1]);
       if (c.isHidden()) throw new IllegalArgumentException("hidden hands: card " + k + " is not a card");
+      if (isStartCard(k)) continue;   // a start card of the card rules (startCards)
       if (dealtNow.contains(k)) { faceUp.put(k, new String[] { f[1], f[2] }); continue; }   // dealt by this action: drawn face up
       Card ph = standIn(k);
       if (ph == null) throw new IllegalArgumentException("hidden hands: card " + k + " is not held");
@@ -187,6 +223,44 @@ public final class HiddenHands {
     }
     for (Map.Entry<Side, List<Card>> e : others.entrySet()) for (Card c : e.getValue()) heldBefore.put(c, Collections.frequency(g.hands.get(e.getKey()), c));
   }
+  /** This START action's face-up start cards, in order, not yet given to their side. */
+  private transient Deque<Hands.FaceUp> startUp;
+  /** Checks the START action's card rules against this computer's own scenario and the service's signature. */
+  private void startCards(Game g, Action a) {
+    Hands.Rules r = cardRules(g.scenario, g.options);
+    String rec = null; for (String t : a.hdeals) if (t.startsWith("0!")) { if (rec != null) throw new IllegalArgumentException("hidden hands: card rules twice"); rec = t; }
+    if (rec == null) throw new IllegalArgumentException("hidden hands: the card rules are missing");
+    String[] f = rec.split("!", 4);
+    if (f.length != 4 || !f[1].equals(RULES_SEAT)) throw new IllegalArgumentException("hidden hands: bad card rules");
+    List<Hands.Slot> sl = f[2].equals("-") ? Collections.emptyList() : Hands.unwire(f[2]);
+    List<Hands.FaceUp> up = new ArrayList<>();
+    for (int i = 0; i < sl.size(); i++) {
+      Hands.Slot x = sl.get(i); String[] c = null;
+      for (String t : a.hreveals) { String[] v = t.split("!", 3); if (v.length == 3 && Integer.parseInt(v[0]) == x.k) c = new String[] { v[1], v[2] }; }
+      if (c == null || i >= r.faceUp.size()) throw new IllegalArgumentException("hidden hands: start card " + x.k + " not shown");
+      up.add(new Hands.FaceUp(x.k, r.faceUp.get(i)[0], c[0], c[1], x.fp));
+    }
+    if (verify ? !Hands.rulesSigned(module, gameId, r, up, f[3]) : !unsignedOk(r, up)) throw new IllegalArgumentException("hidden hands: the card rules do not check out");
+    startUp = new ArrayDeque<>(up);
+  }
+  private boolean isStartCard(int k) { if (startUp != null) for (Hands.FaceUp u : startUp) if (u.k == k) return true; return false; }
+  /** Tests (a stand-in dealer, no signature): the cards and fingerprints still match the rules. */
+  private boolean unsignedOk(Hands.Rules r, List<Hands.FaceUp> up) {
+    if (up.size() != r.faceUp.size()) return false;
+    for (int i = 0; i < up.size(); i++) { Hands.FaceUp c = up.get(i);
+      if (c.k != i + 1 || !c.card.equals(r.faceUp.get(i)[1]) || !c.fp.equals(Hands.fingerprint(Hands.context(module, gameId, c.k, c.seat), c.card, c.salt))) return false; }
+    return true;
+  }
+  /** A start card the rules give side s: the next face-up card of the registration (shown, card k of deal 0). */
+  Card startCard(Side s, Card want) {
+    Hands.FaceUp f = startUp == null ? null : startUp.poll();
+    if (f == null || !f.seat.equals(seat(s)) || !f.card.equals(want.name())) throw new IllegalArgumentException("hidden hands: start card " + want + " for " + s + " not dealt");
+    slots.put(f.k, new Hands.Slot(f.k, f.fp, null)); owner.put(f.k, s); shown.put(f.k, new String[] { f.card, f.salt });
+    return want;
+  }
+  /** Whether the opening deals leave the excluded cards out (the service did it): HAND_EXCLUDE is then not played here. */
+  boolean excludedByService(Game g) { return g.options.contains(RULES); }
+
   /** The stand-in held for card k, or null. */
   Card standIn(int k) { for (Map.Entry<Card, Integer> e : live.entrySet()) if (e.getValue() == k) return e.getKey(); return null; }
 
@@ -242,6 +316,8 @@ public final class HiddenHands {
   /** After the rules: every deal used, and every hidden card still in its owner's hand. */
   void end(Game g) {
     if (!pending.isEmpty()) throw new IllegalArgumentException("hidden hands: a deal was not used");
+    if (startUp != null && !startUp.isEmpty()) throw new IllegalArgumentException("hidden hands: a start card was not given");
+    startUp = null;
     if (!faceUp.isEmpty()) throw new IllegalArgumentException("hidden hands: a card shown that was not drawn");
     if (backNow != null) throw new IllegalArgumentException("hidden hands: cards given back without a reshuffle");
     for (Map.Entry<Side, List<Card>> e : others.entrySet()) for (Card c : e.getValue())
@@ -311,8 +387,8 @@ public final class HiddenHands {
   static void askAgain(Game g, Action a) {
     String now = g.hh == null ? Hands.OPENING : g.hh.place;
     if (a.askedAt != null && !a.askedAt.equals(now)) {
-      Set<String> dealt = new HashSet<>(); for (String d : a.hdeals) for (Hands.Slot x : Hands.unwire(d.split("!", 4)[2])) dealt.add(String.valueOf(x.k));
-      a.hreveals.removeIf(x -> dealt.contains(x.substring(0, x.indexOf('!')))); a.hdeals.clear(); a.hback = null;
+      Set<String> dealt = new HashSet<>(); for (String d : a.hdeals) if (!d.startsWith("0!")) for (Hands.Slot x : Hands.unwire(d.split("!", 4)[2])) dealt.add(String.valueOf(x.k));
+      a.hreveals.removeIf(x -> dealt.contains(x.substring(0, x.indexOf('!')))); a.hdeals.removeIf(d -> !d.startsWith("0!")); a.hback = null;
     }
     a.askedAt = now;
   }

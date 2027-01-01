@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.411";
+  public static final String VERSION = "0.1.412";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -593,6 +593,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     for (ViewOptions.Opt o : ViewOptions.Opt.values()) {
       if (o == ViewOptions.Opt.CARD_ZOOM) { cardZoomPref(gm); continue; }   // Enlarge cards on hover: a choice of three (core CardZoom)
       if (o == ViewOptions.Opt.CARD_HINT) { cardHintPref(gm); continue; }   // the put-away hint: On hover / Always / Off (core CardLanding.Hint)
+      if (ViewOptions.RETIRED.contains(o)) continue;   // the old Unit details ticks: neither offered nor read (core v0.223.0)
       ViewOptions.Several sv = ViewOptions.Several.of(o);
       if (sv != null) {   // ticks that contradicted each other, now one choice of several (core standard of 14 Dec 2026); each
         // option keeps its own stored key, not shown
@@ -625,27 +626,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       cfg.addPropertyChangeListener(e -> ViewOptions.setQuiet(o, Boolean.TRUE.equals(cfg.booleanValue())));
       optCfgs.put(o, cfg);
     }
-    { // Unit details (core UnitDetails, v0.208.0; Mark, 31 Dec 2026): once, Full and Summary move to With Shift key; None stays Off
-      VASSAL.configure.StringConfigurer moved = new VASSAL.configure.StringConfigurer("ccaue." + ccue.ui.UnitDetails.MOVED, null, "");
-      gm.getPrefs().addOption(null, moved);
-      // 0.1.411 (Mark, 1 Jan 2027: the full card showed without Shift while Settings said "With Shift key"): the choice is
-      // kept as one stored word, SHIFT, HOVER or OFF, that the two ticks follow at every opening. An older copy of the
-      // module (same settings file) knows only the ticks and could turn "summary only" off unseen; it cannot change this
-      // word. Once more, everyone goes to With Shift key (Off stays Off): the ticks could not be trusted.
-      VASSAL.configure.StringConfigurer chosen = new VASSAL.configure.StringConfigurer("ccaue." + ccue.ui.UnitDetails.PREF, null, "");
-      gm.getPrefs().addOption(null, chosen);
-      VASSAL.configure.Configurer tip = gm.getPrefs().getOption("ccaue." + ViewOptions.Opt.TOOLTIPS.name()), min = gm.getPrefs().getOption("ccaue." + ViewOptions.Opt.HOVER_MINIMAL.name());
-      String m = chosen.getValueString();
-      if (!"2".equals(moved.getValueString()) || !java.util.Arrays.asList(ccue.ui.UnitDetails.MODES).contains(m)) {
-        m = ViewOptions.raw(ViewOptions.Opt.TOOLTIPS) ? "SHIFT" : "OFF";
-        chosen.setValue(m); moved.setValue("2");
-      }
-      if (tip != null && min != null) {
-        tip.setValue(!"OFF".equals(m)); min.setValue("SHIFT".equals(m));
-        java.beans.PropertyChangeListener keep = e -> chosen.setValue(!ViewOptions.raw(ViewOptions.Opt.TOOLTIPS) ? "OFF" : ViewOptions.raw(ViewOptions.Opt.HOVER_MINIMAL) ? "SHIFT" : "HOVER");
-        tip.addPropertyChangeListener(keep); min.addPropertyChangeListener(keep);   // Settings, the Display menu, Quick setup
-      }
-    }
+    ccue.ui.UnitDetails.setSummary(ViewOptions.on(ViewOptions.Opt.UNIT_SUMMARY_ON_HOVER));   // Unit summary on hover (core v0.224.0); Shift always gives the full details
     syncSeveral(severalCfgs);   // each choice of several shows what its ticks now are (it was worked out before they were read)
     for (java.util.Map.Entry<ViewOptions.Opt, ViewOptions.Opt> e : ViewOptions.PARENT.entrySet()) {   // greyed while the parent is off
       VASSAL.configure.Configurer child = optCfgs.get(e.getKey()), up = optCfgs.get(e.getValue());
@@ -829,7 +810,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       "ccaue.SOUND_MODE",             // Play sound when you move a piece
       "ccaue.PIECES", "ccaue.V4_NUMBER.choice",   // Show unit blocks as (Number or Icons)
       "ccaue.LEADER_NAME_PLATES",     // Label special leaders & units
-      "ccaue.HOVER_PIECES",           // Mouseover zooms units / leaders
+      "ccaue.UNIT_SUMMARY_ON_HOVER",  // Mouseover zooms units / leaders (now Unit summary on hover; Shift for the details)
       "ccaue.AUTO_LOG"));
   /** The Classic Vassal look (core v0.209.0 ClassicLook): the look setting, the settings filter, the Quick setup bridge. */
   ccue.vassal.ClassicLook look;
@@ -2110,6 +2091,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
         else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
         else if (o.equals(ccaue.engine.HiddenHands.DECK1)) v = max(v, "0.1.410");   // hidden hands: the battle's own deck (DECK_REMOVE)
+        else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
         else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");

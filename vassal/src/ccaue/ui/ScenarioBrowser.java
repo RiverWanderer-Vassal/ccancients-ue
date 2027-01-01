@@ -378,7 +378,7 @@ public final class ScenarioBrowser extends JPanel {
     }
     /** The hover card of the hex under the pointer, as on the battlefield (unit, Leader, terrain). */
     void showCard() {
-      if (hoverHex == null || game == null || lastMouse == null || !isShowing() || !ViewOptions.on(ViewOptions.Opt.TOOLTIPS)) return;
+      if (hoverHex == null || game == null || lastMouse == null || !isShowing()) return;   // the browser's map keeps its full card on hover (core v0.223.0)
       JComponent c = hoverCard(game, hoverHex, null);
       if (c == null) return;
       Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
