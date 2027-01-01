@@ -224,6 +224,7 @@ public class HiddenHandsTest {
       String gid = "00000000c0ffee00"; Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES, HiddenHands.PROOF));
       Hands.Rules rules = HiddenHands.cardRules(Scenario.parse(t), opts);
       if (rules == null) continue;
+      { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Collections.singleton(HiddenHands.RULES))); if (!HiddenHands.supported(probe)) continue; }   // (a battle played with open hands anyway: JB21's own decks)
       String code = Scenario.parse(t).code;
       Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), 7, rules);
       Action good = dl.start(opts);
