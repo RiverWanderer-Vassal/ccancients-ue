@@ -1745,6 +1745,7 @@ public final class Game {
   void swapCard(Card ph, Card c) {
     for (Side sd : Side.values()) Collections.replaceAll(hands.get(sd), ph, c);
     if (decision != null) Collections.replaceAll(decision.cards, ph, c);
+    if (epic != null) Collections.replaceAll(epic.drawn, ph, c);   // Epic Order One Unit: a card drawn face down, shown as it is discarded
   }
   /** Replays a history with hidden hands seen by this computer (opener: its own cards, or every card once published). */
   public static Game replayHidden(Scenario s, List<String> encoded, java.util.function.IntFunction<String[]> opener, Side viewer, boolean omniscient) {
@@ -1791,11 +1792,19 @@ public final class Game {
   // ------------------------------------------------------------------ public queries
 
   public Decision decision() {
-    if (hh != null && decision != null && decision.kind == Kind.RESPOND && hh.viewer == decision.side && hh.viewer != null) {   // hidden hands: a reply only with the card in the seen hand
-      List<Card> mine = hh.seen(hands.get(decision.side));
+    if (hh != null && decision != null && decision.kind == Kind.RESPOND && decision.side != null && (hh.viewer == decision.side || epic != null)) {   // hidden hands: a reply only with the card in the seen hand (Epic team play: a Field General answering holds no card)
+      List<Card> mine = hh.viewer == decision.side ? hh.seen(hands.get(decision.side)) : Collections.<Card>emptyList();
       Decision d = decision.copyWithCards(decision.cards);
       if (!mine.contains(Card.FIRST_STRIKE)) d.options.remove("FIRST_STRIKE");
       if (!mine.contains(Card.ORDER_LIGHT)) d.options.remove("AMBUSH");
+      return d;
+    }
+    if (hh != null && decision != null && decision.kind == Kind.EPIC_PLAY && epic != null && hh.viewer == decision.side && decision.side != null) {   // hidden hands, Epic: the Overall Commander's own playable cards; Pass only when none is
+      Decision d = decision.copyWithCards(hh.seen(decision.cards));
+      d.cards.removeIf(c -> c.isHidden() || epic.plays(this, c).isEmpty());
+      if (d.cards.isEmpty() && epic.issues.isEmpty() && !d.options.contains("PASS")) d.options.add("PASS");
+      if (!d.cards.isEmpty()) d.options.remove("PASS");
+      d.canDecline = !d.options.isEmpty();
       return d;
     }
     if (hh == null || decision == null || hh.seen(decision.cards) == decision.cards) return decision;

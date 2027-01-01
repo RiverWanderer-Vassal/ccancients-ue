@@ -1849,7 +1849,7 @@
  "ui.browser.grp.options": "Optionen",
  "ui.browser.grp.players": "Spieler",
  "ui.browser.hiddenHands": "Verdeckte Hände",
- "ui.browser.hiddenHandsTip": "Die Befehlskarten werden online ausgeteilt, sodass kein Computer die Hand des anderen Spielers kennt: die Karten deines Gegners sind nur Rückseiten, bis sie gespielt werden. Braucht Online-Würfel; für ein lockeres Spiel abwählen. Nicht gegen Varrobot, in Solo- oder EPIC-Spielen oder in Schlachten, deren Sonderregeln auf den Stapel oder die Karten einer Hand schauen.",
+ "ui.browser.hiddenHandsTip": "Die Befehlskarten werden online ausgeteilt, sodass kein Computer die Hand des anderen Spielers kennt: die Karten deines Gegners sind nur Rückseiten, bis sie gespielt werden. Braucht Online-Würfel; für ein lockeres Spiel abwählen. Nicht gegen Varrobot, in Solospielen, im Philippi-Spiel mit vier Heeren oder in Schlachten, deren Sonderregeln auf den Stapel oder die Karten einer Hand schauen.",
  "ui.browser.historical": "Historisches Kommando",
  "ui.browser.historicalTip": "Optionale Regel aus Epic Ancients II: Der Oberkommandierende weist seine Feldherren vor dem Spiel einmal ein; danach spricht er nur kurz mit ihnen, und nur in Zügen mit Armee-Befehl.",
  "ui.browser.joinGame": "Einem Spiel beitreten…",

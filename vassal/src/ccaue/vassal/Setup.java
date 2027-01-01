@@ -61,13 +61,13 @@ final class Setup implements CCAUEModule.SetupHook {
       m.serviceBusy = true; m.panelFlash(I18n.t("ui.module.serviceWaiting"));
       String label = m.logName();   // scenario and date only: never GameModule.getUserId(), which is the VASSAL password (shown on the public audit page)
       final boolean hide = HiddenPlay.wanted(g.scenario, o, m.mySide() != null && !m.computerGame());   // hidden hands (Mark, 22 Nov 2026): with the service's dice, two players, never against the computer
-      final Side me = m.mySide(); final ccue.engine.Hands.SeatKey[] handKey = new ccue.engine.Hands.SeatKey[1];
+      final Side me = m.handSide(); final ccue.engine.Hands.SeatKey[] handKey = new ccue.engine.Hands.SeatKey[1];
       new Thread(() -> {
         String gid = null; Exception err = null; boolean dealt = false;
         try { gid = DiceService.newGame(label, solo); } catch (Exception e) { err = e; }
         if (gid != null && hide) {   // the service deals the Command cards: registered with the deck and both seats
-          Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION); ho.add(HiddenHands.DECK1); ho.add(HiddenHands.RULES);
-          try { HiddenPlay.register(gid, g.scenario, ho); handKey[0] = m.hidden.claimNew(gid, me); dealt = true; } catch (Exception e) { System.err.println("CCAUE: hidden hands not used (" + e + ")"); }
+          Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION); ho.add(HiddenHands.DECK1); ho.add(HiddenHands.RULES); if (g.board.isEpic()) ho.add(HiddenHands.EPIC);   // (Epic: the Epic deck)
+          try { HiddenPlay.register(gid, g.scenario, ho); handKey[0] = me == null ? null : m.hidden.claimNew(gid, me); dealt = true; } catch (Exception e) { System.err.println("CCAUE: hidden hands not used (" + e + ")"); }   // (Epic team play: a Field General who starts the game claims no hand; the Overall Commander claims his)
         }
         final String id = gid; final Exception fail = err; final boolean hid = dealt;
         SwingUtilities.invokeLater(() -> {
@@ -85,7 +85,7 @@ final class Setup implements CCAUEModule.SetupHook {
             return;
           }
           o.add("DICE:" + id); m.serviceHigh = 0;
-          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); o.add(HiddenHands.DECK1); o.add(HiddenHands.RULES); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
+          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); o.add(HiddenHands.DECK1); o.add(HiddenHands.RULES); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); if (g.board.isEpic()) o.add(HiddenHands.EPIC); m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
           m.serviceRoll(hid ? HiddenPlay.withStartCards(id, Game.startAction(o)) : Game.startAction(o), o);
         });
       }, "ccaue-dice").start();

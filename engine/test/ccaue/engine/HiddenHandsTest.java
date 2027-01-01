@@ -136,7 +136,7 @@ public class HiddenHandsTest {
       Scenario sc0 = Scenario.parse(t);
       { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Collections.singleton(HiddenHands.RULES))); if (!HiddenHands.supported(probe)) { skipped++; continue; }
         Map<String, Integer> reg = new TreeMap<>(), mk = new TreeMap<>();   // the registered deck is the battle's (DECK_REMOVE; 0.1.410)
-        for (String c : HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>(Collections.singleton(HiddenHands.DECK1)))) reg.merge(c, 1, Integer::sum);
+        for (String c : HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>(Arrays.asList(HiddenHands.DECK1, HiddenHands.EPIC)))) reg.merge(c, 1, Integer::sum);
         for (Map.Entry<Card, Integer> e : probe.makeup().entrySet()) mk.put(e.getKey().name(), e.getValue());
         check(reg.equals(mk), sc0.code + ": registered deck " + reg + " is the battle's " + mk);
         check(HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>()).size() == 60, sc0.code + ": a game started before 0.1.410 keeps the whole deck"); }
@@ -145,6 +145,7 @@ public class HiddenHandsTest {
         long seed = 1000L * gi + sc0.code.hashCode();
         String gid = String.format("%016x", seed & 0xffffffffffffL);
         Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES));
+        if (new Game(Scenario.parse(t)).board.isEpic()) { opts.add(HiddenHands.EPIC); opts.add(Game.EPIC_RULES); if (gi % 2 == 1) opts.add("PLAYERS:" + (gi % 4 == 1 ? 4 : 8)); }   // Epic (0.1.416): two players, and team play
         Hands.Rules rules = HiddenHands.cardRules(Scenario.parse(t), opts);
         Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed, rules);
         if (rules != null) ruled++;
@@ -181,6 +182,8 @@ public class HiddenHandsTest {
             }
             if (dl.pool.size() != A.deck.size() && !poolWarned) { poolWarned = true; System.out.println(w + " step " + n + ": dealer pool " + dl.pool.size() + " != deck " + A.deck.size() + " after " + sent + "\n discard " + A.discard + " hands " + A.hands); }
             int held = 0; for (Side s : Side.values()) held += standIns(A, s);
+            if (A.epic != null) for (Card c : A.epic.drawn) if (c.isHidden()) held++;   // Epic Order One Unit: drawn face down, not yet kept or discarded
+            for (Card c : A.discard) check(!c.isHidden(), w + " step " + n + ": no face-down card in the discard pile after " + sent);
             check(held == dl.held.size(), w + " step " + n + ": stand-ins " + held + " = cards held at the dealer " + dl.held.size());
           }
           

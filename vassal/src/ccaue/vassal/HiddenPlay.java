@@ -72,7 +72,7 @@ final class HiddenPlay {
       @Override public String me() { return CCAUEModule.localName(); }
       @Override public void signIn(Runnable then) { ccue.vassal.FairPlaySignIn.offer(m.holder, ccaue.ui.I18n::t, then, null); }
       @Override public void refresh() { if (m.panel != null) m.panel.refresh(); }
-      @Override public Side mySide() { return m.mySide(); }
+      @Override public Side mySide() { return m.handSide(); }
       @Override public void act(Action a) { m.actLocal(a); }
     };
   }
@@ -170,6 +170,10 @@ final class HiddenPlay {
   void attach(Game g, Side me) {
     if (g == null || !g.hiddenHands()) return;
     String id = g.hiddenGame();
+    if (id.equals(gid) && me != side && side != null && key != null && !published && g.phase() != Game.Phase.OVER) {   // this computer no longer holds that hand (the Table's CiC handed the cards over, or the seat changed): the seat is given up for the new holder (0.1.416)
+      final String game0 = gid; final Side was = side; final Hands.SeatKey sk = key;
+      new Thread(() -> { try { HandService.release(game0, Game.hiddenSeat(was), sk); } catch (Exception e) { LOG.info("CCAUE: hidden hands: seat not given up (" + e + ")"); } }, "ccaue-hands-release").start();
+    }
     if (!id.equals(gid) || me != side) switchTo(id, me);
     g.hiddenView(this::opener, me, published);
     if (SIGN_IN.equals(claimRefused) && !refusedSignedIn && ccue.vassal.AccountIdentity.get().signedIn()) claimRefused = null;

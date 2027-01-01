@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.415";
+  public static final String VERSION = "0.1.416";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2016,7 +2016,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
         else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
         else if (o.equals(ccaue.engine.HiddenHands.DECK1)) v = max(v, "0.1.410");   // hidden hands: the battle's own deck (DECK_REMOVE)
-        else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
+        else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");
+        else if (o.equals(ccaue.engine.HiddenHands.EPIC)) v = max(v, "0.1.416");   // hidden hands in Epic and team play   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
         else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
@@ -3494,7 +3495,25 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   @Override public Game game() { return game; }
   /** Hidden hands: this computer's seat, key and own cards (HiddenPlay). */
   final HiddenPlay hidden = new HiddenPlay(HiddenPlay.of(this));
-  @Override public void beforeRefresh() { if (game != null && game.hiddenHands()) hidden.attach(game, mySide()); }
+  /** At the Table with two or more players in an army, the army's hand is the CiC's alone: the player holding its CARDS
+   *  command (with two a side both move any unit, but only the CiC sees and plays the cards; hidden hands, 0.1.416). */
+  @Override public boolean canSeeHand(Side s) {
+    ccue.table.TableHost th = liveTable();
+    if (th != null && game != null && s != null && canAct(s) && th.record().playing(s.name()).size() > 1) {
+      ccue.table.SeatRecord.Row r = th.record().row(th.myTag());
+      return r != null && r.holds.contains(s.name() + ":" + CcaTable.CARDS);
+    }
+    return Controller.super.canSeeHand(s);
+  }
+  /** The card steps (play, keep, discard) are the hand holder's: a teammate who cannot see the hand never answers them. */
+  @Override public boolean canActOn(Decision d) {
+    if (!Controller.super.canActOn(d)) return false;
+    switch (d.kind) { case EPIC_PLAY: case EPIC_KEEP: case PLAY_CARD: case PASS_DISCARD: return canSeeHand(d.side); default: return true; }
+  }
+  /** The side whose hand this computer holds (hidden hands): its own side when it sees that hand (the Overall Commander in
+   *  Epic team play; the player in every other game), else null: a Field General holds no card. */
+  Side handSide() { Side s = mySide(); return s != null && canSeeHand(s) ? s : null; }
+  @Override public void beforeRefresh() { if (game != null && game.hiddenHands()) hidden.attach(game, handSide()); }
 
   /** The engine side this client plays, or null for solo/hot-seat (both) or observer. */
   Side mySide() {
@@ -3733,8 +3752,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     // slow on the event thread"; Mark, 22 Nov 2026: "the local player needs near-instant feedback that their action is
     // accepted (or not)"). The click is acknowledged at once and nothing else can be done until the answer is back.
     if (game.hiddenHands()) {   // hidden hands: checked as this computer sees it (own cards named shown), on a worker; a roll, a draw or a reshuffle goes to the service
-      hidden.attach(game, mySide());
-      final Game at = game; final List<String> h = at.encodedHistory(); final String core = a.core(); final Side me = mySide();
+      hidden.attach(game, handSide());
+      final Game at = game; final List<String> h = at.encodedHistory(); final String core = a.core(); final Side me = handSide();
       final Game snap = at.copy();   // a copy with this computer's view, in a moment; a replay only when it cannot be copied
       checking = true; if (panel != null) panel.note(I18n.t("ui.module.checking"));
       ccue.engine.Workers.run(() -> {
@@ -3847,7 +3866,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (signInFirst(a)) return;
     Decision d = game.decision();
     if (game.hiddenHands()) {   // hidden hands: own cards named are shown; what the service must do first is asked, then the action is made again
-      hidden.attach(game, mySide());
+      hidden.attach(game, handSide());
       HiddenHands.prepare(game, a);
       try {
         Game c = game.copy();   // what the action needs, found on a copy first: the real game is not replayed for each card asked for
