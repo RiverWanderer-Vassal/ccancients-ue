@@ -72,6 +72,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.TrailRouteCheck
 # not run: ccaue.ui.TutorialCheck
 # not run: ccaue.ui.VisualSyncCheck
+# not run: ccaue.ui.DiceLapseCheck
 # not run: ccaue.ui.WrapCheck
 # not run: ccaue.vassal.ExpertOnlyCheck
 # not run: ccaue.vassal.HiddenOnlineCheck (two Vassal copies, a local Vassal server and Fair Play service)

@@ -4147,6 +4147,17 @@ Next build - Solo Rules
   can't be taken back.
 - Quit the module before replacing the file.
 
+0.1.425 (2 Jan 2027) - Combat no longer slows down after switching to light graphics
+- This build also carries 0.1.423 and 0.1.424 (above).
+- If light graphics came on (by itself on a busy computer, or from Settings) while dice were in the air, or the dice were
+  clicked away in mid-throw, the game went on treating them as still rolling: every choice after a battle (flags,
+  retreats, battle back, momentum advance) and every battle log line then waited about 9 seconds. The dice now stop
+  counting as rolling once their throw has landed, whether or not they are shown, and at once when clicked away.
+- Light graphics are no longer switched on by themselves during play. Whether this computer needs them is checked once,
+  the first time a Commands & Colors module is opened on it, and kept; only the Graphics setting changes them after
+  that. A computer wrongly judged slow before gets full graphics back by itself.
+- Quit the module before replacing the file.
+
 0.1.424 (1 Jan 2027) - Labels laid out as agreed for every Commands & Colors module
 - This build also carries 0.1.423 (above).
 - Labels: the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are placed as in the
