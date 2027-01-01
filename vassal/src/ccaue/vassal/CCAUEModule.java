@@ -4054,6 +4054,9 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   String describeOverride(String enc) {
     Action a = Action.decode(enc);
     if ("MANUAL".equals(a.arg(0)) && "ALL".equals(a.arg(1)) && game != null) return I18n.t("ui.manual.askAll", a.args.size() > 3 ? a.arg(3) : "");   // 0.1.92
+    String why = a.args.isEmpty() ? "" : a.args.get(a.args.size() - 1);
+    if ("CATCHUP".equals(a.arg(0)) && game != null && game.catchUpSide() != null) return I18n.t("ui.module.overrideDetail", I18n.t("ui.panel.catchUp", I18n.side(game, game.catchUpSide())), why);   // 0.1.416: words, not the tag
+    if ("OPTION".equals(a.arg(0)) && game != null && a.args.size() > 2) return I18n.t("1".equals(a.arg(2)) ? "log.optionOn" : "log.optionOff", I18n.t(Game.optionKey(a.arg(1))), why);
     if ("MANUAL".equals(a.arg(0)) && game != null) return I18n.t("ui.manual.ask", I18n.side(game, Side.valueOf(a.arg(1))), a.args.size() > 3 ? a.arg(3) : "");   // #32
     return I18n.t("ui.module.overrideDetail", String.join(" ", a.args.subList(0, Math.max(0, a.args.size() - 1))), a.args.isEmpty() ? "" : a.args.get(a.args.size() - 1));
   }
