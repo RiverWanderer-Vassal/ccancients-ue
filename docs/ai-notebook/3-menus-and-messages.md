@@ -3086,7 +3086,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.hand
 
 - Army ({0}) [ui.hand.armyButton]
-- Hold here to dock: {0} [ui.hand.dockHere]
+- Put your hand in a window of its own. To put it back, close the window, or hold Shift and drag the window to an edge of the battlefield. [ui.hand.detachTip]
+- Let go with Shift held to dock: {0} [ui.hand.dockShift]
 - would order nothing in: {0} [ui.hand.idle]
 - Hand layout [ui.hand.layout]
 - Auto [ui.hand.layout.AUTO]
@@ -3097,6 +3098,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} hand [ui.hand.title]
 - order units in the next section to widen it (one more Field Command each) [ui.hand.widens]
 - Hand in a window of its own [ui.hand.window]
+- Hold Shift and drag this window to an edge of the battlefield to put the hand back there, or close it. [ui.hand.windowTip]
 
 ## ui.handOver
 
