@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.419: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.420: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.229.0 (89e97d0)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.233.0 (e342dc1)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.419; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.229.0 (89e97d0))
+- **Version:** 0.1.420; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.233.0 (e342dc1))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,20 +20,15 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.419
+### What is new in 0.1.420
 
 ```
-0.1.419 (1 Jan 2027) - Hidden hands in Orchomenus, Ruspina and Cretopolis
-- Hidden hands now cover Orchomenus, fought over two days: the second day's new hands are dealt to each player's own
-  computer, with the cards the scenario keeps out of them, so neither side sees the other's. Ruspina, whose day ends
-  the battle when the deck first runs out, is played with hidden hands too.
-- Cretopolis: the card the scenario lets the player take from the deck is shown to both players as it is taken, and
-  the card of the hand it replaces goes back into the deck unseen, so nobody learns which card it was.
-- New games with these need 0.1.419 on every computer.
-- Fixed: on the tilted battlefield, the flag question drew the unit's green outline twice, one of them standing upright
-  over the board. There is now one outline, lying on the board. The labels on the hexes a unit may retreat to (Stay, the
-  "May Ignore" flag and its count, how far) and a forced retreat's path were missing in the tilted view; they now show,
-  above the blocks.
+0.1.420 (1 Jan 2027) - The hand window and Escape
+- Closing the hand's own window no longer puts the hand back on the screen's edge: it stays closed until you open it.
+  Click the hand icon with the card count (on your army's bar) to open it again, whether it was closed or minimised.
+  When a prompt needs you to play a card, a hand window you closed opens again by itself once. To put the hand back on
+  an edge, Shift-drag its window there.
+- Escape now opens and closes your hand's window. It no longer opens the Player Aids.
 - Quit the module before replacing the file.
 ```
 
