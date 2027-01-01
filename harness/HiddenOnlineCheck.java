@@ -267,10 +267,10 @@ public final class HiddenOnlineCheck {
       SwingUtilities.invokeAndWait(() -> { m.claimSide("Bottom"); m.startNew(code, opts); m.server.wanted = true; });
       idle(); SwingUtilities.invokeLater(() -> m.startGame());
     } else { String id = read("room").trim(); SwingUtilities.invokeLater(() -> m.server.open(id, gm.getPlayerWindow(), host ? "BOTTOM" : "TOP", false)); }
-    for (int i = 0; i < 300 && (m.game() == null || m.game().historySize() == 0 || m.server.link == null); i++) Thread.sleep(200);
-    check(m.game() != null && m.server.link != null && m.game().hiddenHands(), "the by-email game is open, with hidden hands (" + (m.game() == null ? "no game" : m.game().historySize() + " actions") + ")");
-    if (m.game() == null || m.server.link == null) return;
-    if (first) write("room", new StringBuilder(m.server.link.game));
+    for (int i = 0; i < 300 && (m.game() == null || m.game().historySize() == 0 || m.server.link() == null); i++) Thread.sleep(200);
+    check(m.game() != null && m.server.link() != null && m.game().hiddenHands(), "the by-email game is open, with hidden hands (" + (m.game() == null ? "no game" : m.game().historySize() + " actions") + ")");
+    if (m.game() == null || m.server.link() == null) return;
+    if (first) write("room", new StringBuilder(m.server.link().game));
     for (int i = 0; i < 600 && m.server.playingBack(); i++) Thread.sleep(200);
     Thread.sleep(2500);
     Side me = m.mySide(); int from = m.game().historySize();
@@ -280,8 +280,8 @@ public final class HiddenOnlineCheck {
     Thread.sleep(2000); int size = m.game().historySize();
     log.println("VISIT " + role + " side " + me + ": from " + from + " to " + size + ", " + n[0] + " played here, now " + m.game().decision() + ", " + m.game().phase());
     check(n[1] == 0 && n[2] == 0, "nothing refused, the other hand never seen (" + n[3] + " looks)");
-    @SuppressWarnings("unchecked") List<String> room = new ArrayList<>(); for (RoomLink.Action x : m.server.link.actions(0, m.server.seat, m.server.token)) room.add(x.action);
-    check(room.equals(ServerPlay.held(m.game().encodedHistory())), "the room holds every action, in order (" + room.size() + " of " + m.game().historySize() + ")");
+    @SuppressWarnings("unchecked") List<String> room = new ArrayList<>(); for (RoomLink.Action x : ServerLook.actions(m.server)) room.add(x.action);
+    check(room.equals(ServerLook.held(m.game().encodedHistory())), "the room holds every action, in order (" + room.size() + " of " + m.game().historySize() + ")");
     if (m.game().phase() == Game.Phase.OVER) {
       for (int i = 0; i < 80 && !m.game().hiddenPublished(); i++) { SwingUtilities.invokeAndWait(() -> { if (m.panel != null) m.panel.refresh(); }); Thread.sleep(250); }
       if (on("over")) check(m.game().hiddenPublished(), "both have seen the end: every card is shown");
@@ -298,7 +298,7 @@ public final class HiddenOnlineCheck {
     for (int i = 0; i < b.length; i++) b[i] = (byte) (Integer.parseInt(h.substring(2 + 2 * i, 4 + 2 * i), 16) ^ key);
     return new String(b, StandardCharsets.UTF_8);
   }
-  static String digest(Game g) { return String.join("\n", ServerPlay.held(g.encodedHistory())); }
+  static String digest(Game g) { return String.join("\n", ServerLook.held(g.encodedHistory())); }
   static Set<String> words(String s) { Set<String> w = new TreeSet<>(); for (String x : s.split("\n")) if (!x.trim().isEmpty()) w.add(x.trim()); return w; }
   static void idle() throws Exception { for (int i = 0; i < 6; i++) { SwingUtilities.invokeAndWait(() -> { }); Thread.sleep(150); } }
   static Room room(GameModule gm) { return gm.getServer() instanceof ChatServerConnection ? ((ChatServerConnection) gm.getServer()).getRoom() : null; }
