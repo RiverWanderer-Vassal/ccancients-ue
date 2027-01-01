@@ -4233,6 +4233,7 @@ public final class BoardCanvas extends JComponent {
    *  right side. Tilted (g0 the board): lying on the board, its near edge's centre at c, its front face standing. */
   void paintOneBase(Graphics2D g00, BufferedImage im, Point2D p, double[] c, boolean tilted) {
     if (c == null) return;
+    if (tilted) { paintTiltBase(g00, im, p, c); return; }
     Graphics2D g0 = tilted ? new ProjectingGraphics((Graphics2D) g00.create(), tilt, ProjectingGraphics.Mode.PLANE) : g00;
     double u = UNITS_PER_MM, W = ccue.ui.OneBlockLayout.baseW(), H = ccue.ui.OneBlockLayout.baseH(), T = ccue.ui.OneBlockLayout.baseT();
     BufferedImage st = im == null ? null : im.getWidth() >= 95 && im.getHeight() >= 96 ? im.getSubimage(4, 15, 91, 81) : im;
@@ -4271,6 +4272,35 @@ public final class BoardCanvas extends JComponent {
     }
     g.setColor(new Color(0, 0, 0, 170)); g.setStroke(new BasicStroke(0.15f)); g.draw(top); g.draw(front); g.draw(side);
     g.dispose(); if (g0 != g00) g0.dispose();
+  }
+  /** Tilted views: the base block as the approved picture (Mark, 1 Jan 2027, 17:15, base-block-black-half-lean.png; 21:21
+   *  "more right edge", 21:22 left and right edges at the same angle): standing where its near edge's centre c (mm from
+   *  the hex centre p) lies on the board, sized as the board is there; its front face an upright rectangle the block's
+   *  full thickness, its top a parallelogram leaning right by half its drawn depth (the same lean at every hex, as the
+   *  standing blocks' side faces), its right side a dark face along that lean; the sticker inside an even black border. */
+  void paintTiltBase(Graphics2D g00, BufferedImage im, Point2D p, double[] c) {
+    double u = UNITS_PER_MM, W = ccue.ui.OneBlockLayout.baseW(), H = ccue.ui.OneBlockLayout.baseH(), T = ccue.ui.OneBlockLayout.baseT();
+    double Hd = H * ONE_COS, L = ccue.ui.OneBlockLayout.LEAN * Hd;
+    BufferedImage st = im == null ? null : im.getWidth() >= 95 && im.getHeight() >= 96 ? im.getSubimage(4, 15, 91, 81) : im;
+    Point2D at = new Point2D.Double(p.getX() + c[0] * u, p.getY() + c[1] * u);
+    Graphics2D g = (Graphics2D) g00.create();
+    g.transform(tilt.upright(at)); g.translate(at.getX(), at.getY()); g.scale(u, u);
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    double x0 = -W / 2, x1 = W / 2;
+    java.awt.geom.Path2D top = new java.awt.geom.Path2D.Double(); top.moveTo(x0, -T); top.lineTo(x1, -T); top.lineTo(x1 + L, -T - Hd); top.lineTo(x0 + L, -T - Hd); top.closePath();
+    java.awt.geom.Path2D front = new java.awt.geom.Path2D.Double(); front.moveTo(x0, -T); front.lineTo(x1, -T); front.lineTo(x1, 0); front.lineTo(x0, 0); front.closePath();
+    java.awt.geom.Path2D side = new java.awt.geom.Path2D.Double(); side.moveTo(x1, -T); side.lineTo(x1 + L, -T - Hd); side.lineTo(x1 + L, -Hd); side.lineTo(x1, 0); side.closePath();
+    g.setColor(new Color(44, 44, 44)); g.fill(side); g.setColor(new Color(16, 16, 16)); g.fill(front);
+    g.setColor(new Color(34, 34, 34)); g.fill(top);
+    if (st != null) {   // the sticker on its top, inside an even black border
+      double m = 1.0, ky = (Hd - 2 * m * ONE_COS) / Hd;
+      double ox = x0 + L + m - L * (m * ONE_COS / Hd), oy = -T - Hd + m * ONE_COS;   // its far-left corner, inset
+      java.awt.geom.AffineTransform tr = new java.awt.geom.AffineTransform((W - 2 * m) / st.getWidth(), 0, -L * ky / st.getHeight(), Hd * ky / st.getHeight(), ox, oy);
+      Graphics2D gi = (Graphics2D) g.create(); gi.clip(top); gi.drawImage(st, tr, null); gi.dispose();
+    }
+    g.setColor(new Color(0, 0, 0, 170)); g.setStroke(new BasicStroke(0.15f)); g.draw(top); g.draw(front); g.draw(side);
+    g.dispose();
   }
   /** The One block special unit marker (the v4.3 module's red star, core Bevel), square, at c (mm; tilted: on the board). */
   void paintOneMarker(Graphics2D g0, Point2D p, double[] c, boolean tilted) {
