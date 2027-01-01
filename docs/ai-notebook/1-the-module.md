@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.418: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.419: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.226.0 (313b336)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.229.0 (89e97d0)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.418; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.226.0 (313b336))
+- **Version:** 0.1.419; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.229.0 (89e97d0))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,26 +20,21 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.418
+### What is new in 0.1.419
 
 ```
-0.1.418 (1 Jan 2027) - Hidden hands in four-army Philippi
-- Hidden hands now cover the four-army game of Philippi (JB21), the last battle that kept open hands for its format:
-  each of the four armies (Brutus, Cassius, Antony, Octavian) is dealt its own cards online, locked to its player's
-  computer, so neither the enemy nor your partner sees your hand. Each side's own deck is dealt from separately, as
-  the scenario says. The card one partner gives the other at the end of a joint turn goes across face down and
-  only the partner can then see it; the card given back does the same.
-- Fixed (new games): with hidden hands in an Epic battle, the second First Strike was not offered once the first had
-  been seen, because the count used the standard deck's one copy instead of the Epic deck's two. Every hidden card is
-  now counted against the battle's own deck.
-- Fixed: at the online Table, the four-army game seated two players a side as one team, so each partner could act for
-  both armies. Each army is now a seat of its own, named by its commander, and its player acts for it alone.
-- Fixed: with hidden hands, each card drawn put the game back by replaying it from the start while the card was dealt,
-  which on a big board late in a battle held the game up for minutes. It now takes a copy instead.
-- New games with these need 0.1.418 on every computer.
-- Still played with open hands: Cleopatra's battle days (X26, X28) and Zama's choice (JD31), which wait for an update
-  to the online dealer that is ready but not yet switched on; and the card-rule battles wait for the one before it.
-  Philippi played by two players, or as an Epic team game with its two decks, also still uses open hands.
+0.1.419 (1 Jan 2027) - Hidden hands in Orchomenus, Ruspina and Cretopolis
+- Hidden hands now cover Orchomenus, fought over two days: the second day's new hands are dealt to each player's own
+  computer, with the cards the scenario keeps out of them, so neither side sees the other's. Ruspina, whose day ends
+  the battle when the deck first runs out, is played with hidden hands too.
+- Cretopolis: the card the scenario lets the player take from the deck is shown to both players as it is taken, and
+  the card of the hand it replaces goes back into the deck unseen, so nobody learns which card it was.
+- New games with these need 0.1.419 on every computer.
+- Fixed: on the tilted battlefield, the flag question drew the unit's green outline twice, one of them standing upright
+  over the board. There is now one outline, lying on the board. The labels on the hexes a unit may retreat to (Stay, the
+  "May Ignore" flag and its count, how far) and a forced retreat's path were missing in the tilted view; they now show,
+  above the blocks.
+- Quit the module before replacing the file.
 ```
 
 ### Materials in the module
