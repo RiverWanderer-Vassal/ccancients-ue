@@ -426,8 +426,34 @@ public final class GamePanel extends JPanel {
     reset.setMargin(new Insets(2, 4, 2, 4)); reset.setFocusable(false);
     reset.addActionListener(e -> resetPhase());
     p.add(undo); p.add(redo); p.add(reset); p.add(more); p.add(aids); p.add(notes);
-    return p;
+    // Turn rules off… above them (core RulesOffButton, v0.225.0): asks the other player first, waits (pressed again takes
+    // the request back), and while the rules are off turns them on again (the return check, then one OK)
+    JPanel wrap = new JPanel(new BorderLayout(0, 4)); wrap.setBackground(DARK); wrap.setBorder(new EmptyBorder(6, 6, 0, 6));
+    p.setBorder(new EmptyBorder(0, 0, 0, 0));
+    rulesOff = makeRulesOff(); wrap.add(rulesOff.button, BorderLayout.NORTH);
+    JPanel outer = new JPanel(new BorderLayout()); outer.setBackground(DARK); outer.setBorder(new EmptyBorder(0, 0, 6, 0));
+    wrap.add(p, BorderLayout.CENTER); outer.add(wrap, BorderLayout.CENTER);
+    return outer;
   }
+  ccue.ui.RulesOffButton rulesOff;
+  ccue.ui.RulesOffButton makeRulesOff() { return new ccue.ui.RulesOffButton(new ccue.ui.RulesOffButton.Host() {
+    @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+    @Override public ccue.ui.RulesOffButton.State state() {
+      Game g = c.game();
+      if (g != null && g.allManual()) return ccue.ui.RulesOffButton.State.OFF;
+      return c.manualAsked() ? ccue.ui.RulesOffButton.State.ASKED : ccue.ui.RulesOffButton.State.ON;
+    }
+    @Override public boolean usable() {
+      Game g = c.game(); if (g == null || g.phase() == Game.Phase.OVER || !c.atTable()) return false;
+      return g.allManual() ? canTurnRulesOn(g) : c.commandsAny();
+    }
+    @Override public String other() { Game g = c.game(); Side me = g == null ? null : (c.canAct(Side.TOP) ? Side.TOP : Side.BOTTOM); return g == null ? "" : I18n.side(g, me.other()); }
+    @Override public void press(ccue.ui.RulesOffButton.State from) {
+      if (from == ccue.ui.RulesOffButton.State.ON) playInManual();
+      else if (from == ccue.ui.RulesOffButton.State.ASKED) c.withdrawManual();
+      else offerRulesBack();
+    }
+  }); }
 
   // ---------------------------------------------------------------- where the hand goes (as CCN UE: Auto, Band, Column, a window)
   static final int BAND_H = 132;
@@ -589,48 +615,22 @@ public final class GamePanel extends JPanel {
 
   // ---------------------------------------------------------------- the battle log: docked at the right, or a window of its own
   final JPanel logBox = new JPanel(new BorderLayout()), logDock = new JPanel(new BorderLayout());
+  /** The battle log in a window of its own is core's (ccue.ui.LogWindow, v0.225.0, from Ancients' own ⧉): its place and
+   *  size kept in the same node as before; closing the window, or the button again, puts it back on the right. logWin
+   *  mirrors its window (null while the log is docked). */
   public JDialog logWin;
+  final ccue.ui.LogWindow logWindow = new ccue.ui.LogWindow(new ccue.ui.LogWindow.Host() {
+    @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+    @Override public Component owner() { return GamePanel.this; }
+    @Override public void moved() { logWin = logWindow == null ? null : logWindow.window(); placeHands(); }
+  }, logBox, logDock, BorderLayout.CENTER, "ccaue/logWindow");
   static java.util.prefs.Preferences logPrefs() { return java.util.prefs.Preferences.userRoot().node("ccaue/logWindow"); }
-  /** The log's heading: its name, and a button that takes it out into a window (or, in the window, back to the right). */
-  JComponent logHeader() {
-    JPanel h = new JPanel(new BorderLayout()); h.setBackground(PARCH); h.setBorder(BorderFactory.createEmptyBorder(1, 6, 1, 2));
-    JLabel t = new JLabel(I18n.t("ui.panel.battleLog")); t.setFont(t.getFont().deriveFont(Font.BOLD, 12f)); t.setForeground(new Color(0x5a4a2a));
-    JButton b = new ccue.ui.ReadableButton("⧉"); b.setMargin(new Insets(0, 4, 0, 4)); b.setFocusable(false); b.setFont(b.getFont().deriveFont(13f));
-    b.setToolTipText(I18n.t("ui.log.detach"));
-    b.addActionListener(e -> { if (logWin == null) detachLog(); else dockLog(); });
-    h.add(t, BorderLayout.CENTER); h.add(b, BorderLayout.EAST);
-    return h;
-  }
-  void detachLog() {
-    if (logWin != null) { logWin.toFront(); return; }
-    Window owner = SwingUtilities.getWindowAncestor(this);
-    logWin = new JDialog(owner, I18n.t("ui.panel.battleLog"), Dialog.ModalityType.MODELESS); logWin.getRootPane().putClientProperty("ccaue.keep", true);
-    logDock.remove(logBox); logDock.revalidate(); logDock.repaint();
-    logWin.add(logBox);
-    java.util.prefs.Preferences p = logPrefs();
-    Point at = isShowing() ? getLocationOnScreen() : new Point(80, 80);
-    logWin.setBounds(p.getInt("x", at.x + Math.max(0, getWidth() - 420)), p.getInt("y", at.y + 80), p.getInt("w", 380), p.getInt("h", 520));
-    logWin.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-    logWin.addComponentListener(new ComponentAdapter() {
-      void save() { if (logWin == null) return; Rectangle r = logWin.getBounds(); java.util.prefs.Preferences q = logPrefs(); q.putInt("x", r.x); q.putInt("y", r.y); q.putInt("w", r.width); q.putInt("h", r.height); }
-      @Override public void componentMoved(ComponentEvent e) { save(); }
-      @Override public void componentResized(ComponentEvent e) { save(); }
-    });
-    logWin.addWindowListener(new java.awt.event.WindowAdapter() {
-      @Override public void windowClosing(java.awt.event.WindowEvent e) { logPrefs().putBoolean("detached", false); }
-      @Override public void windowClosed(java.awt.event.WindowEvent e) { putLogBack(); }
-    });
-    logPrefs().putBoolean("detached", true);
-    logWin.setVisible(true);
-    placeHands();
-  }
+  /** The log's heading: its name, and the button that takes it out into a window (or, in the window, back to the right). */
+  JComponent logHeader() { return logWindow.header(PARCH, new Color(0x5a4a2a)); }
+  void detachLog() { logWindow.detach(); }
   /** Back to the right of the screen (closing the window does the same). */
-  void dockLog() { logPrefs().putBoolean("detached", false); if (logWin != null) logWin.dispose(); }
-  private void putLogBack() {
-    if (logWin != null) { logWin.remove(logBox); logWin = null; }
-    if (logBox.getParent() != logDock) { logDock.add(logBox, BorderLayout.CENTER); logDock.revalidate(); logDock.repaint(); }
-    placeHands();
-  }
+  void dockLog() { logWindow.dock(); }
+  private void putLogBack() { if (logWindow.out()) { JDialog w = logWindow.window(); w.dispose(); } }
   /** The dice tray in a window of its own (core DiceTrayWindow, v0.125.0, from CCN; issue 93 there: "a separate window
    *  that displays the current/last dice roll, as it would be displayed on the map"), opened by the battlefield's dice
    *  button: the newest roll, or the rolls of the last step that rolled several times, drawn as the combat window draws
@@ -649,13 +649,13 @@ public final class GamePanel extends JPanel {
   });
   /** The game closed: close its windows without changing where the player keeps them. */
   public void closeWindows() { BannerTrack.closeAll(); diceTray.close();
-    if (logWin != null) { JDialog w = logWin; putLogBack(); w.dispose(); }
+    if (logWin != null) { JDialog w = logWin; boolean out = logWindow.wasOut(); w.dispose(); logPrefs().putBoolean("detached", out); }   // the place is remembered, and whether it was out
     if (handWin != null) { handCore().close(); handWin = null; placed = null; placeHands(); }   // still wanted out next time (core HandWin)
   }
   /** On showing a game: the log as the player left it (docked, or in its window). Closing the game closes the window. */
   void syncLogWindow() {
     if (!isShowing()) return;
-    if (logWin == null && logPrefs().getBoolean("detached", false)) SwingUtilities.invokeLater(() -> { if (logWin == null && isShowing()) detachLog(); });
+    if (logWin == null && logWindow.wasOut()) SwingUtilities.invokeLater(() -> { if (logWin == null && isShowing()) detachLog(); });
   }
 
   public BoardCanvas board() { return board; }
@@ -689,6 +689,7 @@ public final class GamePanel extends JPanel {
   private int zoomStep = -1;
   public void refresh() {
     c.beforeRefresh();
+    if (rulesOff != null) rulesOff.refresh();   // off / waiting / on (core RulesOffButton)
     Game g = c.game();
     if (g == null) return;
     if (SwingUtilities.isEventDispatchThread()) ccue.ui.CardManifest.refreshAll(); else SwingUtilities.invokeLater(ccue.ui.CardManifest::refreshAll);   // a change of side, seat or hand-over: an open card manifest follows at once

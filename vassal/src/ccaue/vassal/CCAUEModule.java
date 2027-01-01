@@ -1037,91 +1037,18 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
 
   /**
-   * VASSAL's server panel has a toolbar that can be dragged off by its grip; off the panel it became a thin empty window
-   * (CCN #170). Keep it on the panel, and put back one already dragged off (as CCN).
+   * The toolbar's Online button is core's (ccue.vassal.OnlineButton, v0.225.0; from Ancients' and Napoleonics' own, Mark,
+   * 20 Nov 2026: "the Vassal server icon - CCN has made that easier to use / more transparent with dropdown options"):
+   * connect or disconnect, Join a game…, leave this game's room for the Main Room, and the rooms and players in a window of
+   * their own; Vassal's server toolbar pinned in place (CCN #170). Called until Vassal's button exists.
    */
-  static void pinServerToolbar() {
-    try {
-      VASSAL.chat.ui.ChatServerControls sc = GameModule.getGameModule().getServerControls();
-      JToolBar tb = sc == null ? null : sc.getToolbar();
-      if (tb == null) return;
-      if (tb.getUI() instanceof javax.swing.plaf.basic.BasicToolBarUI && ((javax.swing.plaf.basic.BasicToolBarUI) tb.getUI()).isFloating())
-        ((javax.swing.plaf.basic.BasicToolBarUI) tb.getUI()).setFloating(false, null);
-      tb.setFloatable(false);
-    } catch (RuntimeException e) { /* leave it as VASSAL has it */ }
-  }
-
-  /**
-   * VASSAL's server button on the toolbar (the two arrows) opens a small menu, as CCN's (Mark, 20 Nov 2026: "the Vassal
-   * server icon - CCN has made that easier to use / more transparent with dropdown options"): connect or disconnect,
-   * Join a game…, leave this game's room for the Main Room, and the rooms and players in a window of their own. Its
-   * panel has no place beside the battlefield. The button is VASSAL's; only what it does here changes.
-   */
-  boolean serverButtonHooked;
   void hookServerButton() {
-    if (serverButtonHooked) return;
-    try {
-      GameModule gm = GameModule.getGameModule();
-      VASSAL.chat.ui.ChatServerControls sc = gm.getServerControls(); if (sc == null) return;
-      javax.swing.AbstractButton b = ccue.vassal.VassalHooks.chatLaunch(sc);
-      if (b != null) {
-        for (java.awt.event.ActionListener l : b.getActionListeners()) b.removeActionListener(l);
-        b.addActionListener(e -> onlineMenu(b));
-        b.setToolTipText(I18n.t("ui.online.buttonTip"));
-        serverButtonHooked = true;
-      }
-    } catch (RuntimeException e) { /* VASSAL's button as it was */ }
-  }
-  void onlineMenu(java.awt.Component near) {
-    GameModule gm = GameModule.getGameModule();
-    VASSAL.build.module.ServerConnection sv = gm.getServer();
-    boolean on = sv != null && sv.isConnected();
-    JPopupMenu m = new JPopupMenu();
-    JMenuItem conn = new JMenuItem(I18n.t(on ? "ui.online.disconnect" : "ui.online.connect"));
-    conn.setEnabled(sv != null);
-    conn.addActionListener(e -> { if (sv != null) sv.setConnected(!on); });
-    m.add(conn);
-    JMenuItem join = new JMenuItem(I18n.t("ui.browser.joinGame")); join.addActionListener(e -> joinGame()); m.add(join);
-    VASSAL.chat.ChatServerConnection cs = sv instanceof VASSAL.chat.ChatServerConnection ? (VASSAL.chat.ChatServerConnection) sv : null;
-    VASSAL.chat.Room main = null, here = null;
-    if (cs != null && on) {
-      try { here = cs.getRoom(); for (VASSAL.chat.Room r : cs.getAvailableRooms()) if (Lobby.lobby(r)) main = r; } catch (RuntimeException e) { }
-    }
-    final VASSAL.chat.Room toMain = main;
-    JMenuItem leave = new JMenuItem(I18n.t("ui.online.leaveRoom", here == null ? "" : here.getName()));
-    leave.setEnabled(toMain != null && here != null && !here.getName().equals(toMain.getName()));
-    leave.addActionListener(e -> { try { cs.setRoom(toMain); } catch (RuntimeException ex) { } });
-    m.add(leave);
-    m.addSeparator();
-    JMenuItem rooms = new JMenuItem(I18n.t("ui.online.rooms")); rooms.addActionListener(e -> ServerWindow.open(gm.getPlayerWindow())); m.add(rooms);
-    m.show(near, 0, near.getHeight());
-  }
-  /** VASSAL's rooms-and-players panel in a window of its own (it has no room beside the battlefield); put back on closing. */
-  static final class ServerWindow {
-    static JDialog win; static java.awt.Container home; static Object homeAt;
-    static void open(java.awt.Window owner) {
-      if (win != null && win.isDisplayable()) { win.toFront(); return; }
-      VASSAL.chat.ui.ChatServerControls sc = GameModule.getGameModule().getServerControls(); if (sc == null) return;
-      JPanel cp = sc.getControls(); if (cp == null) return;
-      pinServerToolbar();
-      home = cp.getParent(); homeAt = null;
-      if (home instanceof javax.swing.JSplitPane) homeAt = ((javax.swing.JSplitPane) home).getLeftComponent() == cp ? javax.swing.JSplitPane.LEFT : javax.swing.JSplitPane.RIGHT;
-      if (home != null) { home.remove(cp); home.revalidate(); home.repaint(); }
-      cp.setVisible(true);
-      win = new JDialog(owner, I18n.t("ui.online.rooms")); win.setModalityType(java.awt.Dialog.ModalityType.MODELESS);
-      win.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-      win.getContentPane().add(cp, java.awt.BorderLayout.CENTER);
-      win.setSize(560, 520); win.setLocationRelativeTo(owner);
-      win.addWindowListener(new java.awt.event.WindowAdapter() { @Override public void windowClosed(java.awt.event.WindowEvent e) { putBack(cp); } });
-      win.setVisible(true);
-    }
-    static void putBack(JPanel cp) {
-      JDialog w = win; win = null;
-      if (w != null) w.getContentPane().remove(cp);
-      if (home instanceof javax.swing.JSplitPane) { if (javax.swing.JSplitPane.LEFT.equals(homeAt)) ((javax.swing.JSplitPane) home).setLeftComponent(cp); else ((javax.swing.JSplitPane) home).setRightComponent(cp); }
-      else if (home != null) home.add(cp);
-      if (home != null) { home.revalidate(); home.repaint(); }
-    }
+    ccue.vassal.OnlineButton.pinToolbar();
+    ccue.vassal.OnlineButton.hook(new ccue.vassal.OnlineButton.Host() {
+      @Override public String t(String key, Object... args) { return I18n.t(key, args); }
+      @Override public String joinLabel() { return I18n.t("ui.browser.joinGame"); }
+      @Override public void joinGame() { CCAUEModule.this.joinGame(); }
+    });
   }
 
   /** Tools › Make a Game Report… below the dividing line, and Vassal's own Load Continuation, Refresh Counters and Debug
@@ -1141,7 +1068,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       // here as a new player, the Start Screen, Discord sign-in and notes, turn-based games and the claim, Make a Game
       // Report… and the v4.3 import; Vassal's unused entries hidden by core
       ccue.vassal.ModuleMenus.Tools tl = new ccue.vassal.ModuleMenus.Tools();
-      if (firstNewPref != null) tl.item(I18n.t("ui.first.preview"), I18n.t("ui.first.previewTip"), this::previewFirstBattle);   // the Start Screen as a new player sees it, this session only
+      if (firstNewPref != null) tl.startHereAsNew(I18n::t, this::previewFirstBattle);   // core v0.225.0: the Start Screen as a new player sees it, this session only   // the Start Screen as a new player sees it, this session only
       tl.item(st("start.title"), null, this::showFront);
       // Tools › Sign in with Discord… (Mark, 13 Dec 2026: "add discord sign in to all"; core FairPlaySignIn, v0.95.0)
       tl.item(ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menu"), ccue.vassal.FairPlaySignIn.t(I18n::t, "ui.signin.menuTip"), () -> ccue.vassal.FairPlaySignIn.window(GameModule.getGameModule().getPlayerWindow(), I18n::t, null));
@@ -1761,15 +1688,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
 
   /** VASSAL's Retire button is hidden: the module's own side button does the same job, solo, hot-seat and online. */
   void updateRetire() {
-    pinServerToolbar();
     hookServerButton();
-    GameModule gm = GameModule.getGameModule();
-    try {
-      for (PlayerRoster r : gm.getComponentsOf(PlayerRoster.class)) {
-        Object b = ccue.vassal.VassalHooks.retireButton(r);
-        if (b instanceof JComponent && ((JComponent) b).isVisible()) { ((JComponent) b).setVisible(false); gm.getToolBar().revalidate(); gm.getToolBar().repaint(); }
-      }
-    } catch (Exception e) { /* leave it as VASSAL shows it */ }
+    ccue.vassal.RetireHidden.keep();   // Vassal's Retire stays hidden, also after a game starts (core v0.225.0)
   }
 
   // ---------------------------------------------------------------- GameComponent
@@ -1778,6 +1698,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     resetSecure();
     if (battleNotesAction != null) SwingUtilities.invokeLater(() -> battleNotesAction.setEnabled(game != null));
     SwingUtilities.invokeLater(this::refreshSoloRules);
+    SwingUtilities.invokeLater(ccue.vassal.RetireHidden::keep);   // Vassal shows Retire again as a game starts (core v0.225.0)
     if (!gameStarting) {
       AutoLog.flush();   // a write still waiting for a pause in play is made now
       AutoLog.battleLog(AutoLog.current);   // the battle log beside it, as it stands at the close (core GameFiles)
@@ -4093,7 +4014,11 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     pendingOverrides.put(id, a);
     GameModule.getGameModule().getServer().sendToOthers(new RequestCmd(id, "OVERRIDE", mySide().name(), a.encode()));
     panelFlash(I18n.t("ui.module.overrideProposed"));
+    if (panel != null) panel.refresh();   // the Turn rules off… button shows it waits
   }
+
+  @Override public boolean manualAsked() { for (Action a : pendingOverrides.values()) if ("MANUAL".equals(a.arg(0)) && !"0".equals(a.arg(2))) return true; return false; }
+  @Override public void withdrawManual() { pendingOverrides.values().removeIf(a -> "MANUAL".equals(a.arg(0)) && !"0".equals(a.arg(2))); if (panel != null) panel.refresh(); }
 
   void onRequest(RequestCmd r) {
     if (game != null && r.kind.equals("COMMIT")) { sideCommit.put(r.from, r.payload); chainHead.putIfAbsent(r.payload, r.payload); }   // every computer checks every secured roll
@@ -4140,7 +4065,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (!pendingOverrides.containsKey(r.id)) return;
     Action a = pendingOverrides.remove(r.id);
     SwingUtilities.invokeLater(() -> {
-      if (!r.accepted) { panelFlash(I18n.t("ui.module.declined")); return; }
+      if (!r.accepted) { panelFlash(I18n.t("ui.module.declined")); if (panel != null) panel.refresh(); return; }
       try { act(Action.decode(a.encode())); } catch (IllegalArgumentException ex) { panelFlash(I18n.err(game, ex)); }
       if (panel != null) panel.refresh();
     });
