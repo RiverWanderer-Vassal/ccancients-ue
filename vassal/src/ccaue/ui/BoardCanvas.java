@@ -3171,7 +3171,7 @@ public final class BoardCanvas extends JComponent {
       else if (t == Terrain.WATER) tile(g, h, "water.png", 0);
       boolean taken = gm.captured(h);   // X41: a captured hex loses its drawn look (the camp flips to a hill)
       String base = tileFor(gm.dug(h) ? Terrain.CAMP : taken ? t : sc.lookAs.getOrDefault(h, t));   // X68: works dug in
-      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && (flatBlocks() || oneView()))) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
+      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && (flatBlocks() || oneView() || tiltBlocks()))) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
       if (t == Terrain.BRIDGE) tile(g, h, "bridge01-trasp.png", rt == null ? 0 : Integer.parseInt(rt[1]));
       String[] ot = sc.tiles.get(h);
       if (ot != null && !(taken && sc.lookAs.containsKey(h) && !ot[0].startsWith("rampart")) && (!ot[0].startsWith("rampart") || b.hasRamparts(h) || gm.wall(h) || (sc.lookAs.containsKey(h) && !taken))) tile(g, h, ot[0] + ".png", Integer.parseInt(ot[1]));   // a torn-down rampart is gone (223)
@@ -4275,6 +4275,83 @@ public final class BoardCanvas extends JComponent {
     drawSmooth(g, ccue.ui.Bevel.of(im), x - s / 2, y - s / 2, s, s);
     g.dispose();
   }
+  /** Tilted Blocks view (not One block, figures or Labels). */
+  boolean tiltBlocks() { return g() != null && tilting() && !single() && !figures() && !v4(); }
+  /** Tilted Blocks, this hex: the base block's near edge's centre (mm from the hex centre), or null. */
+  static double[] tiltBase; static Piece tiltMarkFor;
+  /** How far right a foot on the base block is carried along its lean (core OneBlockLayout's rule). */
+  static double onTiltBase(double[] foot) {
+    if (tiltBase == null || foot[1] > tiltBase[1] + 0.01 || foot[1] < tiltBase[1] - ccue.ui.OneBlockLayout.baseH() || Math.abs(foot[0] - tiltBase[0]) > ccue.ui.OneBlockLayout.baseW() / 2 + 6) return 0;
+    return ccue.ui.OneBlockLayout.LEAN * (tiltBase[1] - foot[1]) * ONE_COS;
+  }
+  /**
+   * Tilted Blocks (trial, 1 Jan 2027): the base block (Baggage Wagon, Wagon Laager) lies on the board under the unit and
+   * its Leader, 3.5 mm thick, the front blocks' feet across it, as the approved tilted One block view; the special unit
+   * marker (the v4.3 red star, core Bevel) lies on the board beside or behind the blocks where it shows whole, 1.5 mm
+   * clear of them, in front only if nothing else fits (Mark's rule for the tilted One block view).
+   */
+  void tiltPieces(Graphics2D g0, Game gm, Piece u, Piece l, Point2D p, BufferedImage baseIm, Piece bw, Decision d) {
+    BufferedImage im = u != null ? art(u) : null;
+    boolean withL = u != null && l != null && leaderAsBlock();
+    List<double[]> feet = new ArrayList<>(); List<Double> widths = new ArrayList<>();
+    if (im != null) {
+      double[][] gr = groundOf(u, im, withL && !(TILT_LEADER_STANDARD && leaderPennant() && !twoUp(u)));
+      double fw = blockMm(im);
+      for (int k = 0; k < gr.length; k++) { feet.add(gr[k]); widths.add(k < shown(u) ? fw : LEADER_MM); }
+    } else if (l != null) {
+      BufferedImage li = art(l); double w = li == null ? LEADER_MM : LEADER_MM;
+      double[] f0 = li == null ? new double[] { 0, 6 } : standing(li).ground(1, false, w, false, 0, 1)[0];
+      feet.add(f0); widths.add(LEADER_MM);
+    }
+    double W = ccue.ui.OneBlockLayout.baseW(), H = ccue.ui.OneBlockLayout.baseH();
+    if (baseIm != null && !feet.isEmpty()) {
+      double front = -1e9, sx = 0; int nf = 0;
+      for (double[] f : feet) front = Math.max(front, f[1]);
+      for (int k = 0; k < feet.size(); k++) if (feet.get(k)[1] >= front - 1) { sx += feet.get(k)[0]; nf++; }
+      double minX = 1e9, maxX = -1e9; for (int k = 0; k < feet.size(); k++) { minX = Math.min(minX, feet.get(k)[0] - widths.get(k) / 2); maxX = Math.max(maxX, feet.get(k)[0] + widths.get(k) / 2); }
+      double cx = Math.max(-27 + W / 2, Math.min(27 - W / 2 - 3, (minX + maxX) / 2)), near = Math.min(27 + 1, front + 0.55 * H);   // the front blocks stand across its middle, so most of it shows
+      tiltBase = new double[] { cx, near };
+      paintOneBase(g0, baseIm, p, tiltBase, true);
+      if (bw != null) wagonOutline(g0, bw, d, p, tiltBase, true);
+    }
+    if (u != null && specialMarked(u) && im != null) {
+      double s = ccue.ui.PieceSizes.Kind.MARKER.wMm, half = s / 2, gap = 1.5, c30 = Math.cos(Math.PI / 6), rr = 31.18 - 1 / c30, hx = rr * c30, over = 3;
+      double ih = im.getHeight() * trueScale(im) / UNITS_PER_MM;
+      List<double[]> hide = new ArrayList<>();
+      double minX = 1e9, maxX = -1e9, front = -1e9, back = 1e9;
+      for (int k = 0; k < feet.size(); k++) {
+        double[] f0 = feet.get(k), f = { f0[0] + onTiltBase(f0), f0[1] }; double w = widths.get(k), hh = k < shown(u) ? ih : ih * 1.3, side = w * 0.12;
+        hide.add(new double[] { f[0] - w / 2, f[1] - w * 0.12 - hh, f[0] + w / 2 + side, f[1] });   // footprint and the ground it hides (a 45 degree board)
+        minX = Math.min(minX, f[0] - w / 2); maxX = Math.max(maxX, f[0] + w / 2 + side); front = Math.max(front, f[1]); back = Math.min(back, f[1] - w * 0.12 - hh);
+      }
+      double best = 1e18; double[] spot = null;
+      for (double cy = -31; cy <= 31; cy += 0.5) for (double cx = -31; cx <= 31; cx += 0.5) {
+        boolean ok = true;
+        for (double x : new double[] { cx - half, cx + half }) for (double y : new double[] { cy - half, cy + half })
+          if (Math.abs(x) > hx + over || Math.abs(x) / Math.sqrt(3) + Math.abs(y) > rr + over / c30) ok = false;
+        if (!ok) continue;
+        boolean onB = tiltBase != null && cx + half > tiltBase[0] - W / 2 && cx - half < tiltBase[0] + W / 2 && cy + half > tiltBase[1] - H && cy - half < tiltBase[1] + 1;
+        boolean wholeOnB = onB && cx - half >= tiltBase[0] - W / 2 + 0.5 && cx + half <= tiltBase[0] + W / 2 - 0.5 && cy - half >= tiltBase[1] - H + 0.5 && cy + half <= tiltBase[1] - 0.5;
+        if (onB && !wholeOnB) continue;   // on the base block wholly, or off it
+        int all = 0, shownN = 0, near = 0, out = 0; double lift = onB ? ccue.ui.OneBlockLayout.baseT() / ONE_COS : 0;
+        for (int a = 0; a < 9; a++) for (int b = 0; b < 9; b++) {
+          double x = cx - half + s * (a + 0.5) / 9, y = cy - half + s * (b + 0.5) / 9 - lift; all++;
+          boolean hid = false, close = false;
+          for (double[] hr : hide) { if (x > hr[0] && x < hr[2] && y > hr[1] && y < hr[3]) hid = true; if (x > hr[0] - gap && x < hr[2] + gap && y > hr[1] - gap && y < hr[3] + gap) close = true; }
+          if (!hid) shownN++; if (close) near++;
+          if (Math.abs(x) > hx || Math.abs(x) / Math.sqrt(3) + Math.abs(y) > rr) out++;
+        }
+        double dx = Math.max(0, Math.max(minX - (cx + half), (cx - half) - maxX)), dy = Math.max(0, Math.max(back - (cy + half), (cy - half) - front));
+        double cost = (near == 0 ? 0 : 5000 + (all - shownN) * 100000.0 / all) + out * 3000.0 / all + (cy > front ? 2000 : 0) + (onB ? 1000 : 0) + Math.hypot(dx, dy) + (cx > (minX + maxX) / 2 ? 0.5 : 0);
+        if (cost < best) { best = cost; spot = new double[] { cx, cy }; }
+      }
+      if (spot != null) {
+        boolean onB = tiltBase != null && Math.abs(spot[0] - tiltBase[0]) < W / 2 && spot[1] < tiltBase[1] && spot[1] > tiltBase[1] - H;
+        if (onB) spot = new double[] { spot[0], spot[1] - ccue.ui.OneBlockLayout.baseT() / ONE_COS };   // lying on the base block's top
+        paintOneMarker(g0, p, spot, true); tiltMarkFor = u;
+      }
+    }
+  }
   /** The special unit marker (the v4.3 module's red star, core Bevel) at c (mm from p), behind the Leader and the blocks. */
   void paintSpecialMarker(Graphics2D g, Point2D p, double[] c) {
     BufferedImage im = Art.get("marker_special.png"); if (im == null || c == null) return;
@@ -4423,6 +4500,7 @@ public final class BoardCanvas extends JComponent {
     for (Piece w : gm.wagons()) if (!w.gone && w.hex != null) {   // Expansion 4: under any unit that shares its hex
       if (oneView() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, onePlaces(null, null, true, false).base, false); continue; }   // One block: drawn in its hex as the base block
       if (flat && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintWagonBase(g0, w, d, mw, FLAT.solve(flatAsk(null, null, true))); continue; }   // flat Blocks: drawn in its hex as the base block (below); on its way, alone
+      if (tiltBlocks() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, new double[] { 0, ccue.ui.OneBlockLayout.baseH() / 2 }, true); continue; }   // tilted Blocks: lying on the board as the base block, drawn in its hex (trial)
       if (!tilted) { paintWagon(g0, w, d); continue; }
       Point2D mw = movingAt(w.id); Graphics2D gw = (Graphics2D) g0.create(); gw.transform(tilt.upright(mw != null ? mw : centre(w.hex)));
       try { paintWagon(gw, w, d); } finally { gw.dispose(); }
@@ -4439,13 +4517,20 @@ public final class BoardCanvas extends JComponent {
       if (u != null) u = drawn(u);
       if (u == null && gone != null) { u = gone; gone = null; }
       boolean one = oneView();
-      BufferedImage baseIm = flat || one ? baseArt(gm, h) : null; Piece bw = baseIm != null ? gm.wagonAt(h) : null;
+      boolean tb = tiltBlocks();
+      BufferedImage baseIm = flat || one || tb ? baseArt(gm, h) : null; Piece bw = baseIm != null ? gm.wagonAt(h) : null;
       if (bw != null && movingAt(bw.id) != null) { bw = null; if (gm.board.terrain(h) != Board.Terrain.LAAGER || gm.laagerSide() == null) baseIm = null; }   // the wagon on its way is drawn there
       if (u == null && l == null && baseIm == null) continue;
       Point2D p = centre(h);
       Point2D mv = u != null ? movingAt(u.id) : l != null ? movingAt(l.id) : null;
       if (mv != null) p = mv;
       if (u == null && l == null && one) { ccue.ui.OneBlockLayout.Places b0 = onePlaces(null, null, true, tilted); Point2D hc = centre(h); paintOneBase(g0, baseIm, hc, b0.base, tilted); if (bw != null) wagonOutline(g0, bw, d, hc, b0.base, tilted); continue; }   // One block: a base block alone
+      tiltBase = null; tiltMarkFor = null;
+      if (u == null && l == null && tb) { Point2D hc = centre(h); double[] c0 = { 0, ccue.ui.OneBlockLayout.baseH() / 2 }; paintOneBase(g0, baseIm, hc, c0, true); if (bw != null) wagonOutline(g0, bw, d, hc, c0, true); continue; }   // tilted Blocks: a base block alone, in the hex's middle
+      if (tb && (u != null ? art(u) != null : l != null)) {   // tilted Blocks (trial): the base block lying on the board under the pieces, the special marker on the board
+        if (baseIm != null && mv != null) { Point2D hc = centre(h); paintOneBase(g0, baseIm, hc, new double[] { 0, ccue.ui.OneBlockLayout.baseH() / 2 }, true); }
+        tiltPieces(g0, gm, u, l, p, baseIm != null && mv == null ? baseIm : null, bw, d);
+      }
       if (u == null && l == null) { flatNow = FLAT.solve(flatAsk(null, null, true)); if (bw != null) paintWagonBase(g, bw, d, p, flatNow); else paintBaseBlock(g, baseIm, p, flatNow.base); flatNow = null; continue; }   // a base block alone
       ccue.ui.FlatBlocks.Layout flay = null;
       if (flat && (u != null ? art(u) != null : l != null)) {   // flat Blocks: every piece of the hex placed by core FlatBlocks (v0.241.0)
@@ -4591,6 +4676,7 @@ public final class BoardCanvas extends JComponent {
     else if (gr != null && single()) gr = new double[][] { footOf(0, 0, im, trueScale(im)) };   // One block tilted: where the flat view has it (p is already its place beside the Leader, core onePlaces)
     if (gr != null) {   // tilted: each block stands on its own place on the ground of its hex, with its shadow (core StandingBlocks, as CCN UE)
       ccue.ui.StandingBlocks sb = standing(im); double sc0 = trueScale(im), fiw = iw, fih = ih;
+      if (tiltBase != null && !single()) { double[][] g2 = new double[gr.length][]; for (int k = 0; k < gr.length; k++) g2[k] = new double[] { gr[k][0] + onTiltBase(gr[k]), gr[k][1] }; gr = g2; }   // standing on the base block, along its lean
       for (int k = 0; k < shown(u) && k < gr.length; k++) {   // (with a leader, his place is the last entry: not a block of the unit)
         if (standardHook != null && gr[k][1] > standardFootY) { Runnable r = standardHook; standardHook = null; r.run(); }   // his standard, in its depth among the blocks
         double[] st = sb.standOn(tilt, uprightAt, p, gr[k], im, sc0);
@@ -4640,6 +4726,7 @@ public final class BoardCanvas extends JComponent {
   void paintSpecialOnBlock(Graphics2D g, Piece u, double iw, double ih, double frontLX, double frontY) {
     if (u.special == null || u.bowArmed() || u.isLeader() || Double.isNaN(frontLX)) return;
     if (flatNow != null && flatFor == u && flatNow.marker != null) return;
+    if (tiltMarkFor == u) return;   // tilted Blocks: the red star lies on the board instead
     if (oneNow != null && oneFor == u && oneNow.marker != null) return;   // One block: the red star marker behind it instead   // flat Blocks: the red star marker behind the unit instead (core v0.241.0)
     double sz = Math.max(14, Math.min(22, ih * 0.40));
     double x = frontLX - iw / 2 - sz * 0.30, y = frontY - ih / 2 - sz * 0.30;   // most of it on the block, a little standing out
@@ -5031,6 +5118,7 @@ public final class BoardCanvas extends JComponent {
       if (ui != null && single()) { Point2D lc = sharedPlaces(ui).leader; foot = footOf(lc.getX(), lc.getY(), im, sc); }   // One block tilted: his place as flat (core onePlaces)
       else if (ui != null) { double[][] gr = groundOf(leaderUnit, ui, true); foot = gr[gr.length - 1]; }
       else foot = standing(im).ground(1, false, standing(im).spec.faceWidth(im) * sc / UNITS_PER_MM, false, 0, 1)[0];
+      if (tiltBase != null && !single()) foot = new double[] { foot[0] + onTiltBase(foot), foot[1] };   // on the base block too
       st = standing(im).standOn(tilt, uprightAt, leaderHex, foot, im, sc);
       p = new Point2D.Double(st[0], st[1]); sc = st[2];
       if (attached && ui != null && TILT_LEADER_STANDARD && leaderPennant()) {   // his standard (core LeaderMark), taking no place on the ground: tucked
