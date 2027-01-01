@@ -57,11 +57,13 @@ public final class HiddenHands {
    *  An Order One Unit draw is dealt face down to him and the cards he does not keep are discarded face up. */
   public static final String EPIC = "HANDS_EPIC";
   /** Start option (0.1.417): the card rules that need no new service step are played hidden too: FIRST_CARD (with its
-   *  START_CARD), TURN_FIGHT (the card taken is shown to both, as at the table), SINGLE_COMBAT (the card lost is shown),
-   *  BATTLE_DAYS (the hands are discarded face up between days and given back) and SPARTACUS_DRAW (I Am Spartacus kept
-   *  out of the opening hands by the service, as HAND_EXCLUDE). */
+   *  START_CARD), TURN_FIGHT (the card taken is shown to both, as at the table), SINGLE_COMBAT (the card lost is shown)
+   *  and SPARTACUS_DRAW (I Am Spartacus kept out of the opening hands by the service, as HAND_EXCLUDE). BATTLE_DAYS is
+   *  ready here (hands discarded face up and given back between days, the new day's hands dealt to their seats) but stays
+   *  open: both its battles keep I Am Spartacus out of each day's new hand, and the service leaves a card out of the
+   *  opening deal only. */
   public static final String MORE = "HANDS_MORE";
-  static final String[] MORE_RULES = { "FIRST_CARD:", "TURN_FIGHT:", "SINGLE_COMBAT:", "BATTLE_DAYS" };
+  static final String[] MORE_RULES = { "FIRST_CARD:", "TURN_FIGHT:", "SINGLE_COMBAT:" };
   /** The special rules {@link #RULES} registers with the game. */
   static final String[] CARD_RULES = { "START_CARD:", "HAND_EXCLUDE:" };
   /** The number of the last service roll used (0: none yet), or -1 in a game not tied to the dice. */
