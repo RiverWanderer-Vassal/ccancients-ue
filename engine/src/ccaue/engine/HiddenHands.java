@@ -44,6 +44,9 @@ public final class HiddenHands {
    *  depends on the number of the last service roll the game has used, so a card asked for before a turn's dice is not the
    *  card the game draws. Games without it go on as they were. */
   public static final String ROLLS = "HANDS_ROLLS";
+  /** Start option (games from 0.1.410): the service deals from the battle's own deck, less the cards the scenario takes
+   *  out (DECK_REMOVE). Older games were registered with the whole deck and keep it. */
+  public static final String DECK1 = "HANDS_DECK1";
   /** The number of the last service roll used (0: none yet), or -1 in a game not tied to the dice. */
   int rolls = -1;
   /** Tests: deals made by a stand-in dealer carry no service signature. */
@@ -114,10 +117,16 @@ public final class HiddenHands {
     return true;
   }
 
-  /** The Command deck a game deals from (card names, as the service registers it). */
+  /** The Command deck a game deals from (card names, as the service registers it): the battle's own deck, less the
+   *  cards the scenario takes out (DECK_REMOVE, as {@link Game}'s deck and {@link Game#makeup()}) in games started with
+   *  {@link #DECK1}. Before 0.1.410 the whole 60-card deck was registered, so a scenario that removes cards (the Marian
+   *  deck and 25 others) could be dealt one it had taken out; those games keep the deck they were registered with. */
   public static List<String> deckOf(Scenario sc, Set<String> startOptions) {
     List<String> l = new ArrayList<>();
     for (Card c : Card.values()) for (int i = 0; i < c.count; i++) l.add(c.name());
+    if (startOptions.contains(DECK1)) for (String o : sc.options) if (o.startsWith("DECK_REMOVE:")) for (String kv : o.substring(12).split(",")) {
+      String[] f = kv.split("="); for (int i = 0; i < (f.length > 1 ? Integer.parseInt(f[1]) : 1); i++) l.remove(f[0]);
+    }
     return l;
   }
   /** The seat name a side's cards are dealt to. */

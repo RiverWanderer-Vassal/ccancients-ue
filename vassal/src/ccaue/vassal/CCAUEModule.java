@@ -2096,6 +2096,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
         else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
         else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
+        else if (o.equals(ccaue.engine.HiddenHands.DECK1)) v = max(v, "0.1.410");   // hidden hands: the battle's own deck (DECK_REMOVE)
         else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
