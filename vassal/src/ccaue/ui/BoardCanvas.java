@@ -1971,7 +1971,7 @@ public final class BoardCanvas extends JComponent {
       }
     });
     ccue.ui.UnitDetails.install();   // Unit details: Shift on its own shows the full details (core v0.208.0)
-    if (panel != null) ccue.ui.UnitDetails.listen(() -> { if (hover != null && isShowing()) { Magnifier.hide(); hoverTimer.stop(); showHover(); } });
+    ccue.ui.UnitDetails.listen(detailsChanged);   // every board (the game's, a lesson's, a detached one): Shift down or up re-shows the card at once
     MouseAdapter m = new MouseAdapter() {
       @Override public void mouseMoved(MouseEvent e) {
         shiftFromMouse(e);
@@ -5455,6 +5455,11 @@ public final class BoardCanvas extends JComponent {
   /** A missed Shift release (Mark, 31 Dec 2026, MacBook: the full unit card showed without Shift, after Mac screenshots,
    *  whose shortcut uses Shift and can take the key's release away from the module): every mouse move carries the Shift
    *  key's real state, so "Shift held" that the pointer says is not held is let go. */
+  /** Shift pressed or let go (core UnitDetails, v0.219.0: from every input event and, on a Mac, the key itself): the card
+   *  on show is put back as it should be now, pointer still or not. Only boards on screen listen. */
+  private final Runnable detailsChanged = () -> { if (hover != null && isShowing()) { Magnifier.hide(); hoverTimer.stop(); showHover(); } };
+  @Override public void addNotify() { super.addNotify(); ccue.ui.UnitDetails.listen(detailsChanged); }
+  @Override public void removeNotify() { ccue.ui.UnitDetails.unlisten(detailsChanged); super.removeNotify(); }
   static void shiftFromMouse(MouseEvent e) { if (ccue.ui.UnitDetails.shiftHeld() && !e.isShiftDown()) ccue.ui.UnitDetails.used(); }
 
   void showHover() {
