@@ -44,8 +44,12 @@ public final class FlatBlocksShot {
         b.userZoom = 1; b.panX = b.panY = 0; b.layoutView(); b.userZoom = 3.2; b.layoutView();
         for (int it = 0; it < 6; it++) { Point2D cc = b.centre(hx); Point2D s0 = b.toScreen(cc.getX(), cc.getY()); b.panX += b.getWidth() / 2.0 - s0.getX(); b.panY += b.getHeight() / 2.0 - s0.getY(); b.layoutView(); }
         p.refresh(); });
-      for (int q = 0; q < 30 && tilt; q++) { Thread.sleep(20); SwingUtilities.invokeAndWait(() -> { }); }
+      // tilted: the first paint asks core's TiltView for the board picture of this view (made on its worker, as in play, where a
+      // repaint follows); the canvas is not on screen here, so paint, wait for the worker, then paint the picture used
+      if (tilt) { SwingUtilities.invokeAndWait(() -> { Graphics2D gr = im.createGraphics(); b.paintComponent(gr); gr.dispose(); });
+        for (int q = 0; q < Integer.getInteger("settle", 100); q++) { Thread.sleep(20); SwingUtilities.invokeAndWait(() -> { }); } }
       SwingUtilities.invokeAndWait(() -> { Graphics2D gr = im.createGraphics(); b.paintComponent(gr); gr.dispose(); Point2D cc = b.centre(hx); sp[0] = b.toScreen(cc.getX(), cc.getY()); });
+      if (System.getProperty("full") != null && cases[k][1].equals(System.getProperty("full"))) ImageIO.write(im, "png", new File("/tmp/full-" + k + ".png"));
       int half = (int) (BoardCanvas.R * 3.2 * Double.parseDouble(System.getProperty("crop", "0.63"))), x0 = (int) sp[0].getX() - half, y0 = (int) sp[0].getY() - half;
       BufferedImage crop = new BufferedImage(2 * half, 2 * half, BufferedImage.TYPE_INT_RGB); Graphics2D cg = crop.createGraphics(); cg.drawImage(im, -x0, -y0, null); cg.dispose();
       int col = k % cols, row = k / cols, X = 30 + col * (cell + 20), Y = 30 + row * (cell + 40);
