@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.411: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.412: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.219.0 (9dd3960)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.224.1 (5236c33)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.411; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.219.0 (9dd3960))
+- **Version:** 0.1.412; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.224.1 (5236c33))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,16 +20,17 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.411
+### What is new in 0.1.412
 
 ```
-0.1.411 (1 Jan 2027) - Unit details do what Settings says
-- Unit details could run "On hover" while Settings showed "With Shift key": the window worked out its words before it
-  read the saved choice, and an older copy of the module sharing the same settings could change that choice unseen.
-  Settings now always shows what is in use, and Unit details is kept as one saved choice that older copies cannot
-  change. Everyone is set back to "With Shift key" once (Off stays Off).
-- The same goes for the other settings with several choices (how units are shown, how fights are shown, sound): the
-  window shows the choice in use.
+0.1.412 (1 Jan 2027) - Unit summary on hover; hidden hands in battles with start cards
+- Unit details (Mark, 1 Jan 2027): one setting, "Unit summary on hover" (on by default). Resting the pointer on a unit
+  gives its name and strength; holding Shift gives its full details at any time, whatever the setting. A faint line
+  under the summary says "Hold Shift for details" until Shift has been used a few times. The old three-way choice is
+  gone, and no older saved choice is read. The scenario browser's map still shows the full card on hover.
+- Hidden hands now cover battles whose special rules give a side a start card (such as the Romans' Line Command) or
+  keep cards out of a side's opening hand. The start card is dealt face up, so both players see it, as the rules say;
+  the other cards stay hidden. New games between two players only; both need this version.
 ```
 
 ### Materials in the module

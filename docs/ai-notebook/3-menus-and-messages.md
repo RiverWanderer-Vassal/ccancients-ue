@@ -4631,11 +4631,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.unitDetails
 
-- On hover [ui.unitDetails.HOVER]
-- Off [ui.unitDetails.OFF]
-- With Shift key [ui.unitDetails.SHIFT]
-- Unit details [ui.unitDetails.label]
-- Rest the pointer on a unit for its name and strength; hold Shift for its full details. On hover shows the full details at once. [ui.unitDetails.tip]
+- Unit summary on hover [ui.unitDetails.summary]
+- Rest the pointer on a unit for its name and strength. Hold Shift at any time for its full details. [ui.unitDetails.summaryTip]
+- Hold Shift for details [ui.unitDetails.hint]
 
 ## ui.v4
 

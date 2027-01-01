@@ -4028,3 +4028,12 @@ Next build - Solo Rules
   change. Everyone is set back to "With Shift key" once (Off stays Off).
 - The same goes for the other settings with several choices (how units are shown, how fights are shown, sound): the
   window shows the choice in use.
+
+0.1.412 (1 Jan 2027) - Unit summary on hover; hidden hands in battles with start cards
+- Unit details (Mark, 1 Jan 2027): one setting, "Unit summary on hover" (on by default). Resting the pointer on a unit
+  gives its name and strength; holding Shift gives its full details at any time, whatever the setting. A faint line
+  under the summary says "Hold Shift for details" until Shift has been used a few times. The old three-way choice is
+  gone, and no older saved choice is read. The scenario browser's map still shows the full card on hover.
+- Hidden hands now cover battles whose special rules give a side a start card (such as the Romans' Line Command) or
+  keep cards out of a side's opening hand. The start card is dealt face up, so both players see it, as the rules say;
+  the other cards stay hidden. New games between two players only; both need this version.
