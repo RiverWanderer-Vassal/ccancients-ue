@@ -3171,7 +3171,7 @@ public final class BoardCanvas extends JComponent {
       else if (t == Terrain.WATER) tile(g, h, "water.png", 0);
       boolean taken = gm.captured(h);   // X41: a captured hex loses its drawn look (the camp flips to a hill)
       String base = tileFor(gm.dug(h) ? Terrain.CAMP : taken ? t : sc.lookAs.getOrDefault(h, t));   // X68: works dug in
-      if (base != null) tile(g, h, base, 0);
+      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && flatBlocks())) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
       if (t == Terrain.BRIDGE) tile(g, h, "bridge01-trasp.png", rt == null ? 0 : Integer.parseInt(rt[1]));
       String[] ot = sc.tiles.get(h);
       if (ot != null && !(taken && sc.lookAs.containsKey(h) && !ot[0].startsWith("rampart")) && (!ot[0].startsWith("rampart") || b.hasRamparts(h) || gm.wall(h) || (sc.lookAs.containsKey(h) && !taken))) tile(g, h, ot[0] + ".png", Integer.parseInt(ot[1]));   // a torn-down rampart is gone (223)
@@ -4069,7 +4069,7 @@ public final class BoardCanvas extends JComponent {
     // a mounted single file at the core spacing (core v0.181.0 StandingBlocks.mountedFile, Napoleonics' cavalry; Mark,
     // 30 Dec 2026: "the spacing of the blocks is too mean. See CCN for an established standard"; "should be core")
     if (mountedFile(u)) return sb.mountedFile(shown(u), faceMm, leader, LEADER_MM);   // with his block: Napoleonics' echelon (core v0.199.3)
-    return sb.ground(shown(u), twoUp(u), faceMm, leader, 0, 1, LEADER_MM);
+    return sb.ground(shown(u), twoUpStanding(u), faceMm, leader, 0, 1, LEADER_MM);
   }
   /** The foot (mm from the hex centre, as StandingBlocks.standOn takes it) of a block picture whose centre the flat view
    *  puts at (cx, cy) mm, drawn at sc board units a pixel: One block stands tilted where it lies flat, its bottom edge on
@@ -4082,7 +4082,10 @@ public final class BoardCanvas extends JComponent {
   /** Mounted units (cavalry, chariots, elephants) in their single file of blocks. */
   static boolean mountedFile(Piece u) { return !u.kind.foot && !twoUp(u) && !single() && !v4() && shown(u) >= 2; }
   /** Foot units stand two up (two files side by side); mounted units, chariots and elephants in one file. */
-  static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4() && !single(); }
+  /** The tilted view keeps its own rule: foot with 2 or more blocks in two files (coordinator, 1 Jan 2027 19:25: the tilted
+   *  multi-block view stays as it is). */
+  static boolean twoUpStanding(Piece u) { return u.kind.foot && u.blocks >= 2 && !v4() && !single(); }
+  static boolean twoUp(Piece u) { return u.kind.foot && u.blocks >= 2 && !(u.blocks == 2 && !u.kind.warMachine()) && !v4() && !single(); }   // 2-block foot in one column, war machines 1 + 1 (Mark, 1 Jan 2027, 17:37; core v0.241.0)
   /** The v4 counters (Mark, 24 Nov 2026: "the block icon option known from Vassal module v4.2"): one block for each unit,
    *  as the v4 module drew it, its strength as small block icons (v4.2's "Show unit blocks as: Icons") and its unit code
    *  above (v4's "Show unit code"). Figures, when on, are drawn instead. */
@@ -4103,6 +4106,11 @@ public final class BoardCanvas extends JComponent {
   /** Block centres (board units, from the hex centre), back block first. */
   static double[][] formation(Piece u, double bw, double bh) {
     int n = shown(u);
+    if (flatNow != null && flatFor == u && flatNow.blocks.length == n) {   // the flat Blocks view: core FlatBlocks' places (mm)
+      double[][] f = new double[n][];
+      for (int i = 0; i < n; i++) f[i] = new double[] { flatNow.blocks[i][0] * UNITS_PER_MM, flatNow.blocks[i][1] * UNITS_PER_MM };
+      return f;
+    }
     double dx = bw * FILE_DX, dy = bh * FILE_DY;
     if (twoUp(u)) {
       int deep = (n + 1) / 2; double gap = bw * TWO_UP_GAP;
@@ -4115,10 +4123,91 @@ public final class BoardCanvas extends JComponent {
     for (int i = 0; i < n; i++) { int j = n - 1 - i; f[i] = new double[] { (j - (n - 1) / 2.0) * dx, -(j - (n - 1) / 2.0) * dy }; }
     return f;
   }
+  // ---------------------------------------------------------------- the flat Blocks view's layout (core v0.241.0)
+  /** Ancients' spacing for core FlatBlocks: the approved v12 sheet (Mark, 1 Jan 2027, 17:30-18:40; core FlatBlocksTest.ancients()). */
+  static ccue.ui.FlatBlocks.Spec flatSpec() {
+    ccue.ui.FlatBlocks.Spec s = new ccue.ui.FlatBlocks.Spec();
+    s.stepXmm = 0; s.stepYmm = 0; s.stepXshare = FILE_DX; s.stepYshare = FILE_DY; s.fit = false; s.kMax = 1; s.kMaxMounted = 1;
+    s.kFileByN = new double[] { 1, 2.1, 2.1, 1.65, 1.35, 1.35, 1.35 }; s.twoUpKx = 2.0; s.twoUpKy = 1.7; s.twoUpGapFace = 0; s.twoUpGapShare = 1.18;
+    s.leaderFollowsSpread = false; s.leaderGapShare = 0.98; s.leaderTwoUpX = 0.35; s.leaderTwoUpY = 0.30; s.leaderFileX = 0.30; s.leaderFileY = 0.46;
+    s.markerMm = 16; s.centreGroup = true;
+    return s;
+  }
+  static final ccue.ui.FlatBlocks FLAT = new ccue.ui.FlatBlocks(flatSpec());
+  /** The hex being drawn in the flat Blocks view: its layout and the unit it is for (null: none). */
+  static ccue.ui.FlatBlocks.Layout flatNow; static Piece flatFor;
+  /** The flat Blocks view: blocks, not tilted, figures, v4 counters or one block a unit. */
+  boolean flatBlocks() { return !tilting() && !figures() && !v4() && !single(); }
+  /** A unit drawn with the special unit marker behind it (the v4.3 module's red star): a special unit, not one whose
+   *  badge is its bow. */
+  static boolean specialMarked(Piece u) { return u != null && !u.isLeader() && u.special != null && !u.bowArmed() && Art.get("marker_special.png") != null; }
+  /** A base block in the hex (Expansion rules: a Baggage Wagon, or a Wagon Laager while its rule is in effect), or null. */
+  BufferedImage baseArt(Game gm, Hex h) {
+    Piece w = gm.wagonAt(h);
+    if (w != null && !w.ship && !w.gone) return Art.get("baggage.png");
+    if (gm.board.terrain(h) == Board.Terrain.LAAGER && gm.laagerSide() != null) return Art.get("laager.png");
+    return null;
+  }
+  /** The hex's pieces as core FlatBlocks asks for them: sizes in mm as they are drawn. */
+  ccue.ui.FlatBlocks.Ask flatAsk(Piece u, Piece l, boolean base) {
+    ccue.ui.FlatBlocks.Ask a = new ccue.ui.FlatBlocks.Ask();
+    BufferedImage ui = u == null ? null : art(u);
+    if (u != null && ui != null) {
+      double sc = blockScale(u, ui), w = ui.getWidth() * sc / UNITS_PER_MM, hh = ui.getHeight() * sc / UNITS_PER_MM;
+      a.n = shown(u); a.picW = w; a.picH = hh; a.faceW = w * (1 - ART_DEPTH_SHARE); a.sideX = w * ART_DEPTH_SHARE; a.clear = 0;
+      a.twoUp = twoUp(u); a.mounted = !u.kind.foot; a.warMachine = u.kind.warMachine();
+      a.marker = specialMarked(u);
+    }
+    if (l != null) {
+      BufferedImage li = art(l);
+      if (li != null) { if (leaderTallBlock()) li = tallBlockArt(l, li); double sc = leaderScale(l, li, u != null); a.leaderW = li.getWidth() * sc / UNITS_PER_MM; a.leaderH = li.getHeight() * sc / UNITS_PER_MM; }
+    }
+    a.base = base;
+    return a;
+  }
+  /** The base block (the wagon block, Baggage Wagon or Wagon Laager side up) at face (left, top, width, height; mm from
+   *  the hex centre p): its sticker face-on, its edges to the bottom and right, as the v4.3 module's flat wagon (core
+   *  FlatBlocks Layout.base; Mark, 1 Jan 2027, 18:01). Returns the outline's box in board units. */
+  java.awt.geom.Rectangle2D paintBaseBlock(Graphics2D g0, BufferedImage im, Point2D p, double[] face) {
+    double u = UNITS_PER_MM, x0 = p.getX() + face[0] * u, fy = p.getY() + face[1] * u, W = face[2] * u, fb = fy + face[3] * u, e = FLAT.spec.baseEdgeMm * u;
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+    java.awt.geom.Rectangle2D fc = new java.awt.geom.Rectangle2D.Double(x0, fy, W, fb - fy);
+    java.awt.geom.Path2D bt = new java.awt.geom.Path2D.Double(); bt.moveTo(x0, fb); bt.lineTo(x0 + W, fb); bt.lineTo(x0 + W + e, fb + e); bt.lineTo(x0 + e, fb + e); bt.closePath();
+    java.awt.geom.Path2D rt = new java.awt.geom.Path2D.Double(); rt.moveTo(x0 + W, fy); rt.lineTo(x0 + W + e, fy + e); rt.lineTo(x0 + W + e, fb + e); rt.lineTo(x0 + W, fb); rt.closePath();
+    g.setColor(new Color(12, 12, 12)); g.fill(bt); g.setColor(new Color(30, 30, 30)); g.fill(rt);
+    g.setPaint(new GradientPaint((float) x0, (float) fy, new Color(60, 60, 60), (float) (x0 + W), (float) fb, new Color(22, 22, 22))); g.fill(fc);
+    if (im != null) {   // the sticker's picture inside its black frame (the art's face less its drawn side and margin)
+      double m2 = 2.2 * 21 / 24.9 * u; BufferedImage st = im.getWidth() >= 95 && im.getHeight() >= 96 ? im.getSubimage(4, 15, 91, 81) : im;
+      g.drawImage(st, (int) Math.round(x0 + m2), (int) Math.round(fy + m2), (int) Math.round(W - 2 * m2), (int) Math.round(fb - fy - 2 * m2), null);
+    }
+    g.setColor(new Color(0, 0, 0, 160)); g.setStroke(new BasicStroke(0.8f)); g.draw(bt); g.draw(rt); g.draw(fc);
+    g.dispose();
+    return new java.awt.geom.Rectangle2D.Double(x0, fy, W + e, fb - fy + e);
+  }
+  /** The flat Blocks layout of the hex this unit stands in, outside painting (a Leader's marks and moves go to where the
+   *  painted Leader stands). */
+  ccue.ui.FlatBlocks.Layout flatLayoutAt(Piece u) {
+    Game gm = g(); if (gm == null || u == null || u.hex == null) return null;
+    Piece l = gm.leaderAt(u.hex); if (l != null && gm.hidden(l) && !c.canAct(l.side)) l = null;
+    if (l == null) l = anyLeaderFor(u);
+    return FLAT.solve(flatAsk(u, l, baseArt(gm, u.hex) != null));
+  }
+  /** Some Leader of the unit's side, to size a Leader who is coming to join it (the Leader art is one size a side). */
+  Piece anyLeaderFor(Piece u) { for (Piece p : g().pieces()) if (p.isLeader() && p.side == u.side && art(p) != null) return p; return null; }
+  /** The special unit marker (the v4.3 module's red star, core Bevel) at c (mm from p), behind the Leader and the blocks. */
+  void paintSpecialMarker(Graphics2D g, Point2D p, double[] c) {
+    BufferedImage im = Art.get("marker_special.png"); if (im == null || c == null) return;
+    double s = FLAT.spec.markerMm * UNITS_PER_MM, x = p.getX() + c[0] * UNITS_PER_MM - s / 2, y = p.getY() + c[1] * UNITS_PER_MM - s / 2;
+    drawSmooth(g, ccue.ui.Bevel.of(im), x, y, s, s);
+  }
   /** Where an attached leader stands (offset from the hex centre): tucked in behind the unit, its top showing. */
   Point2D leaderOffset(Piece u) {
     BufferedImage im = art(u);
     if (sharedView() && im != null) return sharedPlaces(im).leader(UNITS_PER_MM);   // behind, at the upper right (core v0.195.0)
+    ccue.ui.FlatBlocks.Layout fl = flatNow != null && flatFor == u ? flatNow : flatBlocks() && im != null ? flatLayoutAt(u) : null;
+    if (fl != null && fl.leader != null) return new Point2D.Double(fl.leader[0] * UNITS_PER_MM, fl.leader[1] * UNITS_PER_MM);   // flat Blocks: core FlatBlocks
     if (im == null) return new Point2D.Double(-R * 0.45, -R * 0.42);
     double sc = blockScale(u, im), iw = im.getWidth() * sc, ih = im.getHeight() * sc;
     int n = shown(u);
@@ -4250,7 +4339,9 @@ public final class BoardCanvas extends JComponent {
     List<Hex> hexes = new ArrayList<>(gm.board.allHexes());
     hexes.sort(Comparator.comparingDouble(h -> centre(h).getY()));
     boolean tilted = tilting();
+    boolean flat = flatBlocks();
     for (Piece w : gm.wagons()) if (!w.gone && w.hex != null) {   // Expansion 4: under any unit that shares its hex
+      if (flat && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintWagonBase(g0, w, d, mw, FLAT.solve(flatAsk(null, null, true))); continue; }   // flat Blocks: drawn in its hex as the base block (below); on its way, alone
       if (!tilted) { paintWagon(g0, w, d); continue; }
       Point2D mw = movingAt(w.id); Graphics2D gw = (Graphics2D) g0.create(); gw.transform(tilt.upright(mw != null ? mw : centre(w.hex)));
       try { paintWagon(gw, w, d); } finally { gw.dispose(); }
@@ -4266,10 +4357,21 @@ public final class BoardCanvas extends JComponent {
       Piece gone = heldGoneAt(gm, h);
       if (u != null) u = drawn(u);
       if (u == null && gone != null) { u = gone; gone = null; }
-      if (u == null && l == null) continue;
+      BufferedImage baseIm = flat ? baseArt(gm, h) : null; Piece bw = baseIm != null ? gm.wagonAt(h) : null;
+      if (bw != null && movingAt(bw.id) != null) { bw = null; if (gm.board.terrain(h) != Board.Terrain.LAAGER || gm.laagerSide() == null) baseIm = null; }   // the wagon on its way is drawn there
+      if (u == null && l == null && baseIm == null) continue;
       Point2D p = centre(h);
-      Point2D mv = u != null ? movingAt(u.id) : movingAt(l.id);
+      Point2D mv = u != null ? movingAt(u.id) : l != null ? movingAt(l.id) : null;
       if (mv != null) p = mv;
+      if (u == null && l == null) { flatNow = FLAT.solve(flatAsk(null, null, true)); if (bw != null) paintWagonBase(g, bw, d, p, flatNow); else paintBaseBlock(g, baseIm, p, flatNow.base); flatNow = null; continue; }   // a base block alone
+      ccue.ui.FlatBlocks.Layout flay = null;
+      if (flat && (u != null ? art(u) != null : l != null)) {   // flat Blocks: every piece of the hex placed by core FlatBlocks (v0.241.0)
+        flay = FLAT.solve(flatAsk(u, l, baseIm != null && mv == null)); flatNow = flay; flatFor = u;
+        if (baseIm != null && mv != null) { ccue.ui.FlatBlocks.Layout b0 = FLAT.solve(flatAsk(null, null, true)); Point2D hc = centre(h); if (bw != null) paintWagonBase(g, bw, d, hc, b0); else paintBaseBlock(g, baseIm, hc, b0.base); }   // the pieces on their way leave the base block in its hex
+        if (flay.base != null) { if (bw != null) paintWagonBase(g, bw, d, p, flay); else paintBaseBlock(g, baseIm, p, flay.base); }
+        if (flay.marker != null) paintSpecialMarker(g, p, flay.marker);   // behind the Leader and the blocks (Mark, 1 Jan 2027, 17:32)
+      }
+      try {
       if (tilted) {   // tilted: this hex's pieces stand up, placed and sized as the board is where they stand
         if (g != g0) g.dispose();
         g = (Graphics2D) g0.create(); g.transform(tilt.upright(p)); uprightAt = p;
@@ -4289,8 +4391,9 @@ public final class BoardCanvas extends JComponent {
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
         if (l != null && standardAfter) { final Graphics2D gl = g; final Point2D ls = leaderSpot(p, u); final Piece fl = l; standardFootY = standardFootOf(u); standardHook = () -> paintLeader(gl, fl, ls, true, d); }
         try { paintUnit(g, u, pu, d); } finally { if (standardHook != null) { Runnable r = standardHook; standardHook = null; r.run(); } }
-      } else paintLeader(g, l, p, false, d);
+      } else paintLeader(g, l, flay != null && flay.base != null && flay.leader != null ? new Point2D.Double(p.getX() + flay.leader[0] * UNITS_PER_MM, p.getY() + flay.leader[1] * UNITS_PER_MM) : p, false, d);   // a Leader alone on a base block: at its back (core Layout.leader)
       if (l != null) for (Piece l2 : gm.leadersAt(h)) if (l2 != l && !(gm.hidden(l2) && !c.canAct(l2.side))) { Point2D q = u != null ? leaderSpot(p, u) : p; paintLeader(g, l2, new Point2D.Double(q.getX() + R * 0.42, q.getY() + R * 0.14), u != null, d); }   // X45: a second leader on the hex
+      } finally { flatNow = null; flatFor = null; }
     }
     } finally { if (g != g0) g.dispose(); uprightAt = null; unitWithLeader = false; leaderUnit = null; leaderHex = null; groundLeader = null; }
     // a leader lost escaping: on his way and in the enemy unit's hex until its dice have been read
@@ -4323,6 +4426,17 @@ public final class BoardCanvas extends JComponent {
     else if (cand) { g.setColor(new Color(255, 255, 255, 230)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 8, 5 }, 0)); g.draw(box); }
   }
 
+  /** A Baggage Wagon as the base block (flat Blocks view), with the wagon's outlines (may take an order, ordered, picked). */
+  void paintWagonBase(Graphics2D g, Piece w, Decision d, Point2D p, ccue.ui.FlatBlocks.Layout l) {
+    if (l == null || l.base == null) return;
+    java.awt.geom.Rectangle2D r = paintBaseBlock(g, Art.get("baggage.png"), p, l.base);
+    java.awt.geom.RoundRectangle2D box = new java.awt.geom.RoundRectangle2D.Double(r.getX() - 3, r.getY() - 3, r.getWidth() + 6, r.getHeight() + 6, 10, 10);
+    boolean cand = d != null && d.pieces.contains(w.id) && c.canActPiece(d, w) && ViewOptions.on(Opt.ORDER_HINTS);
+    boolean sel = selected != null && selected == w.id;
+    if (sel) { g.setColor(new Color(255, 250, 120)); g.setStroke(new BasicStroke(5f)); g.draw(box); }
+    else if (w.ordered) { g.setColor(Color.WHITE); g.setStroke(new BasicStroke(3.5f)); g.draw(box); }
+    else if (cand) { g.setColor(new Color(255, 255, 255, 230)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 8, 5 }, 0)); g.draw(box); }
+  }
   /** BR08: a simple galley: dark hull with oars, a mast and a square sail in the side's colour. */
   void paintShip(Graphics2D g, Point2D p, double bw, double bh) {
     double x = p.getX(), y = p.getY();
@@ -4416,6 +4530,7 @@ public final class BoardCanvas extends JComponent {
    */
   void paintSpecialOnBlock(Graphics2D g, Piece u, double iw, double ih, double frontLX, double frontY) {
     if (u.special == null || u.bowArmed() || u.isLeader() || Double.isNaN(frontLX)) return;
+    if (flatNow != null && flatFor == u && flatNow.marker != null) return;   // flat Blocks: the red star marker behind the unit instead (core v0.241.0)
     double sz = Math.max(14, Math.min(22, ih * 0.40));
     double x = frontLX - iw / 2 - sz * 0.30, y = frontY - ih / 2 - sz * 0.30;   // most of it on the block, a little standing out
     if (u.noRanged && Art.get("marker-NoRanged-circle.png") != null) x += 19;   // beside the no-ranged marker, never over it
@@ -4816,7 +4931,7 @@ public final class BoardCanvas extends JComponent {
         ccue.ui.StandingBlocks ub = standing(ui); double usc = trueScale(ui);
         double faceMm = blockMm(ui);
         double fx, fy, dia, top = Double.NaN;
-        if (!twoUp(leaderUnit)) {
+        if (!twoUpStanding(leaderUnit)) {
           double[][] gr = groundOf(leaderUnit, ui, false); int n = Math.min(shown(leaderUnit), gr.length);
           double[] sa = ub.standardAt(tilt, uprightAt, leaderHex, gr, n, faceMm, ui, usc);   // core v0.181.0
           fx = sa[0]; fy = sa[1]; dia = sa[2]; top = sa[3];

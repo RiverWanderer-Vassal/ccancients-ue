@@ -34,6 +34,8 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: MenuCheck
 # not run: ReplayBackCheck
 # not run: ServerPlayCheck
+# not run: ccaue.vassal.ServerLook (helper for the online checks)
+# not run: ccaue.ui.FlatBlocksShot (the flat Blocks sheet picture)
 # not run: TestReportPromptCheck
 # not run: ccaue.ui.AlliesPrivacyCheck
 # not run: ccaue.ui.AutoEndCheck
