@@ -4020,3 +4020,11 @@ Next build - Solo Rules
   label only. On a Mac the module also asks the keyboard itself whether Shift is down (core v0.219.0).
 - Hidden hands: in battles that take cards out of the Command deck (the Marian deck and 25 others), the cards are now
   dealt from that battle's own deck. New games only.
+
+0.1.411 (1 Jan 2027) - Unit details do what Settings says
+- Unit details could run "On hover" while Settings showed "With Shift key": the window worked out its words before it
+  read the saved choice, and an older copy of the module sharing the same settings could change that choice unseen.
+  Settings now always shows what is in use, and Unit details is kept as one saved choice that older copies cannot
+  change. Everyone is set back to "With Shift key" once (Off stays Off).
+- The same goes for the other settings with several choices (how units are shown, how fights are shown, sound): the
+  window shows the choice in use.

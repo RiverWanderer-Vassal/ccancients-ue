@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.410: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.411: module description and reuse guide
 
 Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.219.0 (9dd3960)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.410; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.411; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.219.0 (9dd3960))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,15 +20,16 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.410
+### What is new in 0.1.411
 
 ```
-0.1.410 (1 Jan 2027) - Unit details only while Shift is held
-- Unit details "With Shift key": the full details show only while Shift is held down, with the pointer still or moving,
-  and go the moment you let go, wherever the module was when you let go. Moving onto a unit without Shift shows the small
-  label only. On a Mac the module also asks the keyboard itself whether Shift is down (core v0.219.0).
-- Hidden hands: in battles that take cards out of the Command deck (the Marian deck and 25 others), the cards are now
-  dealt from that battle's own deck. New games only.
+0.1.411 (1 Jan 2027) - Unit details do what Settings says
+- Unit details could run "On hover" while Settings showed "With Shift key": the window worked out its words before it
+  read the saved choice, and an older copy of the module sharing the same settings could change that choice unseen.
+  Settings now always shows what is in use, and Unit details is kept as one saved choice that older copies cannot
+  change. Everyone is set back to "With Shift key" once (Off stays Off).
+- The same goes for the other settings with several choices (how units are shown, how fights are shown, sound): the
+  window shows the choice in use.
 ```
 
 ### Materials in the module
