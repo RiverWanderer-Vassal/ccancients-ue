@@ -4013,3 +4013,10 @@ Next build - Solo Rules
 - A precaution for Unit details "With Shift key": if the module ever misses the moment Shift is let go, the next move of
   the mouse puts the small label back.
 - Core v0.217.0 and v0.218.1: the Card manifest button brings its window back when it is minimised.
+
+0.1.410 (1 Jan 2027) - Unit details only while Shift is held
+- Unit details "With Shift key": the full details show only while Shift is held down, with the pointer still or moving,
+  and go the moment you let go, wherever the module was when you let go. Moving onto a unit without Shift shows the small
+  label only. On a Mac the module also asks the keyboard itself whether Shift is down (core v0.219.0).
+- Hidden hands: in battles that take cards out of the Command deck (the Marian deck and 25 others), the cards are now
+  dealt from that battle's own deck. New games only.
