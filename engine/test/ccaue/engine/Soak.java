@@ -63,7 +63,7 @@ public final class Soak {
     for (Map.Entry<String, int[]> e : results.entrySet()) System.out.println(e.getKey() + ": top " + e.getValue()[0] + ", bottom " + e.getValue()[1] + ", draw " + e.getValue()[2]);
     for (Map.Entry<String, Integer> e : hits.entrySet()) System.out.println("  log " + e.getKey() + ": " + e.getValue());
     System.out.println("Scenarios not yet ready (TODOs): " + skipped);
-    System.out.println(fails == 0 ? "ALL " + total + " GAMES OK" : fails + " of " + total + " FAILED");
+    System.out.println(fails == 0 ? "ALL " + total + " GAMES OK" : fails + " of " + total + " FAILED"); if (fails == 0) System.out.println("ALL OK");   // tools/test-all.sh
     if (fails > 0) System.exit(1);
   }
   static void check(Game g) {   // X45: two units may share a hex only mid-retreat or evade through the oxen carts

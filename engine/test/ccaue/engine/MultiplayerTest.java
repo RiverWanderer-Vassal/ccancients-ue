@@ -67,7 +67,7 @@ public final class MultiplayerTest {
       }
     }
     System.out.println("notes " + notes + ", allotments " + allots);
-    System.out.println(fails == 0 ? "ALL " + total + " TEAM GAMES OK" : fails + " of " + total + " FAILED");
+    System.out.println(fails == 0 ? "ALL " + total + " TEAM GAMES OK" : fails + " of " + total + " FAILED"); if (fails == 0) System.out.println("ALL OK");   // tools/test-all.sh
     if (fails > 0) System.exit(1);
   }
 

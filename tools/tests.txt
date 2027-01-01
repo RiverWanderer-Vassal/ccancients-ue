@@ -1,0 +1,77 @@
+# CCA UE tests for tools/test-all.sh (core v0.226.0, docs/workflow.md "Tests"): bash tools/test-all.sh, before each release.
+# The engine family runs here; the screen checks (harness/) need the packaged module, GMT art and a large screen, and are
+# run by hand for the parts a release changes (listed "not run" below, with how).
+build: bash tools/dev_build.sh > /dev/null && javac -nowarn -Xlint:-options --release 11 -cp "build/mod:$V/*" -d "$OUT" $(find engine/test -name "*.java")
+classpath: build/mod:$V/*
+
+ccaue.engine.ScriptedRules | timeout: 1200
+ccaue.engine.SpecialRules | timeout: 1200
+ccaue.engine.LessonTest | timeout: 1200
+ccaue.engine.StepFuzzTest | timeout: 1200
+ccaue.engine.TextBundlesTest
+ccaue.engine.ManualTest
+ccaue.engine.PlayFlowTest
+ccaue.engine.ScenarioYearTest
+ccaue.engine.CatchUpTest 3 | timeout: 1500
+ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
+ccaue.engine.HiddenHandsTest 3 300 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/JB21.txt | may-skip: JB21 four-army Philippi plays open hands (hidden hands not yet for four armies) | timeout: 1500
+ccaue.engine.HiddenCardsCheck 2 400 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/003.txt | timeout: 1200
+ccaue.engine.AlliesTest | timeout: 600
+ccaue.engine.MultiplayerTest 2 engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800
+ccaue.engine.GameCopyCheck 1 0[01][0-9] | timeout: 1200
+ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
+
+# not run: ccaue.engine.EpicSimCheck (a measurement, prints no verdict)
+# not run: ccaue.engine.ServiceRollTest (needs a local Fair Play service: -Dccue.diceUrl, -Dccue.diceKey)
+# screen checks (harness/, packaged module and art; each file says how to run it):
+# not run: .BotStartCheck
+# not run: .BotStepsCheck
+# not run: .FrontCheck
+# not run: .LoadCheck (package.sh runs it on every package)
+# not run: .MenuCheck
+# not run: .ReplayBackCheck
+# not run: .ServerPlayCheck
+# not run: .TestReportPromptCheck
+# not run: ccaue.ui.AlliesPrivacyCheck
+# not run: ccaue.ui.AutoEndCheck
+# not run: ccaue.ui.BoardLayerCheck
+# not run: ccaue.ui.ClocksBarCheck
+# not run: ccaue.ui.CombatWindowCheck
+# not run: ccaue.ui.CounterCheck
+# not run: ccaue.ui.DetachMapCheck
+# not run: ccaue.ui.DiceInViewCheck
+# not run: ccaue.ui.DicePressCheck
+# not run: ccaue.ui.DiceRecordCheck
+# not run: ccaue.ui.DiceVerdictCheck
+# not run: ccaue.ui.DoubleClickOrderCheck
+# not run: ccaue.ui.DragMoveCheck
+# not run: ccaue.ui.EditorCheck
+# not run: ccaue.ui.FixedButtonsCheck
+# not run: ccaue.ui.FlagsOnBoardCheck
+# not run: ccaue.ui.FlipCheck
+# not run: ccaue.ui.HandStripCheck
+# not run: ccaue.ui.LeaderSoundCheck
+# not run: ccaue.ui.LightGraphicsCheck
+# not run: ccaue.ui.LosCheck
+# not run: ccaue.ui.ManifestPrivacyCheck
+# not run: ccaue.ui.ManualTableCheck
+# not run: ccaue.ui.PassPlayCheck
+# not run: ccaue.ui.ReactionAskCheck
+# not run: ccaue.ui.RetreatOneGoCheck
+# not run: ccaue.ui.SharedHexCheck
+# not run: ccaue.ui.SpecialRulesUiCheck
+# not run: ccaue.ui.StayClickCheck
+# not run: ccaue.ui.TiltPreviewCheck
+# not run: ccaue.ui.TourCheck
+# not run: ccaue.ui.TournamentCheck
+# not run: ccaue.ui.TrailRouteCheck
+# not run: ccaue.ui.TutorialCheck
+# not run: ccaue.ui.VisualSyncCheck
+# not run: ccaue.ui.WrapCheck
+# not run: ccaue.vassal.ExpertOnlyCheck
+# not run: ccaue.vassal.HiddenOnlineCheck (two Vassal copies, a local Vassal server and Fair Play service)
+# not run: ccaue.vassal.HiddenServiceCheck (a local Fair Play service)
+# not run: ccaue.vassal.LiveReadCheck
+# not run: ccaue.vassal.QuickSetupCheck
+# not run: ccaue.vassal.V4ImportCheck
+# not run: ccaue.vassal.V4PlayCheck

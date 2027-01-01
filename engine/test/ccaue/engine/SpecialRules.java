@@ -61,7 +61,7 @@ public final class SpecialRules {
     revoltInProvinces();
     khashas();
     thymbraArmies();
-    System.out.println(fail == 0 ? "ALL " + pass + " SPECIAL RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed");
+    System.out.println(fail == 0 ? "ALL " + pass + " SPECIAL RULE CHECKS PASS" : fail + " FAILED, " + pass + " passed"); if (fail == 0) System.out.println("ALL OK");   // tools/test-all.sh
     if (fail > 0) System.exit(1);
   }
 

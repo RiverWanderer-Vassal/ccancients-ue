@@ -1808,7 +1808,7 @@ public final class Game {
   }
   /** The decision the last step answered (Undo's "whose step was it", without a replay to the step before; 0.1.137). */
   public Decision decisionBeforeLast() { return history.isEmpty() ? null : beforeLast; }
-  private Decision beforeLast;
+  Decision beforeLast;   // (package-private: GameCopy copies it without setAccessible, core register vassal.oneDoor)
   public Side active() { return active != null ? active : scenario.first; }
   /** A battle (or other procedure) is part-way through: leaving Manual then resumes from the start of the active side's turn. */
   public boolean halfFought() { return !procs.isEmpty(); }
@@ -2100,8 +2100,7 @@ public final class Game {
         int m = f.getModifiers();
         if (Modifier.isStatic(m)) continue;
         String n = f.getName();
-        if (n.equals("scenario") || n.equals("board") || n.equals("rng") || n.equals("current") || n.equals("logListener") || n.startsWith("steer")) continue;
-        f.setAccessible(true);
+        if (n.equals("scenario") || n.equals("board") || n.equals("rng") || n.equals("current") || n.equals("logListener") || n.startsWith("steer")) continue;   // (the game's own fields: no setAccessible needed here)
         Object v = f.get(g);
         if (!Modifier.isFinal(m)) { f.set(this, v); continue; }
         Object mine = f.get(this);
@@ -3144,6 +3143,7 @@ public final class Game {
   void endTurn() {
     if (XRules.secondCardDue(this)) { XRules.secondCard(this); return; }   // X50: the surprise turn's second card
     if (!endHeld && phase != Phase.OVER && ccue.engine.PlayFlow.askEndTurn(false, false, !option(END_CONFIRM))) { procs.clear(); push(new HoldEndProc()); return; }
+    if (catchUp) { endCatchUp(); return; }   // a catch-up ends: no discard, no draw (both made when the turn first ended)
     phase = Phase.END; procs.clear();
     XRules.digDone(this);   // X68: the dug works are in place
     if (XRules.refugeDue(this)) { push(new XRules.Refuge()); return; }   // X72: units take refuge, before the draw
@@ -3193,6 +3193,7 @@ public final class Game {
   }
   /** The turn passes to the other side. */
   void finishEndTurn() {
+    lastTurn = catchUpKept() ? new TurnRecord(this) : null;   // catch-up (core InGameRules): the turn as it ended
     if (option("HILL_CONTROL") || option("SECTION_HOLD:" + active)) { endTurnObjectives(); if (phase == Phase.OVER) { pump(); return; } }
     XRules.firstOnceMark(this);   // X29: the units of the first Nervii turn
     XRules.restMark(this);   // X45: what was ordered this turn rests next turn
@@ -3321,6 +3322,87 @@ public final class Game {
   }
   void push(Proc p) { procs.push(p); }
   /** END_CONFIRM: the turn's play is over; its player ends it (RESPOND END_TURN), and only then is the card drawn. */
+  // ---------------------------------------------------------------- catch-up (core InGameRules, v0.225.0; as CCN UE)
+
+  /** A side's turn as it ended: its card and every piece's per-turn state, and the dice rolled by then. */
+  static final class TurnRecord implements java.io.Serializable {
+    final Side side; final int turn, rolls; final Card played, effective; final int command, leadershipLeader;
+    final int[] symbolsLeft; final List<Face> cardDice; final List<Integer> diceSec, rallyDice; final boolean oneUnitChoice;
+    final Map<Integer, Piece> pieces = new TreeMap<>(), wagons = new TreeMap<>();
+    TurnRecord(Game g) {
+      side = g.active; turn = g.turn; rolls = g.rolls.size(); played = g.played; effective = g.effective; command = g.command; leadershipLeader = g.leadershipLeader;
+      symbolsLeft = g.symbolsLeft == null ? null : g.symbolsLeft.clone(); cardDice = new ArrayList<>(g.cardDice);
+      diceSec = g.diceSec == null ? null : new ArrayList<>(g.diceSec); rallyDice = new ArrayList<>(g.rallyDice); oneUnitChoice = g.oneUnitChoice;
+      for (Piece p : g.pieces) pieces.put(p.id, p.copy());
+      for (Piece p : g.wagons) wagons.put(p.id, p.copy());
+    }
+  }
+  /** The turn as it ended, for a catch-up (null in Epic, four-army and solitaire games: not offered there), and whether a
+   *  catch-up is being played (the side catching up is the active side). */
+  TurnRecord lastTurn; boolean catchUp;
+  /** Catch-up is kept for the standard two-sided game (not Epic, four armies or the solitaire systems). */
+  boolean catchUpKept() { return epic == null && allies == null && solo == null; }
+  /**
+   * Catch-up is possible from the end of a side's turn until the other side plays its Command card, while no dice have
+   * been rolled since (the start of the other side's turn rolls none: dice are never taken back) and nobody plays in Manual.
+   */
+  public boolean catchUpAvailable() {
+    TurnRecord r = lastTurn;
+    if (catchUp || r == null || !catchUpKept() || active == null || r.side != active.other() || r.turn != turn - 1 || !procs.isEmpty() || anyManual()) return false;
+    if (rolls.size() != r.rolls || phase != Phase.CARD) return false;
+    return decision != null && decision.kind == Kind.PLAY_CARD;
+  }
+  /** The optional rules that may change in this game now (core InGameRules' Optional rules ▸), and their text keys. */
+  public List<String> changeableOptions() { return Overrides.changeableOptions(this); }
+  public static String optionKey(String o) { return Overrides.optKey(o); }
+  /** After an optional rule changed in the middle of a phase: the units that may move or battle, worked out again. */
+  void refreshAfterOption() {
+    if (!procs.isEmpty() || decision == null) return;
+    if (phase == Phase.MOVE && decision.kind == Kind.MOVE) Moves.decision(this);
+    else if (phase == Phase.COMBAT && decision.kind == Kind.COMBAT) Combat.decision(this);
+  }
+  /** A catch-up is in progress. */
+  public boolean catchingUp() { return catchUp; }
+  /** The side that may catch up now, or null. */
+  public Side catchUpSide() { return catchUpAvailable() ? lastTurn.side : null; }
+  /** Whether the side that may catch up has anything left to do: a unit or leader ordered and not yet moved, or a unit
+   *  that may still battle. */
+  public boolean catchUpUseful() {
+    Game c = copy(); if (c == null || c.lastTurn == null || !c.catchUpAvailable()) return false;
+    c.startCatchUp();
+    if (c.decision != null && c.decision.kind == Kind.MOVE && c.decision.pieces.isEmpty()) Moves.done(c);   // nothing left to move: any battle?
+    return c.decision != null && (c.decision.kind == Kind.MOVE || c.decision.kind == Kind.COMBAT) && !c.decision.pieces.isEmpty();
+  }
+  /** The side whose turn has just ended finishes it: its units ordered then may still move (if they have not) and battle
+   *  (if they have not). No new orders; the card stays in the discards and the hand as it is. */
+  void startCatchUp() {
+    TurnRecord r = lastTurn;
+    catchUp = true; procs.clear();
+    active = r.side; turn = r.turn;
+    played = r.played; effective = r.effective; command = r.command; leadershipLeader = r.leadershipLeader;
+    symbolsLeft = r.symbolsLeft == null ? null : r.symbolsLeft.clone(); cardDice.clear(); cardDice.addAll(r.cardDice);
+    diceSec = r.diceSec == null ? null : new ArrayList<>(r.diceSec); rallyDice.clear(); rallyDice.addAll(r.rallyDice); oneUnitChoice = r.oneUnitChoice;
+    endHeld = false; turnRollStart = battleRollStart = rolls.size();
+    for (Piece p : pieces) { Piece q = r.pieces.get(p.id); if (q != null) p.copyTurn(q); else p.resetTurn(); if (p.moved > 0) p.moveDone = true; }
+    for (Piece p : wagons) { Piece q = r.wagons.get(p.id); if (q != null) p.copyTurn(q); else p.resetTurn(); if (p.moved > 0) p.moveDone = true; }
+    log("log.catchUpStart", active, played);
+    Moves.begin(this);
+  }
+  /** The catch-up ends (End turn): the other side's turn begins again at its card, its start-of-turn events as they were. */
+  void endCatchUp() {
+    catchUp = false; procs.clear();
+    for (Side s : new ArrayList<>(firstStrikeDraws)) { hands.get(s).add(drawCard(s)); log("log.firstStrikeDraw", s); }   // First Strikes played against it
+    firstStrikeDraws.clear();
+    lastTurn = new TurnRecord(this);   // a further catch-up starts from here
+    log("log.catchUpEnd", active);
+    active = active.other(); turn++;
+    for (Piece p : pieces) p.resetTurn();
+    for (Piece p : wagons) p.resetTurn();
+    phase = Phase.CARD; played = effective = null; leadershipLeader = 0; symbolsLeft = null; cardDice.clear(); diceSec = null; rallyDice.clear(); oneUnitChoice = false; endHeld = false;
+    turnRollStart = battleRollStart = rolls.size();
+    turnCards();
+  }
+
   static final class HoldEndProc implements Proc {
     @Override public Decision run(Game g) {
       Decision d = g.dec(Kind.RESPOND, g.active, "prompt.endTurnConfirm", g.active);

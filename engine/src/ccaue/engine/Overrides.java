@@ -139,7 +139,43 @@ final class Overrides {
         g.deck.add(give); g.hands.get(s).add(take); g.log("log.manualSwap", s, give, take); break;
       }
       case "DISCARDR": { Side s = a.side(1); java.util.List<Card> h = g.hands.get(s); g.need(!h.isEmpty() && !g.hiddenHands(), "err.override");   /* hidden hands: a correction never has a hidden card shown */ Card c = h.remove(g.rand(h.size())); g.discard.add(c); g.log("log.manualDiscardRandom", s, c); break; }
+      case "CATCHUP": {   // the side whose turn has just ended finishes it (core InGameRules, v0.225.0; as CCN UE): OVERRIDE|CATCHUP|reason
+        g.need(g.catchUpAvailable(), "err.notLegalNow");
+        String why = a.args.size() > 1 ? a.arg(a.args.size() - 1) : "";
+        g.log("log.catchUp", g.lastTurn.side, g.lastTurn.played, why);
+        g.startCatchUp();
+        break;
+      }
+      case "OPTION": {   // an optional rule changed during the game (core InGameRules): OVERRIDE|OPTION|name|1 or 0|reason
+        String o = a.arg(1); boolean on = "1".equals(a.arg(2));
+        g.need(o != null && changeableOptions(g).contains(o) && on != g.options.contains(o), "err.notLegalNow");
+        if (on) g.options.add(o); else g.options.remove(o);
+        String why = a.args.size() > 3 ? a.arg(a.args.size() - 1) : "";
+        g.log(on ? "log.optionOn" : "log.optionOff", Msg.k(optKey(o)), why);
+        g.refreshAfterOption();
+        break;
+      }
       default: throw g.err("err.override");
     }
   }
+  /** The scenario option words of rules that act only during play, so may be changed in the middle of a game. Any other
+   *  word (cards dealt, set-up, war machines on the board, banners needed) was settled as the battle was set out. */
+  static final java.util.List<String> IN_PLAY = java.util.Arrays.asList("ARMY_INTEGRITY", "CAV_ATTACK_FIRST:", "DECIUS:", "HEDGES",
+      "IMPETUOUS:", "JULIAN:", "LEADER_BANNERS:", "LEADER_DIE:", "LEADER_MOVE2:", "LEGION_MOVE2:", "OUTFLANKED", "PARTHIAN_SHOT",
+      "PHALANX_INFLEXIBLE:", "PUNIC_TRICK:", "SUNSET", "TACTICAL_FLEX:", "SWORDS_BACK:", "SPECIAL_RETREAT:", "SWORDS_FIRE:");
+  static boolean inPlay(String word) {
+    for (String k : IN_PLAY) if (k.endsWith(":") ? word.startsWith(k) : word.equals(k)) return true;
+    return false;
+  }
+  /** The options that may change in this game (core InGameRules): the scenario's optional rules, as one, when every one
+   *  of them acts only during play (Ancients' optional rules are the scenario's own, taken or left together). */
+  static java.util.List<String> changeableOptions(Game g) {
+    java.util.List<String> l = new java.util.ArrayList<>();
+    if (g.phase == Game.Phase.OVER || g.scenario.optionals.isEmpty()) return l;
+    for (String w : g.scenario.optionals) if (!inPlay(w)) return l;
+    l.add(Game.OPTIONAL_RULES);
+    return l;
+  }
+  /** The text key naming an option in the menu and the log. */
+  static String optKey(String o) { return Game.OPTIONAL_RULES.equals(o) ? "ui.panel.scenarioOptionals" : "opt." + o; }
 }
