@@ -4127,3 +4127,11 @@ Next build - Solo Rules
   "May Ignore" flag and its count, how far) and a forced retreat's path were missing in the tilted view; they now show,
   above the blocks.
 - Quit the module before replacing the file.
+
+0.1.420 (1 Jan 2027) - The hand window and Escape
+- Closing the hand's own window no longer puts the hand back on the screen's edge: it stays closed until you open it.
+  Click the hand icon with the card count (on your army's bar) to open it again, whether it was closed or minimised.
+  When a prompt needs you to play a card, a hand window you closed opens again by itself once. To put the hand back on
+  an edge, Shift-drag its window there.
+- Escape now opens and closes your hand's window. It no longer opens the Player Aids.
+- Quit the module before replacing the file.

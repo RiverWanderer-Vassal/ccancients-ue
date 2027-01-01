@@ -71,9 +71,27 @@ public final class HandStripCheck {
       }
       SwingUtilities.invokeAndWait(() -> { if (p.handWin != null) p.handWin.dispatchEvent(new java.awt.event.WindowEvent(p.handWin, java.awt.event.WindowEvent.WINDOW_CLOSING)); });
       Thread.sleep(600);
+      // core v0.230.0 (Mark, 1 Jan 2027, 11:12 and 11:17): closing only closes (the hand is not docked again); the hand icon
+      // or Escape opens it again, Escape closes it again; only a Shift-drag (dock) puts it back in a layout
       SwingUtilities.invokeAndWait(() -> {
-        check(code + " window closed: hand back on the band", p.handWin == null && SwingUtilities.getWindowAncestor(p.hand) == f);
-        check(code + " window closed: not wanted out next time", !java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").getBoolean("hand.detached", true));
+        check(code + " window closed: the hand not docked again", p.handWin == null && p.handCore.closedByPlayer() && "WINDOW".equals(p.handMode()) && SwingUtilities.getWindowAncestor(p.hand) != f);
+        GamePanel.StatusBar bar = p.leftBar.cardArea != null ? p.leftBar : p.rightBar;   // the hand icon with its card count
+        check(code + " the hand icon drawn", bar.cardArea != null);
+        if (bar.cardArea != null) { java.awt.Point c = new java.awt.Point((int) bar.cardArea.getCenterX(), (int) bar.cardArea.getCenterY());
+          for (java.awt.event.MouseListener ml : bar.getMouseListeners()) ml.mousePressed(new java.awt.event.MouseEvent(bar, java.awt.event.MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(), 0, c.x, c.y, 1, false)); }
+      });
+      Thread.sleep(600);
+      SwingUtilities.invokeAndWait(() -> { check(code + " hand icon: the window open again", p.handWin != null && p.handWin.isShowing()); p.escapeHand(); });
+      Thread.sleep(600);
+      SwingUtilities.invokeAndWait(() -> { check(code + " Escape: closed", p.handWin == null && "WINDOW".equals(p.handMode())); p.escapeHand(); });
+      Thread.sleep(600);
+      SwingUtilities.invokeAndWait(() -> { check(code + " Escape: the window open again", p.handWin != null && p.handWin.isShowing()); p.escapeHand(); });
+      Thread.sleep(600);
+      SwingUtilities.invokeAndWait(() -> { check(code + " Escape again: closed, still not docked", p.handWin == null && "WINDOW".equals(p.handMode())); p.handCore().dock("BAND"); });
+      Thread.sleep(600);
+      SwingUtilities.invokeAndWait(() -> {
+        check(code + " docked: hand back on the band", p.handWin == null && SwingUtilities.getWindowAncestor(p.hand) == f && !p.handCore.away());
+        check(code + " docked: not wanted out next time", !java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").getBoolean("hand.detached", true));
         f.dispose();
       });
     }

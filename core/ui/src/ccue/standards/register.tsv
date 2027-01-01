@@ -84,6 +84,8 @@ tieBreaks.shared	One set of Match tie-breaks for both players, told before the s
 pieces.sharedSizes	Labels and one block at shared sizes (core PieceSizes)	code	PieceSizes\.	v0.192.0
 hands.allCards	Hidden hands protect every card: every hidden deck dealt locked; harness HiddenCardsCheck (save, log, commands, screen)	code	HiddenCardsCheck	v0.216.2
 labels.sizes	Labels view: foot 24 mm, mounted 25.5 mm, the rest in proportion; Leader closer in (core PieceSizes.labelPlaces)	code	labelPlaces\(	v0.215.0
+one.sizes	One block view at the Labels view's sizes, keeping its block thickness, bottom edge on the board (core PieceSizes.onePlaces, Kind.oneW)	code	onePlaces\(|oneW\(	v0.230.0
+tilt.blocksFigures	The tilted board only in the Blocks and Figures views; One block and Labels always flat (core PieceSizes.tiltFor)	code	tiltFor\(	v0.232.0
 labels.code	Labels view: the unit code in the strength numeral's form, one size on every label (core PieceSizes.codeMm)	code	codeMm\(	v0.215.0
 pieces.numeralFixed	Strength numbers: one numeral size in Labels, One block and multi-block (core PieceSizes.numeralMm)	code	numeralMm\(	v0.199.0
 leaders.namePlate	Leader names on a plate, off by default in game (core LeaderName)	code	LeaderName\.	v0.199.0
@@ -119,6 +121,8 @@ lessons.core	Lessons on core (core Lesson, LessonRun, LessonCoach)	code	ccue\.le
 clicks.neverHeld	A click made while the game is busy is played later or refused with a note, never held silently	screen	Two copies at the table with hidden hands, the bot clicking while a card is dealt: no stall, each click played or refused with a note	v0.211.3
 hand.detachButton	The hand detaches from a button on its own strip (core HandDock.paintButton), not only a menu	code	HandDock\.paintButton\(	v0.218.0
 hand.shiftDock	The hand window docks only with Shift held (core HandDock.Docker, or HandWin)	code	HandDock\.Docker\(|HandWin\(	v0.218.0
+hand.closeOnly	Closing the hand window only closes it (never docks); the hand icon with the card count opens it again; a prompt that needs a card reopens it (core HandWin.open/cardNeeded)	code	cardNeeded\(	v0.230.0
+hand.escape	Escape opens and closes the active hand's window, closing the other hand's in solo; never docks, never the player aids (core HandWin.escape)	code	HandWin\.escape\(	v0.230.0
 hand.core	The hand's window on core HandWin (place and size kept, fitted, Shift docking, minimise, two hands)	code	HandWin\(	v0.220.0
 hand.strip	The hand strip's card and button places from core HandStrip, with a rendered check in every layout	code	HandStrip\.layout\(	v0.221.0
 unitDetails.noSetting	Unit details: no full card on hover; the only setting is Unit summary on hover (old saved choices never read)	no-code	UnitDetails\.(set|parse|migrateOnce)\(|UnitDetails\.MODES|ui\.unitDetails\.(HOVER|OFF|SHIFT)	v0.223.0

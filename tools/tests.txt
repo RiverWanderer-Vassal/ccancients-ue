@@ -15,7 +15,7 @@ ccaue.engine.ScenarioYearTest
 ccaue.engine.CatchUpTest 3 | timeout: 1500
 ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
 ccaue.engine.HiddenHandsTest 3 300 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/EPIC01.txt engine/src/ccaue/scenarios/MF18_EPIC_Issus.txt engine/src/ccaue/scenarios/JD149.txt engine/src/ccaue/scenarios/X58.txt engine/src/ccaue/scenarios/X02.txt engine/src/ccaue/scenarios/JB21.txt | may-skip: JB21 with two players or an Epic team keeps open hands (two decks, one hand a side); the four-army game is HiddenArmiesTest | timeout: 1500
-ccaue.engine.HiddenHandsTest 2 600 engine/src/ccaue/scenarios/X26.txt engine/src/ccaue/scenarios/X28.txt engine/src/ccaue/scenarios/JD31.txt | timeout: 1500
+ccaue.engine.HiddenHandsTest 2 600 engine/src/ccaue/scenarios/X26.txt engine/src/ccaue/scenarios/X28.txt engine/src/ccaue/scenarios/JD31.txt | may-skip: it prints how many battles it skipped (none here) | timeout: 1500
 ccaue.engine.HiddenArmiesTest 1 1500 engine/src/ccaue/scenarios/JB21.txt | timeout: 1500
 ccaue.engine.HiddenCardsCheck 2 400 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/003.txt engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800
 ccaue.engine.AlliesTest | timeout: 600
@@ -26,14 +26,14 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.engine.EpicSimCheck (a measurement, prints no verdict)
 # not run: ccaue.engine.ServiceRollTest (needs a local Fair Play service: -Dccue.diceUrl, -Dccue.diceKey)
 # screen checks (harness/, packaged module and art; each file says how to run it):
-# not run: .BotStartCheck
-# not run: .BotStepsCheck
-# not run: .FrontCheck
-# not run: .LoadCheck (package.sh runs it on every package)
-# not run: .MenuCheck
-# not run: .ReplayBackCheck
-# not run: .ServerPlayCheck
-# not run: .TestReportPromptCheck
+# not run: BotStartCheck
+# not run: BotStepsCheck
+# not run: FrontCheck
+# not run: LoadCheck (package.sh runs it on every package)
+# not run: MenuCheck
+# not run: ReplayBackCheck
+# not run: ServerPlayCheck
+# not run: TestReportPromptCheck
 # not run: ccaue.ui.AlliesPrivacyCheck
 # not run: ccaue.ui.AutoEndCheck
 # not run: ccaue.ui.BoardLayerCheck

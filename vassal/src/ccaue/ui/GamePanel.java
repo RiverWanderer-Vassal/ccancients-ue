@@ -316,7 +316,7 @@ public final class GamePanel extends JPanel {
         .bind(KeyEvent.VK_F6, ccue.ui.KeyRouter.Scope.MODULE, () -> { Window w = SwingUtilities.getWindowAncestor(this); if (ccue.ui.BattlefieldWindow.isOpen()) ccue.ui.BattlefieldWindow.swap(w); else toggleBattleWindow(); })
         .bind(KeyEvent.VK_F12, ccue.ui.KeyRouter.Scope.MODULE, this::finishKey)
         .bind(KeyEvent.VK_F4, ccue.ui.KeyRouter.Scope.MODULE, ccue.ui.ChatPlace::focus)   // to the chat's typing line (core v0.46.0)
-        .bind(KeyEvent.VK_ESCAPE, ccue.ui.KeyRouter.Scope.GAME, () -> { if (board.losMode) { board.setLosMode(false); return; } if (selectedCard != null) { selectedCard = null; refresh(); return; } if (!staged.isEmpty()) { staged.clear(); refresh(); return; } if (BattleNotes.close()) return; PlayerAids.escape(GamePanel.this); });   // Esc: Battle Notes closed, else the player aids opened or closed (Mark, 22 Nov 2026)
+        .bind(KeyEvent.VK_ESCAPE, ccue.ui.KeyRouter.Scope.GAME, () -> { if (board.losMode) { board.setLosMode(false); return; } if (selectedCard != null) { selectedCard = null; refresh(); return; } if (!staged.isEmpty()) { staged.clear(); refresh(); return; } if (BattleNotes.close()) return; escapeHand(); });   // Esc: Battle Notes closed, else the hand's window opened or closed (core v0.230.0 HandWin.escape; Mark, 1 Jan 2027, 11:17: "escape should have nothing to do with player aids"; was the player aids, 22 Nov 2026)
     flip.addActionListener(e -> { if (c.isObserver()) { board.flipped = !board.flipped; refresh(); } });
     banner.addActionListener(e -> bannerOverride());
     concede.addActionListener(e -> concede());
@@ -519,7 +519,7 @@ public final class GamePanel extends JPanel {
    *  window of its own when the player has taken it out. */
   String handMode() {
     Game g = c.game();
-    if (handWin != null) return "WINDOW";
+    if (handWin != null || handCore != null && handCore.away()) return "WINDOW";   // out, or closed by the player: not docked again (core v0.230.0)
     if (g != null && g.solo != null && g.solo.mode == Solo.Mode.CDG) return "COLUMN";
     String m = ViewOptions.handLayout();
     if (m.equals("AUTO")) return g != null && g.epic != null ? "BAND" : "COLUMN";
@@ -620,6 +620,9 @@ public final class GamePanel extends JPanel {
     });
     return handCore;
   }
+  /** Escape: the active hand's window opened or closed, never docked (core HandWin.escape). One window holds whichever
+   *  hand this screen shows (solo: the side to play's), so there is no other hand's window to close. */
+  void escapeHand() { Game g = c.game(); ccue.ui.HandWin.escape(g == null || hand.handSide() == null ? null : handCore()); }
   /** The detach button (or the menu): the hand into its window, or the window back to the front. */
   void detachHand() { handCore().open(); }
   /** Test harness: the hand into its window. */
@@ -736,6 +739,8 @@ public final class GamePanel extends JPanel {
     syncLogWindow();
     placeHands();
     handCore().sync(true, false);   // out again if the player left it out (core HandWin)
+    { Decision nd = g.decision();   // a prompt that needs a card from this hand: a window the player closed opens again once (core v0.230.0)
+      handCore().cardNeeded(nd != null && (nd.kind == Kind.PLAY_CARD || nd.kind == Kind.EPIC_PLAY) && nd.side == hand.handSide() && c.canActOn(nd)); }
     FilmRecorder fr = c.recorder();
     if (fr != null && fr.recording() && g.phase() == Game.Phase.OVER) { fr.stop(g.historySize()); flash(I18n.t("ui.film.over")); }   // the film ends with the game
     if (g.turn() != turnSeen) { turnSeen = g.turn(); board.trackTurn(); selectedCard = null; staged.clear(); }
@@ -2336,12 +2341,17 @@ public final class GamePanel extends JPanel {
           if (g == null) return;
           if (vbArea != null && vbArea.contains(e.getPoint())) { BannerTrack.toggle(StatusBar.this, GamePanel.this, s); return; }   // the banner track
           if (clockArea != null && clockArea.contains(e.getPoint())) { c.toggleClocks(); leftBar.repaint(); rightBar.repaint(); return; }   // Pause / Resume
+          // the hand icon with its card count: the hand's window again, if it is closed or minimised (core v0.230.0 HandWin.open;
+          // Mark, 1 Jan 2027, 11:12), showing this side's hand
+          if (cardArea != null && cardArea.contains(e.getPoint()) && handCore != null && handCore.away()) { pinnedHand = s; pinnedTurn = g.turn(); handCore.open(); hand.repaint(); return; }
           if (pinnedHand == s) pinnedHand = null; else { pinnedHand = s; pinnedTurn = g.turn(); }
           hand.repaint();
         }
       });
     }
     void set(Game g, Side s) { this.g = g; this.s = s; repaint(); }
+    /** Where the hand icon with its card count was last drawn. */
+    Rectangle cardArea;
     /** The banner count and slots as last painted: a click opens the Victory Banner track. */
     Rectangle vbArea;
     /** The clock as last painted: a click pauses or resumes both clocks. */
@@ -2411,6 +2421,7 @@ public final class GamePanel extends JPanel {
         ch = grown; cw = gw;
       }
       BufferedImage back = CardFaces.back();
+      cardArea = new Rectangle(cx, cy, cw, ch);
       if (back != null) drawSmooth(gr, back, cx, cy, cw, ch); else { gr.setColor(new Color(0x7a2a1a)); gr.fillRoundRect(cx, cy, cw, ch, 4, 4); }
       gr.setColor(new Color(255, 255, 255, 160)); gr.setStroke(new BasicStroke(1f)); gr.drawRoundRect(cx, cy, cw - 1, ch - 1, 4, 4);
       { // Mark, 19 Nov 2026: "(current command) / (max command)", the current Command bold and slightly larger
