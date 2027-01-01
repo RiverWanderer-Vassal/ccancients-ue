@@ -4070,3 +4070,7 @@ Next build - Solo Rules
 - Wording: Help › About names the module in full (Commands & Colors: Ancients - Ultimate Edition for Vassal); a game
   whose battle this module lacks says so plainly (no internal tag); a failed connection asks you to check your internet
   connection and try again. All languages.
+
+Next build
+- Online, when you ask for Catch-up or change an optional rule, your opponent is asked in words ("Catch-up: ... completes
+  its last turn", "Optional rule switched on: ...") rather than an internal tag. All languages.

@@ -70,6 +70,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.WrapCheck
 # not run: ccaue.vassal.ExpertOnlyCheck
 # not run: ccaue.vassal.HiddenOnlineCheck (two Vassal copies, a local Vassal server and Fair Play service)
+# not run: ccaue.vassal.CatchUpOnlineCheck (two Vassal copies and a local Vassal server: Catch-up asked, declined, agreed)
 # not run: ccaue.vassal.HiddenServiceCheck (a local Fair Play service)
 # not run: ccaue.vassal.LiveReadCheck
 # not run: ccaue.vassal.QuickSetupCheck
