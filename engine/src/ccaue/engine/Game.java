@@ -963,7 +963,7 @@ public final class Game {
     scored.add("turnFight"); scored.add("turnFightTurn:" + turn);
     Side e = active.other(); List<Card> h = hands.get(e);
     commandGained.merge(active, 1, Integer::sum); commandLost.merge(e, 1, Integer::sum);
-    if (!h.isEmpty()) hands.get(active).add(h.remove(rand(h.size())));
+    if (!h.isEmpty()) { Card c = h.remove(rand(h.size())); hands.get(active).add(c); if (hh != null) hh.handedOver(c, e, active); }   // hidden hands: the card is shown to both (end: it left its hand), as the taker sees it and the loser knows it
     log("log.turnFight", active, e);
   }
   public boolean turnFightDie(Piece a) { return !a.isLeader() && a.side == active && a.ordered && scored.contains("turnFightTurn:" + turn); }
@@ -1806,6 +1806,13 @@ public final class Game {
       if (!d.cards.isEmpty()) d.options.remove("PASS");
       d.canDecline = !d.options.isEmpty();
       return d;
+    }
+    if (hh != null && decision != null && decision.options.contains("SINGLE_COMBAT") && hh.viewer == decision.side) {   // X58 hidden: called only with a Leadership card in the seen hand
+      boolean lead = false; for (Card c : hh.seen(hands.get(decision.side))) if (c.group == Card.Group.LEADERSHIP) lead = true;
+      if (!lead) { Decision d = decision.copyWithCards(hh.seen(decision.cards)); d.options.remove("SINGLE_COMBAT"); return d; }
+    }
+    if (hh != null && decision != null && decision.msg != null && "prompt.singleCombatCard".equals(decision.msg.key)) {   // X58 hidden: the Leadership card to discard, from the seen hand
+      Decision d = decision.copyWithCards(hh.seen(decision.cards)); d.cards.removeIf(c -> c.group != Card.Group.LEADERSHIP); return d;
     }
     if (hh == null || decision == null || hh.seen(decision.cards) == decision.cards) return decision;
     Decision d = decision.copyWithCards(hh.seen(decision.cards));   // hidden hands: this computer's own cards as they are

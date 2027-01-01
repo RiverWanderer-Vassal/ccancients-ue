@@ -14,7 +14,7 @@ ccaue.engine.PlayFlowTest
 ccaue.engine.ScenarioYearTest
 ccaue.engine.CatchUpTest 3 | timeout: 1500
 ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
-ccaue.engine.HiddenHandsTest 3 300 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/EPIC01.txt engine/src/ccaue/scenarios/MF18_EPIC_Issus.txt engine/src/ccaue/scenarios/JB21.txt | may-skip: JB21 four-army Philippi plays open hands (hidden hands not yet for four armies) | timeout: 1500
+ccaue.engine.HiddenHandsTest 3 300 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/EPIC01.txt engine/src/ccaue/scenarios/MF18_EPIC_Issus.txt engine/src/ccaue/scenarios/JD149.txt engine/src/ccaue/scenarios/X58.txt engine/src/ccaue/scenarios/X02.txt engine/src/ccaue/scenarios/JB21.txt | may-skip: JB21 four-army Philippi plays open hands (hidden hands not yet for four armies) | timeout: 1500
 ccaue.engine.HiddenCardsCheck 2 400 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/003.txt engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800
 ccaue.engine.AlliesTest | timeout: 600
 ccaue.engine.MultiplayerTest 2 engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800

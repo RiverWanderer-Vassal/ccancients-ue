@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.416";
+  public static final String VERSION = "0.1.417";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2017,7 +2017,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
         else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
         else if (o.equals(ccaue.engine.HiddenHands.DECK1)) v = max(v, "0.1.410");   // hidden hands: the battle's own deck (DECK_REMOVE)
         else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");
-        else if (o.equals(ccaue.engine.HiddenHands.EPIC)) v = max(v, "0.1.416");   // hidden hands in Epic and team play   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
+        else if (o.equals(ccaue.engine.HiddenHands.EPIC)) v = max(v, "0.1.416");
+        else if (o.equals(ccaue.engine.HiddenHands.MORE)) v = max(v, "0.1.417");   // hidden hands with more card rules (TURN_FIGHT, SINGLE_COMBAT, BATTLE_DAYS, FIRST_CARD, SPARTACUS_DRAW)   // hidden hands in Epic and team play   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
         else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
         else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
         else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
@@ -2139,7 +2140,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     Game g = game; if (g == null) return "";
     StringBuilder b = new StringBuilder(testSalt);
     b.append(g.turn()).append('|').append(g.active()).append('|').append(g.phase()).append('|').append(g.deckSize());
-    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hand(sd));
+    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hiddenHands() ? "#" + g.hand(sd).size() : String.valueOf(g.hand(sd)));   // hidden hands: each computer sees only its own cards, so the size alone (else every check differed and wrote a "table difference" report)
     Decision d = g.decision(); b.append('|').append(d == null ? "-" : d.kind + ":" + d.side);
     for (Piece p : g.pieces()) b.append('|').append(p.id).append(':').append(p.hex).append(':').append(p.blocks).append(p.gone ? "x" : "");
     return b.toString();

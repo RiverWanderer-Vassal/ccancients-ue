@@ -75,7 +75,8 @@ public final class Action {
   /** Adds a revealed hidden card (HiddenHands.revealText). */
   public Action withReveal(String r) { if (!hreveals.contains(r)) hreveals.add(r); return this; }
   /** Records the cards given back to the service's deck (their k, comma-separated). */
-  public Action withBack(String ks) { hback = ks; return this; }
+  /** Cards given back to the service's deck; a second reshuffle in the same step adds its own group after a ";" (BATTLE_DAYS: the deck runs out and the day ends in one step). */
+  public Action withBack(String ks) { hback = hback == null || hback.equals(ks) ? ks : hback + ";" + ks; return this; }
   /** The action itself, without its randomness (what a secure seed is bound to). */
   public String core() { return ccue.engine.Wire.core(type.name(), args); }
   public String seed() { return seed; }

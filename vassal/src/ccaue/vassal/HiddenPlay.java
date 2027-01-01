@@ -111,7 +111,7 @@ final class HiddenPlay {
     if (!sides || options.contains(NO_OPTION)) return false;
     for (String o : options) if (o.startsWith("AI:") || o.equals("SOLO")) return false;
     try {
-      Set<String> o = new TreeSet<>(options); o.removeIf(x -> x.startsWith("DICE:") || x.equals(HiddenHands.OPTION)); o.add(HiddenHands.RULES);   // card rules registered with the game
+      Set<String> o = new TreeSet<>(options); o.removeIf(x -> x.startsWith("DICE:") || x.equals(HiddenHands.OPTION)); o.add(HiddenHands.RULES); o.add(HiddenHands.MORE);   // card rules registered with the game
       Game probe = new Game(sc); probe.start(o);
       return HiddenHands.supported(probe);
     } catch (RuntimeException e) { return false; }
