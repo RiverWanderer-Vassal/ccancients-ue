@@ -3171,7 +3171,7 @@ public final class BoardCanvas extends JComponent {
       else if (t == Terrain.WATER) tile(g, h, "water.png", 0);
       boolean taken = gm.captured(h);   // X41: a captured hex loses its drawn look (the camp flips to a hill)
       String base = tileFor(gm.dug(h) ? Terrain.CAMP : taken ? t : sc.lookAs.getOrDefault(h, t));   // X68: works dug in
-      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && (flatBlocks() || oneView() || tiltBlocks()))) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
+      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && (flatBlocks() || oneView() || labelsView() || tiltBlocks()))) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
       if (t == Terrain.BRIDGE) tile(g, h, "bridge01-trasp.png", rt == null ? 0 : Integer.parseInt(rt[1]));
       String[] ot = sc.tiles.get(h);
       if (ot != null && !(taken && sc.lookAs.containsKey(h) && !ot[0].startsWith("rampart")) && (!ot[0].startsWith("rampart") || b.hasRamparts(h) || gm.wall(h) || (sc.lookAs.containsKey(h) && !taken))) tile(g, h, ot[0] + ".png", Integer.parseInt(ot[1]));   // a torn-down rampart is gone (223)
@@ -4203,12 +4203,16 @@ public final class BoardCanvas extends JComponent {
   static final double ONE_COS = Math.sqrt(0.5);
   /** The One block view, not figures. */
   static boolean oneView() { return single() && !ViewOptions.on(Opt.FIGURES); }
+  /** The Labels view, not figures: its pieces placed by core LabelLayout (v0.244.0; Mark approved the labels sheet for
+   *  all five games, 1 Jan 2027, 21:48), the same model as One block at the Labels sizes, never tilted. */
+  static boolean labelsView() { return v4() && !ViewOptions.on(Opt.FIGURES); }
   /** The hex's pieces as core OneBlockLayout asks for them (Mark approved the layouts 1 Jan 2027, 15:51 and 17:15). */
   ccue.ui.OneBlockLayout.Places onePlaces(Piece u, Piece l, boolean base, boolean tilted) {
     BufferedImage ui = u == null ? null : art(u);
     ccue.ui.PieceSizes.Kind k = ui == null ? null : sharedKind(ui);
     if (k == ccue.ui.PieceSizes.Kind.LEADER) k = ccue.ui.PieceSizes.Kind.FOOT;
-    return ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(k, l != null, specialMarked(u) ? ccue.ui.OneBlockLayout.Marker.SQUARE : ccue.ui.OneBlockLayout.Marker.NONE, false, base, tilted));
+    ccue.ui.OneBlockLayout.Mix m = new ccue.ui.OneBlockLayout.Mix(k, l != null, specialMarked(u) ? ccue.ui.OneBlockLayout.Marker.SQUARE : ccue.ui.OneBlockLayout.Marker.NONE, false, base, tilted);
+    return labelsView() ? ccue.ui.LabelLayout.get(m) : ccue.ui.OneBlockLayout.get(m);   // Labels: core LabelLayout, the same mix
   }
   /** A base block alone, tilted: its near edge's centre (mm from the hex centre), from core's table (v0.243.2). */
   static double[] baseAloneTilted() { return ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(null, false, ccue.ui.OneBlockLayout.Marker.NONE, false, true, true)).base; }
@@ -4230,6 +4234,7 @@ public final class BoardCanvas extends JComponent {
    *  right side. Tilted (g0 the board): lying on the board, its near edge's centre at c, its front face standing. */
   void paintOneBase(Graphics2D g00, BufferedImage im, Point2D p, double[] c, boolean tilted) {
     if (c == null) return;
+    if (labelsView()) { paintLabelBase(g00, im, p, c); return; }
     if (tilted) { paintTiltBase(g00, im, p, c); return; }
     Graphics2D g0 = tilted ? new ProjectingGraphics((Graphics2D) g00.create(), tilt, ProjectingGraphics.Mode.PLANE) : g00;
     double u = UNITS_PER_MM, W = ccue.ui.OneBlockLayout.baseW(), H = ccue.ui.OneBlockLayout.baseH(), T = ccue.ui.OneBlockLayout.baseT();
@@ -4299,6 +4304,33 @@ public final class BoardCanvas extends JComponent {
     g.setColor(new Color(0, 0, 0, 170)); g.setStroke(new BasicStroke(0.15f)); g.draw(top); g.draw(front); g.draw(side);
     g.dispose();
   }
+  /** Labels: the base block face-on, centred at c (mm from p), core LabelLayout's size: the One block flat view's black
+   *  block with the sticker inset, bevelled (core Bevel), as on the approved labels sheet. */
+  void paintLabelBase(Graphics2D g0, BufferedImage im, Point2D p, double[] c) {
+    double W = ccue.ui.LabelLayout.baseW(), H = ccue.ui.LabelLayout.baseH(), x = p.getX() + (c[0] - W / 2) * UNITS_PER_MM, y = p.getY() + (c[1] - H / 2) * UNITS_PER_MM;
+    BufferedImage face = LABEL_BASES.computeIfAbsent(im, st0 -> {
+      int k = 12, pw = (int) Math.round(W * k), ph = (int) Math.round(H * k);
+      BufferedImage f = new BufferedImage(pw, ph, BufferedImage.TYPE_INT_ARGB); Graphics2D fg = f.createGraphics();
+      fg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC); fg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      fg.setColor(new Color(34, 34, 34)); fg.fillRect(0, 0, pw, ph);
+      BufferedImage st = st0 == null ? null : st0.getWidth() >= 95 && st0.getHeight() >= 96 ? st0.getSubimage(4, 15, 91, 81) : st0;
+      int m = (int) Math.round(1.0 * k); if (st != null) fg.drawImage(st, m, m, pw - 2 * m, ph - 2 * m, null);
+      fg.dispose(); return ccue.ui.Bevel.of(f);
+    });
+    drawSmooth(g0, face, x, y, W * UNITS_PER_MM, H * UNITS_PER_MM);
+  }
+  static final java.util.Map<BufferedImage, BufferedImage> LABEL_BASES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+  /** Labels: a label face-on with core's bevel (PieceLook.labelCounterBevelled, standards "Labels layout"): the sticker's
+   *  front face (as drawLabelFace) filling it. */
+  void paintLabelBevelled(Graphics2D g, BufferedImage face, Color frame, double x, double y, double w, double h) {
+    ccue.ui.PieceLook.labelCounterBevelled(g, face, frame, x, y, w, h, 0, 0, (gg, im, ax, ay, aw, ah) -> drawSmooth(gg, im, ax, ay, aw, ah));
+  }
+  /** The sticker's front face (its left and lower 1 - ART_DEPTH_SHARE), kept per picture. */
+  static BufferedImage labelFacePicture(BufferedImage im) {
+    return LABEL_FACES.computeIfAbsent(im, a -> { int W = a.getWidth(), H = a.getHeight(), sw = (int) Math.round(W * (1 - ART_DEPTH_SHARE)), sh = (int) Math.round(H * (1 - ART_DEPTH_SHARE));
+      BufferedImage f = new BufferedImage(Math.max(1, sw), Math.max(1, sh), BufferedImage.TYPE_INT_ARGB); Graphics2D fg = f.createGraphics(); fg.drawImage(a, 0, 0, sw, sh, 0, H - sh, sw, H, null); fg.dispose(); return f; });
+  }
+  static final java.util.Map<BufferedImage, BufferedImage> LABEL_FACES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
   /** The One block special unit marker (the v4.3 module's red star, core Bevel), square, at c (mm; tilted: on the board). */
   void paintOneMarker(Graphics2D g0, Point2D p, double[] c, boolean tilted) {
     BufferedImage im = Art.get("marker_special.png"); if (im == null || c == null) return;
@@ -4530,7 +4562,7 @@ public final class BoardCanvas extends JComponent {
     boolean tilted = tilting();
     boolean flat = flatBlocks();
     for (Piece w : gm.wagons()) if (!w.gone && w.hex != null) {   // Expansion 4: under any unit that shares its hex
-      if (oneView() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, onePlaces(null, null, true, false).base, false); continue; }   // One block: drawn in its hex as the base block
+      if ((oneView() || labelsView()) && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, onePlaces(null, null, true, false).base, false); continue; }   // One block: drawn in its hex as the base block
       if (flat && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintWagonBase(g0, w, d, mw, FLAT.solve(flatAsk(null, null, true))); continue; }   // flat Blocks: drawn in its hex as the base block (below); on its way, alone
       if (tiltBlocks() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, baseAloneTilted(), true); continue; }   // tilted Blocks: lying on the board as the base block, drawn in its hex
       if (!tilted) { paintWagon(g0, w, d); continue; }
@@ -4548,7 +4580,7 @@ public final class BoardCanvas extends JComponent {
       Piece gone = heldGoneAt(gm, h);
       if (u != null) u = drawn(u);
       if (u == null && gone != null) { u = gone; gone = null; }
-      boolean one = oneView();
+      boolean one = oneView() || labelsView();   // Labels: the same path, placed by core LabelLayout
       boolean tb = tiltBlocks();
       BufferedImage baseIm = flat || one || tb ? baseArt(gm, h) : null; Piece bw = baseIm != null ? gm.wagonAt(h) : null;
       if (bw != null && movingAt(bw.id) != null) { bw = null; if (gm.board.terrain(h) != Board.Terrain.LAAGER || gm.laagerSide() == null) baseIm = null; }   // the wagon on its way is drawn there
@@ -4593,7 +4625,8 @@ public final class BoardCanvas extends JComponent {
       if (u != null && l != null && !standardAfter) { leaderOf = u; paintLeader(g, l, leaderSpot(p, u), true, d); leaderOf = null; }   // behind the unit's blocks (figures: his standard at the apex, behind them)
       if (u != null) {
         Point2D pu = p;
-        if (oneNow != null && oneFor == u) { if (!tilted && oneNow.unit != null) pu = new Point2D.Double(p.getX() + oneNow.unit[0] * UNITS_PER_MM, p.getY() + oneNow.unit[1] * UNITS_PER_MM); }   // One block: core places (tilted: its foot, in paintUnit)
+        if (oneNow != null && oneFor == u) { if (!tilted && oneNow.unit != null) pu = new Point2D.Double(p.getX() + oneNow.unit[0] * UNITS_PER_MM, p.getY() + oneNow.unit[1] * UNITS_PER_MM); }
+        if (oneNow != null && oneFor == u && labelsView() && oneNow.unit != null && art(u) != null) { double sc = blockScale(u, art(u)), dx = art(u).getWidth() * sc * ART_DEPTH_SHARE / 2, dy = art(u).getHeight() * sc * ART_DEPTH_SHARE / 2; pu = new Point2D.Double(pu.getX() + dx, pu.getY() - dy); }   // Labels: the label (the sticker's front face, lower left of its picture) centred on core LabelLayout's place   // One block: core places (tilted: its foot, in paintUnit)
         else if (l != null && leaderFront && art(u) != null) { Point2D o = sharedPlaces(art(u)).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
@@ -4733,7 +4766,7 @@ public final class BoardCanvas extends JComponent {
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       // no shadow in flat views (core standard; Mark, 30 Dec 2026: "No shadows for flat (ie not 3d) views")
-      if (im != null && v4()) drawLabelFace(g, im, bx - iw / 2, by - ih / 2, iw, ih);   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
+      if (im != null && v4()) { double lw = iw * (1 - ART_DEPTH_SHARE), lh = ih * (1 - ART_DEPTH_SHARE); paintLabelBevelled(g, labelFacePicture(im), sideColor(u.side), bx - iw / 2, by + ih / 2 - lh, lw, lh); }   // the label: the sticker's front face, where drawLabelFace put it, bevelled   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
       else if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
@@ -5124,7 +5157,7 @@ public final class BoardCanvas extends JComponent {
     if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
       double[] r = ccue.ui.PieceSizes.labelOnBlock(x, y, fw, fh, f);
       drawSmooth(g, ONBLOCK.computeIfAbsent("L/" + l.art, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);
-    } else g.drawImage(tallArt(l, im, frameMm), (int) Math.round(x), (int) Math.round(y), (int) Math.round(fw), (int) Math.round(fh), null);
+    } else paintLabelBevelled(g, tallArt(l, im, frameMm), armyColour(l), x, y, fw, fh);   // Labels: bevelled, as the approved labels sheet
     noteBox(l.id, x, y - dep, fw + dep, fh + dep);
     if (showLeaderName(l)) namePlate(g, l, p.getX() + dep / 2, y - dep);
   }
