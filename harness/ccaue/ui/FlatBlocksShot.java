@@ -1,7 +1,7 @@
 package ccaue.ui;
 import ccaue.engine.*; import ccaue.engine.Board.Hex;
 import java.awt.*; import java.awt.geom.Point2D; import java.awt.image.BufferedImage; import java.io.File; import java.util.*; import javax.imageio.ImageIO; import javax.swing.SwingUtilities;
-/** Ancients hex mixes (core FlatBlocks, the v12 sheet) in the multi-block view (flat, or tilted with -Dtilt=true), one zoomed crop each, as a sheet. */
+/** Ancients hex mixes in the multi-block view (core FlatBlocks, the v12 sheet) or, with -Done=true, the One block view (core OneBlockLayout) (flat, or tilted with -Dtilt=true), one zoomed crop each, as a sheet. */
 public final class FlatBlocksShot {
   public static void main(String[] a) throws Exception {
     Standalone.setArt(System.getProperty("ccaue.art", "art"));
@@ -40,7 +40,7 @@ public final class FlatBlocksShot {
     for (int k = 0; k < cases.length; k++) {
       Hex hx = Board.parse(cases[k][1]); BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB); Point2D[] sp = new Point2D[1];
       SwingUtilities.invokeAndWait(() -> {
-        ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, false); ViewOptions.setQuiet(ViewOptions.Opt.V4_COUNTERS, false); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_NUMBER, false); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_ICONS, false); ViewOptions.setQuiet(ViewOptions.Opt.TILT, tilt);
+        ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, false); ViewOptions.setQuiet(ViewOptions.Opt.V4_COUNTERS, false); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_NUMBER, Boolean.getBoolean("one")); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_ICONS, false); ViewOptions.setQuiet(ViewOptions.Opt.TILT, tilt);
         b.userZoom = 1; b.panX = b.panY = 0; b.layoutView(); b.userZoom = 3.2; b.layoutView();
         for (int it = 0; it < 6; it++) { Point2D cc = b.centre(hx); Point2D s0 = b.toScreen(cc.getX(), cc.getY()); b.panX += b.getWidth() / 2.0 - s0.getX(); b.panY += b.getHeight() / 2.0 - s0.getY(); b.layoutView(); }
         p.refresh(); });

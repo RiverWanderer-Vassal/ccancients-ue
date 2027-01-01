@@ -95,5 +95,7 @@ final class ServerHost implements ServerPlay.Host {
     return m.rebuildWhy;
   }
   @Override public void claimSide(String seat) { m.claimSide(CCAUEModule.toChoice(CCAUEModule.rosterName(Side.valueOf(seat))), false); }
+  /** Ancients' armies are the scenario's own side names ("Carthaginian"): as they are (core v0.241.1). */
+  @Override public String armyName(String army) { return army; }
   @Override public String emailTitle() { return I18n.t("ui.browser.where.EMAIL"); }
 }
