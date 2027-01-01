@@ -4059,6 +4059,12 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - The units and Leaders that have left the battlefield: drag one onto a hex to bring it back. [ui.rulesOff.offBoardTip]
 - RULES OFF: Manual, changes are made by hand [ui.rulesOff.strip]
 - Click to turn the rules back on [ui.rulesOff.stripTip]
+- Turn rules off… [ui.rulesOff.off]
+- Turn the rules off to correct the battlefield by hand (Manual): the other player is asked first. [ui.rulesOff.offTip]
+- Waiting for {0}… [ui.rulesOff.waiting]
+- The other player has been asked to turn the rules off. Click to take the request back. [ui.rulesOff.waitingTip]
+- Turn rules on… [ui.rulesOff.on]
+- The rules are off. Press to turn them back on: the battlefield is checked, then one OK, and play goes on as it stands. [ui.rulesOff.onTip]
 
 ## ui.saved
 

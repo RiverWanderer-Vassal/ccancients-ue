@@ -4045,3 +4045,12 @@ Next build - Solo Rules
   where you left it and its size are kept. In every layout the cards and the button always stay on the strip, at any
   window size, with the last card never running off the end.
 - Switching the hand to the column from another layout could leave the column closed; it now opens at its width.
+
+0.1.414 (1 Jan 2027) - Turn rules off… button; more parts shared with every UE module
+- A "Turn rules off…" button above the commands in the bottom right corner, as in the other UE modules. It asks the
+  other player first and says it is waiting (press it again to take the request back). While the rules are off it
+  reads "Turn rules on…": the battlefield is checked, then one OK, and play goes on as it stands. More… › Manual keeps
+  its tools.
+- The toolbar's Online button, the battle log's own window, the hidden Retire button and Tools › Start here as a new
+  player now use the code all the UE modules share. They look and work as before. The battle log window comes back
+  onto the screen if it was left on a screen that is no longer there.
