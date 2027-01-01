@@ -2223,6 +2223,7 @@ final class XRules {
 
   /** HAND_EXCLUDE:SIDE=CARD,CARD: none of those cards in that side's starting hand; each is replaced from the deck and goes back into it. */
   static void handExclude(Game g) {
+    if (g.hh != null && g.hh.excludedByService(g)) return;   // hidden hands: the service dealt the opening hands without them (HiddenHands.RULES)
     for (String o : g.rules()) if (o.startsWith("HAND_EXCLUDE:")) {
       Side s = Side.valueOf(o.substring(13, o.indexOf('=')));
       Set<Card> no = EnumSet.noneOf(Card.class); for (String c : o.substring(o.indexOf('=') + 1).split(",")) no.add(Card.valueOf(c));

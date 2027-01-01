@@ -111,7 +111,7 @@ final class HiddenPlay {
     if (!sides || options.contains(NO_OPTION)) return false;
     for (String o : options) if (o.startsWith("AI:") || o.equals("SOLO")) return false;
     try {
-      Set<String> o = new TreeSet<>(options); o.removeIf(x -> x.startsWith("DICE:") || x.equals(HiddenHands.OPTION));
+      Set<String> o = new TreeSet<>(options); o.removeIf(x -> x.startsWith("DICE:") || x.equals(HiddenHands.OPTION)); o.add(HiddenHands.RULES);   // card rules registered with the game
       Game probe = new Game(sc); probe.start(o);
       return HiddenHands.supported(probe);
     } catch (RuntimeException e) { return false; }
@@ -128,8 +128,20 @@ final class HiddenPlay {
     String starter = HandService.newStarter();
     List<HandService.Seat> seats = new ArrayList<>();
     for (Side s : Side.values()) seats.add(new HandService.Seat(Game.hiddenSeat(s), s.name(), false));
-    if (HandService.registerByRoll(gid, HiddenHands.deckOf(sc, options), seats, starter, null)) TIED.add(gid);
+    Hands.Rules rules = options.contains(HiddenHands.RULES) ? HiddenHands.cardRules(sc, options) : null;
+    HandService.Registered r = HandService.register(gid, HiddenHands.deckOf(sc, options), seats, starter, null, true, rules);   // throws when the card rules do not check out: no hidden hands then
+    if (r.rolls) TIED.add(gid);
+    if (rules != null) START_CARDS.put(gid, HiddenHands.rulesText(r.faceUp, r.sig) + "\n" + faceUpText(r.faceUp));
     STARTERS.put(gid, starter);
+  }
+  private static String faceUpText(List<Hands.FaceUp> up) { StringBuilder b = new StringBuilder(); for (Hands.FaceUp f : up) { if (b.length() > 0) b.append('\n'); b.append(HiddenHands.revealText(f.k, f.card, f.salt)); } return b.toString(); }
+  /** A game just registered here with card rules: its START action's record of them (the rules, then each start card). */
+  private static final Map<String, String> START_CARDS = new ConcurrentHashMap<>();
+  /** The START action of a game just registered here, with its card rules and start cards (HiddenHands.RULES). */
+  static Action withStartCards(String gid, Action start) {
+    String t = START_CARDS.get(gid); if (t == null) return start;
+    String[] l = t.split("\n"); start.withDeal(l[0]); for (int i = 1; i < l.length; i++) if (!l[i].isEmpty()) start.withReveal(l[i]);
+    return start;
   }
   private static final Set<String> TIED = ConcurrentHashMap.newKeySet();
   /** Whether the service ties the cards of a game just registered here to the dice: the start option to add then. */

@@ -46,6 +46,23 @@ public class HiddenHandsTest {
     /** The weather cards of the last deal, shown as they were drawn (the service's face-up deal). */
     final List<String> faceUp = new ArrayList<>();
     Dealer(String gid, List<String> deck, long seed) { this.gid = gid; pool = new ArrayList<>(deck); r = new Random(seed); }
+    /** The card rules registered with the game (HiddenHands.RULES), or null; the START action's record of them. */
+    Hands.Rules rules; String rulesText; final List<String> startReveals = new ArrayList<>();
+    Dealer(String gid, List<String> deck, long seed, Hands.Rules rules) {
+      this(gid, deck, seed); this.rules = rules;
+      if (rules == null) return;
+      List<Hands.FaceUp> up = new ArrayList<>();
+      for (String[] f : rules.faceUp) {   // deal 0, face up, as the service does at registration
+        if (!pool.remove(f[1])) throw new IllegalStateException("start card not in the deck");
+        k++; String salt = Base64.getEncoder().encodeToString(Fair.sha((gid + "|" + k).getBytes())).substring(0, 22);
+        dealt.put(k, new String[] { f[1], salt, f[0] });
+        up.add(new Hands.FaceUp(k, f[0], f[1], salt, Hands.fingerprint(Hands.context(Fair.SERVICE_MODULE, gid, k, f[0]), f[1], salt)));
+        startReveals.add(HiddenHands.revealText(k, f[1], salt));
+      }
+      for (String c : rules.out) pool.remove(c);
+      rulesText = HiddenHands.rulesText(up, sign(Hands.rulesMessage(Fair.SERVICE_MODULE, gid, rules, up)));
+    }
+    Action start(Set<String> opts) { Action a = Game.startAction(opts); if (rulesText != null) { a.withDeal(rulesText); for (String x : startReveals) a.withReveal(x); } return a; }
     /** A game started before 0.0.14: its deals are signed the old way. */
     boolean old;
     String deal(HiddenHands.NeedDeal n, Action a) { return deal(n.side, n.count, n.place, Fair.actionHash(a.core()), n.used, n.back); }
@@ -54,8 +71,11 @@ public class HiddenHandsTest {
     }
     String deal(Side s, int n, String place, String hash, String used, String back) {
       List<Hands.Slot> sl = new ArrayList<>(); faceUp.clear();
+      Set<String> no = new HashSet<>();   // the opening deal leaves out the cards the rules keep from this side's opening hand
+      if (rules != null && Hands.OPENING.equals(place)) for (String[] e : rules.notOpening) if (e[0].equals(s.name())) no.add(e[1]);
       for (int i = 0; i < n; i++) {
-        String c = pool.remove(r.nextInt(pool.size())); k++;
+        List<Integer> can = new ArrayList<>(); for (int j = 0; j < pool.size(); j++) if (!no.contains(pool.get(j))) can.add(j);
+        String c = pool.remove((int) can.get(r.nextInt(can.size()))); k++;
         String salt = Base64.getEncoder().encodeToString(Fair.sha((gid + "|" + k).getBytes())).substring(0, 22);
         dealt.put(k, new String[] { c, salt, s.name() });
         held.add(k);
@@ -109,31 +129,38 @@ public class HiddenHandsTest {
   public static void main(String[] args) throws Exception {
     Fair.SERVICE_MODULE = "CCAue";
     int games = Integer.parseInt(args[0]), steps = Integer.parseInt(args[1]);
-    int played = 0, actions = 0, reveals = 0, backs = 0, deals = 0, weather = 0, published = 0;
+    int ruled = 0; int played = 0, actions = 0, reveals = 0, backs = 0, deals = 0, weather = 0, published = 0;
     String first = null;
     for (int ai = 2; ai < args.length; ai++) {
       String t = new String(Files.readAllBytes(Paths.get(args[ai])), "UTF-8");
       Scenario sc0 = Scenario.parse(t);
-      { Game probe = new Game(Scenario.parse(t)); probe.start(); if (!HiddenHands.supported(probe)) { skipped++; continue; }
+      { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Collections.singleton(HiddenHands.RULES))); if (!HiddenHands.supported(probe)) { skipped++; continue; }
         Map<String, Integer> reg = new TreeMap<>(), mk = new TreeMap<>();   // the registered deck is the battle's (DECK_REMOVE; 0.1.410)
         for (String c : HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>(Collections.singleton(HiddenHands.DECK1)))) reg.merge(c, 1, Integer::sum);
         for (Map.Entry<Card, Integer> e : probe.makeup().entrySet()) mk.put(e.getKey().name(), e.getValue());
         check(reg.equals(mk), sc0.code + ": registered deck " + reg + " is the battle's " + mk);
         check(HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>()).size() == 60, sc0.code + ": a game started before 0.1.410 keeps the whole deck"); }
-      if (first == null) first = t;
+      if (first == null && HiddenHands.cardRules(Scenario.parse(t), Collections.singleton(HiddenHands.RULES)) == null) first = t;   // (the checks after the games use a battle without card rules)
       for (int gi = 0; gi < games; gi++) {
         long seed = 1000L * gi + sc0.code.hashCode();
         String gid = String.format("%016x", seed & 0xffffffffffffL);
-        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1));
-        Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed);
+        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES));
+        Hands.Rules rules = HiddenHands.cardRules(Scenario.parse(t), opts);
+        Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed, rules);
+        if (rules != null) ruled++;
         opts.add(HiddenHands.PROOF);   // (every CCA game with hidden hands)
         Game A = new Game(Scenario.parse(t), new Random(seed)), B = new Game(Scenario.parse(t), new Random(seed + 1));
         A.hiddenView(k -> dl.open(k, Side.TOP), Side.TOP, false); B.hiddenView(k -> dl.open(k, Side.BOTTOM), Side.BOTTOM, false);
         String w = sc0.code + " game " + gi;
         Random r = new Random(seed); int refused = 0;
         try {
-          play(A, B, dl, Game.startAction(opts));
+          play(A, B, dl, dl.start(opts));
           check(A.hiddenHands() && B.hiddenHands(), w + ": hidden hands on");
+          if (rules != null) {   // the card rules: start cards in their side's hand, seen by both; excluded cards not in the opening hand
+            for (String[] f : rules.faceUp) { Side s = Side.valueOf(f[0]); check(B.hand(s).contains(Card.valueOf(f[1])) && A.hand(s).contains(Card.valueOf(f[1])), w + ": start card " + f[1] + " in " + s + "'s hand, seen by both"); }
+            for (String[] e : rules.notOpening) { Side s = Side.valueOf(e[0]); Game own = s == Side.TOP ? A : B; long startCopies = rules.faceUp.stream().filter(f -> f[0].equals(e[0]) && f[1].equals(e[1])).count();
+              check(Collections.frequency(own.hand(s), Card.valueOf(e[1])) == startCopies, w + ": " + e[1] + " kept out of " + s + "'s opening hand"); }
+          }
           int n = 0;
           for (; n < steps && A.phase() != Game.Phase.OVER; n++) {
             Decision d = A.decision();
@@ -184,9 +211,40 @@ public class HiddenHandsTest {
       }
     }
     if (first != null) { wire(); tamper(first); attacks(first); plain(first); }
-    System.out.println(skipped + " battles skipped (not supported), " + played + " games, " + actions + " actions, " + deals + " deals, " + reveals + " reveals, " + backs + " reshuffles, " + "0 cards drawn face up, " + published + " finished games published");
+    if (ruled > 0) rulesRefused(args);
+    System.out.println(skipped + " battles skipped (not supported), " + ruled + " games with card rules, " + played + " games, " + actions + " actions, " + deals + " deals, " + reveals + " reveals, " + backs + " reshuffles, " + "0 cards drawn face up, " + published + " finished games published");
     System.out.println(fail == 0 ? "HiddenHandsTest ALL OK (" + pass + ")" : "HiddenHandsTest FAILURES: " + fail);
     if (fail > 0) System.exit(1);
+  }
+
+  /** The card rules cannot be changed, left out or faked: each START action below is refused. */
+  static void rulesRefused(String[] args) throws Exception {
+    for (int ai = 2; ai < args.length; ai++) {
+      String t = new String(Files.readAllBytes(Paths.get(args[ai])), "UTF-8");
+      String gid = "00000000c0ffee00"; Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES, HiddenHands.PROOF));
+      Hands.Rules rules = HiddenHands.cardRules(Scenario.parse(t), opts);
+      if (rules == null) continue;
+      String code = Scenario.parse(t).code;
+      Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), 7, rules);
+      Action good = dl.start(opts);
+      Action none = Game.startAction(opts);
+      check(refusedStart(t, none, dl), code + ": a start without the card rules is refused");
+      Hands.Rules other = new Hands.Rules(Hands.sha256("other"), rules.faceUp, rules.out, rules.notOpening);
+      Action forged = Action.decode(good.encode().replace(dl.rulesText.substring(dl.rulesText.lastIndexOf('!') + 1), sign(Hands.rulesMessage(Fair.SERVICE_MODULE, gid, other, new ArrayList<>()))));
+      check(refusedStart(t, forged, dl), code + ": card rules signed for other rules are refused");
+      if (!dl.startReveals.isEmpty()) {
+        String r0 = dl.startReveals.get(0), swapped = r0.replaceFirst("![A-Z_0-9]+!", rules.faceUp.get(0)[1].equals("RALLY") ? "!ORDER_HEAVY!" : "!RALLY!");
+        check(refusedStart(t, Action.decode(good.encode().replace(r0, swapped)), dl), code + ": another card in a start card's place is refused");
+      }
+      check(!refusedStart(t, Action.decode(good.encode()), dl), code + ": the registered card rules are taken");
+      return;
+    }
+  }
+  static boolean refusedStart(String t, Action start, Dealer dl0) {
+    Game g = new Game(Scenario.parse(t), new Random(3));
+    Dealer dl = new Dealer(dl0.gid, new ArrayList<>(dl0.pool), 9); dl.rules = dl0.rules; dl.k = dl0.k; dl.dealt.putAll(dl0.dealt);
+    try { for (int i = 0; i < 20; i++) { try { g.applyRecorded(start); return false; } catch (HiddenHands.NeedDeal n) { start.withDeal(dl.deal(n, start)); } } return false; }
+    catch (IllegalArgumentException e) { return !(e instanceof HiddenHands.Need); }
   }
 
   /** A random choice from what this computer sees: its own cards as they are; a reply card only if it holds one. */

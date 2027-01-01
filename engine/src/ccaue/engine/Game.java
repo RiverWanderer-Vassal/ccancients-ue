@@ -2371,7 +2371,7 @@ public final class Game {
     else if (allies != null) allies.deal(this);   // four players: each army its own hand, at random (no Line Command given)
     else for (Side s : Side.values()) {
       int n = baseCards(s);
-      for (String o : rules()) if (o.startsWith("START_CARD:" + s + "=")) for (String cn : o.substring(o.indexOf('=') + 1).split(",")) { Card c = Card.valueOf(cn); if (deckFor(s).remove(c)) { hands.get(s).add(c); n--; } }   /* X12: =LINE_COMMAND,LINE_COMMAND */   // AC19: the Romans start with a Line Command card (one of their hand)
+      for (String o : rules()) if (o.startsWith("START_CARD:" + s + "=")) for (String cn : o.substring(o.indexOf('=') + 1).split(",")) { Card c = Card.valueOf(cn); if (hh != null && options.contains(HiddenHands.RULES)) { hands.get(s).add(hh.startCard(s, c)); deck.remove(deck.size() - 1); n--; } else if (deckFor(s).remove(c)) { hands.get(s).add(c); n--; } }   /* X12: =LINE_COMMAND,LINE_COMMAND */   // AC19: the Romans start with a Line Command card (one of their hand)
       for (int i = 0; i < n; i++) hands.get(s).add(drawCard(s, n - i));
     }
     XRules.startHands(this);   // X02: no I Am Spartacus in a starting hand

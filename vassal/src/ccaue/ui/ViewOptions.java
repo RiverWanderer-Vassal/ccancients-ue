@@ -81,7 +81,11 @@ public final class ViewOptions {
     HEX_COORDS(false),
     TOOLTIPS(true),
     /** Hover over pieces, Summary: the unit's name and blocks only (core PieceLook.Hover, v0.130.0, from CCN). */
-    HOVER_MINIMAL(true),   // Unit details: With Shift key by default (core UnitDetails; Mark, 31 Dec 2026)
+    HOVER_MINIMAL(true),   // no longer read (RETIRED): Unit details is Unit summary on hover + Shift (core v0.224.0)
+    /** Unit summary on hover (core UnitDetails v0.224.0; Mark, 1 Jan 2027: "leave on/off for the simple summary (on by
+     *  default), Shift for the full popup is always on"): the small label on a unit; Shift gives its full details whatever
+     *  this says. A new saved key, so no older Unit details choice is read. */
+    UNIT_SUMMARY_ON_HOVER(true),
     CARD_ZOOM(true),
     /** The "Click or drag to the In Play area, or drag it aside" note under a card landed on the battlefield (Mark, 20 Nov 2026). */
     CARD_HINT(true),
@@ -133,6 +137,7 @@ public final class ViewOptions {
     Opt(boolean d) { def = d; }
     /** The label in the UI language. */
     public String text() {   // a tie-break says that it is one: "Match tie-break 1. Blocks lost: fewer wins" (core)
+      if (this == UNIT_SUMMARY_ON_HOVER) return I18n.t("ui.unitDetails.summary");
       return setupOnly(this) ? ccue.ui.GameOver.tieLabel(I18n::t, ccue.results.MatchScore.Tie.valueOf(name().substring("MATCH_BY_".length())), false) : I18n.t("ui.opt." + name());
     }
   }
@@ -180,14 +185,11 @@ public final class ViewOptions {
     PIECES("ui.piecesShown", new Opt[] { Opt.FIGURES, Opt.V4_COUNTERS, Opt.SINGLE_NUMBER, Opt.SINGLE_ICONS }, "BLOCKS", "FIGURES", "BLOCK_NUMBER", "BLOCK_ICONS", "LABELS"),
     FIGHTS("ui.fights", new Opt[] { Opt.BATTLE_CLOSEUP, Opt.COMBAT_BALLOONS }, "MAP", "CLOSEUP", "BALLOONS"),
     CLOSEUP_STYLE("ui.closeUpStyle", new Opt[] { Opt.CLOSEUP_PAIR, Opt.CLOSEUP_DUEL, Opt.CLOSEUP_VIGNETTE }, "PAIR", "DUEL", "VIGNETTE", "ZOOM"),
-    SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF"),
-    /** Hover over pieces: Full, Summary or None (core PieceLook.Hover, v0.130.0; the standard piece display options). */
-    HOVER_PIECES("ui.unitDetails.label", new Opt[] { Opt.TOOLTIPS, Opt.HOVER_MINIMAL }, "SUMMARY", "FULL", "NONE");   // Unit details (core UnitDetails, v0.208.0): With Shift key (Summary + Shift), On hover, Off
+    SOUND_MODE("ui.sound", new Opt[] { Opt.SOUND, Opt.SOUND_KEY_ONLY }, "ON", "KEY", "OFF");
     public final String label; public final Opt[] members; public final String[] modes;
     Several(String label, Opt[] members, String... modes) { this.label = label; this.members = members; this.modes = modes; }
     /** The label of one of its choices in the UI language. */
     public String text(String mode) {
-      if (this == HOVER_PIECES) return I18n.t("ui.unitDetails." + ("SUMMARY".equals(mode) ? "SHIFT" : "FULL".equals(mode) ? "HOVER" : "OFF"));
       return I18n.t(label + "." + mode);
     }
     /** The choice in effect now (light graphics may have a heavy one off). */
@@ -200,7 +202,6 @@ public final class ViewOptions {
         case PIECES: return v.test(Opt.FIGURES) ? "FIGURES" : v.test(Opt.V4_COUNTERS) ? "LABELS" : v.test(Opt.SINGLE_NUMBER) ? "BLOCK_NUMBER" : v.test(Opt.SINGLE_ICONS) ? "BLOCK_ICONS" : "BLOCKS";
         case FIGHTS: return v.test(Opt.COMBAT_BALLOONS) ? "BALLOONS" : v.test(Opt.BATTLE_CLOSEUP) ? "CLOSEUP" : "MAP";
         case CLOSEUP_STYLE: return v.test(Opt.CLOSEUP_PAIR) ? "PAIR" : v.test(Opt.CLOSEUP_DUEL) ? "DUEL" : v.test(Opt.CLOSEUP_VIGNETTE) ? "VIGNETTE" : "ZOOM";
-        case HOVER_PIECES: return !v.test(Opt.TOOLTIPS) ? "NONE" : v.test(Opt.HOVER_MINIMAL) ? "SUMMARY" : "FULL";
         default: return !v.test(Opt.SOUND) ? "OFF" : v.test(Opt.SOUND_KEY_ONLY) ? "KEY" : "ON";
       }
     }
@@ -211,7 +212,6 @@ public final class ViewOptions {
         case PIECES: put.accept(Opt.FIGURES, "FIGURES".equals(m)); put.accept(Opt.V4_COUNTERS, "LABELS".equals(m)); put.accept(Opt.SINGLE_NUMBER, "BLOCK_NUMBER".equals(m)); put.accept(Opt.SINGLE_ICONS, "BLOCK_ICONS".equals(m)); break;
         case FIGHTS: put.accept(Opt.BATTLE_CLOSEUP, "CLOSEUP".equals(m)); put.accept(Opt.COMBAT_BALLOONS, "BALLOONS".equals(m)); break;
         case CLOSEUP_STYLE: put.accept(Opt.CLOSEUP_PAIR, "PAIR".equals(m)); put.accept(Opt.CLOSEUP_DUEL, "DUEL".equals(m)); put.accept(Opt.CLOSEUP_VIGNETTE, "VIGNETTE".equals(m)); break;
-        case HOVER_PIECES: put.accept(Opt.TOOLTIPS, !"NONE".equals(m)); put.accept(Opt.HOVER_MINIMAL, "SUMMARY".equals(m)); break;
         default: put.accept(Opt.SOUND, !"OFF".equals(m)); put.accept(Opt.SOUND_KEY_ONLY, "KEY".equals(m)); break;
       }
     }
@@ -257,7 +257,10 @@ public final class ViewOptions {
   };
   /** The choice row for an option, or null when it is a tick. */
   public static Object[] choice(Opt o) { for (Object[] c : CHOICES) if (c[0] == o) return c; return null; }
-  static { listeners.add(() -> ccaue.engine.Text.showCoords = on(Opt.HEX_COORDS)); }
+  static { listeners.add(() -> ccaue.engine.Text.showCoords = on(Opt.HEX_COORDS)); listeners.add(() -> ccue.ui.UnitDetails.setSummary(on(Opt.UNIT_SUMMARY_ON_HOVER))); }
+  /** Options no longer offered or read: the two ticks behind the old three-way Unit details choice (core v0.223.0). Their
+   *  saved values stay in the settings file for older copies of the module; nothing here reads them. */
+  public static final java.util.Set<Opt> RETIRED = java.util.Collections.unmodifiableSet(java.util.EnumSet.of(Opt.TOOLTIPS, Opt.HOVER_MINIMAL));
   /** Where the hand goes (a display choice, kept on this computer): AUTO (Epic: a band across the top; otherwise the
    *  column down the left), BAND or COLUMN. A hand window is opened from the same menu. */
   /** The size of the dice thrown onto the battlefield (Mark, 24 Nov 2026: the live game's dice larger too, like the film's,

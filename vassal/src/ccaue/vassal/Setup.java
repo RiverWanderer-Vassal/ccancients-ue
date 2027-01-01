@@ -66,7 +66,7 @@ final class Setup implements CCAUEModule.SetupHook {
         String gid = null; Exception err = null; boolean dealt = false;
         try { gid = DiceService.newGame(label, solo); } catch (Exception e) { err = e; }
         if (gid != null && hide) {   // the service deals the Command cards: registered with the deck and both seats
-          Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION); ho.add(HiddenHands.DECK1);
+          Set<String> ho = new TreeSet<>(o); ho.add("DICE:" + gid); ho.add(HiddenHands.OPTION); ho.add(HiddenHands.DECK1); ho.add(HiddenHands.RULES);
           try { HiddenPlay.register(gid, g.scenario, ho); handKey[0] = m.hidden.claimNew(gid, me); dealt = true; } catch (Exception e) { System.err.println("CCAUE: hidden hands not used (" + e + ")"); }
         }
         final String id = gid; final Exception fail = err; final boolean hid = dealt;
@@ -85,8 +85,8 @@ final class Setup implements CCAUEModule.SetupHook {
             return;
           }
           o.add("DICE:" + id); m.serviceHigh = 0;
-          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); o.add(HiddenHands.DECK1); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
-          m.serviceRoll(Game.startAction(o), o);
+          o.remove(HiddenPlay.NO_OPTION); if (hid) { o.add(HiddenHands.OPTION); o.add(HiddenHands.PROOF); o.add(HiddenHands.DECK1); o.add(HiddenHands.RULES); if (HiddenPlay.tied(id)) o.add(HiddenHands.ROLLS); m.hidden.starting(id, me, handKey[0]); } else if (hide) m.panelFlash(I18n.t("ui.hidden.notUsed"));
+          m.serviceRoll(hid ? HiddenPlay.withStartCards(id, Game.startAction(o)) : Game.startAction(o), o);
         });
       }, "ccaue-dice").start();
       return;

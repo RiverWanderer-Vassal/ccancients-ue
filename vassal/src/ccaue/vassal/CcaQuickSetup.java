@@ -30,7 +30,7 @@ final class CcaQuickSetup implements QuickSetupGame {
     p.automation = "NONE".equals(dc) ? Profile.Automation.HANDS_ON
         : "ALWAYS".equals(dc) ? Profile.Automation.FULL   // core v0.101.0: Assisted is gone, double-click always reads as Full auto
         : Profile.Automation.STANDARD;
-    p.help = !on(Opt.ORDER_HINTS) && !on(Opt.TOOLTIPS) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
+    p.help = !on(Opt.ORDER_HINTS) && !on(Opt.UNIT_SUMMARY_ON_HOVER) ? Profile.BoardHelp.CLEAN : !on(Opt.ARROWS) ? Profile.BoardHelp.LIGHT : Profile.BoardHelp.FULL;
     // the battle close-up plays no part: switched on by hand only (Mark, 16 Dec 2026)
     p.show = on(Opt.DICE_ON_BOARD) && on(Opt.MOVE_ANIM) ? (on(Opt.RING_DICE) ? Profile.Show.CINEMATIC : Profile.Show.STANDARD)
         : Profile.Show.BRISK;   // core v0.101.0: None is gone, Brisk is the light one
@@ -76,8 +76,7 @@ final class CcaQuickSetup implements QuickSetupGame {
     ViewOptions.set(Opt.ARROWS, full);
     { ccue.ui.CardLanding.Hint hm = clean ? ccue.ui.CardLanding.Hint.OFF : ccue.ui.CardLanding.Hint.HOVER;   // the put-away hint: on hover, none on a clean board
       ccue.ui.CardLanding.hint = hm; if (ccaue.ui.GamePanel.cardHintSaver != null) ccaue.ui.GamePanel.cardHintSaver.accept(hm); }
-    ViewOptions.set(Opt.TOOLTIPS, !clean);
-    ViewOptions.set(Opt.HOVER_MINIMAL, true);   // Unit details: With Shift key (core UnitDetails; Mark, 31 Dec 2026)
+    ViewOptions.set(Opt.UNIT_SUMMARY_ON_HOVER, !clean);   // Unit summary on hover; Shift always gives the full details (core v0.224.0)
     ccue.ui.CardZoom.set(ccue.ui.CardZoom.Mode.AUTO); if (ccaue.ui.GamePanel.cardZoomSaver != null) ccaue.ui.GamePanel.cardZoomSaver.accept(ccue.ui.CardZoom.Mode.AUTO);   // Enlarge cards on hover: Automatic, clean or not (core CardZoom: a card too small to read is still shown large)
     // Show (the close-up's own parts, vignette, duel and pair, stay as they are: they pick the kind, not how much)
     Profile.Show s = p.show;

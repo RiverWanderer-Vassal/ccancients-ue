@@ -958,6 +958,8 @@ public final class GamePanel extends JPanel {
         opts.add(z);
         continue;
       }
+      if (ViewOptions.RETIRED.contains(o)) continue;   // (the old Unit details ticks: not offered)
+      if (o == ViewOptions.Opt.UNIT_SUMMARY_ON_HOVER) { JMenuItem it = optionItem(o, false); it.setToolTipText(tipHtml(I18n.t("ui.unitDetails.summaryTip"))); opts.add(it); continue; }
       ViewOptions.Several sv = ViewOptions.Several.of(o);
       if (sv != null) {
         if (!sv.listedAt(o) || sv.sub()) continue;

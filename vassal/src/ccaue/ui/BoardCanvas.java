@@ -5463,7 +5463,7 @@ public final class BoardCanvas extends JComponent {
   static void shiftFromMouse(MouseEvent e) { if (ccue.ui.UnitDetails.shiftHeld() && !e.isShiftDown()) ccue.ui.UnitDetails.used(); }
 
   void showHover() {
-    if (hover == null || g() == null || !ViewOptions.on(Opt.TOOLTIPS) || !isShowing()) return;
+    if (hover == null || g() == null || !isShowing()) return;
     { Piece hp = g().unitAt(hover) != null ? g().unitAt(hover) : g().leaderAt(hover); if (manualMine(hp) && (!ViewOptions.on(Opt.MANUAL_HOVER) || ViewOptions.correction)) return; }   // #32
     Game gm = g();
     Piece u = shownUnitAt(gm, hover), l = gm.leaderAt(hover);
@@ -5472,15 +5472,16 @@ public final class BoardCanvas extends JComponent {
     if (u == null && l == null && gm.board.terrain(hover) == Terrain.CLEAR && (lbl == null || lbl.isEmpty()) && !gm.board.hasRamparts(hover)) { Magnifier.hide(); return; }
     if (u != null || l != null) ccue.ui.Coach.signal("hover");   // the module tutorial
     Point sp = new Point(lastMouse); SwingUtilities.convertPointToScreen(sp, this);
-    boolean shiftFull = ViewOptions.on(Opt.HOVER_MINIMAL) && ccue.ui.UnitDetails.shiftHeld();   // Unit details: Shift held, the full details
-    if (ViewOptions.on(Opt.HOVER_MINIMAL) && !shiftFull && !c.studyPieces()) {   // Hover over pieces: Summary (core PieceLook.Hover): the unit's name and blocks only
-      if (u == null && l == null) { Magnifier.hide(); return; }
+    boolean shiftFull = ccue.ui.UnitDetails.full();   // Unit details (core v0.224.0): Shift held, the full details, whatever the setting
+    if (!shiftFull && !c.studyPieces()) {   // the Unit summary (when on): the unit's name and blocks only
+      if (u == null && l == null || !ccue.ui.UnitDetails.summary()) { Magnifier.hide(); return; }
       if (u != null && gm.hidden(u) && !c.canAct(u.side)) u = null;
       if (l != null && gm.hidden(l) && !c.canAct(l.side)) l = null;
       if (u == null && l == null) { Magnifier.hide(); return; }
       StringBuilder sb = new StringBuilder("<html>");
       if (u != null) sb.append("<b>").append(BattleNotes.esc(I18n.piece(gm, u))).append("</b> &nbsp;").append(I18n.t("ui.board.hover.minBlocks", u.blocks));
       if (l != null) sb.append(u != null ? "<br>" : "<b>").append(BattleNotes.esc(I18n.piece(gm, l))).append(u != null ? "" : "</b>");
+      if (ccue.ui.UnitDetails.hint()) sb.append("<br><span style='color:#7a7060; font-size:smaller'>").append(BattleNotes.esc(I18n.t("ui.unitDetails.hint"))).append("</span>");   // until Shift has been used a few times
       JLabel lab = new JLabel(sb.append("</html>").toString());
       lab.setOpaque(true); lab.setBackground(new Color(0xf6f0dc));
       lab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(sideColor((u != null ? u : l).side), 2), BorderFactory.createEmptyBorder(3, 6, 3, 6)));
@@ -5498,6 +5499,7 @@ public final class BoardCanvas extends JComponent {
       SwingUtilities.convertPointToScreen(us, this);
       Point place = ccue.ui.UnitDetails.place(card.getPreferredSize(), us, R * scaleAt(cc), new Rectangle(w.getLocationOnScreen(), w.getSize()));
       Magnifier.show(this, (shiftFull ? "shift" : "") + hover, card, place);
+      if (shiftFull) ccue.ui.UnitDetails.shownFull();   // counts towards the hint going
       hoverShown = hoverSig(gm, hover);
       return;
     }

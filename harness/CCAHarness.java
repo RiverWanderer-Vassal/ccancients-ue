@@ -86,11 +86,27 @@ public class CCAHarness {
           }
           ccue.ui.Magnifier.hide();
           log.println("HOVERPROBE " + when + " phase " + g.phase() + " side " + (g.decision() == null ? null : g.decision().side) + " | TOOLTIPS " + ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.TOOLTIPS)
-              + " HOVER_MINIMAL " + ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.HOVER_MINIMAL) + " shift " + ccue.ui.UnitDetails.shiftHeld()
+              + " SUMMARY " + ccue.ui.UnitDetails.summary() + " shift " + ccue.ui.UnitDetails.shiftHeld()
               + " pieces " + ccaue.ui.ViewOptions.Several.PIECES.chosen() + " | small " + small + " full " + full + " none " + none + (eg.isEmpty() ? "" : " e.g. " + eg)
-              + (ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.HOVER_MINIMAL) && !ccue.ui.UnitDetails.shiftHeld() && full > 0 ? " HOVER FAIL: full card without Shift" : ""));
+              + (ccue.ui.UnitDetails.summary() && !ccue.ui.UnitDetails.shiftHeld() && full > 0 ? " HOVER FAIL: full card without Shift" : ""));
         } catch (Exception e) { e.printStackTrace(log); }
       });
+    } catch (Exception e) { e.printStackTrace(log); }
+  }
+  /** The probe three ways (core v0.224.0): as set, then with Shift held (the full card, whatever the setting), then with
+   *  Unit summary on hover off and no Shift (nothing shown on a unit). */
+  static void hoverProbes(GameModule gm, CCAUEModule m, String when) {
+    hoverProbe(gm, m, when);
+    try {
+      ccue.ui.UnitDetails.KeyState.override = () -> true;
+      java.lang.reflect.Method ss = ccue.ui.UnitDetails.class.getDeclaredMethod("setShift", boolean.class); ss.setAccessible(true);
+      SwingUtilities.invokeAndWait(() -> { try { ss.invoke(null, true); } catch (Exception e) { e.printStackTrace(log); } });
+      hoverProbe(gm, m, when + "+shift");
+      ccue.ui.UnitDetails.KeyState.override = () -> false;
+      SwingUtilities.invokeAndWait(() -> { try { ss.invoke(null, false); } catch (Exception e) { e.printStackTrace(log); } ccaue.ui.ViewOptions.setQuiet(ccaue.ui.ViewOptions.Opt.UNIT_SUMMARY_ON_HOVER, false); });
+      hoverProbe(gm, m, when + "+summaryOff");
+      SwingUtilities.invokeAndWait(() -> ccaue.ui.ViewOptions.setQuiet(ccaue.ui.ViewOptions.Opt.UNIT_SUMMARY_ON_HOVER, true));
+      ccue.ui.UnitDetails.KeyState.override = null;
     } catch (Exception e) { e.printStackTrace(log); }
   }
   static List<Component> allComponents(Container root) { List<Component> l = new ArrayList<>(); for (Component c : root.getComponents()) { l.add(c); if (c instanceof Container) l.addAll(allComponents((Container) c)); } return l; }
@@ -194,7 +210,7 @@ public class CCAHarness {
     if (Boolean.getBoolean("bubble")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccaue.ui.GamePanel.setAnswersLeft(Boolean.getBoolean("answersLeft")); });   // choices beside the unit (core ChoiceBubble)
     int bubbleShots = 0; boolean shotEndTurn = false;
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
-      if (Boolean.getBoolean("hoverProbe") && i % 5 == 0) hoverProbe(gm, m, "step " + i);
+      if (Boolean.getBoolean("hoverProbe") && i % 5 == 0) hoverProbes(gm, m, "step " + i);
       if (vsComputer && m.game().decision() != null && m.game().decision().side != me) {   // the computer's decision: wait for it
         int h0 = m.game().historySize(); long tw = System.currentTimeMillis();
         while (m.game().historySize() == h0 && m.game().phase() != Game.Phase.OVER && System.currentTimeMillis() - tw < 30000) Thread.sleep(50);
