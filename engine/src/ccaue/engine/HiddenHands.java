@@ -56,6 +56,12 @@ public final class HiddenHands {
    *  hand is its Overall Commander's alone (a service seat a side, no passes); Field Generals see a card once it is issued.
    *  An Order One Unit draw is dealt face down to him and the cards he does not keep are discarded face up. */
   public static final String EPIC = "HANDS_EPIC";
+  /** Start option (0.1.417): the card rules that need no new service step are played hidden too: FIRST_CARD (with its
+   *  START_CARD), TURN_FIGHT (the card taken is shown to both, as at the table), SINGLE_COMBAT (the card lost is shown),
+   *  BATTLE_DAYS (the hands are discarded face up between days and given back) and SPARTACUS_DRAW (I Am Spartacus kept
+   *  out of the opening hands by the service, as HAND_EXCLUDE). */
+  public static final String MORE = "HANDS_MORE";
+  static final String[] MORE_RULES = { "FIRST_CARD:", "TURN_FIGHT:", "SINGLE_COMBAT:", "BATTLE_DAYS" };
   /** The special rules {@link #RULES} registers with the game. */
   static final String[] CARD_RULES = { "START_CARD:", "HAND_EXCLUDE:" };
   /** The number of the last service roll used (0: none yet), or -1 in a game not tied to the dice. */
@@ -123,13 +129,15 @@ public final class HiddenHands {
   /** Whether hidden hands can be used in this game (start options set): two Command hands, no solo system, no Epic, and
    *  no special rule of {@link #OPEN_RULES} (nor the I Am Spartacus redraw option). */
   public static boolean supported(Game g) {
-    if (g.solo != null || g.allies != null || g.option("SPARTACUS_DRAW")) return false;   // Epic and team play from 0.1.416 (EPIC): one hand a side, the Overall Commander's
+    boolean more = g.options.contains(MORE) && g.options.contains(RULES);
+    if (g.solo != null || g.allies != null || (g.option("SPARTACUS_DRAW") && !more)) return false;   // Epic and team play from 0.1.416 (EPIC): one hand a side, the Overall Commander's
     if ((g.epic != null || g.board.isEpic()) && !g.options.contains(EPIC) && g.options.contains(OPTION)) return false;   // (an Epic game can only have begun hidden with EPIC)
     boolean registered = g.options.contains(RULES);
-    for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r) && !(registered && cardRule(o))) return false;
+    for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r) && !(registered && cardRule(o)) && !(more && moreRule(o))) return false;
     return true;
   }
   static boolean cardRule(String o) { for (String r : CARD_RULES) if (o.startsWith(r)) return true; return false; }
+  static boolean moreRule(String o) { for (String r : MORE_RULES) if (o.startsWith(r)) return true; return false; }
 
   /** The scenario's card rules as the service registers them ({@link #RULES}), or null when it has none: fp is the
    *  SHA-256 of their lines as the scenario gives them, so both computers work out the same rules from their own copy.
@@ -137,12 +145,13 @@ public final class HiddenHands {
    *  side's opening hand. Nothing is taken out (DECK_REMOVE is the registered deck's, {@link #DECK1}). */
   public static Hands.Rules cardRules(Scenario sc, Set<String> startOptions) {
     List<String> lines = new ArrayList<>(sc.options); if (startOptions.contains(Game.OPTIONAL_RULES)) lines.addAll(sc.optionals);
-    lines.removeIf(o -> !cardRule(o));
+    boolean more = startOptions.contains(MORE);
+    lines.removeIf(o -> !cardRule(o) && !(more && o.equals("SPARTACUS_DRAW")));
     if (lines.isEmpty()) return null;
     List<String[]> up = new ArrayList<>(), no = new ArrayList<>();
     for (Side s : Side.values()) for (String o : lines) {
       if (o.startsWith("START_CARD:" + s + "=")) for (String c : o.substring(o.indexOf('=') + 1).split(",")) up.add(new String[] { seat(s), Card.valueOf(c).name() });
-      if (o.startsWith("HAND_EXCLUDE:" + s + "=")) for (String c : o.substring(o.indexOf('=') + 1).split(",")) { String n = Card.valueOf(c).name(); boolean had = false; for (String[] e : no) had |= e[0].equals(seat(s)) && e[1].equals(n); if (!had) no.add(new String[] { seat(s), n }); }
+      if (o.startsWith("HAND_EXCLUDE:" + s + "=") || o.equals("SPARTACUS_DRAW")) for (String c : (o.equals("SPARTACUS_DRAW") ? Card.I_AM_SPARTACUS.name() : o.substring(o.indexOf('=') + 1)).split(",")) { String n = Card.valueOf(c).name(); boolean had = false; for (String[] e : no) had |= e[0].equals(seat(s)) && e[1].equals(n); if (!had) no.add(new String[] { seat(s), n }); }
     }
     return new Hands.Rules(Hands.sha256(String.join("\n", lines)), up, Collections.emptyList(), no);
   }
@@ -267,6 +276,14 @@ public final class HiddenHands {
   /** Whether the opening deals leave the excluded cards out (the service did it): HAND_EXCLUDE is then not played here. */
   boolean excludedByService(Game g) { return g.options.contains(RULES); }
 
+  /** A shown card c of side from now held by side to (TURN_FIGHT): the card number follows it, so a reshuffle gives back
+   *  the right copy. */
+  void handedOver(Card c, Side from, Side to) {
+    if (c.isHidden()) return;
+    for (Map.Entry<Integer, String[]> e : shown.descendingMap().entrySet())
+      if (owner.get(e.getKey()) == from && e.getValue()[0].equals(c.name()) && !back.contains(e.getKey()) && !live.containsValue(e.getKey())) { owner.put(e.getKey(), to); return; }
+  }
+
   /** The stand-in held for card k, or null. */
   Card standIn(int k) { for (Map.Entry<Card, Integer> e : live.entrySet()) if (e.getValue() == k) return e.getKey(); return null; }
 
@@ -307,9 +324,10 @@ public final class HiddenHands {
         used.add(e.getKey()); give.add(new String[] { String.valueOf(e.getKey()), e.getValue()[0], e.getValue()[1] }); break; }
     if (give.isEmpty()) return;
     StringBuilder ks = new StringBuilder(); for (String[] x : give) { if (ks.length() > 0) ks.append(','); ks.append(x[0]); }
-    if (!ks.toString().equals(backNow)) throw new NeedBack(give);
+    String want = backNow == null ? null : backNow.split(";", 2)[0];   // (one group for each reshuffle of the step, in order)
+    if (!ks.toString().equals(want)) throw new NeedBack(give);
     for (String[] x : give) back.add(Integer.parseInt(x[0]));
-    backNow = null;
+    backNow = backNow.contains(";") ? backNow.substring(backNow.indexOf(';') + 1) : null;
   }
   /** Shown card k is still one of the copies of c held in a hand (shown there, not yet played). */
   private boolean inHand(Game g, int k, Card c) {
@@ -440,9 +458,17 @@ public final class HiddenHands {
     for (int k : n.ks) {
       String[] o = h == null || h.opener == null ? null : h.opener.apply(k);
       if (o != null && h.slots.containsKey(k) && h.slots.get(k).fp.equals(Hands.fingerprint(h.context(k, h.owner.get(k)), o[0], o[1]))) a.withReveal(revealText(k, o[0], o[1]));
+      else if (o != null && dealtHere(h, a, k, o)) a.withReveal(revealText(k, o[0], o[1]));   // dealt by this same action and gone from the hand at once (BATTLE_DAYS: the last draw of a day)
       else all = false;
     }
     return all;
+  }
+
+  /** Card k is one of this action's own deals, and o is it. */
+  private static boolean dealtHere(HiddenHands h, Action a, int k, String[] o) {
+    for (String t : a.hdeals) { String[] f = t.split("!", 4); if (f.length != 4 || f[0].equals("0")) continue;
+      for (Hands.Slot x : Hands.unwire(f[2])) if (x.k == k) return x.fp.equals(Hands.fingerprint(h.context(k, Side.valueOf(f[1])), o[0], o[1])); }
+    return false;
   }
 
   // ---------------------------------------------------------------- views

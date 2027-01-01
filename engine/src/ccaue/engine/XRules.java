@@ -165,7 +165,7 @@ final class XRules {
     heldStart(g);   // X06
     handExclude(g);   // X41
     shelterStart(g);   // X19
-    if (!g.option("SPARTACUS_DRAW")) return;
+    if (!g.option("SPARTACUS_DRAW") || (g.hh != null && g.hh.excludedByService(g) && g.options.contains(HiddenHands.MORE))) return;   // hidden hands: the service dealt the opening hands without it
     for (Side s : Side.values()) {
       List<Card> h = g.hands.get(s);
       for (int i = 0; i < h.size(); i++) if (h.get(i) == Card.I_AM_SPARTACUS) {
@@ -501,7 +501,7 @@ final class XRules {
     if (w == null || g.epic != null || g.phase != Phase.CARD || !g.procs.isEmpty() || g.scored.contains("singleCombat")) return false;
     Side gs = Side.valueOf(w[0]);
     if (grTurn(g, gs) < 0) return false;
-    boolean lead = false; for (Card c : g.hands.get(g.active)) if (c.group == Card.Group.LEADERSHIP) lead = true;
+    boolean lead = false; for (Card c : g.hands.get(g.active)) if (c.group == Card.Group.LEADERSHIP || c.isHidden()) lead = true;   // (hidden hands: a face-down card may be one; the owner's view asks for one, and the card discarded shows it)
     if (!lead) return false;
     for (Piece c : champions(g, w)) for (Piece e : g.units(gs.other())) if (e.hex != null && (e.kind.weight == Weight.LIGHT || e.kind.cavalry()) && Board.distance(c.hex, e.hex) <= 2) return true;
     return false;
@@ -530,7 +530,7 @@ final class XRules {
       if (g.phase == Phase.OVER) return null;
       if (stage == 0) {
         Decision d = g.dec(Decision.Kind.PASS_DISCARD, g.active, "prompt.singleCombatCard");
-        for (Card c : new LinkedHashSet<>(g.hands.get(g.active))) if (c.group == Card.Group.LEADERSHIP) d.cards.add(c);
+        for (Card c : new LinkedHashSet<>(g.hands.get(g.active))) if (c.group == Card.Group.LEADERSHIP || c.isHidden()) d.cards.add(c);   // (hidden hands: the owner's view keeps its Leadership cards, Game.decision)
         d.max = 1; return d;
       }
       if (stage == 1) {
@@ -3494,8 +3494,13 @@ final class XRules {
       }
     }
     g.scored.removeIf(k -> k.startsWith("pilum:"));   // a new pilum for each legion
-    for (Side s : Side.values()) { g.deck.addAll(g.hands.get(s)); g.hands.get(s).clear(); }
-    g.deck.addAll(g.discard); g.discard.clear();
+    if (g.hh != null) {   // hidden hands: the hands are discarded face up and every discard goes back to the service's deck
+      for (Side s : Side.values()) { g.discard.addAll(g.hands.get(s)); g.hands.get(s).clear(); }
+      g.reshuffleDiscards(null);
+    } else {
+      for (Side s : Side.values()) { g.deck.addAll(g.hands.get(s)); g.hands.get(s).clear(); }
+      g.deck.addAll(g.discard); g.discard.clear();
+    }
     g.log("log.dayReshuffle");
     int t, b;
     do {

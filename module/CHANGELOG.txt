@@ -4083,3 +4083,13 @@ Next build - Solo Rules
 - Fixed: a big roll split into two groups of dice could stop the battlefield drawing (an error window in Vassal).
 - Online, when you ask for Catch-up or change an optional rule, your opponent is asked in words ("Catch-up: ... completes
   its last turn", "Optional rule switched on: ...") rather than an internal tag. All languages.
+
+0.1.417 (1 Jan 2027) - Hidden hands in more battles with card rules
+- Hidden hands now also cover battles whose special rules move or check cards: Turn and Fight (JD149: the card taken
+  from the enemy's hand is shown to both, as at the table), the Gaul and the Moor's single combat (X58: the card lost
+  is shown), battles fought over two days (X26, X28: the hands are discarded face up between days and reshuffled), a
+  first turn that must play its start card (JD82, JD87, TT30, X12) and the drawn battle by I Am Spartacus (X02, X47: the
+  card is kept out of the opening hands when they are dealt). Battles with start cards or cards kept out of the opening
+  hand need the next update of the online dealer; until it is live they play with open hands as before.
+- Still open hands: Philippi's four-army game and its separate decks (JB21), and Alcetas' choice at Cretopolis (JD31).
+- A game started with these hidden hands needs this version or later to open.

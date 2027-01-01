@@ -134,17 +134,17 @@ public class HiddenHandsTest {
     for (int ai = 2; ai < args.length; ai++) {
       String t = new String(Files.readAllBytes(Paths.get(args[ai])), "UTF-8");
       Scenario sc0 = Scenario.parse(t);
-      { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Collections.singleton(HiddenHands.RULES))); if (!HiddenHands.supported(probe)) { skipped++; continue; }
+      { Game probe = new Game(Scenario.parse(t)); probe.start(new TreeSet<>(Arrays.asList(HiddenHands.RULES, HiddenHands.MORE))); if (!HiddenHands.supported(probe)) { skipped++; continue; }
         Map<String, Integer> reg = new TreeMap<>(), mk = new TreeMap<>();   // the registered deck is the battle's (DECK_REMOVE; 0.1.410)
         for (String c : HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>(Arrays.asList(HiddenHands.DECK1, HiddenHands.EPIC)))) reg.merge(c, 1, Integer::sum);
         for (Map.Entry<Card, Integer> e : probe.makeup().entrySet()) mk.put(e.getKey().name(), e.getValue());
         check(reg.equals(mk), sc0.code + ": registered deck " + reg + " is the battle's " + mk);
         check(HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>()).size() == 60, sc0.code + ": a game started before 0.1.410 keeps the whole deck"); }
-      if (first == null && HiddenHands.cardRules(Scenario.parse(t), Collections.singleton(HiddenHands.RULES)) == null) first = t;   // (the checks after the games use a battle without card rules)
+      if (first == null && HiddenHands.cardRules(Scenario.parse(t), new TreeSet<>(Arrays.asList(HiddenHands.RULES, HiddenHands.MORE))) == null) { Game p0 = new Game(Scenario.parse(t)); p0.start(); if (HiddenHands.supported(p0)) first = t; }   // (the checks after the games use a battle without card rules)
       for (int gi = 0; gi < games; gi++) {
         long seed = 1000L * gi + sc0.code.hashCode();
         String gid = String.format("%016x", seed & 0xffffffffffffL);
-        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES));
+        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1, HiddenHands.RULES, HiddenHands.MORE));
         if (new Game(Scenario.parse(t)).board.isEpic()) { opts.add(HiddenHands.EPIC); opts.add(Game.EPIC_RULES); if (gi % 2 == 1) opts.add("PLAYERS:" + (gi % 4 == 1 ? 4 : 8)); }   // Epic (0.1.416): two players, and team play
         Hands.Rules rules = HiddenHands.cardRules(Scenario.parse(t), opts);
         Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed, rules);
@@ -209,7 +209,8 @@ public class HiddenHandsTest {
             published++;
           }
           played++;
-          System.out.println(w + ": " + n + " steps" + (A.phase() == Game.Phase.OVER ? ", game over" : ""));
+          StringBuilder ev = new StringBuilder(); for (String k : new String[] { "turnFight", "singleCombat", "day:2", "firstChoice" }) if (A.scored.contains(k)) ev.append(' ').append(k); if (A.spartacusPlays > 0) ev.append(" spartacus:").append(A.spartacusPlays);   // the card rules that came up
+          System.out.println(w + ": " + n + " steps" + (A.phase() == Game.Phase.OVER ? ", game over" : "") + (ev.length() > 0 ? " (rules:" + ev + ")" : ""));
         } catch (RuntimeException e) { check(false, w + ": " + e); e.printStackTrace(System.out); }
       }
     }
