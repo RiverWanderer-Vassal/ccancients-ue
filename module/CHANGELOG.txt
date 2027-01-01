@@ -4093,3 +4093,6 @@ Next build - Solo Rules
 - Still open hands: Philippi's four-army game and its separate decks (JB21), Alcetas' choice at Cretopolis (JD31), and
   the two battles fought over two days (X26, X28), whose new hands each day are dealt without I Am Spartacus.
 - A game started with these hidden hands needs this version or later to open.
+- Fixed: in a live game with hidden hands, the check that both computers have the same game compared the two
+  players' own views of their cards, so it could report a difference that was not there (a note that the game was
+  reloaded from the host, and a "table difference" file in Reports).

@@ -2140,7 +2140,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     Game g = game; if (g == null) return "";
     StringBuilder b = new StringBuilder(testSalt);
     b.append(g.turn()).append('|').append(g.active()).append('|').append(g.phase()).append('|').append(g.deckSize());
-    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hand(sd));
+    for (Side sd : Side.values()) b.append('|').append(g.banners(sd)).append(g.hiddenHands() ? "#" + g.hand(sd).size() : String.valueOf(g.hand(sd)));   // hidden hands: each computer sees only its own cards, so the size alone (else every check differed and wrote a "table difference" report)
     Decision d = g.decision(); b.append('|').append(d == null ? "-" : d.kind + ":" + d.side);
     for (Piece p : g.pieces()) b.append('|').append(p.id).append(':').append(p.hex).append(':').append(p.blocks).append(p.gone ? "x" : "");
     return b.toString();
