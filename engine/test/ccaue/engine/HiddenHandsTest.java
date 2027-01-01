@@ -114,12 +114,17 @@ public class HiddenHandsTest {
     for (int ai = 2; ai < args.length; ai++) {
       String t = new String(Files.readAllBytes(Paths.get(args[ai])), "UTF-8");
       Scenario sc0 = Scenario.parse(t);
-      { Game probe = new Game(Scenario.parse(t)); probe.start(); if (!HiddenHands.supported(probe)) { skipped++; continue; } }
+      { Game probe = new Game(Scenario.parse(t)); probe.start(); if (!HiddenHands.supported(probe)) { skipped++; continue; }
+        Map<String, Integer> reg = new TreeMap<>(), mk = new TreeMap<>();   // the registered deck is the battle's (DECK_REMOVE; 0.1.410)
+        for (String c : HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>(Collections.singleton(HiddenHands.DECK1)))) reg.merge(c, 1, Integer::sum);
+        for (Map.Entry<Card, Integer> e : probe.makeup().entrySet()) mk.put(e.getKey().name(), e.getValue());
+        check(reg.equals(mk), sc0.code + ": registered deck " + reg + " is the battle's " + mk);
+        check(HiddenHands.deckOf(Scenario.parse(t), new TreeSet<>()).size() == 60, sc0.code + ": a game started before 0.1.410 keeps the whole deck"); }
       if (first == null) first = t;
       for (int gi = 0; gi < games; gi++) {
         long seed = 1000L * gi + sc0.code.hashCode();
         String gid = String.format("%016x", seed & 0xffffffffffffL);
-        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION));
+        Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.DECK1));
         Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed);
         opts.add(HiddenHands.PROOF);   // (every CCA game with hidden hands)
         Game A = new Game(Scenario.parse(t), new Random(seed)), B = new Game(Scenario.parse(t), new Random(seed + 1));
@@ -178,7 +183,7 @@ public class HiddenHandsTest {
         } catch (RuntimeException e) { check(false, w + ": " + e); e.printStackTrace(System.out); }
       }
     }
-    wire(); tamper(first); attacks(first); plain(first);
+    if (first != null) { wire(); tamper(first); attacks(first); plain(first); }
     System.out.println(skipped + " battles skipped (not supported), " + played + " games, " + actions + " actions, " + deals + " deals, " + reveals + " reveals, " + backs + " reshuffles, " + "0 cards drawn face up, " + published + " finished games published");
     System.out.println(fail == 0 ? "HiddenHandsTest ALL OK (" + pass + ")" : "HiddenHandsTest FAILURES: " + fail);
     if (fail > 0) System.exit(1);
@@ -209,7 +214,7 @@ public class HiddenHandsTest {
 
   /** A reveal that is not the card dealt is refused; so is a card played without being shown, and a deal not used. */
   static void tamper(String t) {
-    String gid = "00000000deadbeef"; Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.PROOF));
+    String gid = "00000000deadbeef"; Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.PROOF, HiddenHands.DECK1));
     Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), 7);
     Game A = new Game(Scenario.parse(t), new Random(1)), B = new Game(Scenario.parse(t), new Random(2));
     A.hiddenView(k -> dl.open(k, Side.TOP), Side.TOP, false); B.hiddenView(k -> dl.open(k, Side.BOTTOM), Side.BOTTOM, false);
@@ -237,7 +242,7 @@ public class HiddenHandsTest {
 
   /** What a changed module could try (independent review of 27 Dec 2026): each is refused by the other computer, or shows. */
   static void attacks(String t) {
-    String gid = "00000000feedbeef"; Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.PROOF));
+    String gid = "00000000feedbeef"; Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION, HiddenHands.PROOF, HiddenHands.DECK1));
     Dealer dl = new Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), 11);
     Game A = new Game(Scenario.parse(t), new Random(1)), B = new Game(Scenario.parse(t), new Random(2));
     A.hiddenView(k -> dl.open(k, Side.TOP), Side.TOP, false); B.hiddenView(k -> dl.open(k, Side.BOTTOM), Side.BOTTOM, false);
@@ -259,7 +264,7 @@ public class HiddenHandsTest {
       Action a = choose(me, d, r), sent; if (a == null) break;
       try { sent = play(me, them, dl, a); } catch (IllegalArgumentException e) { if (e instanceof HiddenHands.Need) throw e; continue; }
       check(!me.hiddenPlace().equals(place) == (sent.type != Action.Type.NOTE), "every action but a note moves the place on");
-      if (sent.hiddenDeals().size() != 1) continue;
+      if (sent.hiddenDeals().size() != 1 || sent.encode().contains("|~HB")) continue;   // (a draw after a reshuffle in the same action is signed with the cards given back: not this check's)
       draws++;
       String[] f = sent.hiddenDeals().get(0).split("!", 4); int n = Integer.parseInt(f[0]); List<Hands.Slot> sl = Hands.unwire(f[2]); String hash = Fair.actionHash(sent.core());
       Game at = Game.replay(Scenario.parse(t), before); String used = Hands.numberText(at.hh.used), back = Hands.numberText(at.hh.back);
