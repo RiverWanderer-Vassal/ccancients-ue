@@ -115,3 +115,5 @@ terrain.byRuleCore	Terrain a special rule changes: words from core TerrainByRule
 combat.endsItself	Combat ends by itself when it is over (no Finish combat press); Back still takes back what revealed nothing	screen	Attack with the last unit that can battle: once its fight ends the turn moves to the draw with no Finish combat press	v0.210.2
 lessons.core	Lessons on core (core Lesson, LessonRun, LessonCoach)	code	ccue\.lesson\.|LessonRun|LessonCoach	v0.211.1	ccnue,ccaue,ccsbue
 clicks.neverHeld	A click made while the game is busy is played later or refused with a note, never held silently	screen	Two copies at the table with hidden hands, the bot clicking while a card is dealt: no stall, each click played or refused with a note	v0.211.3
+hand.detachButton	The hand detaches from a button on its own strip (core HandDock.paintButton), not only a menu	code	HandDock\.paintButton\(	v0.218.0
+hand.shiftDock	The hand window docks only with Shift held (core HandDock.Docker)	code	HandDock\.Docker\(	v0.218.0

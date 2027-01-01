@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Jesteś w głównym pokoju Vassala: gra rozpoczęta tutaj nie jest nikomu wysyłana. Najpierw utwórz pokój gry lub dołącz do niego albo rozłącz się, aby grać na tym komputerze.",
  "ui.browser.mainRoomShort": "Jesteś w głównym pokoju Vassala: wybierz <b>Online</b>, by poprowadzić tę bitwę, albo rozłącz się, by grać na tym komputerze (z komputerem, solo lub na zmianę).",
  "ui.browser.mode": "Jak chcesz grać?",
+ "ui.browser.mode.COMPUTER": "Z komputerem",
  "ui.browser.mode.COMPUTER.tip": "Varrobot gra drugą armią",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "grasz obiema armiami",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "Samouczek",
  "ui.guest.tutorialTip": "FAQ zasad, pomoce do gry i film Jak grać. Lekcje z przewodnikiem pojawią się później.",
  "ui.hand.armyButton": "Armia ({0})",
- "ui.hand.dockHere": "Przytrzymaj tutaj, by zadokować: {0}",
+ "ui.hand.detachTip": "Przenieś rękę do osobnego okna. Aby ją przywrócić, zamknij okno albo przytrzymaj Shift i przeciągnij okno do krawędzi pola bitwy.",
+ "ui.hand.dockShift": "Puść z wciśniętym Shift, aby zadokować: {0}",
  "ui.hand.idle": "nie dałby rozkazu w: {0}",
  "ui.hand.layout": "Układ kart",
  "ui.hand.layout.AUTO": "Auto",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "Ręka: {0}",
  "ui.hand.widens": "daj rozkazy jednostkom w następnej sekcji, by go poszerzyć (po jednym rozkazie polowym więcej)",
  "ui.hand.window": "Ręka w osobnym oknie",
+ "ui.hand.windowTip": "Przytrzymaj Shift i przeciągnij to okno do krawędzi pola bitwy, aby przywrócić tam rękę, albo je zamknij.",
  "ui.handOver.hidden": "Karty ukryte, dopóki gracz strony {0} nie przejmie komputera.",
  "ui.handOver.line": "Gracz strony {0} przejmuje komputer i naciska przycisk, gdy drugi gracz odwróci wzrok. Do tego czasu żadne karty nie są pokazywane.",
  "ui.handOver.option": "Podaj i graj: ukryj karty każdej strony, dopóki jej gracz nie usiądzie przy komputerze",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "Mury miejskie do wspinaczki: żadnej kawalerii ani machin wojennych na heksie muru",
  "why.wallHorseCombat": "Mury miejskie do wspinaczki: kawaleria i machiny wojenne mogą walczyć wręcz z jednostką na heksie muru tylko, jeśli zaczęły turę obok niej",
  "why.wallOff": "Mury miejskie do wspinaczki: jednostka opuszczająca heks muru może przejść tylko na sąsiedni heks",
- "why.wallStop": "Mury miejskie do wspinaczki: wejście na heks muru kończy ruch",
- "ui.browser.mode.COMPUTER": "Z komputerem"
+ "why.wallStop": "Mury miejskie do wspinaczki: wejście na heks muru kończy ruch"
 }

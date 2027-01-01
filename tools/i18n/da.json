@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Du er i Vassals hovedrum: et spil, der startes her, sendes ikke til nogen. Opret eller deltag i et spillerum først, eller afbryd forbindelsen for at spille på denne computer.",
  "ui.browser.mainRoomShort": "Du er i Vassals hovedrum: vælg <b>Online</b> for at være vært for dette slag, eller afbryd for at spille på denne computer (mod computeren, solo eller på skift).",
  "ui.browser.mode": "Hvordan vil du spille?",
+ "ui.browser.mode.COMPUTER": "Mod computeren",
  "ui.browser.mode.COMPUTER.tip": "Varrobot spiller den anden hær",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "du spiller begge hære",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "Introduktion",
  "ui.guest.tutorialTip": "Regel-FAQ'en, spilhjælpen og videoen Sådan spiller du. De guidede lektioner kommer senere.",
  "ui.hand.armyButton": "Hær ({0})",
- "ui.hand.dockHere": "Hold her for at docke: {0}",
+ "ui.hand.detachTip": "Læg din hånd i et vindue for sig. Luk vinduet for at lægge den tilbage, eller hold Skift nede og træk vinduet til en kant af slagmarken.",
+ "ui.hand.dockShift": "Slip med Skift holdt nede for at lægge den: {0}",
  "ui.hand.idle": "ville ikke give ordre i: {0}",
  "ui.hand.layout": "Kortlayout",
  "ui.hand.layout.AUTO": "Auto",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "{0} – hånd",
  "ui.hand.widens": "giv enheder i næste sektion ordre for at udvide den (én feltkommando mere hver)",
  "ui.hand.window": "Hånden i sit eget vindue",
+ "ui.hand.windowTip": "Hold Skift nede og træk dette vindue til en kant af slagmarken for at lægge hånden tilbage der, eller luk det.",
  "ui.handOver.hidden": "Kortene er skjult, til spilleren for {0} tager computeren.",
  "ui.handOver.line": "Spilleren for {0} tager computeren og trykker på knappen, når den anden spiller har vendt blikket væk. Indtil da vises ingen kort.",
  "ui.handOver.option": "Giv videre og spil: skjul hver sides kort, indtil dens spiller overtager computeren",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "Stormbare bymure: intet kavaleri eller krigsmaskine i et murfelt",
  "why.wallHorseCombat": "Stormbare bymure: kavaleri og krigsmaskiner må kun nærkæmpe mod en enhed i et murfelt, hvis de begyndte turen ved siden af den",
  "why.wallOff": "Stormbare bymure: en enhed, der forlader et murfelt, må kun flytte til et tilstødende felt",
- "why.wallStop": "Stormbare bymure: at gå ind i et murfelt afslutter bevægelsen",
- "ui.browser.mode.COMPUTER": "Mod computeren"
+ "why.wallStop": "Stormbare bymure: at gå ind i et murfelt afslutter bevægelsen"
 }

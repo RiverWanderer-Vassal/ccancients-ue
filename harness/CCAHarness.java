@@ -25,10 +25,12 @@ public class CCAHarness {
     ccaue.ui.GamePanel gp = null;
     for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel) gp = (ccaue.ui.GamePanel) c;
     final ccaue.ui.GamePanel p = gp;
-    for (String[] t : new String[][] { { "left", "COLUMN" }, { "bottom", "ROW" }, { "top", "BAND" } }) {
+    for (String[] t : new String[][] { { "plain", null }, { "left", "COLUMN" }, { "bottom", "ROW" }, { "top", "BAND" } }) {
       SwingUtilities.invokeAndWait(() -> p.detachHandForTest());
       idle(); Thread.sleep(1200); idle();
       boolean open = p.handWin != null;
+      boolean shift = !t[0].equals("plain");   // docks only with Shift held (core HandDock): a plain drag to the top must not
+      { java.lang.reflect.Method ss = ccue.ui.HandDock.class.getDeclaredMethod("setShift", boolean.class); ss.setAccessible(true); ss.invoke(null, shift); }
       SwingUtilities.invokeAndWait(() -> {
         Point o = p.getLocationOnScreen(); Rectangle w = p.handWin.getBounds();
         if (t[0].equals("left")) p.handWin.setLocation(o.x, o.y + 200);
@@ -36,7 +38,9 @@ public class CCAHarness {
         else p.handWin.setLocation(o.x + 300, o.y);
       });
       idle(); Thread.sleep(2000); idle();   // docks only when held at the edge a moment (1.3 s)
-      log.println("DOCK " + t[0] + ": window opened " + open + ", closed " + (p.handWin == null) + ", layout " + ccaue.ui.ViewOptions.handLayout() + (ccaue.ui.ViewOptions.handLayout().equals(t[1]) && p.handWin == null ? " OK" : " FAIL"));
+      boolean ok = t[1] == null ? p.handWin != null : ccaue.ui.ViewOptions.handLayout().equals(t[1]) && p.handWin == null;
+      log.println("DOCK " + t[0] + ": window opened " + open + ", closed " + (p.handWin == null) + ", layout " + ccaue.ui.ViewOptions.handLayout() + (ok ? " OK" : " FAIL"));
+      if (t[1] == null) { SwingUtilities.invokeAndWait(() -> { if (p.handWin != null) p.handWin.dispatchEvent(new java.awt.event.WindowEvent(p.handWin, java.awt.event.WindowEvent.WINDOW_CLOSING)); }); idle(); }
       snap(gm, out + "/dock_" + t[0] + ".png");
     }
   }
@@ -780,7 +784,7 @@ public class CCAHarness {
       idle(); Thread.sleep(300); idle();
       SwingUtilities.invokeAndWait(() -> {
         if (p.handWin == null) return;
-        java.awt.Container cp = p.handWin.getContentPane();
+        java.awt.Container cp = ((javax.swing.RootPaneContainer) p.handWin).getContentPane();
         java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(Math.max(1, cp.getWidth()), Math.max(1, cp.getHeight()), java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D g2 = im.createGraphics(); cp.paint(g2); g2.dispose();
         try { javax.imageio.ImageIO.write(im, "png", new java.io.File(out + "/8_hand_win_" + sz[0] + "x" + sz[1] + ".png")); } catch (java.io.IOException e) { e.printStackTrace(log); }

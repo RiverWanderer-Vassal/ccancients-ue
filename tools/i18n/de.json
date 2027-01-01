@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Du bist im Hauptraum von Vassal: Ein hier gestartetes Spiel wird an niemanden gesendet. Erstelle zuerst einen Spielraum oder tritt einem bei, oder trenne die Verbindung, um an diesem Computer zu spielen.",
  "ui.browser.mainRoomShort": "Du bist im Hauptraum von Vassal: wähle <b>Online</b>, um diese Schlacht auszurichten, oder trenne die Verbindung, um an diesem Computer zu spielen (gegen den Computer, solo oder abwechselnd).",
  "ui.browser.mode": "Wie möchtest du spielen?",
+ "ui.browser.mode.COMPUTER": "Gegen den Computer",
  "ui.browser.mode.COMPUTER.tip": "Varrobot spielt die andere Armee",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "du spielst beide Armeen",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "Einführung",
  "ui.guest.tutorialTip": "Die Regel-FAQ, die Spielhilfen und das Video zur Spielanleitung. Die geführten Lektionen kommen später.",
  "ui.hand.armyButton": "Armee ({0})",
- "ui.hand.dockHere": "Hier halten zum Andocken: {0}",
+ "ui.hand.detachTip": "Die Hand in ein eigenes Fenster legen. Zum Zurücklegen das Fenster schließen oder das Fenster mit gedrückter Umschalttaste an einen Rand des Schlachtfelds ziehen.",
+ "ui.hand.dockShift": "Mit gedrückter Umschalttaste loslassen zum Andocken: {0}",
  "ui.hand.idle": "würde nichts befehlen in: {0}",
  "ui.hand.layout": "Kartenanordnung",
  "ui.hand.layout.AUTO": "Automatisch",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "{0} – Hand",
  "ui.hand.widens": "befiehl Einheiten im nächsten Abschnitt, um ihn zu erweitern (je ein Feldbefehl mehr)",
  "ui.hand.window": "Hand in einem eigenen Fenster",
+ "ui.hand.windowTip": "Dieses Fenster mit gedrückter Umschalttaste an einen Rand des Schlachtfelds ziehen, um die Hand dort zurückzulegen, oder es schließen.",
  "ui.handOver.hidden": "Karten verborgen, bis der Spieler der Seite {0} den Computer übernimmt.",
  "ui.handOver.line": "Der Spieler der Seite {0} übernimmt den Computer und drückt den Knopf, sobald der andere Spieler wegschaut. Bis dahin werden keine Karten gezeigt.",
  "ui.handOver.option": "Weitergeben und spielen: die Karten jeder Seite verbergen, bis ihr Spieler den Computer übernimmt",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "Ersteigbare Stadtmauern: keine Reiterei und keine Kriegsmaschine auf einem Mauerfeld",
  "why.wallHorseCombat": "Ersteigbare Stadtmauern: Reiterei und Kriegsmaschinen dürfen eine Einheit auf einem Mauerfeld nur im Nahkampf angreifen, wenn sie den Zug neben ihr begonnen haben",
  "why.wallOff": "Ersteigbare Stadtmauern: Eine Einheit, die ein Mauerfeld verlässt, darf nur auf ein angrenzendes Feld ziehen",
- "why.wallStop": "Ersteigbare Stadtmauern: Das Betreten eines Mauerfelds beendet die Bewegung",
- "ui.browser.mode.COMPUTER": "Gegen den Computer"
+ "why.wallStop": "Ersteigbare Stadtmauern: Das Betreten eines Mauerfelds beendet die Bewegung"
 }

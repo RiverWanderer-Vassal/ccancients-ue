@@ -79,7 +79,7 @@ public final class OwnWindow {
   private static final String MINIMISED = "ccue.ownWindow.minimised";
   /** Notes when a dialog is minimised with the Mac's yellow button: Java has no state for that on a dialog, and a
    *  minimised dialog still counts as showing. */
-  static void watch(JDialog d) {
+  public static void watch(JDialog d) {
     d.addWindowListener(new Watch());
   }
   static final class Watch extends WindowAdapter {

@@ -458,7 +458,7 @@ public final class GamePanel extends JPanel {
     centreSlot.revalidate(); centreSlot.repaint(); board.repaint();
   }
   JPanel tools, north, centre, sidesPanel; JSplitPane left, right; boolean eastPlaced; String placed;
-  public JDialog handWin;
+  public Window handWin;
   /** The hand across the bottom (layout ROW). */
   final JPanel row = new JPanel(new BorderLayout());
   /** The layout in use: the player's choice (More… › Hand), Auto choosing the band across the top for Epic battles
@@ -524,65 +524,62 @@ public final class GamePanel extends JPanel {
       if (right.getWidth() > 400) { eastPlaced = true; right.setDividerLocation(right.getWidth() - right.getDividerSize() - EAST_W); }
     });
   }
+  /** The hand window's title and army band (core HandWindow), whether it is a dialog (Mac) or a frame (core HandDock). */
+  static void showHandWin(Window w, JComponent content, ccue.ui.Strings words, String army, Color colour) {
+    if (w instanceof JDialog) { ccue.ui.HandWindow.show((JDialog) w, content, words, army, colour); return; }
+    if (!(w instanceof Frame)) return;
+    String t = ccue.ui.HandWindow.title(words, army);
+    if (!t.equals(((Frame) w).getTitle())) ((Frame) w).setTitle(t);
+    if (content != null && !colour.equals(content.getClientProperty("ccaue.handBand"))) { content.setBorder(ccue.ui.HandWindow.band(colour)); content.putClientProperty("ccaue.handBand", colour); content.revalidate(); content.repaint(); }
+  }
   /** The hand in a window of its own (moved and sized as the player likes; the cards lie across it when it is wider than
    *  tall). Closing it puts the hand back where the layout has it. Kept on this computer. */
   void detachHand() {
-    if (handWin != null) { handWin.toFront(); return; }
+    if (handWin != null) { handWin = ccue.ui.OwnWindow.front(handWin); return; }   // minimised too (core v0.217.0)
     Window owner = SwingUtilities.getWindowAncestor(this);
-    Game hg = c.game(); handWin = new JDialog(owner, hg == null ? I18n.t("ui.hand.window") : ccue.ui.HandWindow.title(WORDS, I18n.side(hg, hand.handSide())), Dialog.ModalityType.MODELESS); handWin.getRootPane().putClientProperty("ccaue.keep", true);
+    Game hg = c.game(); handWin = ccue.ui.HandDock.window(owner, hg == null ? I18n.t("ui.hand.window") : ccue.ui.HandWindow.title(WORDS, I18n.side(hg, hand.handSide())));   // normal title bar, minimisable (core v0.218.0 HandDock)
+    ((RootPaneContainer) handWin).getRootPane().putClientProperty("ccaue.keep", true);
     placed = null; placeHands();
     hand.horizontal = true;
-    handWin.add(hand);
-    if (hg != null) { Side hs = hand.handSide(); Container cp = handWin.getContentPane(); ccue.ui.HandWindow.show(handWin, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(hg, hs), board.sideColor(hs)); }
+    ((RootPaneContainer) handWin).getContentPane().add(hand);
+    if (hg != null) { Side hs = hand.handSide(); Container cp = ((RootPaneContainer) handWin).getContentPane(); showHandWin(handWin, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(hg, hs), board.sideColor(hs)); }
     java.util.prefs.Preferences p = handPrefs();
     Point at = isShowing() ? getLocationOnScreen() : new Point(80, 80);
     handWin.setBounds(p.getInt("x", at.x + 120), p.getInt("y", at.y + 120), p.getInt("w", 620), p.getInt("h", 190));
-    handWin.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    if (handWin instanceof JDialog) ((JDialog) handWin).setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    else if (handWin instanceof JFrame) ((JFrame) handWin).setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     handWin.addComponentListener(new ComponentAdapter() {
       void save() { if (handWin == null) return; Rectangle r = handWin.getBounds(); java.util.prefs.Preferences q = handPrefs(); q.putInt("x", r.x); q.putInt("y", r.y); q.putInt("w", r.width); q.putInt("h", r.height); }
-      @Override public void componentMoved(ComponentEvent e) { save(); dockIfAtEdge(); }
+      @Override public void componentMoved(ComponentEvent e) { save(); }
       @Override public void componentResized(ComponentEvent e) { save(); hand.horizontal = handWin != null && handWin.getWidth() >= handWin.getHeight(); hand.repaint(); }
     });
     handWin.addWindowListener(new java.awt.event.WindowAdapter() {
       @Override public void windowClosing(java.awt.event.WindowEvent e) { handPrefs().putBoolean("detached", false); }
-      @Override public void windowClosed(java.awt.event.WindowEvent e) { dockTimer.stop(); dockHint = null; dockMode = null; lastWinAt = null; if (handWin != null) { handWin.remove(hand); handWin = null; } placed = null; placeHands(); }
+      @Override public void windowClosed(java.awt.event.WindowEvent e) { if (e.getWindow() != handWin) return; dockHint = null; dockMode = null; repaint(); if (handWin != null) { ((RootPaneContainer) handWin).getContentPane().remove(hand); handWin = null; } placed = null; placeHands(); }
     });
+    new ccue.ui.HandDock.Docker(handWin, dockHost).dragByContent();   // docks only with Shift held (core v0.218.0)
     handPrefs().putBoolean("detached", true);
-    handWinOpened = System.currentTimeMillis();
     handWin.setVisible(true);
   }
-  long handWinOpened;
   /** Test harness: the hand into its window. */
   public void detachHandForTest() { detachHand(); }
-  /** The hand window docks back by being dragged to the top, left or bottom edge of the game (standards, "The hand in a
-   *  window of its own"): across the top, down the left, or across the bottom. As CCN UE (Mark, 16 Nov 2026: "less
-   *  promiscuous"): only within a few pixels of the edge, only when the player moved it (not when the system did, as the
-   *  opponent moved), and only when held there a moment, the place it would dock lit meanwhile. */
-  void dockIfAtEdge() {
-    if (handWin == null || !isShowing() || System.currentTimeMillis() - handWinOpened < 800) return;
-    Point now = handWin.getLocation();
-    if (lastWinAt != null && now.equals(lastWinAt)) return;
-    lastWinAt = now;
-    Rectangle w = handWin.getBounds(); Point o = getLocationOnScreen(); Rectangle me = new Rectangle(o.x, o.y, getWidth(), getHeight());
-    int near = 14; String to = null; Rectangle zone = null;
-    if (Math.abs(w.y - me.y) < near) { to = "BAND"; zone = new Rectangle(0, 0, me.width, 130); }
-    else if (Math.abs(w.x - me.x) < near) { to = "COLUMN"; zone = new Rectangle(0, 0, 110, me.height); }
-    else if (Math.abs(w.y + w.height - (me.y + me.height)) < near) { to = "ROW"; zone = new Rectangle(0, me.height - 140, me.width, 140); }
-    if (!Objects.equals(to, dockMode)) { dockMode = to; dockHint = zone; repaint(); }
-    if (to != null) dockTimer.restart(); else dockTimer.stop();
-  }
-  Point lastWinAt;
+  /** The hand window docks back by being dragged with Shift held to the top, left or bottom edge of the game (core
+   *  v0.218.0 HandDock; Mark, 31 Dec 2026: "re-docking should occur by shift-drag of the hand window to the docking zone"):
+   *  the place it would dock is lit meanwhile; a plain drag never docks. */
+  final ccue.ui.HandDock.Host dockHost = new ccue.ui.HandDock.Host() {
+    public Rectangle gameOnScreen() { if (!isShowing()) return null; Point o = getLocationOnScreen(); return new Rectangle(o.x, o.y, getWidth(), getHeight()); }
+    public void hint(String mode, Rectangle zone) { dockMode = mode; dockHint = zone; repaint(); }
+    public void dock(String mode) {
+      dockMode = null; dockHint = null; repaint();
+      if (mode == null || handWin == null) return;
+      ViewOptions.setHandLayout(mode);
+      handWin.dispatchEvent(new java.awt.event.WindowEvent(handWin, java.awt.event.WindowEvent.WINDOW_CLOSING));
+      handWin.dispose();
+      placed = null; placeHands();
+    }
+  };
   /** Where a dragged hand window would dock (GamePanel coordinates) and the layout it would take, or null. */
   Rectangle dockHint; String dockMode;
-  final javax.swing.Timer dockTimer = new javax.swing.Timer(1300, e -> dockNow());
-  { dockTimer.setRepeats(false); }
-  void dockNow() {
-    String m = dockMode; dockMode = null; dockHint = null; repaint();
-    if (m == null || handWin == null) return;
-    ViewOptions.setHandLayout(m);
-    handWin.dispatchEvent(new java.awt.event.WindowEvent(handWin, java.awt.event.WindowEvent.WINDOW_CLOSING));
-    placed = null; placeHands();
-  }
   @Override protected void paintChildren(Graphics g0) {
     super.paintChildren(g0);
     if (dockHint == null || dockMode == null) return;
@@ -590,7 +587,7 @@ public final class GamePanel extends JPanel {
     g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
     g.setColor(new Color(90, 150, 230, 70)); g.fillRoundRect(dockHint.x + 3, dockHint.y + 3, dockHint.width - 6, dockHint.height - 6, 14, 14);
     g.setColor(new Color(90, 150, 230, 220)); g.setStroke(new BasicStroke(3f)); g.drawRoundRect(dockHint.x + 3, dockHint.y + 3, dockHint.width - 6, dockHint.height - 6, 14, 14);
-    String t = I18n.t("ui.hand.dockHere", I18n.t("ui.hand.layout." + dockMode));
+    String t = ccue.ui.HandDock.dockText(WORDS, I18n.t("ui.hand.layout." + dockMode));
     g.setFont(getFont().deriveFont(Font.BOLD, 14f)); FontMetrics fm = g.getFontMetrics();
     int tw = fm.stringWidth(t), tx = Math.max(dockHint.x + 8, dockHint.x + (dockHint.width - tw) / 2), ty = "COLUMN".equals(dockMode) ? dockHint.y + 60 : dockHint.y + dockHint.height / 2;
     g.setColor(new Color(20, 30, 60, 200)); g.fillRoundRect(tx - 10, ty - fm.getAscent(), tw + 20, fm.getHeight() + 6, 10, 10);
@@ -672,7 +669,7 @@ public final class GamePanel extends JPanel {
   /** The game closed: close its windows without changing where the player keeps them. */
   public void closeWindows() { BannerTrack.closeAll(); diceTray.close();
     if (logWin != null) { JDialog w = logWin; putLogBack(); w.dispose(); }
-    if (handWin != null) { JDialog w = handWin; w.remove(hand); handWin = null; w.dispose(); placed = null; placeHands(); }
+    if (handWin != null) { Window w = handWin; ((RootPaneContainer) w).getContentPane().remove(hand); handWin = null; w.dispose(); placed = null; placeHands(); }
   }
   /** On showing a game: the log as the player left it (docked, or in its window). Closing the game closes the window. */
   void syncLogWindow() {
@@ -2614,6 +2611,7 @@ public final class GamePanel extends JPanel {
       addMouseMotionListener(zoom); addMouseListener(zoom);
       addMouseListener(new MouseAdapter() {
         @Override public void mousePressed(MouseEvent e) {
+          if (e.isConsumed()) return;   // a Shift-drag of the hand's window (core HandDock)
           if (SwingUtilities.isRightMouseButton(e) || e.isPopupTrigger()) { cardMenu(e); return; }
           press(e.getPoint(), e.getClickCount());
         }
@@ -2767,7 +2765,7 @@ public final class GamePanel extends JPanel {
     final ButtonLayer layer = new ButtonLayer();
     final class ButtonLayer extends JComponent {
       ButtonLayer() { setOpaque(false); setToolTipText("");
-        addMouseListener(new MouseAdapter() { @Override public void mousePressed(MouseEvent e) { Point p = SwingUtilities.convertPoint(ButtonLayer.this, e.getPoint(), HandBar.this); press(p, e.getClickCount()); } }); }
+        addMouseListener(new MouseAdapter() { @Override public void mousePressed(MouseEvent e) { if (e.isConsumed()) return; Point p = SwingUtilities.convertPoint(ButtonLayer.this, e.getPoint(), HandBar.this); press(p, e.getClickCount()); } }); }
       /** Places the layer over the buttons; false when the hand is in no window (then the hand draws them). */
       boolean install(HandBar h) {
         JRootPane rp = SwingUtilities.getRootPane(h);
@@ -2844,6 +2842,8 @@ public final class GamePanel extends JPanel {
     static final int BTN_H = 20, ARMY_W = 76;
     @Override public String getToolTipText(MouseEvent e) {
       for (Object[] b : playButtons) if (((Rectangle) b[0]).contains(e.getPoint())) return (String) b[2];
+      if (winR != null && winR.contains(e.getPoint())) return ccue.ui.HandDock.tip(WORDS);   // the detach button
+      if (handWin != null && SwingUtilities.getWindowAncestor(this) == handWin && hit(e.getPoint()) < 0) return ccue.ui.HandDock.windowTip(WORDS);
       return null;
     }
     int hit(Point pt) { for (int i = rects.size() - 1; i >= 0; i--) if (rects.get(i).contains(pt)) return i; return -1; }
@@ -2942,12 +2942,15 @@ public final class GamePanel extends JPanel {
     void paintRow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
       // whose hand it is: the window's title and a band of the army's colour inside its edge, no panel beside the cards
       // (core v0.180.0 HandWindow; Mark, 30 Dec 2026, "French hand (not French: cards). ok."): the side bar shows the count
-      JDialog hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
-      if (hw != null) { Container cp = hw.getContentPane(); ccue.ui.HandWindow.show(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
+      Window hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
+      if (hw != null) { Container cp = ((RootPaneContainer) hw).getContentPane(); showHandWin(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
       int H = getHeight(), Wd = getWidth(), head = 0;
       int CH = Math.max(40, Math.min(ZOOM_W * this.CH / CW, H - 12 - BTN_H / 2)), CW = CH * HandBar.CW / HandBar.CH;
       cw = CW; ch = CH;
-      int n = h.size(), x0 = head + 4, avail = Wd - x0 - 6;
+      // the detach button at the strip's top left, before the cards (core v0.218.0 HandDock; Mark, 31 Dec 2026: "where is
+      // the detach hand button ???": it had been drawn left of the strip, off it, since the side's box went in 0.1.365)
+      winR = handWin == null ? ccue.ui.HandDock.place() : null;
+      int n = h.size(), x0 = head + (winR == null ? 4 : winR.x + winR.width + 6), avail = Wd - x0 - 6;
       int step = n <= 1 ? CW : Math.max(18, Math.min(CW + GAP, (avail - CW) / (n - 1)));
       int y = 6 + 2;
       for (int k = 0; k < n; k++) {
@@ -2965,9 +2968,6 @@ public final class GamePanel extends JPanel {
       playButtons.clear();
       for (int j = 0; j < cards.size(); j++) if (lifted(cards.get(j), handIdx.get(j))) paintPlayButtons(gr, g, rects.get(j));
       if (playButtons.isEmpty()) layer.clear();
-      // the window button: take the hand out into a window of its own, in the side's box so it covers no card; the window
-      // itself has no buttons (it docks back by being dragged to an edge of the game: standards, "The hand in a window of its own")
-      winR = handWin == null ? new Rectangle(head - 4 - 22, H - 6 - 22, 18, 18) : null;
       paintWinButton(gr);
     }
     /** The hand in its own window (as CCN UE, Mark 10 Nov 2026: "the cards scale with the window"): the side's box at the
@@ -2977,8 +2977,8 @@ public final class GamePanel extends JPanel {
     void paintWindow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
       // whose hand it is: the window's title and a band of the army's colour inside its edge, no panel beside the cards
       // (core v0.180.0 HandWindow; Mark, 30 Dec 2026, "French hand (not French: cards). ok."): the side bar shows the count
-      JDialog hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
-      if (hw != null) { Container cp = hw.getContentPane(); ccue.ui.HandWindow.show(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
+      Window hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
+      if (hw != null) { Container cp = ((RootPaneContainer) hw).getContentPane(); showHandWin(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
       int H = getHeight(), Wd = getWidth(), head = 0;
       final int rowExtra = 8 + BTN_H / 2, gapX = 6, gapY = 6;
       int n = h.size(), x0 = head + 6, w = Wd - x0 - 8, hh = H - 8;
@@ -3008,8 +3008,7 @@ public final class GamePanel extends JPanel {
     static final int WIN_MIN_CH = 60;
     void paintWinButton(Graphics2D gr) {
       if (winR == null) return;
-      gr.setColor(new Color(0, 0, 0, 110)); gr.fillRoundRect(winR.x, winR.y, 18, 18, 5, 5);
-      gr.setColor(new Color(255, 255, 255, 210)); gr.drawRect(winR.x + 5, winR.y + 3, 9, 7); gr.drawRect(winR.x + 3, winR.y + 7, 9, 7);
+      ccue.ui.HandDock.paintButton(gr, winR);   // core v0.218.0
     }
     Rectangle winR;
     /** Centred in x..x+w, the font made smaller (to 7 pt) until it fits. */

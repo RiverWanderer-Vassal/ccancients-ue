@@ -74,11 +74,11 @@ public final class BackResetShot {
       for (int side = 0; side < 2; side++) {
         p.pinnedHand = side == 0 ? ccue.engine.Side.BOTTOM : ccue.engine.Side.TOP; p.pinnedTurn = s.game().turn();
         p.handWin.setSize(760, 230); lay(p.handWin); p.hand.paintImmediately(0, 0, p.hand.getWidth(), p.hand.getHeight()); lay(p.handWin);
-        System.out.println("HANDWIN title=" + p.handWin.getTitle() + " border=" + ((JComponent) p.handWin.getContentPane()).getBorder());
-        BufferedImage im = new BufferedImage(p.handWin.getContentPane().getWidth() * 2, p.handWin.getContentPane().getHeight() * 2 + 60, BufferedImage.TYPE_INT_RGB);
+        System.out.println("HANDWIN title=" + ((JDialog) p.handWin).getTitle() + " border=" + ((JComponent) ((JDialog) p.handWin).getContentPane()).getBorder());
+        BufferedImage im = new BufferedImage(((JDialog) p.handWin).getContentPane().getWidth() * 2, ((JDialog) p.handWin).getContentPane().getHeight() * 2 + 60, BufferedImage.TYPE_INT_RGB);
         Graphics2D gr = im.createGraphics(); gr.setColor(new Color(0xe8e8e8)); gr.fillRect(0, 0, im.getWidth(), 60);
-        gr.setColor(Color.DARK_GRAY); gr.setFont(new Font("SansSerif", Font.PLAIN, 26)); gr.drawString(p.handWin.getTitle(), (im.getWidth() - gr.getFontMetrics().stringWidth(p.handWin.getTitle())) / 2, 40);
-        gr.translate(0, 60); gr.scale(2, 2); p.handWin.getContentPane().printAll(gr); gr.dispose();
+        gr.setColor(Color.DARK_GRAY); gr.setFont(new Font("SansSerif", Font.PLAIN, 26)); gr.drawString(((JDialog) p.handWin).getTitle(), (im.getWidth() - gr.getFontMetrics().stringWidth(((JDialog) p.handWin).getTitle())) / 2, 40);
+        gr.translate(0, 60); gr.scale(2, 2); ((JDialog) p.handWin).getContentPane().printAll(gr); gr.dispose();
         shots.add(im);
       }
       save(out + "-hand.png");

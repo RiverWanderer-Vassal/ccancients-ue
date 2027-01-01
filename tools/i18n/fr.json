@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Vous êtes dans la salle principale de Vassal : une partie lancée ici n'est envoyée à personne. Créez ou rejoignez d'abord une salle de jeu, ou déconnectez-vous pour jouer sur cet ordinateur.",
  "ui.browser.mainRoomShort": "Vous êtes dans le salon principal de Vassal : choisissez <b>En ligne</b> pour héberger cette bataille, ou déconnectez-vous pour jouer sur cet ordinateur (contre l'ordinateur, en solo ou à tour de rôle).",
  "ui.browser.mode": "Comment voulez-vous jouer ?",
+ "ui.browser.mode.COMPUTER": "Contre l'ordinateur",
  "ui.browser.mode.COMPUTER.tip": "Varrobot joue l'autre armée",
  "ui.browser.mode.SOLO": "En solo",
  "ui.browser.mode.SOLO.tip": "vous jouez les deux armées",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "Tutoriel",
  "ui.guest.tutorialTip": "La FAQ des règles, les aides de jeu et la vidéo Comment jouer. Les leçons guidées viendront plus tard.",
  "ui.hand.armyButton": "Armée ({0})",
- "ui.hand.dockHere": "Maintenez ici pour ancrer : {0}",
+ "ui.hand.detachTip": "Mettre votre main dans une fenêtre à part. Pour la remettre, fermez la fenêtre, ou maintenez Maj et faites glisser la fenêtre vers un bord du champ de bataille.",
+ "ui.hand.dockShift": "Relâchez avec Maj enfoncée pour l'ancrer : {0}",
  "ui.hand.idle": "ne donnerait aucun ordre dans : {0}",
  "ui.hand.layout": "Disposition des cartes",
  "ui.hand.layout.AUTO": "Auto",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "Main : {0}",
  "ui.hand.widens": "donnez des ordres aux unités de la section suivante pour l'élargir (un commandement de terrain de plus chacune)",
  "ui.hand.window": "Main dans sa propre fenêtre",
+ "ui.hand.windowTip": "Maintenez Maj et faites glisser cette fenêtre vers un bord du champ de bataille pour y remettre la main, ou fermez-la.",
  "ui.handOver.hidden": "Cartes cachées jusqu'à ce que le joueur des {0} prenne l'ordinateur.",
  "ui.handOver.line": "Le joueur des {0} prend l'ordinateur et appuie sur le bouton une fois que l'autre joueur a détourné le regard. D'ici là, aucune carte n'est montrée.",
  "ui.handOver.option": "Passer et jouer : cacher les cartes de chaque camp jusqu'à ce que son joueur prenne l'ordinateur",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "Murs de ville escaladables : ni cavalerie ni machine de guerre sur un hex de mur",
  "why.wallHorseCombat": "Murs de ville escaladables : la cavalerie et les machines de guerre ne peuvent attaquer au corps à corps une unité sur un hex de mur que si elles ont commencé le tour à côté d'elle",
  "why.wallOff": "Murs de ville escaladables : une unité qui quitte un hex de mur ne peut aller que sur un hex adjacent",
- "why.wallStop": "Murs de ville escaladables : entrer dans un hex de mur met fin au déplacement",
- "ui.browser.mode.COMPUTER": "Contre l'ordinateur"
+ "why.wallStop": "Murs de ville escaladables : entrer dans un hex de mur met fin au déplacement"
 }
