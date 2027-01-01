@@ -14,8 +14,8 @@ import javax.swing.*;
  * switched on in mid-throw left "dice in the air" set for good, so every prompt and battle log line waited
  * COMBAT_HOLD_MAX, 9 s). Random games on the film clock, dice thrown on the battlefield; at each step that rolled the
  * board is painted in mid-throw, then the dice stop being painted in one of three ways (the dice on the battlefield
- * turned off, as light graphics does; the dice clicked away; light graphics itself), and the results must be shown
- * within the lapse when no longer painted, and the results never held to the 9 s.
+ * turned off, as light graphics does; the dice clicked away; light graphics itself): the dice must be down by their own
+ * landing time (at once when clicked away) and the results, so the next choice, never held to the 9 s.
  * Run: tools/dev_build.sh; javac -cp "build/mod:$V/*" -d /tmp/h harness/ccaue/ui/DiceLapseCheck.java;
  *      xvfb-run java -Dccaue.art=art -cp "/tmp/h:build/mod:$V/*" ccaue.ui.DiceLapseCheck   (-Dcodes=001 -Dsteps=300)
  */
@@ -62,13 +62,13 @@ public final class DiceLapseCheck {
         flying++; cases++;
         long t0 = Clock.now();
         if (way == 0) ViewOptions.setQuiet(ViewOptions.Opt.DICE_ON_BOARD, false);   // as light graphics turns them off
-        else if (way == 1) b.cwClosedAt = b.rollsKey();   // clicked away
+        else if (way == 1) { b.cwClosedAt = b.rollsKey(); b.diceDown(); }   // clicked away (as the board's click does)
         else ccue.ui.GraphicsPower.setMode(ccue.ui.GraphicsPower.Mode.LIGHT);   // light graphics itself (the film clock keeps the heavy views: the flag must still settle)
         long end = -1, lapsed = -1;
         for (int ms = 0; ms < 12000; ms += 33) { Clock.advance(33); paint(b, img); b.filmTick(); if (lapsed < 0 && !b.diceFlying()) lapsed = Clock.now() - t0; if (!b.diceFlying() && !b.showingResults()) { end = Clock.now() - t0; break; } }
-        // dice no longer painted (turned off, clicked away): no longer in the air within the lapse; light graphics on the
-        // film clock keeps painting them, so they land as usual. Either way the results are never held to COMBAT_HOLD_MAX.
-        boolean ok = end >= 0 && end < BoardCanvas.COMBAT_HOLD_MAX - 500 && (way == 2 || lapsed >= 0 && lapsed <= BoardCanvas.DICE_PAINT_LAPSE_MS + 100);
+        // clicked away: down at once; turned off or light graphics: down at the throw's own landing time (core DiceFlight),
+        // painted or not. Either way the results, and so the next choice, are never held to COMBAT_HOLD_MAX.
+        boolean ok = end >= 0 && end < BoardCanvas.COMBAT_HOLD_MAX - 500 && lapsed >= 0 && lapsed <= (way == 1 ? 100 : 6000);
         if (!ok) { fails++; System.out.println("HELD " + code + " step " + g.historySize() + " way " + way + ": dice in the air for " + lapsed + " ms, results held " + (end < 0 ? "for good" : end + " ms")); }
         worst = Math.max(worst, end < 0 ? 12000 : end);
       });
