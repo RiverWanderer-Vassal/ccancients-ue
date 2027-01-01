@@ -812,7 +812,7 @@ public class CCAHarness {
     SwingUtilities.invokeAndWait(p::closeWindows);
     idle(); log.println("WINDOWS closed: board width " + p.board().getWidth() + " of " + p.getWidth());
     java.util.prefs.Preferences.userRoot().node("ccaue/logWindow").putBoolean("detached", false);
-    java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("detached", false);
+    java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("hand.detached", false);
   }
 
   /** -Dpointer=true: Alt + click on the battlefield turns the pointer on; what it would send, shown back here as another

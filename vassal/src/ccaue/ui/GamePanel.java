@@ -363,7 +363,7 @@ public final class GamePanel extends JPanel {
       JMenu hm = new JMenu(I18n.t("ui.hand.layout")); ButtonGroup hg = new ButtonGroup();
       for (String mode : ViewOptions.HAND_LAYOUTS) {
         JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.hand.layout." + mode), mode.equals(ViewOptions.handLayout()));
-        it.addActionListener(ev -> { if (handWin != null) handWin.dispatchEvent(new java.awt.event.WindowEvent(handWin, java.awt.event.WindowEvent.WINDOW_CLOSING)); ViewOptions.setHandLayout(mode); placed = null; placeHands(); }); hg.add(it); hm.add(it);
+        it.addActionListener(ev -> { if (handWin != null) handCore().dock(mode); else { ViewOptions.setHandLayout(mode); placed = null; placeHands(); } }); hg.add(it); hm.add(it);
       }
       hm.addSeparator();
       JMenuItem hw = new JMenuItem(I18n.t("ui.hand.window")); hw.addActionListener(ev -> detachHand()); hm.add(hw);
@@ -523,76 +523,57 @@ public final class GamePanel extends JPanel {
     if (right.getParent() != null) SwingUtilities.invokeLater(() -> {   // the side column back at its natural width
       if (right.getWidth() > 400) { eastPlaced = true; right.setDividerLocation(right.getWidth() - right.getDividerSize() - EAST_W); }
     });
+    // the column at its width once laid out: set before the split pane had its size, the divider could stay at 0 and the
+    // hand vanish (found by harness HandStripCheck switching layouts)
+    if (mode.startsWith("COLUMN")) SwingUtilities.invokeLater(() -> { if (hand.getParent() == left && left.getHeight() >= 300 && left.getDividerLocation() < 40) placeColumn(); });
   }
-  /** The hand window's title and army band (core HandWindow), whether it is a dialog (Mac) or a frame (core HandDock). */
-  static void showHandWin(Window w, JComponent content, ccue.ui.Strings words, String army, Color colour) {
-    if (w instanceof JDialog) { ccue.ui.HandWindow.show((JDialog) w, content, words, army, colour); return; }
-    if (!(w instanceof Frame)) return;
-    String t = ccue.ui.HandWindow.title(words, army);
-    if (!t.equals(((Frame) w).getTitle())) ((Frame) w).setTitle(t);
-    if (content != null && !colour.equals(content.getClientProperty("ccaue.handBand"))) { content.setBorder(ccue.ui.HandWindow.band(colour)); content.putClientProperty("ccaue.handBand", colour); content.revalidate(); content.repaint(); }
-  }
-  /** The hand in a window of its own (moved and sized as the player likes; the cards lie across it when it is wider than
-   *  tall). Closing it puts the hand back where the layout has it. Kept on this computer. */
-  void detachHand() {
-    if (handWin != null) { handWin = ccue.ui.OwnWindow.front(handWin); return; }   // minimised too (core v0.217.0)
-    Window owner = SwingUtilities.getWindowAncestor(this);
-    Game hg = c.game(); handWin = ccue.ui.HandDock.window(owner, hg == null ? I18n.t("ui.hand.window") : ccue.ui.HandWindow.title(WORDS, I18n.side(hg, hand.handSide())));   // normal title bar, minimisable (core v0.218.0 HandDock)
-    ((RootPaneContainer) handWin).getRootPane().putClientProperty("ccaue.keep", true);
-    placed = null; placeHands();
-    hand.horizontal = true;
-    ((RootPaneContainer) handWin).getContentPane().add(hand);
-    if (hg != null) { Side hs = hand.handSide(); Container cp = ((RootPaneContainer) handWin).getContentPane(); showHandWin(handWin, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(hg, hs), board.sideColor(hs)); }
+  /**
+   * The hand in a window of its own is core's (ccue.ui.HandWin, v0.220.0; Mark, 1 Jan 2027: "do make the hand window /
+   * panel handling absolutely core for CCUE"): opened from the detach button on the strip, moved and sized as the player
+   * likes (kept on this computer, same node as before), fitted to the cards as it opens until the player sizes it, docked
+   * back by a Shift-drag to the top, left or bottom edge, minimisable, brought back by the button; closing it puts the
+   * hand back where the layout has it. handWin mirrors its window (null while the hand lies in the main window).
+   */
+  ccue.ui.HandWin handCore;
+  ccue.ui.HandWin handCore() {
+    if (handCore != null) return handCore;
     java.util.prefs.Preferences p = handPrefs();
-    Point at = isShowing() ? getLocationOnScreen() : new Point(80, 80);
-    handWin.setBounds(p.getInt("x", at.x + 120), p.getInt("y", at.y + 120), p.getInt("w", 620), p.getInt("h", 190));
-    if (handWin instanceof JDialog) ((JDialog) handWin).setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-    else if (handWin instanceof JFrame) ((JFrame) handWin).setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-    handWin.addComponentListener(new ComponentAdapter() {
-      void save() { if (handWin == null) return; Rectangle r = handWin.getBounds(); java.util.prefs.Preferences q = handPrefs(); q.putInt("x", r.x); q.putInt("y", r.y); q.putInt("w", r.width); q.putInt("h", r.height); }
-      @Override public void componentMoved(ComponentEvent e) { save(); }
-      @Override public void componentResized(ComponentEvent e) { save(); hand.horizontal = handWin != null && handWin.getWidth() >= handWin.getHeight(); hand.repaint(); }
+    // players' windows stay where they were: the keys before core (x, y, w, h, detached) read once as core's "hand.*"
+    if (p.get("x", null) != null && p.get("hand.x", null) == null) {
+      for (String k : new String[] { "x", "y", "w", "h" }) p.putInt("hand." + k, p.getInt(k, 0));
+      p.putBoolean("hand.sized", true); p.putBoolean("hand.detached", p.getBoolean("detached", false));
+    }
+    handCore = new ccue.ui.HandWin(p, "hand", new ccue.ui.HandWin.Host() {
+      @Override public Window owner() { return SwingUtilities.getWindowAncestor(GamePanel.this); }
+      @Override public JComponent game() { return GamePanel.this; }
+      @Override public JComponent content() { hand.horizontal = true; JPanel k = new JPanel(new BorderLayout()); k.add(hand, BorderLayout.CENTER); return k; }
+      @Override public ccue.ui.Strings words() { return WORDS; }
+      @Override public String army() { Game g = c.game(); return g == null ? null : I18n.side(g, hand.handSide()); }
+      @Override public Color colour() { return c.game() == null ? null : board.sideColor(hand.handSide()); }
+      @Override public String title() { return c.game() == null ? I18n.t("ui.hand.window") : null; }
+      @Override public String layoutName(String layout) { return I18n.t("ui.hand.layout." + layout); }
+      @Override public void docked(String layout) { ViewOptions.setHandLayout(layout); }
+      @Override public void placed() {
+        handWin = handCore != null && handCore.isOpen() ? handCore.window() : null;
+        if (handWin == null) Magnifier.hide();
+        placed = null; placeHands(); GamePanel.this.repaint();
+      }
+      @Override public Object[] need() {
+        hand.paintImmediately(0, 0, hand.getWidth(), hand.getHeight());
+        return hand.strip == null || hand.strip.need == null ? null : new Object[] { hand, hand.strip.need };
+      }
+      @Override public Dimension firstSize() { return new Dimension(620, 190); }
+      @Override public void made(Window w) { ((RootPaneContainer) w).getRootPane().putClientProperty("ccaue.keep", true); }
     });
-    handWin.addWindowListener(new java.awt.event.WindowAdapter() {
-      @Override public void windowClosing(java.awt.event.WindowEvent e) { handPrefs().putBoolean("detached", false); }
-      @Override public void windowClosed(java.awt.event.WindowEvent e) { if (e.getWindow() != handWin) return; dockHint = null; dockMode = null; repaint(); if (handWin != null) { ((RootPaneContainer) handWin).getContentPane().remove(hand); handWin = null; } placed = null; placeHands(); }
-    });
-    new ccue.ui.HandDock.Docker(handWin, dockHost).dragByContent();   // docks only with Shift held (core v0.218.0)
-    handPrefs().putBoolean("detached", true);
-    handWin.setVisible(true);
+    return handCore;
   }
+  /** The detach button (or the menu): the hand into its window, or the window back to the front. */
+  void detachHand() { handCore().open(); }
   /** Test harness: the hand into its window. */
   public void detachHandForTest() { detachHand(); }
-  /** The hand window docks back by being dragged with Shift held to the top, left or bottom edge of the game (core
-   *  v0.218.0 HandDock; Mark, 31 Dec 2026: "re-docking should occur by shift-drag of the hand window to the docking zone"):
-   *  the place it would dock is lit meanwhile; a plain drag never docks. */
-  final ccue.ui.HandDock.Host dockHost = new ccue.ui.HandDock.Host() {
-    public Rectangle gameOnScreen() { if (!isShowing()) return null; Point o = getLocationOnScreen(); return new Rectangle(o.x, o.y, getWidth(), getHeight()); }
-    public void hint(String mode, Rectangle zone) { dockMode = mode; dockHint = zone; repaint(); }
-    public void dock(String mode) {
-      dockMode = null; dockHint = null; repaint();
-      if (mode == null || handWin == null) return;
-      ViewOptions.setHandLayout(mode);
-      handWin.dispatchEvent(new java.awt.event.WindowEvent(handWin, java.awt.event.WindowEvent.WINDOW_CLOSING));
-      handWin.dispose();
-      placed = null; placeHands();
-    }
-  };
-  /** Where a dragged hand window would dock (GamePanel coordinates) and the layout it would take, or null. */
-  Rectangle dockHint; String dockMode;
   @Override protected void paintChildren(Graphics g0) {
     super.paintChildren(g0);
-    if (dockHint == null || dockMode == null) return;
-    Graphics2D g = (Graphics2D) g0.create();
-    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    g.setColor(new Color(90, 150, 230, 70)); g.fillRoundRect(dockHint.x + 3, dockHint.y + 3, dockHint.width - 6, dockHint.height - 6, 14, 14);
-    g.setColor(new Color(90, 150, 230, 220)); g.setStroke(new BasicStroke(3f)); g.drawRoundRect(dockHint.x + 3, dockHint.y + 3, dockHint.width - 6, dockHint.height - 6, 14, 14);
-    String t = ccue.ui.HandDock.dockText(WORDS, I18n.t("ui.hand.layout." + dockMode));
-    g.setFont(getFont().deriveFont(Font.BOLD, 14f)); FontMetrics fm = g.getFontMetrics();
-    int tw = fm.stringWidth(t), tx = Math.max(dockHint.x + 8, dockHint.x + (dockHint.width - tw) / 2), ty = "COLUMN".equals(dockMode) ? dockHint.y + 60 : dockHint.y + dockHint.height / 2;
-    g.setColor(new Color(20, 30, 60, 200)); g.fillRoundRect(tx - 10, ty - fm.getAscent(), tw + 20, fm.getHeight() + 6, 10, 10);
-    g.setColor(Color.WHITE); g.drawString(t, tx, ty + 2);
-    g.dispose();
+    if (handCore != null) handCore.paintHint(g0);   // where a Shift-dragged hand window would dock (core HandWin)
   }
   /** The hand layout's node (kept with the screen layouts, ScreenLayoutsCca). */
   static java.util.prefs.Preferences handLayoutPrefs() { return java.util.prefs.Preferences.userRoot().node("ccaue/hand"); }
@@ -669,7 +650,7 @@ public final class GamePanel extends JPanel {
   /** The game closed: close its windows without changing where the player keeps them. */
   public void closeWindows() { BannerTrack.closeAll(); diceTray.close();
     if (logWin != null) { JDialog w = logWin; putLogBack(); w.dispose(); }
-    if (handWin != null) { Window w = handWin; ((RootPaneContainer) w).getContentPane().remove(hand); handWin = null; w.dispose(); placed = null; placeHands(); }
+    if (handWin != null) { handCore().close(); handWin = null; placed = null; placeHands(); }   // still wanted out next time (core HandWin)
   }
   /** On showing a game: the log as the player left it (docked, or in its window). Closing the game closes the window. */
   void syncLogWindow() {
@@ -726,7 +707,7 @@ public final class GamePanel extends JPanel {
     wasSetOut = g.historySize() == 0;
     syncLogWindow();
     placeHands();
-    if (handWin == null && handPrefs().getBoolean("detached", false) && isShowing()) SwingUtilities.invokeLater(() -> { if (handWin == null && isShowing()) detachHand(); });
+    handCore().sync(true, false);   // out again if the player left it out (core HandWin)
     FilmRecorder fr = c.recorder();
     if (fr != null && fr.recording() && g.phase() == Game.Phase.OVER) { fr.stop(g.historySize()); flash(I18n.t("ui.film.over")); }   // the film ends with the game
     if (g.turn() != turnSeen) { turnSeen = g.turn(); board.trackTurn(); selectedCard = null; staged.clear(); }
@@ -2848,7 +2829,7 @@ public final class GamePanel extends JPanel {
       if (handWin != null && SwingUtilities.getWindowAncestor(this) == handWin && hit(e.getPoint()) < 0) return ccue.ui.HandDock.windowTip(WORDS);
       return null;
     }
-    int hit(Point pt) { for (int i = rects.size() - 1; i >= 0; i--) if (rects.get(i).contains(pt)) return i; return -1; }
+    int hit(Point pt) { return ccue.ui.HandStrip.Layout.cardAt(pt, rects); }   // the card drawn last wins (core HandStrip)
     /** The hand shown: an army clicked this turn, else the side deciding now (if it plays here), else the player's own side, else the side to play. */
     /** The hand as shown (core HandOrder, Mark 22 Nov 2026): section cards left, centre, right, each by orders then name;
      *  then cards for more than one section by name; then tactic cards by name. Places in the hand (selectedAt, staged)
@@ -2888,6 +2869,7 @@ public final class GamePanel extends JPanel {
       gr.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
       gr.setColor(new Color(0x23222a)); gr.fillRect(0, 0, getWidth(), getHeight());
       rects.clear(); cards.clear(); slotOf.clear(); upOf.clear(); handIdx.clear();
+      strip = null; winR = null;   // set again by the layout drawn (the CDG display has no detach button)
       Game g = c.game(); if (g == null) { gr.dispose(); return; }
       Side s = handSide();
       if (g.solo != null && g.solo.mode == Solo.Mode.CDG && g.solo.display.get(s) != null) { paintDisplay(gr, g, s); gr.dispose(); return; }
@@ -2901,25 +2883,26 @@ public final class GamePanel extends JPanel {
       boolean fromBottom = s == (board.flipped ? Side.TOP : Side.BOTTOM);
       int H = getHeight(), W = w();
       size(H, h.size());
-      int CW = cw, CH = ch, x = (W - CW) / 2, y = 6;
-      int headY = fromBottom ? H - 6 - 34 : y;
-      gr.setColor(board.sideColor(s)); gr.fillRoundRect(4, headY, W - 8, 34, 8, 8);
+      int n = h.size();
+      boolean anyUp = false; for (Card cd : h) if (faceUp(s, cd)) anyUp = true;
+      // the places from core HandStrip (v0.221.0): heading at the army's end with the detach button in its corner, the cards
+      // stacked from there, overlapping when short of room, all on the strip
+      ccue.ui.HandStrip.Spec sp = new ccue.ui.HandStrip.Spec(ccue.ui.HandStrip.Kind.COLUMN, W, H).groups(n);
+      sp.cw0 = CW; sp.ch0 = CH; sp.colCW = cw; sp.fromBottom = fromBottom; sp.faceUp = anyUp; sp.reserved = 42; sp.button = handWin == null;
+      strip = ccue.ui.HandStrip.layout(sp);
+      Rectangle hd = strip.heading; int headY = hd.y;
+      gr.setColor(board.sideColor(s)); gr.fillRoundRect(hd.x, hd.y, hd.width, hd.height, 8, 8);
       gr.setColor(Color.WHITE); gr.setFont(new Font("SansSerif", Font.BOLD, 11));
-      winR = handWin == null ? new Rectangle(W - 4 - 19, headY + 8, 18, 18) : null;   // the window button, at the box's right
+      winR = strip.button;
       int tw = winR == null ? W - 8 : W - 8 - 20;
       drawShrunk(gr, I18n.side(g, s), 4, tw, headY + 15, true);
       gr.setFont(new Font("SansSerif", Font.PLAIN, 10));
       drawShrunk(gr, I18n.t("ui.panel.handCount", g.handShown(s)), 4, tw, headY + 29, false);
-      y += 42;
-      int avail = H - y - 6 - 42;
-      int n = h.size();
-      boolean anyUp = false; for (Card cd : h) if (faceUp(s, cd)) anyUp = true;
-      int step = n <= 1 ? CH : Math.max(18, Math.min((anyUp ? CH + GAP : 30), (avail - CH) / (n - 1)));
-      List<Rectangle> pos = new ArrayList<>();
+      List<Rectangle> pos = new ArrayList<>();   // by place in the hand (the strip's list is in drawing order)
       for (int k = 0; k < n; k++) {
-        Card cd = h.get(k);
-        int cy = fromBottom ? H - 42 - CH - k * step : y + k * step;
-        pos.add(new Rectangle(x + (raised(cd, k) ? 6 : 0), cy, CW, CH));
+        Rectangle r = new Rectangle(strip.cards.get(fromBottom ? n - 1 - k : k));
+        if (raised(h.get(k), k)) r.x += 6;
+        pos.add(r);
       }
       for (int j = 0; j < n; j++) {
         int k = fromBottom ? n - 1 - j : j;
@@ -2942,22 +2925,20 @@ public final class GamePanel extends JPanel {
     /** The hand lying across: the side's name and card count at the left, the cards left to right at the height the band
      *  or window allows, spread out while they fit and overlapping when they don't. */
     void paintRow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
-      // whose hand it is: the window's title and a band of the army's colour inside its edge, no panel beside the cards
-      // (core v0.180.0 HandWindow; Mark, 30 Dec 2026, "French hand (not French: cards). ok."): the side bar shows the count
-      Window hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
-      if (hw != null) { Container cp = ((RootPaneContainer) hw).getContentPane(); showHandWin(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
-      int H = getHeight(), Wd = getWidth(), head = 0;
-      int CH = Math.max(40, Math.min(ZOOM_W * this.CH / CW, H - 12 - BTN_H / 2)), CW = CH * HandBar.CW / HandBar.CH;
-      cw = CW; ch = CH;
-      // the detach button at the strip's top left, before the cards (core v0.218.0 HandDock; Mark, 31 Dec 2026: "where is
-      // the detach hand button ???": it had been drawn left of the strip, off it, since the side's box went in 0.1.365)
-      winR = handWin == null ? ccue.ui.HandDock.place() : null;
-      int n = h.size(), x0 = head + (winR == null ? 4 : winR.x + winR.width + 6), avail = Wd - x0 - 6;
-      int step = n <= 1 ? CW : Math.max(18, Math.min(CW + GAP, (avail - CW) / (n - 1)));
-      int y = 6 + 2;
+      // whose hand it is: the window's title and a band of the army's colour inside its edge (core HandWin.refresh)
+      if (handCore != null) handCore.refresh();
+      // the places from core HandStrip (v0.221.0): the detach button at the strip's top left, the cards after it in one
+      // row, overlapping when short of room, the last one still on the strip (Mark, 31 Dec 2026: "where is the detach hand
+      // button ???"); half a play button's height kept free under the cards, as before
+      int H = getHeight(), Wd = getWidth(), n = h.size();
+      ccue.ui.HandStrip.Spec sp = new ccue.ui.HandStrip.Spec(ccue.ui.HandStrip.Kind.BAND, Wd, Math.max(40 + 14, Math.min(ZOOM_W * this.CH / CW + 14, H - BTN_H / 2 + 2))).groups(n);
+      sp.cw0 = CW; sp.ch0 = this.CH; sp.button = handWin == null; sp.heading = false;
+      strip = ccue.ui.HandStrip.layout(sp);
+      cw = strip.cw; ch = strip.ch;
+      winR = strip.button;
       for (int k = 0; k < n; k++) {
         Card cd = h.get(k);
-        Rectangle r = new Rectangle(x0 + k * step, y - (raised(cd, k) ? 4 : 0), CW, CH);
+        Rectangle r = new Rectangle(strip.cards.get(k)); if (raised(cd, k)) r.y -= strip.lift;
         boolean hot = playable && d.cards.contains(cd);
         boolean up = faceUp(s, cd);
         if (g.solo != null && g.solo.mode == Solo.Mode.PO3 && c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))
@@ -2972,27 +2953,22 @@ public final class GamePanel extends JPanel {
       if (playButtons.isEmpty()) layer.clear();
       paintWinButton(gr);
     }
-    /** The hand in its own window (as CCN UE, Mark 10 Nov 2026: "the cards scale with the window"): the side's box at the
-     *  left, the cards fitted to the window both ways (in as many rows as make them largest), as a block centred in it;
-     *  no larger than the zoomed card (then hovering no longer zooms them) and, before they overlap, no smaller than
-     *  WIN_MIN_CH. A lifted card rises into the room above its row; its play buttons straddle its foot. */
+    /** The hand in its own window (as CCN UE, Mark 10 Nov 2026: "the cards scale with the window"): the cards fitted to
+     *  the window both ways (in as many rows as make them largest), as a block centred in it (core HandStrip). A lifted
+     *  card rises into the room above its row; its play buttons hang under its foot. */
     void paintWindow(Graphics2D gr, Game g, Side s, List<Card> h, Decision d, boolean playable) {
-      // whose hand it is: the window's title and a band of the army's colour inside its edge, no panel beside the cards
-      // (core v0.180.0 HandWindow; Mark, 30 Dec 2026, "French hand (not French: cards). ok."): the side bar shows the count
-      Window hw = handWin;   // null while the hand lies in the main window, not in its own (Mark's crash, 30 Dec 2026)
-      if (hw != null) { Container cp = ((RootPaneContainer) hw).getContentPane(); showHandWin(hw, cp instanceof JComponent ? (JComponent) cp : null, WORDS, I18n.side(g, s), board.sideColor(s)); }
-      int H = getHeight(), Wd = getWidth(), head = 0;
-      final int rowExtra = 8 + BTN_H / 2, gapX = 6, gapY = 6;
-      int n = h.size(), x0 = head + 6, w = Wd - x0 - 8, hh = H - 8;
-      int[] f = ccue.ui.CardSizes.winFit(n, w, hh, 0, rowExtra, gapX, gapY, CW, CH, ZOOM_W * CH / CW, WIN_MIN_CH);   // core v0.200.0 (as Napoleonics)
-      int CH = f[0], CW = CH * HandBar.CW / HandBar.CH, rows = f[1], cols = f[2], step = f[3];
-      cw = CW; ch = CH;
-      int blockW = (Math.min(cols, Math.max(1, n)) - 1) * step + CW, blockH = rows * (CH + rowExtra) + (rows - 1) * gapY;
-      int bx = x0 + Math.max(0, (w - blockW) / 2), by = 4 + Math.max(0, (hh - blockH) / 2) + 8;
+      // whose hand it is: the window's title and a band of the army's colour inside its edge (core HandWin.refresh)
+      if (handCore != null) handCore.refresh();
+      // the places from core HandStrip (v0.221.0): the cards fitted to the window both ways, as a centred block; its need
+      // fits the window to them as it opens (core HandWin)
+      int n = h.size();
+      ccue.ui.HandStrip.Spec sp = new ccue.ui.HandStrip.Spec(ccue.ui.HandStrip.Kind.WINDOW, getWidth(), getHeight()).groups(n);
+      sp.cw0 = CW; sp.ch0 = CH; sp.button = false;
+      strip = ccue.ui.HandStrip.layout(sp);
+      cw = strip.cw; ch = strip.ch;
       for (int k = 0; k < n; k++) {
         Card cd = h.get(k);
-        int row = k / cols, col = k % cols;
-        Rectangle r = new Rectangle(bx + col * step, by + row * (CH + rowExtra + gapY) - (raised(cd, k) ? 6 : 0), CW, CH);
+        Rectangle r = new Rectangle(strip.cards.get(k)); if (raised(cd, k)) r.y -= strip.lift;
         boolean hot = playable && d.cards.contains(cd);
         boolean up = faceUp(s, cd);
         if (g.solo != null && g.solo.mode == Solo.Mode.PO3 && c.canAct(Side.TOP) && c.canAct(Side.BOTTOM))
@@ -3007,12 +2983,9 @@ public final class GamePanel extends JPanel {
       if (playButtons.isEmpty()) layer.clear();
       winR = null;
     }
-    static final int WIN_MIN_CH = 60;
-    void paintWinButton(Graphics2D gr) {
-      if (winR == null) return;
-      ccue.ui.HandDock.paintButton(gr, winR);   // core v0.218.0
-    }
-    Rectangle winR;
+    void paintWinButton(Graphics2D gr) { if (strip != null && strip.button != null) ccue.ui.HandDock.paintButton(gr, strip.button); }   // where core HandStrip put it
+    /** The detach button (null in the window), and the strip's places as last drawn (core HandStrip). */
+    Rectangle winR; ccue.ui.HandStrip.Layout strip;
     /** Centred in x..x+w, the font made smaller (to 7 pt) until it fits. */
     void drawShrunk(Graphics2D gr, String t, int x, int w, int y, boolean up) {
       Font f = gr.getFont();
