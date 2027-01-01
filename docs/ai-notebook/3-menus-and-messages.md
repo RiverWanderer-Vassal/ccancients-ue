@@ -2133,7 +2133,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Options [ui.browser.grp.options]
 - Players [ui.browser.grp.players]
 - Hidden hands [ui.browser.hiddenHands]
-- The Command cards are dealt online, so neither computer holds the other player's hand: your opponent's cards are only backs until they are played. Needs online dice; untick for a casual game. Not used against Varrobot, in solo or Epic games, or in battles whose special rules look at the deck or at a hand's cards. [ui.browser.hiddenHandsTip]
+- The Command cards are dealt online, so neither computer holds the other player's hand: your opponent's cards are only backs until they are played. Needs online dice; untick for a casual game. Not used against Varrobot, in solo games, in Philippi's four-army game, or in battles whose special rules look at the deck or at a hand's cards. [ui.browser.hiddenHandsTip]
 - Historical command [ui.browser.historical]
 - Optional Epic Ancients II rule: the Overall Commander briefs his Field Generals once before play; after that he speaks to them only briefly, and only on Army Command turns. [ui.browser.historicalTip]
 - Join a game… [ui.browser.joinGame]

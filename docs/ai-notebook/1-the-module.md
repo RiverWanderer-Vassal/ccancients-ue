@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.415: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.416: module description and reuse guide
 
 Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.226.0 (313b336)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.415; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.416; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.226.0 (313b336))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,26 +20,21 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.415
+### What is new in 0.1.416
 
 ```
-0.1.415 (1 Jan 2027) - Optional rules and Catch-up in the game; More… as Napoleonics; core v0.226.0
-- More… › Optional rules ▸: a scenario's optional rules can be switched on or off during the game when every one of them
-  acts only in play (not cards dealt, set-up or banners needed). It is logged with your reason, and online your opponent
-  must agree first.
-- More… › Catch-up: the side whose turn has just ended finishes it, until the other side plays its card: its units and
-  leaders ordered that turn may still make the moves and battles they did not make. No new orders; the card and the
-  hands stay as they are. Offered while no dice have been rolled since, in the standard game (not Epic, the four-army
-  Philippi or the solitaire systems), and greyed when there is nothing left to do. Online your opponent agrees first.
-- More… now also lists Player Aids, Flip battlefield (greyed for players, who always see their own side at the bottom),
-  Battlefield in its own window (F6) and Report an issue, as Napoleonics does.
-- A game that used Catch-up or changed an optional rule needs this version or later to open.
-- Core v0.226.0: the Settings tabs come in the standard order (Game Display, Game Manual, Game Setup, Game System), and
-  the pointer flash settings are in Game Display. The message after the module file is replaced now says to quit the
-  module and open it again. Tests: one command, tools/test-all.sh.
-- Wording: Help › About names the module in full (Commands & Colors: Ancients - Ultimate Edition for Vassal); a game
-  whose battle this module lacks says so plainly (no internal tag); a failed connection asks you to check your internet
-  connection and try again. All languages.
+0.1.416 (1 Jan 2027) - Hidden hands in Epic and team games
+- Hidden hands now cover Epic battles, with two to eight players: each army's Command cards are dealt online to its
+  Overall Commander alone, so no other computer holds them, his own Field Generals' included. A Field General sees a card
+  once it is played. After an Order One Unit card the three cards drawn come face down to the Overall Commander; the ones
+  he keeps stay hidden and the rest are discarded face up. Still open hands: Philippi's four-army game and battles whose
+  special rules look at the deck or at a hand's cards.
+- At the Table, with two players in an army, only the one holding the commander's seat sees and plays the cards (both
+  still move and battle with any unit). When the cards are handed to another player, they go to that player's computer.
+- A game started with hidden hands in Epic needs this version or later to open.
+- Fixed: a big roll split into two groups of dice could stop the battlefield drawing (an error window in Vassal).
+- Online, when you ask for Catch-up or change an optional rule, your opponent is asked in words ("Catch-up: ... completes
+  its last turn", "Optional rule switched on: ...") rather than an internal tag. All languages.
 ```
 
 ### Materials in the module
