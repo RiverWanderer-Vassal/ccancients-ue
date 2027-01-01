@@ -4253,12 +4253,17 @@ public final class BoardCanvas extends JComponent {
     double t = tilted ? T / ONE_COS : T;   // its thickness (tilted: standing up, drawn on the board's foreshortened plane)
     java.awt.geom.Path2D front = new java.awt.geom.Path2D.Double(); front.moveTo(q[6], q[7]); front.lineTo(q[4], q[5]); front.lineTo(q[4], q[5] + t); front.lineTo(q[6], q[7] + t); front.closePath();
     java.awt.geom.Path2D side = new java.awt.geom.Path2D.Double(); side.moveTo(q[2], q[3]); side.lineTo(q[4], q[5]); side.lineTo(q[4], q[5] + t); side.lineTo(q[2], q[3] + t); side.closePath();
-    if (tilted) { java.awt.geom.AffineTransform up = java.awt.geom.AffineTransform.getTranslateInstance(0, -t); top = new java.awt.geom.Path2D.Double(up.createTransformedShape(top)); front = new java.awt.geom.Path2D.Double(up.createTransformedShape(front)); side = new java.awt.geom.Path2D.Double(up.createTransformedShape(side)); }
+    double sx = tilted ? 0.6 * T : 0;   // tilted: its thickness drawn up and to the right, so its right side shows as the Leader block's does (Mark, 1 Jan 2027, 21:21: "more right edge")
+    if (tilted) {
+      java.awt.geom.AffineTransform up = java.awt.geom.AffineTransform.getTranslateInstance(sx, -t); top = new java.awt.geom.Path2D.Double(up.createTransformedShape(top));
+      front = new java.awt.geom.Path2D.Double(); front.moveTo(q[6], q[7]); front.lineTo(q[4], q[5]); front.lineTo(q[4] + sx, q[5] - t); front.lineTo(q[6] + sx, q[7] - t); front.closePath();
+      side = new java.awt.geom.Path2D.Double(); side.moveTo(q[4], q[5]); side.lineTo(q[2], q[3]); side.lineTo(q[2] + sx, q[3] - t); side.lineTo(q[4] + sx, q[5] - t); side.closePath();
+    }
     g.setColor(new Color(30, 30, 30)); g.fill(side); g.setColor(new Color(14, 14, 14)); g.fill(front);
     g.setColor(new Color(40, 40, 40)); g.fill(top);
     if (st != null) {   // the sticker on its top, inside a black frame
       java.awt.geom.Rectangle2D tb = top.getBounds2D(); double m = 0.9;
-      double ox = q[6], oy = q[7] - (tilted ? t : 0), exx = (q[4] - q[6]) / W, exy = (q[5] - q[7]) / W, eyx = (q[0] - q[6]) / H, eyy = (q[1] - q[7]) / H;
+      double ox = q[6] + sx, oy = q[7] - (tilted ? t : 0), exx = (q[4] - q[6]) / W, exy = (q[5] - q[7]) / W, eyx = (q[0] - q[6]) / H, eyy = (q[1] - q[7]) / H;
       // image (0,0) at the far-left corner: x along the far edge, y towards the near edge
       java.awt.geom.AffineTransform at = new java.awt.geom.AffineTransform(exx, exy, -eyx, -eyy, ox + eyx * H, oy + eyy * H);
       at.translate(m, m); at.scale((W - 2 * m) / st.getWidth(), (H - 2 * m) / st.getHeight());
