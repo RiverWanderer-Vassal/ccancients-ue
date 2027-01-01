@@ -316,7 +316,7 @@ public class HiddenHandsTest {
       Game me = d.side == Side.TOP ? A : B, them = me == A ? B : A;
       String place = me.hiddenPlace(); List<String> before = me.encodedHistory();
       if (peeks < 3 && d.kind == Decision.Kind.PLAY_CARD) {   // finding 1: the opponent's card, got from the service, slipped into an action
-        int k = -1; for (Map.Entry<Card, Integer> e : me.hh.live.entrySet()) if (me.hh.owner.get(e.getValue()) != d.side) k = e.getValue();
+        int k = -1; for (Map.Entry<Card, Integer> e : me.hh.live.entrySet()) if (!d.side.name().equals(me.hh.owner.get(e.getValue()))) k = e.getValue();
         String[] c = dl.dealt.get(k); peeks++;
         for (Action a : new Action[] { new Action(Action.Type.NOTE, "READY", d.side.name(), "O"), new Action(Action.Type.NOTE, "READY", d.side.other().name(), "O") }) {
           a.withReveal(HiddenHands.revealText(k, c[0], c[1])); String was = state(them); String why = null;
@@ -330,7 +330,7 @@ public class HiddenHandsTest {
       if (sent.hiddenDeals().size() != 1 || sent.encode().contains("|~HB")) continue;   // (a draw after a reshuffle in the same action is signed with the cards given back: not this check's)
       draws++;
       String[] f = sent.hiddenDeals().get(0).split("!", 4); int n = Integer.parseInt(f[0]); List<Hands.Slot> sl = Hands.unwire(f[2]); String hash = Fair.actionHash(sent.core());
-      Game at = Game.replay(Scenario.parse(t), before); String used = Hands.numberText(at.hh.used), back = Hands.numberText(at.hh.back);
+      Game at = Game.replay(Scenario.parse(t), before); String used = at.hh.usedText(0), back = Hands.numberText(at.hh.back);
       Map<String, String> bad = new LinkedHashMap<>();
       bad.put("asked for one action early", dl.signed(n, f[1], placeAt(t, before.subList(0, before.size() - 1)), hash, sl, used, back));
       bad.put("asked for at the opening", dl.signed(n, f[1], Hands.OPENING, hash, sl, used, back));

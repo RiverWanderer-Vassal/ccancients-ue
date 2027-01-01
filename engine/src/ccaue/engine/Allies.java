@@ -105,7 +105,7 @@ public final class Allies implements java.io.Serializable {
       String[] f = kv.split("="); Card c = Card.valueOf(f[0]); int n = f.length > 1 ? Integer.parseInt(f[1]) : 1;
       for (Side s : g.sideDecks() ? Side.values() : new Side[] { Side.BOTTOM }) for (int i = 0; i < n; i++) g.deckFor(s).remove(c);
     }
-    for (String a : armies) { int n = size.get(a); for (int i = 0; i < n; i++) hands.get(a).add(g.drawCard(sideOf.get(a), n - i)); }
+    for (String a : armies) { int n = size.get(a); for (int i = 0; i < n; i++) hands.get(a).add(g.drawCard(sideOf.get(a), n - i, a)); }   // (hidden hands: dealt to the army's seat)
     for (Side s : Side.values()) point(g, s, seatArmy(s, 0));
   }
 
@@ -226,7 +226,7 @@ public final class Allies implements java.io.Serializable {
     e.lastIssues.put(g.active, new ArrayList<>(jointIssues));
     for (String a : armies(g.active)) {   // each draws back up to his hand size
       List<Card> h = hands.get(a); int n = 0;
-      while (h.size() < size.get(a)) { h.add(g.drawCard(g.active)); n++; }
+      while (h.size() < size.get(a)) { h.add(g.drawCard(g.active, size.get(a) - h.size(), a)); n++; }
       g.log("log.allyDraws", a, n);
     }
     point(g, g.active, acting);
@@ -235,7 +235,7 @@ public final class Allies implements java.io.Serializable {
   }
   /** First Strikes played in this turn: each army that played one draws its replacement. */
   void fsReplace(Game g) {
-    for (String a : fsDraws) { hands.get(a).add(g.drawCard(sideOf.get(a))); g.log("log.firstStrikeDraw", a); }
+    for (String a : fsDraws) { hands.get(a).add(g.drawCard(sideOf.get(a), 1, a)); g.log("log.firstStrikeDraw", a); }
     fsDraws.clear(); g.firstStrikeDraws.clear();
   }
   /** A First Strike (or the ambush's card) left this army's hand: a replacement at the end of the turn. */
@@ -318,7 +318,7 @@ public final class Allies implements java.io.Serializable {
         g.discard.add(c); discardLeft--;
         if (discardLeft > 0) { discardDecision(g); return; }
         List<Card> h = hands.get(acting);
-        for (int i = 0; i < 3; i++) h.add(g.drawCard(g.active));
+        for (int i = 0; i < 3; i++) h.add(g.drawCard(g.active, 3 - i, acting));
         discards.merge(acting, 1, Integer::sum); lastDiscard.put(acting, g.sideTurns(g.active));
         g.log("log.allyDiscard", acting, discardsLeft(acting));
         stage = -1;
