@@ -5067,7 +5067,7 @@ public final class BoardCanvas extends JComponent {
             return true;
           };
           java.util.function.Predicate<double[][]> allowed = q -> {
-            Rectangle2D bx = null; for (int i = 0; i < nn; i++) { Rectangle2D d = new Rectangle2D.Double(q[i][0] - du * 0.9, q[i][1] - du * 0.9, du * 1.8, du * 1.8); if (bx == null) bx = d; else bx.add(d); }
+            Rectangle2D bx = null; for (int i = 0; i < Math.min(nn, q.length - 1); i++) { Rectangle2D d = new Rectangle2D.Double(q[i][0] - du * 0.9, q[i][1] - du * 0.9, du * 1.8, du * 1.8); if (bx == null) bx = d; else bx.add(d); }
             if (bx == null) return true;
             if (prev != null && prev.intersects(bx)) return false;
             for (Point2D kp : keys0) if (bx.intersects(kp.getX() - R * 0.62, kp.getY() - R * 0.62, R * 1.24, R * 1.24)) return false;

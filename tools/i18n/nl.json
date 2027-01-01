@@ -1849,7 +1849,7 @@
  "ui.browser.grp.options": "Opties",
  "ui.browser.grp.players": "Spelers",
  "ui.browser.hiddenHands": "Verborgen handen",
- "ui.browser.hiddenHandsTip": "De bevelkaarten worden online gedeeld, zodat geen enkele computer de hand van de andere speler kent: de kaarten van je tegenstander zijn alleen ruggen tot ze gespeeld worden. Vereist online dobbelstenen; vink uit voor een ontspannen spel. Niet gebruikt tegen Varrobot, in solo- of EPIC-spellen, of in slagen waarvan de speciale regels naar de stapel of de kaarten in een hand kijken.",
+ "ui.browser.hiddenHandsTip": "De bevelkaarten worden online gedeeld, zodat geen enkele computer de hand van de andere speler kent: de kaarten van je tegenstander zijn alleen ruggen tot ze gespeeld worden. Vereist online dobbelstenen; vink uit voor een ontspannen spel. Niet gebruikt tegen Varrobot, in solospellen, in het spel met vier legers van Philippi, of in slagen waarvan de speciale regels naar de stapel of de kaarten in een hand kijken.",
  "ui.browser.historical": "Historisch bevel",
  "ui.browser.historicalTip": "Optionele regel uit Epic Ancients II: de opperbevelhebber instrueert zijn veldheren eenmaal voor het spel; daarna spreekt hij hen alleen kort, en alleen in beurten met een legerbevel.",
  "ui.browser.joinGame": "Aan een spel deelnemen…",

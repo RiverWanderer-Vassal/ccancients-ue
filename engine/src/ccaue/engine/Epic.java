@@ -110,7 +110,7 @@ public final class Epic implements java.io.Serializable {
       out.add("F:" + code(s));
     }
     Flank nf = c.namedFlank();
-    int copies = cdg(g) ? g.solo.faceUpCopies(g.active, c) : Collections.frequency(hand, c);   // CDG solo: a second face-up copy on the display
+    int copies = cdg(g) ? g.solo.faceUpCopies(g.active, c) : Collections.frequency(g.hand(g.active), c);   // (hidden hands: the owner's own cards as they are; the play reveals both copies)   // CDG solo: a second face-up copy on the display
     if (nf != null && left >= 2 && !used.contains(nf) && copies >= 2) out.add("F:" + SECS[nf.ordinal()] + ":I");
     return named(g, c, out);
   }
@@ -230,8 +230,10 @@ public final class Epic implements java.io.Serializable {
     Decision d = g.dec(Decision.Kind.EPIC_PLAY, g.active, issues.isEmpty() ? "prompt.epicPlay" : "prompt.epicPlayMore", g.active, 3 - costUsed());
     List<Card> hand = g.hands.get(g.active);
     for (Card c : hand) if (!d.cards.contains(c) && !plays(g, c).isEmpty()) d.cards.add(c);
+    boolean open = !d.cards.isEmpty();   // a card every computer sees is playable
+    if (g.hh != null && !armyPlayed() && costUsed() < 3) for (Card c : hand) if (c.isHidden() && !d.cards.contains(c)) d.cards.add(c);   // hidden hands: a hidden card may be playable (its owner's view keeps only those that are: Game.decision)
     if (!issues.isEmpty()) d.options.add("DONE");
-    else if (d.cards.isEmpty()) d.options.add("PASS");   // nothing playable (only First Strikes): the turn passes to the draw
+    else if (!open) d.options.add("PASS");   // nothing playable (only First Strikes): the turn passes to the draw (hidden hands: its owner's view offers it only then)
     d.canDecline = !d.options.isEmpty();
     if (g.allies != null && issues.isEmpty() && g.allies.canDiscard(g)) d.options.add("DISCARD3");   // four players: three cards for three, no orders
     g.decision = d;
@@ -301,7 +303,7 @@ public final class Epic implements java.io.Serializable {
     is.command = g.command;
     if (seq(g)) {   // cards first (Mark, 16 Nov 2026): every card is played, then the orders are given
       boolean more = !is.army && costUsed() < 3 && g.allies == null;   // four players: one card each
-      if (more) { more = false; for (Card x : g.hands.get(g.active)) if (!plays(g, x).isEmpty()) more = true; }
+      if (more) { more = false; for (Card x : g.hands.get(g.active)) if (x.isHidden() || !plays(g, x).isEmpty()) more = true; }   // (hidden hands: a hidden card may be playable)
       if (more) playDecision(g); else beginOrders(g);
       return;
     }
@@ -752,13 +754,14 @@ public final class Epic implements java.io.Serializable {
     lastIssues.put(s, mine);
     if (cdg(g)) return g.solo.epicEnd(g, spartacus, playedCards.size());   // the displays are refilled; no draws (Max Hand Size N/A)
     if (spartacus) { g.spartacusShuffle(g.active); g.log("log.spartacusReshuffle"); }
-    for (Side o : new ArrayList<>(g.firstStrikeDraws)) { g.hands.get(o).add(g.drawCard()); g.log("log.firstStrikeDraw", o); }
+    boolean hidden = g.hh != null;   // hidden hands (0.1.416): every card dealt to its own hand's seat (open games draw as they always did)
+    for (Side o : new ArrayList<>(g.firstStrikeDraws)) { g.hands.get(o).add(hidden ? g.drawCard(o) : g.drawCard()); g.log("log.firstStrikeDraw", o); }
     g.firstStrikeDraws.clear();
     int cap = g.commandCards(s), hand = g.hands.get(s).size();
     int lostDraws = g.drawsLost.getOrDefault(s, 0); g.drawsLost.remove(s);   // MF20: a named leader lost this turn
     boolean one = false; for (Issue i : issues) if (i.card.orderOne() || i.eff.orderOne()) one = true;
     if (one) {
-      drawn.clear(); for (int i = 0; i < 3; i++) drawn.add(g.drawCard());
+      drawn.clear(); for (int i = 0; i < 3; i++) drawn.add(hidden ? g.drawCard(s, 3 - i) : g.drawCard());   // hidden: dealt to the Overall Commander alone, kept face down
       keep = Math.max(0, Math.min(2, cap - hand) - lostDraws);
       g.log("log.epicDrawThree", s, keep);
       if (keep == 0) { discardDrawn(g); return false; }
@@ -769,7 +772,7 @@ public final class Epic implements java.io.Serializable {
       return true;
     }
     int n = Math.max(0, Math.min(2, cap - hand) - lostDraws);
-    for (int i = 0; i < n; i++) g.hands.get(s).add(g.drawCard());
+    for (int i = 0; i < n; i++) g.hands.get(s).add(hidden ? g.drawCard(s, n - i) : g.drawCard());
     g.log("log.epicDraws", s, n);
     return false;
   }
@@ -778,7 +781,7 @@ public final class Epic implements java.io.Serializable {
     Card c = a.card(0);
     g.need(drawn.contains(c) && keep > 0, "err.notLegalNow");
     drawn.remove(c); g.hands.get(g.active).add(c); keep--;
-    g.log("log.epicKept", g.active, c);
+    if (c.isHidden()) g.log("log.epicKept", g.active); else g.log("log.epicKept", g.active, c);   // hidden hands: the stand-in is not passed on (the words never name the card)
     if (keep > 0 && !drawn.isEmpty()) {
       Decision d = g.dec(Decision.Kind.EPIC_KEEP, g.active, "prompt.epicKeep", g.active, keep);
       d.cards.addAll(drawn); d.max = keep; g.decision = d; return;

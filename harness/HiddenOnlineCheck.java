@@ -35,7 +35,10 @@ public final class HiddenOnlineCheck {
   static void check(boolean ok, String what) { log.println((ok ? "ok    " : "FAIL  ") + what); if (!ok) fails++; }
   static boolean on(String f) { return new File(out, f).exists(); }
   static void mark(String f) throws IOException { new File(out, f).createNewFile(); }
-  static void both(String f, int secs) throws Exception { mark(f + "-" + role); for (int i = 0; i < secs * 4 && !(on(f + "-host") && on(f + "-join")); i++) Thread.sleep(250); }
+  /** The computers taking part: host and join, and join2 with -Dthree=true (Epic team play: a Field General's computer). */
+  static String[] roles() { return Boolean.getBoolean("three") ? new String[] { "host", "join", "join2" } : new String[] { "host", "join" }; }
+  static boolean allOn(String f) { for (String r : roles()) if (!on(f + "-" + r)) return false; return true; }
+  static void both(String f, int secs) throws Exception { mark(f + "-" + role); for (int i = 0; i < secs * 4 && !allOn(f); i++) Thread.sleep(250); }
 
   public static void main(String[] a) throws Exception {
     if (System.getProperty("ccaue.testReports") == null) System.setProperty("ccaue.testReports", "off");
@@ -52,14 +55,18 @@ public final class HiddenOnlineCheck {
     long t0 = System.currentTimeMillis();
     while (GameModule.getGameModule() == null || GameModule.getGameModule().getPlayerWindow() == null || !GameModule.getGameModule().getPlayerWindow().isVisible()) { Thread.sleep(300); if (System.currentTimeMillis() - t0 > 120000) throw new IllegalStateException("the module did not open"); }
     GameModule gm = GameModule.getGameModule(); CCAUEModule m = CCAUEModule.getInstance();
-    String who = host ? "Mark" : "Nick";
+    String who = host ? "Mark" : role.equals("join2") ? "Anna" : "Nick";
     SwingUtilities.invokeAndWait(() -> { gm.getPrefs().setValue(GameModule.REAL_NAME, who); gm.getPrefs().setValue(GameModule.SECRET_NAME, who + "-pw"); GameModule.setUserId(who + "-pw");
       gm.getPlayerWindow().setSize(1440, 875);
       Properties p = new Properties(); p.setProperty(VASSAL.chat.ChatServerFactory.TYPE_KEY, VASSAL.chat.node.PrivateNodeClientFactory.PRIVATE_TYPE);
       p.setProperty(VASSAL.chat.node.NodeClientFactory.NODE_HOST, "localhost"); p.setProperty(VASSAL.chat.node.NodeClientFactory.NODE_PORT, String.valueOf(port));
       VASSAL.chat.ServerAddressBook.getInstance().setCurrentServer(p); });
     Thread.sleep(2500); idle();
+    CatchUpOnlineCheck.log = log; CatchUpOnlineCheck.signIn(who);   // two-player games need a Discord sign-in (0.1.402): stood in locally
+    { Thread keep = new Thread(() -> { while (true) { try { Thread.sleep(400); if (!ccue.vassal.AccountIdentity.get().signedIn()) CatchUpOnlineCheck.signIn(who); } catch (Exception e) { } } });   // the local service knows no Discord account: kept signed in
+      keep.setDaemon(true); keep.start(); }
     Set<String> opts = new TreeSet<>(Collections.singleton("SECURE_DICE"));
+    if (Boolean.getBoolean("epic")) { opts.add(Game.EPIC_RULES); String pl = System.getProperty("players"); if (pl != null) opts.add("PLAYERS:" + pl); }   // Epic (0.1.416)
     if (mail) { mail(gm, m, code, opts, host); return; }
     Side me;
     if (host) {
@@ -71,8 +78,10 @@ public final class HiddenOnlineCheck {
       tw = System.currentTimeMillis();
       while (th(m) == null && System.currentTimeMillis() - tw < 20000) Thread.sleep(300);
       if (th(m) != null) {
-        while (System.currentTimeMillis() - tw < 120000 && th(m).record().rows.size() < 2) Thread.sleep(500);
-        SwingUtilities.invokeAndWait(() -> { th(m).request(ccue.table.TableMsg.Kind.LAYOUT, "1", "1"); th(m).request(ccue.table.TableMsg.Kind.READY, "1"); });
+        final int people = roles().length;
+        while (System.currentTimeMillis() - tw < 180000 && th(m).record().rows.size() < people) Thread.sleep(500);
+        { StringBuilder rs = new StringBuilder(); for (ccue.table.SeatRecord.Row x : th(m).record().rows) rs.append(x.name).append('/').append(x.tag.substring(0, Math.min(8, x.tag.length()))).append(' '); log.println("table rows before the layout: " + rs); }
+        SwingUtilities.invokeAndWait(() -> { th(m).request(ccue.table.TableMsg.Kind.LAYOUT, people > 2 ? "2" : "1", "1"); th(m).request(ccue.table.TableMsg.Kind.READY, "1"); });
         while (System.currentTimeMillis() - tw < 120000 && !th(m).canStart()) Thread.sleep(500);
         SwingUtilities.invokeAndWait(() -> th(m).request(ccue.table.TableMsg.Kind.START)); Thread.sleep(2500);
         log.println("table started " + th(m).record().started);
@@ -106,14 +115,17 @@ public final class HiddenOnlineCheck {
     me = m.mySide();
     check(m.game() != null && m.game().hiddenHands(), "the game uses hidden hands (" + (m.game() == null ? null : m.game().historySize() + " actions, my side " + me) + ")");
     if (m.game() == null || !m.game().hiddenHands() || me == null) return;
-    int[] n = play(m, me, stop, 1200, host ? 1 : 2, true);
+    final Side hs = m.handSide();
+    log.println("seats " + m.seats(me) + ", holds the hand: " + hs + (th(m) == null ? "" : ", my tag " + th(m).myTag()));
+    if (hs == null) for (Card c : m.game().hand(me)) check(c.isHidden(), "a Field General's computer sees none of its army's cards");
+    int[] n = play(m, me, stop, 1200, host ? 1 : role.equals("join") ? 2 : 3, true);
     log.println("PLAYED " + n[0] + " actions here, " + n[1] + " refused, " + m.game().historySize() + " in the game, " + m.game().phase());
     check(n[1] == 0, "no step refused"); check(n[2] == 0, "the other side's hand never seen here (" + n[3] + " looks)");
     check(m.game().phase() == Game.Phase.OVER, "the game was played to its end");
     for (int i = 0; i < 160 && !m.game().hiddenPublished(); i++) { SwingUtilities.invokeAndWait(() -> { if (m.panel != null) m.panel.refresh(); }); Thread.sleep(250); }
     check(m.game().hiddenPublished(), "at the end every card is shown"); both("over", 90); Thread.sleep(2500);
     write("end-" + role, new StringBuilder(digest(m.game()))); both("ended", 60);
-    check(read("end-host").equals(read("end-join")), "both computers end with the same game");
+    for (String r : roles()) check(read("end-host").equals(read("end-" + r)), "the computers end with the same game (" + r + ")");
     if (on(role + ".hprof")) leaks(m.game().hiddenGame());
   }
 
@@ -128,9 +140,10 @@ public final class HiddenOnlineCheck {
       if (!dumped && m.game().historySize() >= stop) { dump(m, me); dumped = true; }
       SwingUtilities.invokeAndWait(() -> {
         Game g = m.game();
-        for (Card c : g.hand(me.other())) if (!c.isHidden() && g.hiddenShown().values().stream().noneMatch(x -> x[0].equals(c.name()))) n[2]++;
+        for (Side sd : m.handSide() == null ? Side.values() : new Side[] { me.other() })   // (a Field General: his own army's hand too)
+          for (Card c : g.hand(sd)) if (!c.isHidden() && g.hiddenShown().values().stream().noneMatch(x -> x[0].equals(c.name()))) n[2]++;
         n[3]++;
-        Decision d = g.decision(); if (d == null || !m.canAct(d.side) || m.serviceBusy || !m.rollPending.isEmpty() || !m.awaitingCommit.isEmpty() || m.server.playingBack()) return;
+        Decision d = g.decision(); if (d == null || !m.canAct(d.side) || !m.canActOn(d) || m.serviceBusy || !m.rollPending.isEmpty() || !m.awaitingCommit.isEmpty() || m.server.playingBack()) return;
         for (Card c : g.hand(me)) if (c.isHidden()) return;   // still being opened
         Action x = null;
         for (int i = 0; i < 20 && x == null; i++) { Action y; try { y = i < 3 ? bot.choose(g, r) : rp.choose(g); } catch (RuntimeException e) { continue; } if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
@@ -170,7 +183,7 @@ public final class HiddenOnlineCheck {
 
   static void dump(CCAUEModule m, Side me) throws Exception {
     StringBuilder un = new StringBuilder(), own = new StringBuilder();
-    SwingUtilities.invokeAndWait(() -> { for (Side s : Side.values()) for (Hands.Slot x : m.game().hiddenHeld(s)) (s == me ? own : un).append(x.k).append('\n'); });
+    SwingUtilities.invokeAndWait(() -> { for (Side s : Side.values()) for (Hands.Slot x : m.game().hiddenHeld(s)) (s == me && m.handSide() == me ? own : un).append(x.k).append('\n'); });   // (a Field General holds none of his army's cards)
     write("unseen-" + role, un); write("own-" + role, own);
     File hp = new File(out, role + ".hprof"); hp.delete();
     java.lang.management.ManagementFactory.getPlatformMXBean(com.sun.management.HotSpotDiagnosticMXBean.class).dumpHeap(hp.getPath(), false);

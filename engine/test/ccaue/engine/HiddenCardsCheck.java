@@ -10,8 +10,8 @@ import java.util.*;
  * Hidden hands protect every card (cc-ue-core standards, register hands.allCards; Mark, 31 Dec 2026: "Core standard
  * should be to protect all cards"). Ancients has one deck with hidden cards, the Command deck, and hidden hands deal all
  * of it locked; there is no other deck (I Am Spartacus and Rally dice, set-up and reserve pieces are public; the CDG
- * solo display is a solo system with no hidden hands; Epic, side decks (Philippi) and the four-player game have no hidden
- * hands). This check plays games between two simulated computers and the
+ * solo display is a solo system with no hidden hands; side decks (Philippi) and the four-player game have no hidden
+ * hands; in Epic and team play a Field General's computer holds no card, like the watcher here). This check plays games between two simulated computers and the
  * stand-in dealer of {@link HiddenHandsTest}, with a third computer watching, and after every action, for each of them:
  * <ul>
  * <li><b>save and log file</b>: the game's history (what a .vsav and a .vlog hold, by email the file the other player
@@ -36,6 +36,7 @@ public final class HiddenCardsCheck {
     if (g.played() != null) v.add(g.played());
     if (g.effectiveCard() != null) v.add(g.effectiveCard());
     if (g.decision() != null) for (Card c : g.decision().cards) if (!c.isHidden()) v.add(c);
+    for (String[] x : g.hiddenShown().values()) v.add(Card.valueOf(x[0]));   // a card shown to every computer (played, or discarded face up: Epic's Order One Unit draw, even when a reshuffle takes it at once)
     return v;
   }
   /** The cards named in a text (whole words of a card's own name). */
@@ -62,6 +63,7 @@ public final class HiddenCardsCheck {
         long seed = 7000L * gi + sc0.code.hashCode();
         String gid = String.format("%016x", seed & 0xffffffffffffL);
         Set<String> opts = new TreeSet<>(Arrays.asList("DICE:" + gid, HiddenHands.OPTION));
+        if (new Game(Scenario.parse(t)).board.isEpic()) { opts.add(HiddenHands.EPIC); opts.add(Game.EPIC_RULES); if (gi % 2 == 1) opts.add("PLAYERS:" + (gi % 4 == 1 ? 6 : 8)); }   // Epic and team play (0.1.416): a Field General's computer holds no card, as the watcher
         HiddenHandsTest.Dealer dl = new HiddenHandsTest.Dealer(gid, HiddenHands.deckOf(Scenario.parse(t), opts), seed);
         opts.add(HiddenHands.PROOF);
         Game A = new Game(Scenario.parse(t), new Random(seed)), B = new Game(Scenario.parse(t), new Random(seed + 1)), O = new Game(Scenario.parse(t), new Random(seed + 2));
@@ -102,7 +104,7 @@ public final class HiddenCardsCheck {
             for (Game g : new Game[] { them, O }) {
               Side gs = g == O ? null : mine.other();
               Set<Card> seen = seenSoFar(g, gs);
-              if (sent.type == Action.Type.PLAY_CARD || sent.type == Action.Type.CHOOSE_CARD || sent.type == Action.Type.RESPOND) for (Card c : named(wire)) check(seen.contains(c), w + " step " + n + ": the command names " + c + ", unseen by " + (g == O ? "the watcher" : gs));
+              if (sent.type == Action.Type.PLAY_CARD || sent.type == Action.Type.CHOOSE_CARD || sent.type == Action.Type.RESPOND) for (Card c : named(wire)) check(seen.contains(c), w + " step " + n + ": the command names " + c + ", unseen by " + (g == O ? "the watcher" : gs) + " (" + wire + ")");
               List<String> lg = g.log(); String last = lg.isEmpty() ? "" : lg.get(lg.size() - 1);
               for (Card c : Card.values()) if (!c.isHidden() && names(last, c) && !seen.contains(c)) check(false, w + " step " + n + ": the log names " + c + ", unseen by " + (g == O ? "the watcher" : gs) + ": " + last);
               if (g == O) for (Side s : Side.values()) for (Card c : g.hand(s)) check(c.isHidden() || seen.contains(c), w + " step " + n + ": the watcher sees a card in " + s + "'s hand");

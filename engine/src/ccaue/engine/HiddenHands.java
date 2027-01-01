@@ -30,7 +30,7 @@ import java.util.function.IntFunction;
  *     logged on its audit page). Every computer checks the card against its fingerprint before the rules run.</li>
  * <li>A reshuffle needs the played cards given back to the service's deck ({@link NeedBack}).</li>
  * </ul>
- * Off in bot, solo, hot-seat and offline games, in Epic, and in battles whose special rules look into the deck or at a
+ * Off in bot, solo, hot-seat and offline games, in the four-army game, and in battles whose special rules look into the deck or at a
  * hand's cards ({@link #supported}). Older games never carry the option and replay as they were.
  * The Command deck is Ancients' only deck with hidden cards, all of it dealt locked (core standard "Hidden hands protect
  * every card", hands.allCards). Checked by engine/test HiddenCardsCheck (saves, logs, commands sent, screen texts).
@@ -52,6 +52,10 @@ public final class HiddenHands {
    *  opening hand) are played with hidden hands too. The start cards come from the service as deal 0, shown; the
    *  service leaves the excluded cards out of that side's opening deal. */
   public static final String RULES = "HANDS_RULES";
+  /** Start option (games from 0.1.416): an Epic battle, with two to eight players, played with hidden hands. Each army's
+   *  hand is its Overall Commander's alone (a service seat a side, no passes); Field Generals see a card once it is issued.
+   *  An Order One Unit draw is dealt face down to him and the cards he does not keep are discarded face up. */
+  public static final String EPIC = "HANDS_EPIC";
   /** The special rules {@link #RULES} registers with the game. */
   static final String[] CARD_RULES = { "START_CARD:", "HAND_EXCLUDE:" };
   /** The number of the last service roll used (0: none yet), or -1 in a game not tied to the dice. */
@@ -119,7 +123,8 @@ public final class HiddenHands {
   /** Whether hidden hands can be used in this game (start options set): two Command hands, no solo system, no Epic, and
    *  no special rule of {@link #OPEN_RULES} (nor the I Am Spartacus redraw option). */
   public static boolean supported(Game g) {
-    if (g.solo != null || g.epic != null || g.board.isEpic() || g.option("SPARTACUS_DRAW")) return false;
+    if (g.solo != null || g.allies != null || g.option("SPARTACUS_DRAW")) return false;   // Epic and team play from 0.1.416 (EPIC): one hand a side, the Overall Commander's
+    if ((g.epic != null || g.board.isEpic()) && !g.options.contains(EPIC) && g.options.contains(OPTION)) return false;   // (an Epic game can only have begun hidden with EPIC)
     boolean registered = g.options.contains(RULES);
     for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r) && !(registered && cardRule(o))) return false;
     return true;
@@ -155,7 +160,8 @@ public final class HiddenHands {
    *  deck and 25 others) could be dealt one it had taken out; those games keep the deck they were registered with. */
   public static List<String> deckOf(Scenario sc, Set<String> startOptions) {
     List<String> l = new ArrayList<>();
-    for (Card c : Card.values()) for (int i = 0; i < c.count; i++) l.add(c.name());
+    boolean epicDeck = startOptions.contains(EPIC) && sc.cols >= 20;   // an Epic battle (0.1.416): the Epic deck, as Game.makeup
+    for (Card c : Card.values()) for (int i = 0; i < (epicDeck ? c.epicCount : c.count); i++) l.add(c.name());
     if (startOptions.contains(DECK1)) for (String o : sc.options) if (o.startsWith("DECK_REMOVE:")) for (String kv : o.substring(12).split(",")) {
       String[] f = kv.split("="); for (int i = 0; i < (f.length > 1 ? Integer.parseInt(f[1]) : 1); i++) l.remove(f[0]);
     }
@@ -325,7 +331,7 @@ public final class HiddenHands {
     List<Integer> ks = new ArrayList<>(); List<Side> who = new ArrayList<>();
     for (Map.Entry<Card, Integer> e : live.entrySet()) {
       Side s = owner.get(e.getValue());
-      if (!g.hands.get(s).contains(e.getKey())) { ks.add(e.getValue()); who.add(s); }
+      if (!g.hands.get(s).contains(e.getKey()) && !(g.epic != null && s == g.active && g.epic.drawn.contains(e.getKey()))) { ks.add(e.getValue()); who.add(s); }   // (Epic: the Order One Unit draw, face down until kept or discarded)
     }
     if (!ks.isEmpty()) throw new NeedReveal(ks, who, "a card leaves the hand");
     pending = null; faceUp = null;
@@ -406,6 +412,15 @@ public final class HiddenHands {
     } catch (IllegalArgumentException e) { named = null; }
     if (named == null || named.isHidden()) return a;
     Side me = h.viewer;
+    if (d != null && d.kind == Decision.Kind.EPIC_KEEP && a.type == Action.Type.CHOOSE_CARD && g.epic != null) {   // Epic Order One Unit: the card kept stays face down (the action names its stand-in)
+      for (Card c : g.epic.drawn) if (c.isHidden() && h.seen(c) == named) { a.args.set(0, c.name()); return a; }
+      return a;
+    }
+    if (a.type == Action.Type.PLAY_CARD && g.epic != null && named != Card.COUNTER_ATTACK && a.args.size() > 1 && a.arg(1).endsWith(":I")) {   // Epic Inspired Field General: both copies are played
+      int need = 2 - Collections.frequency(g.hands.get(me), named);
+      for (Card c : g.hands.get(me)) if (need > 0 && c.isHidden() && h.seen(c) == named) { int k = h.live.get(c); String[] o = h.opener.apply(k); a.withReveal(revealText(k, o[0], o[1])); need--; }
+      return a;
+    }
     if (g.hands.get(me).contains(named)) return a;   // shown already
     for (Card c : g.hands.get(me)) if (c.isHidden() && h.seen(c) == named) {
       int k = h.live.get(c); String[] o = h.opener.apply(k);

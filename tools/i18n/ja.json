@@ -1849,7 +1849,7 @@
  "ui.browser.grp.options": "オプション",
  "ui.browser.grp.players": "プレイヤー",
  "ui.browser.hiddenHands": "手札を隠す",
- "ui.browser.hiddenHandsTip": "命令カードはオンラインで配られるため、どちらのコンピューターも相手の手札を持ちません。相手のカードはプレイされるまで裏面のみです。オンラインダイスが必要。気軽なゲームではチェックを外してください。Varrobot 戦、ソロ、EPIC、特別ルールが山札や手札のカードを見る戦闘では使われません。",
+ "ui.browser.hiddenHandsTip": "命令カードはオンラインで配られるため、どちらのコンピューターも相手の手札を持ちません。相手のカードはプレイされるまで裏面のみです。オンラインダイスが必要。気軽なゲームではチェックを外してください。Varrobot 戦、ソロ、フィリッピの4軍ゲーム、特別ルールが山札や手札のカードを見る戦闘では使われません。",
  "ui.browser.historical": "史実の指揮",
  "ui.browser.historicalTip": "Epic Ancients II の選択ルール：総大将はゲーム前に一度だけ野戦指揮官に指示を与え、その後は全軍命令のターンにのみ短く話せる。",
  "ui.browser.joinGame": "ゲームに参加…",

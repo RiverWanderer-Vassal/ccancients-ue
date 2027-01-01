@@ -1849,7 +1849,7 @@
  "ui.browser.grp.options": "选项",
  "ui.browser.grp.players": "玩家",
  "ui.browser.hiddenHands": "隐藏手牌",
- "ui.browser.hiddenHandsTip": "命令卡在线发放，因此任何一台电脑都不掌握对方的手牌：对手的卡在打出前只显示背面。需要在线骰子；轻松对局可取消勾选。不用于对战Varrobot、单人或EPIC游戏，也不用于特殊规则涉及牌堆或手牌的战役。",
+ "ui.browser.hiddenHandsTip": "命令卡在线发放，因此任何一台电脑都不掌握对方的手牌：对手的卡在打出前只显示背面。需要在线骰子；轻松对局可取消勾选。不用于对战Varrobot、单人游戏、腓立比四军对局，也不用于特殊规则涉及牌堆或手牌的战役。",
  "ui.browser.historical": "历史指挥",
  "ui.browser.historicalTip": "Epic Ancients II可选规则：总指挥在开局前向战地将军们交代一次；此后只能在全军命令回合简短交谈。",
  "ui.browser.joinGame": "加入游戏…",

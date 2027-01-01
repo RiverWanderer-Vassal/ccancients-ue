@@ -288,7 +288,7 @@ final class GameFlow implements ccue.ui.GameOver.Host, ccue.ui.GameOver.WorstSco
     for (String x : g.options()) {
       if (x.startsWith("DICE:")) { o.add("SECURE_DICE"); continue; }   // secure dice again, from a new service game
       if (x.startsWith("BY:") || x.startsWith(MatchScore.OPTION)) continue;
-      if (x.equals(ccaue.engine.HiddenHands.OPTION) || x.equals(ccaue.engine.HiddenHands.PROOF) || x.equals(ccaue.engine.HiddenHands.ROLLS) || x.equals(ccaue.engine.HiddenHands.DECK1) || x.equals(ccaue.engine.HiddenHands.RULES)) continue;   // hidden hands: the new game asks again
+      if (x.equals(ccaue.engine.HiddenHands.OPTION) || x.equals(ccaue.engine.HiddenHands.PROOF) || x.equals(ccaue.engine.HiddenHands.ROLLS) || x.equals(ccaue.engine.HiddenHands.DECK1) || x.equals(ccaue.engine.HiddenHands.RULES) || x.equals(ccaue.engine.HiddenHands.EPIC)) continue;   // hidden hands: the new game asks again
       if (x.startsWith("AI:") && swap) {   // the computer takes the side the player leaves
         String[] f = x.split(":", 3);
         if (f.length >= 2) { o.add("AI:" + (f[1].equals("TOP") ? "BOTTOM" : "TOP") + (f.length > 2 ? ":" + f[2] : "")); continue; }
