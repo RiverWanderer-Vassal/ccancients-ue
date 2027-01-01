@@ -120,7 +120,7 @@ final class HiddenPlay {
     if (!sides || options.contains(NO_OPTION)) return false;
     for (String o : options) if (o.startsWith("AI:") || o.equals("SOLO")) return false;
     try {
-      Set<String> o = new TreeSet<>(options); o.removeIf(x -> x.startsWith("DICE:") || x.equals(HiddenHands.OPTION)); o.add(HiddenHands.RULES); o.add(HiddenHands.MORE); if (o.contains(ccaue.engine.Allies.OPTION)) o.add(HiddenHands.ARMIES);   // card rules registered with the game; the four-army game as its own seats
+      Set<String> o = new TreeSet<>(options); o.removeIf(x -> x.startsWith("DICE:") || x.equals(HiddenHands.OPTION)); o.add(HiddenHands.RULES); o.add(HiddenHands.MORE); o.add(HiddenHands.DAYS); if (o.contains(ccaue.engine.Allies.OPTION)) o.add(HiddenHands.ARMIES);   // card rules registered with the game; the four-army game as its own seats
       Game probe = new Game(sc); probe.start(o);
       return HiddenHands.supported(probe);
     } catch (RuntimeException e) { return false; }
@@ -467,10 +467,22 @@ final class HiddenPlay {
           HiddenHands.NeedPass np = (HiddenHands.NeedPass) n;
           HandService.Pass pp = HandService.pass(np.game, HiddenHands.serviceNumber(np.k), np.to, hash, armyCaller(np.game, np.from));
           a.withDeal(HiddenHands.passText(pp.to, new Hands.Slot(pp.k, pp.fp, null), pp.sig));
+        } else if (n instanceof HiddenHands.NeedPutBack) {   // JD31 (DAYS): this player's random card back into the deck unseen
+          HiddenHands.NeedPutBack np = (HiddenHands.NeedPutBack) n;
+          String sig = HandService.putBack(game, HiddenHands.serviceNumber(np.k), hash, me(true));
+          a.withDeal(HiddenHands.putBackText(np.seat, HiddenHands.serviceNumber(np.k), sig));
+        } else if (n instanceof HiddenHands.NeedDeal && ((HiddenHands.NeedDeal) n).choice >= 0) {   // JD31 (DAYS): the rule's card from the deck, shown at once
+          HiddenHands.NeedDeal nd = (HiddenHands.NeedDeal) n; final ccue.vassal.HandWatch w = watcher;
+          HandService.Deal d = HandService.choice(game, nd.choice, nd.place, hash, nd.used, nd.back, nd.rolls, w.since(), me(true));
+          lastDeal = Math.max(lastDeal, d.d);
+          if (d.news != null) SwingUtilities.invokeLater(() -> heard(w, d.news));
+          a.withDeal(HiddenHands.dealText(d.d, d.seat, d.cards, d.sig));
+          for (Hands.Card c : d.shown) a.withReveal(HiddenHands.revealText(c.k, c.card, c.salt));
         } else if (n instanceof HiddenHands.NeedDeal) {
           HiddenHands.NeedDeal nd = (HiddenHands.NeedDeal) n; final ccue.vassal.HandWatch w = watcher;
           String st = nd.place.equals(Hands.OPENING) ? STARTERS.get(game) : null;
-          HandService.Deal d = proof ? HandService.deal(game, nd.place, hash, Game.hiddenSeat(nd.side), nd.count, nd.used, nd.back, nd.rolls, w.since(), st != null ? HandService.Caller.starter(st) : me(true))
+          boolean fresh = Hands.FRESH.equals(nd.kind);   // DAYS: a later day's new hand, without the cards its side keeps out
+          HandService.Deal d = proof ? HandService.deal(game, nd.place, hash, Game.hiddenSeat(nd.side), nd.count, nd.used, nd.back, nd.rolls, w.since(), fresh, st != null ? HandService.Caller.starter(st) : me(true))
               : HandService.deal(game, Math.max(next, lastDeal + 1), hash, Game.hiddenSeat(nd.side), nd.count);   // (a game started before 0.0.14)
           lastDeal = Math.max(lastDeal, d.d);
           if (d.news != null) SwingUtilities.invokeLater(() -> heard(w, d.news));

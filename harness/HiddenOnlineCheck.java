@@ -168,7 +168,7 @@ public final class HiddenOnlineCheck {
         for (int i = 0; i < 20 && x == null; i++) { Action y; try { y = i < 3 ? bot.choose(g, r) : rp.choose(g); } catch (RuntimeException e) { continue; } if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
         if (x == null) return;
         if (n[0] < 100000) { Game c = g.copy(); Action t = Action.decode(x.core());   // what the module's own check will find (it refuses on a worker, out of sight)
-          if (c != null) try { c.noRestore = true; HiddenHands.prepare(c, t); c.applyRecorded(t); } catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedReveal | HiddenHands.NeedPass e) { } catch (RuntimeException e) { if (n[1]++ < 20) log.println("REFUSED (check) " + x + " at " + g.historySize() + " " + d + ": " + e); } }
+          if (c != null) try { c.noRestore = true; HiddenHands.prepare(c, t); c.applyRecorded(t); } catch (HiddenHands.NeedDeal | HiddenHands.NeedBack | HiddenHands.NeedReveal | HiddenHands.NeedPass | HiddenHands.NeedPutBack e) { } catch (RuntimeException e) { if (n[1]++ < 20) log.println("REFUSED (check) " + x + " at " + g.historySize() + " " + d + ": " + e); } }
         try { m.act(x); n[0]++; st[0] = 1; } catch (IllegalArgumentException e) {
           if (m.game().decision() != d || m.game().historySize() != h0) log.println("LATE " + x + " (a step received first changed the position): " + e.getMessage());   // as a player clicking as the partner answers
           else { n[1]++; log.println("REFUSED " + x + " at " + d + ": " + e.getMessage()); } }

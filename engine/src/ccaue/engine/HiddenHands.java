@@ -77,11 +77,19 @@ public final class HiddenHands {
   static int raw(int k) { return k % PILE; }
   /** Start option (0.1.417): the card rules that need no new service step are played hidden too: FIRST_CARD (with its
    *  START_CARD), TURN_FIGHT (the card taken is shown to both, as at the table), SINGLE_COMBAT (the card lost is shown)
-   *  and SPARTACUS_DRAW (I Am Spartacus kept out of the opening hands by the service, as HAND_EXCLUDE). BATTLE_DAYS is
-   *  ready here (hands discarded face up and given back between days, the new day's hands dealt to their seats) but stays
-   *  open: both its battles keep I Am Spartacus out of each day's new hand, and the service leaves a card out of the
-   *  opening deal only. */
+   *  and SPARTACUS_DRAW (I Am Spartacus kept out of the opening hands by the service, as HAND_EXCLUDE). BATTLE_DAYS and
+   *  FIRST_CHOICE need the service's later rule steps: {@link #DAYS}. */
   public static final String MORE = "HANDS_MORE";
+  /** Start option (0.1.419, service 0.6.74 rule steps): BATTLE_DAYS (X26, X28: each later day's new hand dealt without the
+   *  cards its side keeps out, a "fresh" deal, up to newHands times a seat) and FIRST_CHOICE (JD31: the card the rule names
+   *  dealt shown from the deck as a "choice" deal, and the random card of the hand it replaces put back unseen). */
+  public static final String DAYS = "HANDS_DAYS";
+  static final String[] DAYS_RULES = { "BATTLE_DAYS", "FIRST_CHOICE:" };
+  static boolean daysRule(String o) { for (String r : DAYS_RULES) if (o.startsWith(r)) return true; return false; }
+  /** The kind of the deal the rules draw now: "" (ordinary), {@link Hands#FRESH} or a choice ({@link Hands#choiceEnding}). */
+  transient String dealKind = "";
+  /** This action's cards put back unseen: k (engine number) -> the service's signature ("B!seat!k!sig"). */
+  private transient Map<Integer, String> putBacks = new HashMap<>();
   static final String[] MORE_RULES = { "FIRST_CARD:", "TURN_FIGHT:", "SINGLE_COMBAT:" };
   /** The special rules {@link #RULES} registers with the game. */
   static final String[] CARD_RULES = { "START_CARD:", "HAND_EXCLUDE:" };
@@ -196,12 +204,12 @@ public final class HiddenHands {
   /** Whether hidden hands can be used in this game (start options set): two Command hands, no solo system, no Epic, and
    *  no special rule of {@link #OPEN_RULES} (nor the I Am Spartacus redraw option). */
   public static boolean supported(Game g) {
-    boolean more = g.options.contains(MORE) && g.options.contains(RULES);
+    boolean more = g.options.contains(MORE) && g.options.contains(RULES), days = more && g.options.contains(DAYS);
     boolean four = g.options.contains(ARMIES) && (g.allies != null || Allies.wanted(g));   // the four-army game (0.1.418): each army a seat, each side's deck a pile
     if (g.solo != null || (g.allies != null || Allies.wanted(g)) && !four || (g.option("SPARTACUS_DRAW") && !more)) return false;   // Epic and team play from 0.1.416 (EPIC): one hand a side, the Overall Commander's
     if ((g.epic != null || g.board.isEpic()) && !g.options.contains(EPIC) && g.options.contains(OPTION)) return false;   // (an Epic game can only have begun hidden with EPIC)
     boolean registered = g.options.contains(RULES);
-    for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r) && !(registered && cardRule(o)) && !(more && moreRule(o)) && !(four && fourRule(o))) return false;
+    for (String o : g.rules()) for (String r : OPEN_RULES) if (o.startsWith(r) && !(registered && cardRule(o)) && !(more && moreRule(o)) && !(days && daysRule(o)) && !(four && fourRule(o))) return false;
     return true;
   }
   static boolean cardRule(String o) { for (String r : CARD_RULES) if (o.startsWith(r)) return true; return false; }
@@ -217,14 +225,20 @@ public final class HiddenHands {
     List<String> lines = new ArrayList<>(sc.options); if (startOptions.contains(Game.OPTIONAL_RULES)) lines.addAll(sc.optionals);
     boolean more = startOptions.contains(MORE);
     if (startOptions.contains(ARMIES)) return null;   // the four-army game gives no start card (Allies.deal)
-    lines.removeIf(o -> !cardRule(o) && !(more && o.equals("SPARTACUS_DRAW")));
+    boolean days = more && startOptions.contains(DAYS);
+    lines.removeIf(o -> !cardRule(o) && !(more && o.equals("SPARTACUS_DRAW")) && !(days && daysRule(o)));
     if (lines.isEmpty()) return null;
     List<String[]> up = new ArrayList<>(), no = new ArrayList<>();
     for (Side s : Side.values()) for (String o : lines) {
       if (o.startsWith("START_CARD:" + s + "=")) for (String c : o.substring(o.indexOf('=') + 1).split(",")) up.add(new String[] { seat(s), Card.valueOf(c).name() });
       if (o.startsWith("HAND_EXCLUDE:" + s + "=") || o.equals("SPARTACUS_DRAW")) for (String c : (o.equals("SPARTACUS_DRAW") ? Card.I_AM_SPARTACUS.name() : o.substring(o.indexOf('=') + 1)).split(",")) { String n = Card.valueOf(c).name(); boolean had = false; for (String[] e : no) had |= e[0].equals(seat(s)) && e[1].equals(n); if (!had) no.add(new String[] { seat(s), n }); }
     }
-    return new Hands.Rules(Hands.sha256(String.join("\n", lines)), up, Collections.emptyList(), no);
+    List<String[]> choice = new ArrayList<>(); int newHands = 0;
+    if (days) for (String o : lines) {
+      if (o.startsWith("FIRST_CHOICE:")) { String[] f = o.substring(13).split("[=:]"); choice.add(new String[] { seat(Side.valueOf(f[0])), Card.valueOf(f[1]).name() }); }
+      if (o.startsWith("BATTLE_DAYS=") && !no.isEmpty()) newHands = Math.max(0, Math.min(4, Integer.parseInt(o.substring(12)) - 1));   // each later day a new hand without the cards kept out
+    }
+    return new Hands.Rules(Hands.sha256(String.join("\n", lines)), up, Collections.emptyList(), no, choice, newHands);
   }
   /** The START action's record of the card rules: "0!RULES!k:fp,...!sig" ("-" when no card is dealt face up), with
    *  each face-up card as a reveal. */
@@ -266,7 +280,17 @@ public final class HiddenHands {
     public final String seat, game;
     /** Where the deal is made, the deals used before it and the cards given back: the service signs them. */
     public final String place, used, back; /** The last roll used, or -1 ({@link #ROLLS}). */ public final int rolls;
-    NeedDeal(Side s, String seat, String game, int n, String place, String used, String back, int rolls) { super("hidden hands: a deal of " + n + " to " + seat + " is needed"); side = s; this.seat = seat; this.game = game; count = n; this.place = place; this.used = used; this.back = back; this.rolls = rolls; } }
+    /** The kind of deal (0.1.419): "" ordinary, {@link Hands#FRESH} a new hand, or "|choice:i" a rule's choice card
+     *  (ask HandService.choice for entry {@link #choice}). */
+    public final String kind; public final int choice;
+    NeedDeal(Side s, String seat, String game, int n, String place, String used, String back, int rolls) { this(s, seat, game, n, place, used, back, rolls, ""); }
+    NeedDeal(Side s, String seat, String game, int n, String place, String used, String back, int rolls, String kind) { super("hidden hands: a deal of " + n + " to " + seat + " is needed"); side = s; this.seat = seat; this.game = game; count = n; this.place = place; this.used = used; this.back = back; this.rolls = rolls;
+      this.kind = kind == null ? "" : kind; choice = this.kind.startsWith("|choice:") ? Integer.parseInt(this.kind.substring(8)) : -1; } }
+  /** Card k, held by seat, put back into the deck unseen (JD31's random card): its holder's computer asks the service. */
+  public static final class NeedPutBack extends Need { public final int k; public final String seat, game;
+    NeedPutBack(int k, String seat, String game) { super("hidden hands: card " + k + " must be put back"); this.k = k; this.seat = seat; this.game = game; } }
+  /** A card put back unseen as an action records it: "B!seat!k!sig" (k the service's number). */
+  public static String putBackText(String seat, int k, String sig) { return "B!" + seat + "!" + k + "!" + sig; }
   /** These cards shown (k: owner's computer reveals its own; another's through the service, for a rule). owners: each
    *  card's seat; games: the service game of each (ask it for the service's number, {@link #serviceNumber}). */
   public static final class NeedReveal extends Need { public final List<Integer> ks; public final List<String> owners, games; public final String reason;
@@ -293,8 +317,8 @@ public final class HiddenHands {
   void begin(Game g, Action a) {
     others = new HashMap<>(); heldBefore = new HashMap<>(); unusedNow = 0; passes = new HashMap<>();
     Side actor = a.type == Action.Type.NOTE || a.type == Action.Type.OVERRIDE || g.decision == null ? null : g.decision.side;   // (a note or a change of the rules names any side: no card is shown on its word)
-    pending = new ArrayDeque<>(); backNow = a.hback; faceUp = new HashMap<>();
-    String hash = Fair.actionHash(a.core());
+    pending = new ArrayDeque<>(); backNow = a.hback; faceUp = new HashMap<>(); putBacks = new HashMap<>(); dealKind = "";
+    String hash = Fair.actionHash(a.core()); current = a.core();
     int[] d0 = { last[0], last[1] }; Set<Integer> dealtNow = new HashSet<>();
     startUp = null;
     if (g.turn == 0 && g.options.contains(RULES) && cardRules(g.scenario, g.options) != null) startCards(g, a);
@@ -303,6 +327,11 @@ public final class HiddenHands {
       if (f.length != 4) throw new IllegalArgumentException("hidden hands: bad deal");
       if (f[0].equals("0")) continue;   // the card rules (startCards)
       if (f[0].equals("P")) { pass(f, hash); continue; }   // a card handed on (ARMIES)
+      if (f[0].equals("B")) {   // a card put back unseen (DAYS, JD31): checked as the rule puts it back (putBack)
+        String s = seatNamed(f[1]); int k = pileOfSeat(s) * PILE + Integer.parseInt(f[2]);
+        if (putBacks.containsKey(k)) throw new IllegalArgumentException("hidden hands: card " + f[2] + " put back twice");
+        putBacks.put(k, s + "!" + f[3]); continue;
+      }
       int d = Integer.parseInt(f[0]); String s = seatNamed(f[1]); int p = pileOfSeat(s); List<Hands.Slot> sl = Hands.unwire(f[2]);
       if (d <= d0[p] || sl.isEmpty()) throw new IllegalArgumentException("hidden hands: deal " + d + " out of order");
       for (Hands.Slot x : sl) { if (x.k < 1 || x.k >= PILE || slots.containsKey(p * PILE + x.k) || !dealtNow.add(p * PILE + x.k)) throw new IllegalArgumentException("hidden hands: card " + x.k + " dealt twice"); }
@@ -372,6 +401,14 @@ public final class HiddenHands {
   }
   /** Whether the opening deals leave the excluded cards out (the service did it): HAND_EXCLUDE is then not played here. */
   boolean excludedByService(Game g) { return g.options.contains(RULES); }
+  /** DAYS: side s's later hands are dealt fresh (without the cards it keeps out), as the registered rules' newHands say. */
+  boolean freshFor(Game g, Side s) {
+    if (!g.options.contains(DAYS) || !excludedByService(g)) return false;
+    Hands.Rules r = cardRules(g.scenario, g.options);
+    if (r == null || r.newHands <= 0) return false;
+    for (String[] x : r.notOpening) if (x[0].equals(seat(s))) return true;
+    return false;
+  }
 
   /** A shown card c of side from now held by side to (TURN_FIGHT): the card number follows it, so a reshuffle gives back
    *  the right copy. */
@@ -391,10 +428,10 @@ public final class HiddenHands {
     if (seat == null) throw new IllegalStateException("hidden hands: a draw without its seat");
     int p = pileOfSeat(seat);
     Object[] d = pending.peek();
-    if (d == null || !d[1].equals(seat)) throw new NeedDeal(s, seat, games[p], Math.max(1, want), place, usedText(p), backText(p), rolls);
+    if (d == null || !d[1].equals(seat)) throw new NeedDeal(s, seat, games[p], dealKind.startsWith("|choice:") ? 1 : Math.max(1, want), place, usedText(p), backText(p), rolls, dealKind);
     @SuppressWarnings("unchecked") List<Hands.Slot> sl = (List<Hands.Slot>) d[2]; int[] next = (int[]) d[3];
     if (next[0] == 0 && proof) {   // the deal was made here in the game, from this deck, for this action
-      if (verify && !Hands.dealSigned(module, games[p], (Integer) d[0], place, (String) d[4], seat, sl, usedText(p), backText(p), rolls, (String) d[5]))
+      if (verify && !Hands.dealSigned(module, games[p], (Integer) d[0], place, (String) d[4], seat, sl, usedText(p), backText(p), rolls, dealKind, (String) d[5]))
         throw new IllegalArgumentException("hidden hands: deal " + d[0] + " does not check out");
       unusedNow += (Integer) d[0] - last[p] - 1;
     }
@@ -411,6 +448,20 @@ public final class HiddenHands {
     for (Card c : Card.values()) if (c.isHidden() && !live.containsKey(c)) { live.put(c, k); return c; }
     throw new IllegalStateException("hidden hands: more hidden cards than stand-ins");
   }
+
+  /** Stand-in ph of the hand goes back into the deck unseen (JD31's random card; DAYS): the action must carry the
+   *  service's signed put-back, asked for by the holder's computer. */
+  void putBack(Card ph) {
+    Integer k = live.get(ph); if (k == null) throw new IllegalArgumentException("hidden hands: a card put back that is not held");
+    String s = owner.get(k), x = putBacks.remove(k);
+    if (x == null) throw new NeedPutBack(k, s, gameOf(k));
+    String[] f = x.split("!", 2);
+    if (!f[0].equals(s)) throw new IllegalArgumentException("hidden hands: card " + raw(k) + " put back by another seat");
+    if (verify && !Hands.putBackSigned(module, gameOf(k), Fair.actionHash(current), s, raw(k), f[1])) throw new IllegalArgumentException("hidden hands: the put-back of card " + raw(k) + " does not check out");
+    live.remove(ph); back.add(k);
+  }
+  /** The core of the action being applied (its fingerprint signs the put-back). */
+  transient String current;
 
   /** The discards go back into the deck: the service must have them back first. */
   void reshuffle(Game g) { reshuffle(g, null); }
@@ -452,6 +503,7 @@ public final class HiddenHands {
     startUp = null;
     if (!faceUp.isEmpty()) throw new IllegalArgumentException("hidden hands: a card shown that was not drawn");
     if (backNow != null) throw new IllegalArgumentException("hidden hands: cards given back without a reshuffle");
+    if (!putBacks.isEmpty()) throw new IllegalArgumentException("hidden hands: a card put back that no rule puts back");
     for (Map.Entry<String, List<Card>> e : others.entrySet()) for (Card c : e.getValue())
       if (heldBefore.get(c) - Collections.frequency(handOf(g, e.getKey()), c) < Collections.frequency(e.getValue(), c)) throw new IllegalArgumentException("hidden hands: a card of the other side shown that no rule takes");
     List<Integer> ks = new ArrayList<>(); List<String> who = new ArrayList<>(), in = new ArrayList<>();
@@ -529,7 +581,7 @@ public final class HiddenHands {
   static void askAgain(Game g, Action a) {
     String now = g.hh == null ? Hands.OPENING : g.hh.place;
     if (a.askedAt != null && !a.askedAt.equals(now)) {
-      Set<String> dealt = new HashSet<>(); for (String d : a.hdeals) if (!d.startsWith("0!") && !d.startsWith("P!")) { String[] f = d.split("!", 4); int p = g.hh == null ? 0 : g.hh.pileOfSeat(f[1]); for (Hands.Slot x : Hands.unwire(f[2])) dealt.add(String.valueOf(p * PILE + x.k)); }
+      Set<String> dealt = new HashSet<>(); for (String d : a.hdeals) if (!d.startsWith("0!") && !d.startsWith("P!") && !d.startsWith("B!")) { String[] f = d.split("!", 4); int p = g.hh == null ? 0 : g.hh.pileOfSeat(f[1]); for (Hands.Slot x : Hands.unwire(f[2])) dealt.add(String.valueOf(p * PILE + x.k)); }
       a.hreveals.removeIf(x -> dealt.contains(x.substring(0, x.indexOf('!')))); a.hdeals.removeIf(d -> !d.startsWith("0!")); a.hback = null;
     }
     a.askedAt = now;
@@ -541,6 +593,11 @@ public final class HiddenHands {
     if (h != null && h.proof) askAgain(g, a);
     if (h == null || h.opener == null || h.viewer == null) return a;
     Decision d = g.decision;
+    if (a.type == Action.Type.CHOOSE_CARD && "FIRST_CHARGE".equals(a.arg(0)) && g.firstChoice() != null) {   // JD31 (DAYS): a choice card held already is shown
+      Card want = Card.valueOf(g.firstChoice()[1]); List<Card> mine = h.handOf(g, h.viewer);
+      if (!mine.contains(want)) for (Card c : mine) if (c.isHidden() && h.seen(c) == want) { int k = h.live.get(c); String[] o = h.opener.apply(k); a.withReveal(revealText(k, o[0], o[1])); break; }
+      return a;
+    }
     Card named = null;
     try {
       if (a.type == Action.Type.PLAY_CARD || a.type == Action.Type.CHOOSE_CARD) named = a.arg(0) == null ? null : Card.valueOf(a.arg(0));
@@ -588,7 +645,7 @@ public final class HiddenHands {
 
   /** Card k is one of this action's own deals, and o is it. */
   private static boolean dealtHere(HiddenHands h, Action a, int k, String[] o) {
-    for (String t : a.hdeals) { String[] f = t.split("!", 4); if (f.length != 4 || f[0].equals("0") || f[0].equals("P")) continue;
+    for (String t : a.hdeals) { String[] f = t.split("!", 4); if (f.length != 4 || f[0].equals("0") || f[0].equals("P") || f[0].equals("B")) continue;
       int p = h.pileOfSeat(f[1]);
       for (Hands.Slot x : Hands.unwire(f[2])) if (p * PILE + x.k == k) return x.fp.equals(Hands.fingerprint(h.context(k, f[1]), o[0], o[1])); }
     return false;

@@ -1028,6 +1028,16 @@ public final class Game {
     String[] fc = firstChoice(); scored.add("firstChoice");
     if (charge) {
       Card c = Card.valueOf(fc[1]); List<Card> h = hands.get(active);
+      if (hh != null && !h.contains(c)) {   // hidden hands (HiddenHands.DAYS): the card from the deck shown as the rule's choice deal,
+        // and a random card of the hand back into the deck unseen (a card held already was shown by its player's computer)
+        if (!h.isEmpty()) { Card out = h.remove(rand(h.size())); if (!out.isHidden()) throw new IllegalStateException("hidden hands: a shown card put back"); hh.putBack(out); deck.add(c); }   // (the opening hand: every card face down)
+        String was = hh.dealKind; hh.dealKind = ccue.engine.Hands.choiceEnding(0);
+        try { h.add(draw(active, 1)); } finally { hh.dealKind = was; }
+        scored.add("firstCharge");
+        log("log.firstCharge", active, c);
+        turnCards();
+        return;
+      }
       if (!h.contains(c)) {
         if (!deck.remove(c)) discard.remove(c);
         if (!h.isEmpty()) deck.add(rand(deck.size() + 1), h.remove(rand(h.size())));

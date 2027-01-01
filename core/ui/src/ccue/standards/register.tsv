@@ -1,6 +1,7 @@
 # Core's register of checkable standards (docs/standards-register.md). One line per item, tab-separated:
 # id	standard (docs/standards.md row)	kind	pattern	since	games (blank: all; else the game packages it applies to)
-# Kinds: text / code (must match), no-text / no-code (must not match), screen (the screen walk checks it; listed only).
+# Kinds: text / code (must match), no-text / no-code (must not match), ui-code / test-code and their no- forms (vassal/src
+# only; tests and checks only), screen (the screen walk checks it; listed only).
 # The game's own exceptions, with Mark's words: standards-exceptions.txt in its repository. Started 30 Dec 2026 from the
 # review of the five modules (38 rows found missing or different).
 title.noRulesEnforced	The title line	no-text	rules-enforced	v0.162.0
@@ -77,6 +78,7 @@ cards.help	Special cards (never Command cards) carry a "?" help mark at the bott
 unitMenu.core	A unit's actions in its right-click menu (core UnitMenu)	code	UnitMenu\.	v0.183.0
 browser.column	Scenario browser: one middle column for every game (core BrowserColumn)	code	BrowserColumn\(	v0.186.0
 browser.playModes	Scenario browser: one question first (core PlayModes)	code	PlayModes\(	v0.188.0
+browser.groupTournament	Scenario browser: Group by › 🏆 Tournament while the module knows a schedule (core TournamentBar.groupChoice, ScenarioGroups.BY_TOURNAMENT)	code	TournamentBar\.groupChoice\(|BY_TOURN	v0.227.0
 tieBreaks.named	Match tie-breaks named as such (core GameOver.tieLabel)	code	GameOver\.tieLabel	v0.189.0
 tieBreaks.shared	One set of Match tie-breaks for both players, told before the start (core GameOver.matchBegins)	code	matchBegins\(	v0.194.0
 pieces.sharedSizes	Labels and one block at shared sizes (core PieceSizes)	code	PieceSizes\.	v0.192.0
@@ -124,9 +126,9 @@ rulesOff.button	Turn rules off… button in the commands panel: off / waiting fo
 more.inGameRules	More… has Optional rules ▸ (logged override, opponent agrees online) and Catch-up (core InGameRules)	code	InGameRules\.	v0.225.0
 online.button	Toolbar Online button: connect, Join a game…, leave the room, Rooms and players… in a window (core OnlineButton)	code	OnlineButton\.hook\(	v0.225.0
 tools.startHereAsNew	Tools › Start here as a new player, this session only, nothing saved (core ModuleMenus.Tools.startHereAsNew)	code	startHereAsNew\(	v0.225.0
-log.window	The battle log's ⧉ button takes it into a window of its own and back, place and size kept (core LogWindow)	code	LogWindow\(	v0.225.0
+log.window	The battle log's ⧉ button takes it into a window of its own and back, place and size kept (core LogWindow)	code	\bLogWindow\(	v0.225.0
 retire.hidden	Vassal's Retire button stays hidden, also after a game starts (core RetireHidden)	code	RetireHidden\.keep\(	v0.225.0
-vassal.oneDoor	S12. One door to Vassal's internals: no reflection into Vassal outside core VassalHooks (VassalHooks.get/set/call, KNOWN row first)	no-code	\.setAccessible\(	v0.226.0
+vassal.oneDoor	S12. One door to Vassal's internals: no reflection into Vassal outside core VassalHooks (VassalHooks.get/set/call, KNOWN row first)	no-ui-code	\.setAccessible\(	v0.226.0
 words.quitModule	Player text says "Quit the module", never "quit Vassal" (Mark, 22 Dec 2026; core ModuleReplaced.WORDS)	no-text	(?i)\bquit Vassal\b	v0.226.0
 settings.order	Settings tabs in the standard order: Game Display, Game Manual, Game Setup, Game System (core SettingsOrder.open before any setting)	code	SettingsOrder\.open\(	v0.226.0
 settings.sharedTabs	A setting several games share sits on the same tab in every game (core SettingsTabs.SHARED)	screen	Open Settings: Only ask when I hold a reaction card on Game Setup; Start at the scenario browser on Game System; Click-o-Matic on Game Manual	v0.226.0

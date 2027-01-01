@@ -4114,3 +4114,16 @@ Next build - Solo Rules
 - Still played with open hands: Cleopatra's battle days (X26, X28) and Zama's choice (JD31), which wait for an update
   to the online dealer that is ready but not yet switched on; and the card-rule battles wait for the one before it.
   Philippi played by two players, or as an Epic team game with its two decks, also still uses open hands.
+
+0.1.419 (1 Jan 2027) - Hidden hands in Orchomenus, Ruspina and Cretopolis
+- Hidden hands now cover Orchomenus, fought over two days: the second day's new hands are dealt to each player's own
+  computer, with the cards the scenario keeps out of them, so neither side sees the other's. Ruspina, whose day ends
+  the battle when the deck first runs out, is played with hidden hands too.
+- Cretopolis: the card the scenario lets the player take from the deck is shown to both players as it is taken, and
+  the card of the hand it replaces goes back into the deck unseen, so nobody learns which card it was.
+- New games with these need 0.1.419 on every computer.
+- Fixed: on the tilted battlefield, the flag question drew the unit's green outline twice, one of them standing upright
+  over the board. There is now one outline, lying on the board. The labels on the hexes a unit may retreat to (Stay, the
+  "May Ignore" flag and its count, how far) and a forced retreat's path were missing in the tilted view; they now show,
+  above the blocks.
+- Quit the module before replacing the file.
