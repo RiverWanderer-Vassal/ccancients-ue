@@ -21,6 +21,30 @@ import javax.swing.*;
 public class CCAHarness {
   static PrintStream log;
   /** The hand window docks by being dragged to the top, left or bottom edge of the game (standards). */
+  /** -DmoreMenu: More…'s items as a player sees them (the 1 Jan 2027 gap list: Player Aids, Flip battlefield, Battlefield in
+   *  its own window, Optional rules, Catch-up, Report an issue), and the Settings tabs in their order (core SettingsOrder). */
+  static void moreMenu(GameModule gm, String out) throws Exception {
+    ccaue.ui.GamePanel gp = null;
+    for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel) gp = (ccaue.ui.GamePanel) c;
+    final ccaue.ui.GamePanel p = gp;
+    SwingUtilities.invokeAndWait(() -> p.openMoreMenu(p));
+    idle(); Thread.sleep(800); idle();
+    snap(gm, out + "/more_menu.png");
+    SwingUtilities.invokeAndWait(() -> {
+      for (Window w : Window.getWindows()) for (Component c : allComponents(w)) if (c instanceof JPopupMenu && c.isShowing()) {
+        for (Component k : ((JPopupMenu) c).getComponents()) if (k instanceof JMenuItem) { JMenuItem it = (JMenuItem) k;
+          log.println("MORE " + (it instanceof JMenu ? "▸ " : "") + it.getText() + (it.isEnabled() ? "" : " (greyed)"));
+          if (it instanceof JMenu) for (Component s2 : ((JMenu) it).getMenuComponents()) if (s2 instanceof JMenuItem) log.println("MORE     " + ((JMenuItem) s2).getText() + (((JMenuItem) s2).isSelected() ? " [on]" : ""));
+        }
+        c.setVisible(false);
+      }
+      java.util.List<String> tabs = new java.util.ArrayList<>();
+      Object o = ccue.vassal.VassalHooks.get(gm.getPrefs().getEditor(), "VASSAL.preferences.PrefsEditor", "optionsTab");
+      javax.swing.JTabbedPane tp = o instanceof javax.swing.JTabbedPane ? (javax.swing.JTabbedPane) o : null;
+      if (tp != null) for (int i = 0; i < tp.getTabCount(); i++) tabs.add(tp.getTitleAt(i));
+      log.println("SETTINGS TABS " + tabs);
+    });
+  }
   static void dockTest(GameModule gm, String out) throws Exception {
     ccaue.ui.GamePanel gp = null;
     for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel) gp = (ccaue.ui.GamePanel) c;
@@ -275,6 +299,7 @@ public class CCAHarness {
     }
     snap(gm, out + "/5_after_play.png");
     if (Boolean.getBoolean("dockTest")) dockTest(gm, out);
+    if (Boolean.getBoolean("moreMenu")) moreMenu(gm, out);
     if (System.getProperty("reviewGame") != null) {   // a review game (from BotReview): opened, stepped, nothing playable
       keepTitle = "Review";
       try {

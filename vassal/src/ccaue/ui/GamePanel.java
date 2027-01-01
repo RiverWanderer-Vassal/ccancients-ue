@@ -346,8 +346,8 @@ public final class GamePanel extends JPanel {
         fi.setToolTipText(ccue.ui.Tip.wrap(I18n.t(obs ? "ui.panel.flipTip" : "ui.panel.flipPlayers"))); fi.addActionListener(ev -> flip.doClick()); m.add(fi);
       }
       { // the battlefield in a window of its own (F6), as a menu item too (the 1 Jan 2027 gap list: as Napoleonics)
-        JCheckBoxMenuItem bw = new JCheckBoxMenuItem(I18n.t("ui.battleWin.menu"), ccue.ui.BattlefieldWindow.isOpen());
-        bw.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0)); bw.setToolTipText(ccue.ui.Tip.wrap(I18n.t("ui.battleWin.menuTip")));
+        JCheckBoxMenuItem bw = new JCheckBoxMenuItem(I18n.t("ui.panel.battleWindow"), ccue.ui.BattlefieldWindow.isOpen());
+        bw.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F6, 0));
         bw.addActionListener(ev -> toggleBattleWindow()); m.add(bw);
       }
       for (JButton b : new JButton[] { tour, sideButton, concede }) { if (!b.isVisible()) continue; /* #32: no banner override (Manual has banners) */ JMenuItem it = new JMenuItem(b.getText()); it.setEnabled(b.isEnabled() && !ccue.ui.FrontDoor.suppressed(b)); it.setToolTipText(b.getToolTipText()); it.addActionListener(ev -> b.doClick()); m.add(it); }
