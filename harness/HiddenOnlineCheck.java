@@ -44,7 +44,7 @@ public final class HiddenOnlineCheck {
   /** -DtakeBack=N: this computer takes back up to N of its own card plays with Back (core v0.237.0), checking the card
    *  is in its hand again; the other computer's checks (no card of this side seen as it is) run as ever. */
   static final int TAKE_BACK = Integer.getInteger("takeBack", 0);
-  static Card backCard; static int backAt = -1, takenBack;
+  static Card backCard, backCheck; static int backAt = -1, takenBack, backWait;
   static boolean allOn(String f) { for (String r : roles()) if (!on(f + "-" + r)) return false; return true; }
   static void both(String f, int secs) throws Exception { mark(f + "-" + role); for (int i = 0; i < secs * 4 && !allOn(f); i++) Thread.sleep(250); }
 
@@ -170,11 +170,13 @@ public final class HiddenOnlineCheck {
         if (FOUR) { for (String a : m.handArmies()) for (Card c : g.allies().hand(a)) if (g.seen(c).isHidden()) return; }   // still being opened
         else for (Card c : g.hand(me)) if (c.isHidden()) return;   // still being opened
         final int h0 = g.historySize(); Action x = null;
+        if (backCheck != null) {   // Back asked for: wait until the game is back before the play, then look at the hand
+          if (h0 == backAt) { check(g.hand(me).contains(backCheck) && g.hand(me).stream().noneMatch(Card::isHidden), "card play " + backCheck + " taken back with Back, the card in the hand again, face up (" + h0 + " actions)"); backCheck = null; takenBack++; }
+          else if (++backWait > 300) { check(false, "card play " + backCheck + " not taken back (" + h0 + " actions, wanted " + backAt + ")"); backCheck = null; }
+          return;
+        }
         if (backCard != null && h0 == backAt + 1 && m.canUndo()) {   // the card play is in: take it back
-          Card c0 = backCard; backCard = null; m.requestUndo();
-          Game g2 = m.game(); boolean ok = g2.historySize() == backAt && g2.hand(me).contains(c0);
-          check(ok, "card play " + c0 + " taken back with Back, the card in the hand again (" + g2.historySize() + " actions)");
-          takenBack++; st[0] = 1; return;
+          backCheck = backCard; backCard = null; backWait = 0; m.requestUndo(); st[0] = 1; return;
         }
         if (backCard != null && h0 != backAt) { log.println("take-back skipped (" + backCard + ": " + (h0 == backAt + 1 ? m.undoWhyNot() : "the play went on") + ")"); backCard = null; }
         for (int i = 0; i < 20 && x == null; i++) { Action y; try { y = i < 3 ? bot.choose(g, r) : rp.choose(g); } catch (RuntimeException e) { continue; } if (y != null && y.type != Action.Type.CONCEDE && y.type != Action.Type.OVERRIDE) x = y; }
