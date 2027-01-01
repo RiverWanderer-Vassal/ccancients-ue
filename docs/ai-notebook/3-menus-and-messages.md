@@ -1059,6 +1059,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} wins the battle! [log.wins]
 - {0} pulls down the camp-works at {1}. [log.worksRemoved]
 - {0} takes the enemy works at {1}. [log.worksTaken]
+- {0} catches up on its last turn ({1}): {2} [log.catchUp]
+- {0}: catch-up ended; play resumes. [log.catchUpEnd]
+- Catch-up: {0} completes its last turn under {1}. [log.catchUpStart]
+- Optional rule switched off: {0} ({1}) [log.optionOff]
+- Optional rule switched on: {0} ({1}) [log.optionOn]
 
 ## log.dice
 
@@ -2263,7 +2268,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Copy details [ui.bug.copy]
 - (The debug details are on your clipboard: paste them here.) [ui.bug.debugOnClipboard]
 - The module hit an error. Please report it so that it can be fixed. Your game log is saved here, and it replays the game exactly: {0} [ui.bug.message]
-- The module file was replaced while Vassal had it open (a new version was installed), so parts of the game can no longer load and rules may be skipped. Please save, quit Vassal and start it again; your game log reopens the game. [ui.bug.moduleReplaced]
+- The module file was replaced while Vassal had it open (a new version was installed), so parts of the game can no longer load and rules may be skipped. Please save, quit the module and open it again; your game log reopens the game. [ui.bug.moduleReplaced]
 - Report it… [ui.bug.report]
 - Something went wrong [ui.bug.title]
 
@@ -3174,7 +3179,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 - (not known yet: see Vassal's server window) [ui.lobby.addressUnknown]
 - A player [ui.lobby.anonHost]
-- Could not connect. Check your internet connection, and the server settings in Preferences. [ui.lobby.cannotConnect]
+- Could not connect. Check your internet connection and try again. [ui.lobby.cannotConnect]
 - Connecting… [ui.lobby.connecting]
 - Direct Connection (no server): give your opponent this address. They use Join and type it in. [ui.lobby.directHost]
 - The host's address (as he gives it, for example 81.2.3.4:5050): [ui.lobby.directJoin]
@@ -3371,7 +3376,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Cannot undo: that step rolled dice or drew cards. [ui.module.undoRevealed]
 - Touch move: nothing can be taken back. [ui.module.undoTouchMove]
 - CCAue: last step undone. [ui.module.undone]
-- CCAue: unknown scenario {0} [ui.module.unknownScenario]
+- This module does not have the battle {0}. A newer version of the module may have it. [ui.module.unknownScenario]
 
 ## ui.more
 
@@ -3766,6 +3771,11 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - waiting [ui.panel.waiting]
 - Waiting for {0}: {1} [ui.panel.waitingFor]
 - You are playing: {0} [ui.panel.youArePlaying]
+- Catch-up: {0} completes its last turn [ui.panel.catchUp]
+- Until the other side plays its card: the units and leaders {0} ordered last turn may still make the moves and battles they did not make (nothing moves or battles twice). No new orders are given; the card and the hands stay as they are. [ui.panel.catchUpTip]
+- Optional rules [ui.panel.optionalRules]
+- Change an optional rule during the game. It is logged as an override, with your reason, and online your opponent must agree. [ui.panel.optionalRulesTip]
+- This scenario's optional rules [ui.panel.scenarioOptionals]
 
 ## ui.photo
 
