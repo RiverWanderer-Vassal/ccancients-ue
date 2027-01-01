@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.414: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.415: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.225.1 (5e92457)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.226.0 (313b336)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.414; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.225.1 (5e92457))
+- **Version:** 0.1.415; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.226.0 (313b336))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,17 +20,26 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.414
+### What is new in 0.1.415
 
 ```
-0.1.414 (1 Jan 2027) - Turn rules off… button; more parts shared with every UE module
-- A "Turn rules off…" button above the commands in the bottom right corner, as in the other UE modules. It asks the
-  other player first and says it is waiting (press it again to take the request back). While the rules are off it
-  reads "Turn rules on…": the battlefield is checked, then one OK, and play goes on as it stands. More… › Manual keeps
-  its tools.
-- The toolbar's Online button, the battle log's own window, the hidden Retire button and Tools › Start here as a new
-  player now use the code all the UE modules share. They look and work as before. The battle log window comes back
-  onto the screen if it was left on a screen that is no longer there.
+0.1.415 (1 Jan 2027) - Optional rules and Catch-up in the game; More… as Napoleonics; core v0.226.0
+- More… › Optional rules ▸: a scenario's optional rules can be switched on or off during the game when every one of them
+  acts only in play (not cards dealt, set-up or banners needed). It is logged with your reason, and online your opponent
+  must agree first.
+- More… › Catch-up: the side whose turn has just ended finishes it, until the other side plays its card: its units and
+  leaders ordered that turn may still make the moves and battles they did not make. No new orders; the card and the
+  hands stay as they are. Offered while no dice have been rolled since, in the standard game (not Epic, the four-army
+  Philippi or the solitaire systems), and greyed when there is nothing left to do. Online your opponent agrees first.
+- More… now also lists Player Aids, Flip battlefield (greyed for players, who always see their own side at the bottom),
+  Battlefield in its own window (F6) and Report an issue, as Napoleonics does.
+- A game that used Catch-up or changed an optional rule needs this version or later to open.
+- Core v0.226.0: the Settings tabs come in the standard order (Game Display, Game Manual, Game Setup, Game System), and
+  the pointer flash settings are in Game Display. The message after the module file is replaced now says to quit the
+  module and open it again. Tests: one command, tools/test-all.sh.
+- Wording: Help › About names the module in full (Commands & Colors: Ancients - Ultimate Edition for Vassal); a game
+  whose battle this module lacks says so plainly (no internal tag); a failed connection asks you to check your internet
+  connection and try again. All languages.
 ```
 
 ### Materials in the module
@@ -72,7 +81,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1312
 
-**Translations (keys per language):** da 4238, de 4238, en 4238, es 4238, fr 4238, it 4238, ja 4238, ko 4238, nl 4238, pl 4238, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4238
+**Translations (keys per language):** da 4248, de 4248, en 4248, es 4248, fr 4248, it 4248, ja 4248, ko 4248, nl 4248, pl 4248, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4248
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 659 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 

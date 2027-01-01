@@ -4054,3 +4054,21 @@ Next build - Solo Rules
 - The toolbar's Online button, the battle log's own window, the hidden Retire button and Tools › Start here as a new
   player now use the code all the UE modules share. They look and work as before. The battle log window comes back
   onto the screen if it was left on a screen that is no longer there.
+
+0.1.415 (1 Jan 2027) - Optional rules and Catch-up in the game; More… as Napoleonics; core v0.226.0
+- More… › Optional rules ▸: a scenario's optional rules can be switched on or off during the game when every one of them
+  acts only in play (not cards dealt, set-up or banners needed). It is logged with your reason, and online your opponent
+  must agree first.
+- More… › Catch-up: the side whose turn has just ended finishes it, until the other side plays its card: its units and
+  leaders ordered that turn may still make the moves and battles they did not make. No new orders; the card and the
+  hands stay as they are. Offered while no dice have been rolled since, in the standard game (not Epic, the four-army
+  Philippi or the solitaire systems), and greyed when there is nothing left to do. Online your opponent agrees first.
+- More… now also lists Player Aids, Flip battlefield (greyed for players, who always see their own side at the bottom),
+  Battlefield in its own window (F6) and Report an issue, as Napoleonics does.
+- A game that used Catch-up or changed an optional rule needs this version or later to open.
+- Core v0.226.0: the Settings tabs come in the standard order (Game Display, Game Manual, Game Setup, Game System), and
+  the pointer flash settings are in Game Display. The message after the module file is replaced now says to quit the
+  module and open it again. Tests: one command, tools/test-all.sh.
+- Wording: Help › About names the module in full (Commands & Colors: Ancients - Ultimate Edition for Vassal); a game
+  whose battle this module lacks says so plainly (no internal tag); a failed connection asks you to check your internet
+  connection and try again. All languages.
