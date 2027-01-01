@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.423: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.424: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.243.4 (084b342)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.244.0 (080ffc9)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.423; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.243.4 (084b342))
+- **Version:** 0.1.424; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.244.0 (080ffc9))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,18 +20,15 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.423
+### What is new in 0.1.424
 
 ```
-0.1.423 (1 Jan 2027) - Tilted Blocks view with Baggage Wagons and the special unit marker
-- Tilted Blocks view: the Baggage Wagon (and a Wagon Laager in play) lies on the board as a block laid down, with the
-  blocks and Leader of its hex standing across it; on its own it lies in the middle of the hex.
-- Tilted Blocks view: a special unit's red star marker lies on the board beside or behind its blocks, or on the Baggage
-  Wagon, in place of the small badge.
-- The block laid down for a Baggage Wagon or Wagon Laager is drawn with its front face upright and its right side showing,
-  the same in the tilted Blocks and tilted One block views.
-- Tilted One block view: a Leader alone and an elephant alone stand a little further back in the hex, level
-  with a mounted unit alone.
+0.1.424 (1 Jan 2027) - Labels laid out as agreed for every Commands & Colors module
+- This build also carries 0.1.423 (above).
+- Labels: the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are placed as in the
+  layout agreed for every Commands & Colors module, at the Labels sizes.
+- Labels: each label, the red star marker and the Baggage Wagon lie face-on with a bevel along their edges; the Baggage
+  Wagon shows its picture inside a black border.
 - Quit the module before replacing the file.
 ```
 
