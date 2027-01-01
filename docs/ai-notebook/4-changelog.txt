@@ -4149,6 +4149,14 @@ Next build - Solo Rules
   can't be taken back.
 - Quit the module before replacing the file.
 
+0.1.424 (1 Jan 2027) - Labels laid out as agreed for every Commands & Colors module
+- This build also carries 0.1.423 (above).
+- Labels: the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are placed as in the
+  layout agreed for every Commands & Colors module, at the Labels sizes.
+- Labels: each label, the red star marker and the Baggage Wagon lie face-on with a bevel along their edges; the Baggage
+  Wagon shows its picture inside a black border.
+- Quit the module before replacing the file.
+
 0.1.423 (1 Jan 2027) - Tilted Blocks view with Baggage Wagons and the special unit marker
 - Tilted Blocks view: the Baggage Wagon (and a Wagon Laager in play) lies on the board as a block laid down, with the
   blocks and Leader of its hex standing across it; on its own it lies in the middle of the hex.
