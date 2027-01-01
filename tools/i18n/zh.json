@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "你在 Vassal 的主房间：在这里开始的游戏不会发送给任何人。请先创建或加入一个游戏房间，或断开连接在这台电脑上游戏。",
  "ui.browser.mainRoomShort": "你在Vassal主大厅：选择<b>在线</b>来主持此战役，或断开连接在本机游玩（对战电脑、单人或轮流对战）。",
  "ui.browser.mode": "你想怎么玩？",
+ "ui.browser.mode.COMPUTER": "对战电脑",
  "ui.browser.mode.COMPUTER.tip": "Varrobot执掌另一方军队",
  "ui.browser.mode.SOLO": "单人",
  "ui.browser.mode.SOLO.tip": "你执掌双方军队",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "教程",
  "ui.guest.tutorialTip": "规则常见问题、玩家辅助与玩法视频。引导课程稍后推出。",
  "ui.hand.armyButton": "全军（{0}）",
- "ui.hand.dockHere": "在此按住以停靠：{0}",
+ "ui.hand.detachTip": "将手牌放入单独的窗口。要放回原处，请关闭窗口，或按住 Shift 键将窗口拖到战场边缘。",
+ "ui.hand.dockShift": "按住 Shift 键松开即可停靠：{0}",
  "ui.hand.idle": "将无部队可命令：{0}",
  "ui.hand.layout": "手牌布局",
  "ui.hand.layout.AUTO": "自动",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "{0}手牌",
  "ui.hand.widens": "命令下一区域的部队以扩展（各多一个战地命令）",
  "ui.hand.window": "手牌在单独窗口中",
+ "ui.hand.windowTip": "按住 Shift 键将此窗口拖到战场边缘，手牌就会放回那里；也可以直接关闭窗口。",
  "ui.handOver.hidden": "卡牌已隐藏，直到{0}玩家接过电脑。",
  "ui.handOver.line": "{0}玩家接过电脑，在对方移开视线后按下按钮。在此之前不显示任何卡牌。",
  "ui.handOver.option": "轮流操作：在一方玩家接手电脑之前，隐藏该方的手牌",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "可攀登的城墙：骑兵和战争器械不得进入城墙格",
  "why.wallHorseCombat": "可攀登的城墙：骑兵和战争器械只有在回合开始时与城墙格上的部队相邻，才能对其近战",
  "why.wallOff": "可攀登的城墙：离开城墙格的部队只能移到相邻格",
- "why.wallStop": "可攀登的城墙：进入城墙格即结束移动",
- "ui.browser.mode.COMPUTER": "对战电脑"
+ "why.wallStop": "可攀登的城墙：进入城墙格即结束移动"
 }

@@ -25,10 +25,12 @@ public class CCAHarness {
     ccaue.ui.GamePanel gp = null;
     for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.GamePanel) gp = (ccaue.ui.GamePanel) c;
     final ccaue.ui.GamePanel p = gp;
-    for (String[] t : new String[][] { { "left", "COLUMN" }, { "bottom", "ROW" }, { "top", "BAND" } }) {
+    for (String[] t : new String[][] { { "plain", null }, { "left", "COLUMN" }, { "bottom", "ROW" }, { "top", "BAND" } }) {
       SwingUtilities.invokeAndWait(() -> p.detachHandForTest());
       idle(); Thread.sleep(1200); idle();
       boolean open = p.handWin != null;
+      boolean shift = !t[0].equals("plain");   // docks only with Shift held (core HandDock): a plain drag to the top must not
+      { java.lang.reflect.Method ss = ccue.ui.HandDock.class.getDeclaredMethod("setShift", boolean.class); ss.setAccessible(true); ss.invoke(null, shift); }
       SwingUtilities.invokeAndWait(() -> {
         Point o = p.getLocationOnScreen(); Rectangle w = p.handWin.getBounds();
         if (t[0].equals("left")) p.handWin.setLocation(o.x, o.y + 200);
@@ -36,7 +38,9 @@ public class CCAHarness {
         else p.handWin.setLocation(o.x + 300, o.y);
       });
       idle(); Thread.sleep(2000); idle();   // docks only when held at the edge a moment (1.3 s)
-      log.println("DOCK " + t[0] + ": window opened " + open + ", closed " + (p.handWin == null) + ", layout " + ccaue.ui.ViewOptions.handLayout() + (ccaue.ui.ViewOptions.handLayout().equals(t[1]) && p.handWin == null ? " OK" : " FAIL"));
+      boolean ok = t[1] == null ? p.handWin != null : ccaue.ui.ViewOptions.handLayout().equals(t[1]) && p.handWin == null;
+      log.println("DOCK " + t[0] + ": window opened " + open + ", closed " + (p.handWin == null) + ", layout " + ccaue.ui.ViewOptions.handLayout() + (ok ? " OK" : " FAIL"));
+      if (t[1] == null) { SwingUtilities.invokeAndWait(() -> { if (p.handWin != null) p.handWin.dispatchEvent(new java.awt.event.WindowEvent(p.handWin, java.awt.event.WindowEvent.WINDOW_CLOSING)); }); idle(); }
       snap(gm, out + "/dock_" + t[0] + ".png");
     }
   }
@@ -44,6 +48,50 @@ public class CCAHarness {
   /** Points the board at a hex, as the mouse would (for the hover shots). */
   static void hoverOn(GameModule gm, ccaue.engine.Board.Hex h) {
     for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.BoardCanvas) { ((ccaue.ui.BoardCanvas) c).hoverForTest(h); c.repaint(); }
+  }
+  /** -DhoverProbe: rests the pointer on every unit and Leader hex (as the mouse would) and reports which hover card
+   *  shows: the small label (Unit details "With Shift key", no Shift) or the full card (Mark, 31 Dec 2026). */
+  static void hoverProbe(GameModule gm, CCAUEModule m, String when) {
+    try {
+      if (Boolean.getBoolean("stuckShift")) {   // a Shift release the module never heard, then the pointer moves (no Shift)
+        SwingUtilities.invokeAndWait(() -> {
+          try {
+            java.lang.reflect.Method ss = ccue.ui.UnitDetails.class.getDeclaredMethod("setShift", boolean.class); ss.setAccessible(true); ss.invoke(null, true);
+            boolean before = ccue.ui.UnitDetails.shiftHeld();
+            for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.BoardCanvas && c.isShowing())
+              c.dispatchEvent(new java.awt.event.MouseEvent(c, java.awt.event.MouseEvent.MOUSE_MOVED, System.currentTimeMillis(), 0, c.getWidth() / 2, c.getHeight() / 2, 0, false));
+            log.println("STUCKSHIFT held before " + before + " after the move " + ccue.ui.UnitDetails.shiftHeld());
+          } catch (Exception e) { e.printStackTrace(log); }
+        });
+      }
+      SwingUtilities.invokeAndWait(() -> {
+        try {
+          ccaue.ui.BoardCanvas bc = null; for (Component c : allComponents(gm.getPlayerWindow())) if (c instanceof ccaue.ui.BoardCanvas && c.isShowing()) bc = (ccaue.ui.BoardCanvas) c;
+          if (bc == null) { log.println("HOVERPROBE " + when + " no battlefield"); return; }
+          java.lang.reflect.Method show = ccaue.ui.BoardCanvas.class.getDeclaredMethod("showHover"); show.setAccessible(true);
+          java.lang.reflect.Method centre = ccaue.ui.BoardCanvas.class.getDeclaredMethod("centre", ccaue.engine.Board.Hex.class); centre.setAccessible(true);
+          java.lang.reflect.Method toScreen = ccaue.ui.BoardCanvas.class.getDeclaredMethod("toScreen", double.class, double.class); toScreen.setAccessible(true);
+          java.lang.reflect.Field lm = ccaue.ui.BoardCanvas.class.getDeclaredField("lastMouse"); lm.setAccessible(true);
+          java.lang.reflect.Field sc = ccue.ui.Magnifier.class.getDeclaredField("shownContent"); sc.setAccessible(true);
+          int full = 0, small = 0, none = 0; String eg = "";
+          Game g = m.game();
+          for (ccaue.engine.Board.Hex h : g.board.allHexes()) {
+            if (g.unitAt(h) == null && g.leaderAt(h) == null) continue;
+            java.awt.geom.Point2D cc = (java.awt.geom.Point2D) centre.invoke(bc, h), ts = (java.awt.geom.Point2D) toScreen.invoke(bc, cc.getX(), cc.getY());
+            lm.set(bc, new Point((int) ts.getX(), (int) ts.getY()));
+            bc.hoverForTest(h); ccue.ui.Magnifier.hide(); show.invoke(bc);
+            Object k = sc.get(null);
+            if (k instanceof JComponent && ((JComponent) k).getComponentCount() == 1) k = ((JComponent) k).getComponent(0);
+            if (k == null) none++; else if (k instanceof JLabel) small++; else { full++; if (eg.isEmpty()) eg = h + " " + k.getClass().getName(); }
+          }
+          ccue.ui.Magnifier.hide();
+          log.println("HOVERPROBE " + when + " phase " + g.phase() + " side " + (g.decision() == null ? null : g.decision().side) + " | TOOLTIPS " + ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.TOOLTIPS)
+              + " HOVER_MINIMAL " + ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.HOVER_MINIMAL) + " shift " + ccue.ui.UnitDetails.shiftHeld()
+              + " pieces " + ccaue.ui.ViewOptions.Several.PIECES.chosen() + " | small " + small + " full " + full + " none " + none + (eg.isEmpty() ? "" : " e.g. " + eg)
+              + (ccaue.ui.ViewOptions.on(ccaue.ui.ViewOptions.Opt.HOVER_MINIMAL) && !ccue.ui.UnitDetails.shiftHeld() && full > 0 ? " HOVER FAIL: full card without Shift" : ""));
+        } catch (Exception e) { e.printStackTrace(log); }
+      });
+    } catch (Exception e) { e.printStackTrace(log); }
   }
   static List<Component> allComponents(Container root) { List<Component> l = new ArrayList<>(); for (Component c : root.getComponents()) { l.add(c); if (c instanceof Container) l.addAll(allComponents((Container) c)); } return l; }
   public static void main(String[] a) throws Exception {
@@ -146,6 +194,7 @@ public class CCAHarness {
     if (Boolean.getBoolean("bubble")) SwingUtilities.invokeAndWait(() -> { ccaue.ui.ViewOptions.set(ccaue.ui.ViewOptions.Opt.CHOICE_BUBBLE, true); ccaue.ui.GamePanel.setAnswersLeft(Boolean.getBoolean("answersLeft")); });   // choices beside the unit (core ChoiceBubble)
     int bubbleShots = 0; boolean shotEndTurn = false;
     for (int i = 0; i < steps && m.game().phase() != Game.Phase.OVER; i++) {
+      if (Boolean.getBoolean("hoverProbe") && i % 5 == 0) hoverProbe(gm, m, "step " + i);
       if (vsComputer && m.game().decision() != null && m.game().decision().side != me) {   // the computer's decision: wait for it
         int h0 = m.game().historySize(); long tw = System.currentTimeMillis();
         while (m.game().historySize() == h0 && m.game().phase() != Game.Phase.OVER && System.currentTimeMillis() - tw < 30000) Thread.sleep(50);
@@ -735,7 +784,7 @@ public class CCAHarness {
       idle(); Thread.sleep(300); idle();
       SwingUtilities.invokeAndWait(() -> {
         if (p.handWin == null) return;
-        java.awt.Container cp = p.handWin.getContentPane();
+        java.awt.Container cp = ((javax.swing.RootPaneContainer) p.handWin).getContentPane();
         java.awt.image.BufferedImage im = new java.awt.image.BufferedImage(Math.max(1, cp.getWidth()), Math.max(1, cp.getHeight()), java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.awt.Graphics2D g2 = im.createGraphics(); cp.paint(g2); g2.dispose();
         try { javax.imageio.ImageIO.write(im, "png", new java.io.File(out + "/8_hand_win_" + sz[0] + "x" + sz[1] + ".png")); } catch (java.io.IOException e) { e.printStackTrace(log); }

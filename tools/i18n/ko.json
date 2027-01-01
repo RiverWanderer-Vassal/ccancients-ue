@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Vassal의 메인 룸에 있습니다. 여기서 시작한 게임은 아무에게도 전송되지 않습니다. 먼저 게임 룸을 만들거나 참가하고, 이 컴퓨터에서 하려면 연결을 끊으십시오.",
  "ui.browser.mainRoomShort": "Vassal 메인 룸에 있습니다. <b>온라인</b>을 골라 이 전투를 열거나, 연결을 끊고 이 컴퓨터에서 하십시오(컴퓨터 상대, 솔로, 번갈아 하기).",
  "ui.browser.mode": "어떻게 하시겠습니까?",
+ "ui.browser.mode.COMPUTER": "컴퓨터 상대",
  "ui.browser.mode.COMPUTER.tip": "Varrobot이 상대 군대를 맡음",
  "ui.browser.mode.SOLO": "솔로",
  "ui.browser.mode.SOLO.tip": "양쪽 군대를 직접 맡음",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "튜토리얼",
  "ui.guest.tutorialTip": "규칙 FAQ, 플레이어 도움말, 플레이 방법 영상. 안내 레슨은 나중에 추가됩니다.",
  "ui.hand.armyButton": "전군({0})",
- "ui.hand.dockHere": "여기서 잡고 있으면 도킹: {0}",
+ "ui.hand.detachTip": "손패를 별도의 창에 놓습니다. 되돌리려면 창을 닫거나, Shift 키를 누른 채 창을 전장 가장자리로 끌어다 놓으세요.",
+ "ui.hand.dockShift": "Shift 키를 누른 채 놓으면 도킹: {0}",
  "ui.hand.idle": "명령할 것이 없음: {0}",
  "ui.hand.layout": "카드 배치",
  "ui.hand.layout.AUTO": "자동",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "{0} 손패",
  "ui.hand.widens": "다음 구역의 부대에 명령하면 넓어짐(각각 야전 명령 1개 추가)",
  "ui.hand.window": "손패를 별도 창에",
+ "ui.hand.windowTip": "Shift 키를 누른 채 이 창을 전장 가장자리로 끌면 손패가 그곳으로 돌아갑니다. 창을 닫아도 됩니다.",
  "ui.handOver.hidden": "{0} 플레이어가 컴퓨터를 받을 때까지 카드가 숨겨집니다.",
  "ui.handOver.line": "{0} 플레이어가 컴퓨터를 받아 상대가 눈을 돌린 뒤 버튼을 누릅니다. 그때까지 카드는 보이지 않습니다.",
  "ui.handOver.option": "패스 앤 플레이: 각 진영의 카드를 그 플레이어가 컴퓨터 앞에 앉을 때까지 숨기기",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "오를 수 있는 성벽: 성벽 헥스에는 기병과 공성 병기가 들어갈 수 없다",
  "why.wallHorseCombat": "오를 수 있는 성벽: 기병과 공성 병기는 그 부대에 인접해 턴을 시작한 경우에만 성벽 헥스의 부대와 근접전을 할 수 있다",
  "why.wallOff": "오를 수 있는 성벽: 성벽 헥스를 떠나는 부대는 인접 헥스로만 이동할 수 있다",
- "why.wallStop": "오를 수 있는 성벽: 성벽 헥스에 들어가면 이동이 끝난다",
- "ui.browser.mode.COMPUTER": "컴퓨터 상대"
+ "why.wallStop": "오를 수 있는 성벽: 성벽 헥스에 들어가면 이동이 끝난다"
 }

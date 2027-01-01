@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Estás en la sala principal de Vassal: una partida empezada aquí no se envía a nadie. Crea o únete primero a una sala de juego, o desconéctate para jugar en este ordenador.",
  "ui.browser.mainRoomShort": "Estás en la sala principal de Vassal: elige <b>En línea</b> para alojar esta batalla, o desconéctate para jugar en este ordenador (contra el ordenador, en solitario o por turnos).",
  "ui.browser.mode": "¿Cómo quieres jugar?",
+ "ui.browser.mode.COMPUTER": "Contra el ordenador",
  "ui.browser.mode.COMPUTER.tip": "Varrobot juega con el otro ejército",
  "ui.browser.mode.SOLO": "En solitario",
  "ui.browser.mode.SOLO.tip": "juegas con ambos ejércitos",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "Tutorial",
  "ui.guest.tutorialTip": "Las preguntas frecuentes, las ayudas de juego y el vídeo Cómo jugar. Las lecciones guiadas llegarán más tarde.",
  "ui.hand.armyButton": "Ejército ({0})",
- "ui.hand.dockHere": "Mantén aquí para acoplar: {0}",
+ "ui.hand.detachTip": "Pon tu mano en una ventana propia. Para devolverla, cierra la ventana o mantén pulsada Mayús y arrastra la ventana a un borde del campo de batalla.",
+ "ui.hand.dockShift": "Suelta con Mayús pulsada para acoplar: {0}",
  "ui.hand.idle": "no daría ninguna orden en: {0}",
  "ui.hand.layout": "Disposición de las cartas",
  "ui.hand.layout.AUTO": "Automático",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "Mano: {0}",
  "ui.hand.widens": "da órdenes a unidades en la siguiente sección para ampliarla (un mando de campo más cada una)",
  "ui.hand.window": "Mano en una ventana propia",
+ "ui.hand.windowTip": "Mantén pulsada Mayús y arrastra esta ventana a un borde del campo de batalla para devolver allí la mano, o ciérrala.",
  "ui.handOver.hidden": "Cartas ocultas hasta que el jugador de {0} tome el ordenador.",
  "ui.handOver.line": "El jugador de {0} toma el ordenador y pulsa el botón cuando el otro jugador haya apartado la vista. Hasta entonces no se muestra ninguna carta.",
  "ui.handOver.option": "Pasar y jugar: ocultar las cartas de cada bando hasta que su jugador tome el ordenador",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "Murallas escalables: ni caballería ni máquinas de guerra en un hexágono de muralla",
  "why.wallHorseCombat": "Murallas escalables: la caballería y las máquinas de guerra solo pueden atacar cuerpo a cuerpo a una unidad en un hexágono de muralla si empezaron el turno junto a ella",
  "why.wallOff": "Murallas escalables: una unidad que sale de un hexágono de muralla solo puede mover a un hexágono adyacente",
- "why.wallStop": "Murallas escalables: entrar en un hexágono de muralla termina el movimiento",
- "ui.browser.mode.COMPUTER": "Contra el ordenador"
+ "why.wallStop": "Murallas escalables: entrar en un hexágono de muralla termina el movimiento"
 }

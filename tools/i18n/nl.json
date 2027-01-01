@@ -1858,6 +1858,7 @@
  "ui.browser.mainRoom": "Je bent in de hoofdruimte van Vassal: een spel dat hier begint, wordt naar niemand gestuurd. Maak eerst een spelruimte of ga er een in, of verbreek de verbinding om op deze computer te spelen.",
  "ui.browser.mainRoomShort": "Je bent in de hoofdzaal van Vassal: kies <b>Online</b> om deze slag te hosten, of verbreek de verbinding om op deze computer te spelen (tegen de computer, solo of om beurten).",
  "ui.browser.mode": "Hoe wil je spelen?",
+ "ui.browser.mode.COMPUTER": "Tegen de computer",
  "ui.browser.mode.COMPUTER.tip": "Varrobot speelt het andere leger",
  "ui.browser.mode.SOLO": "Solo",
  "ui.browser.mode.SOLO.tip": "je speelt beide legers",
@@ -2687,7 +2688,8 @@
  "ui.guest.tutorial": "Uitleg",
  "ui.guest.tutorialTip": "De regel-FAQ, de spelhulpen en de video Hoe je speelt. De begeleide lessen komen later.",
  "ui.hand.armyButton": "Leger ({0})",
- "ui.hand.dockHere": "Hier vasthouden om te koppelen: {0}",
+ "ui.hand.detachTip": "Leg je hand in een eigen venster. Sluit het venster om hem terug te leggen, of houd Shift ingedrukt en sleep het venster naar een rand van het slagveld.",
+ "ui.hand.dockShift": "Loslaten met Shift ingedrukt om te koppelen: {0}",
  "ui.hand.idle": "zou niets bevelen in: {0}",
  "ui.hand.layout": "Kaartindeling",
  "ui.hand.layout.AUTO": "Auto",
@@ -2698,6 +2700,7 @@
  "ui.hand.title": "{0} – hand",
  "ui.hand.widens": "geef eenheden in de volgende sectie een bevel om hem te verbreden (elk één veldbevel meer)",
  "ui.hand.window": "Hand in een eigen venster",
+ "ui.hand.windowTip": "Houd Shift ingedrukt en sleep dit venster naar een rand van het slagveld om de hand daar terug te leggen, of sluit het.",
  "ui.handOver.hidden": "Kaarten verborgen tot de speler van {0} de computer overneemt.",
  "ui.handOver.line": "De speler van {0} neemt de computer over en drukt op de knop zodra de andere speler wegkijkt. Tot dan worden geen kaarten getoond.",
  "ui.handOver.option": "Doorgeven en spelen: verberg de kaarten van elke kant tot de speler ervan de computer overneemt",
@@ -4229,6 +4232,5 @@
  "why.wallHorse": "Beklimbare stadsmuren: geen cavalerie of oorlogsmachine op een muurhex",
  "why.wallHorseCombat": "Beklimbare stadsmuren: cavalerie en oorlogsmachines mogen een eenheid op een muurhex alleen in handgemeen aanvallen als ze de beurt ernaast begonnen",
  "why.wallOff": "Beklimbare stadsmuren: een eenheid die een muurhex verlaat mag alleen naar een aangrenzende hex",
- "why.wallStop": "Beklimbare stadsmuren: het betreden van een muurhex beëindigt de beweging",
- "ui.browser.mode.COMPUTER": "Tegen de computer"
+ "why.wallStop": "Beklimbare stadsmuren: het betreden van een muurhex beëindigt de beweging"
 }

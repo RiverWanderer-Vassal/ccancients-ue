@@ -4002,3 +4002,12 @@ Next build - Solo Rules
 - Hidden hands: checked that every hidden card stays locked in saves, logs, what is sent and what is shown (the Command
   deck is Ancients' only deck with hidden cards).
 - Philippi four-player: Brutus' light cavalry set up with his medium cavalry, as before (confirmed).
+
+0.1.409 (1 Jan 2027) - The hand's window button is back; the window docks with Shift
+- The hand across the top or bottom of the battlefield has its window button again, at the top left of the strip before
+  the cards (it had been drawn just off the strip since 0.1.365). Its hover says how to put the hand back.
+- The hand's window has a normal title bar and can be minimised. It goes back only when you close it or hold Shift and
+  drag it to an edge of the battlefield (the place it would go is lit); an ordinary drag just moves the window.
+- A precaution for Unit details "With Shift key": if the module ever misses the moment Shift is let go, the next move of
+  the mouse puts the small label back.
+- Core v0.217.0 and v0.218.1: the Card manifest button brings its window back when it is minimised.

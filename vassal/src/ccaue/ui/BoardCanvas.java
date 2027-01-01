@@ -1974,6 +1974,7 @@ public final class BoardCanvas extends JComponent {
     if (panel != null) ccue.ui.UnitDetails.listen(() -> { if (hover != null && isShowing()) { Magnifier.hide(); hoverTimer.stop(); showHover(); } });
     MouseAdapter m = new MouseAdapter() {
       @Override public void mouseMoved(MouseEvent e) {
+        shiftFromMouse(e);
         lastMouse = e.getPoint();
         landing.pointer(e.getPoint());   // a played card pointed at: its put-away hint, enlarged when too small to read (core v0.207.0)
         boolean strip = onRulesStrip(e.getPoint());   // the Rules OFF strip: a hand, and its hover
@@ -5450,6 +5451,11 @@ public final class BoardCanvas extends JComponent {
     }
     return sb.append("</html>").toString();
   }
+
+  /** A missed Shift release (Mark, 31 Dec 2026, MacBook: the full unit card showed without Shift, after Mac screenshots,
+   *  whose shortcut uses Shift and can take the key's release away from the module): every mouse move carries the Shift
+   *  key's real state, so "Shift held" that the pointer says is not held is let go. */
+  static void shiftFromMouse(MouseEvent e) { if (ccue.ui.UnitDetails.shiftHeld() && !e.isShiftDown()) ccue.ui.UnitDetails.used(); }
 
   void showHover() {
     if (hover == null || g() == null || !ViewOptions.on(Opt.TOOLTIPS) || !isShowing()) return;
