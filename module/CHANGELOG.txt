@@ -4226,7 +4226,7 @@ Next build - Solo Rules
   little more often. Games of three or four players are unchanged.
 - Quit the module before replacing the file.
 
-Next build - Ordering a unit, its Leader, or both
+0.1.428 (2 Jan 2027) - Ordering a unit, its Leader, or both; a press means what is drawn there
 - A click on the battlefield now means the piece drawn on top where you click, in every view (Blocks flat or tilted,
   with or without the Leader's standard, One block, Labels, Figures). The whole of a Leader that you can see is the
   Leader, and the part his unit's blocks cover is the unit. Before, only a small strip of some Leaders counted as the
