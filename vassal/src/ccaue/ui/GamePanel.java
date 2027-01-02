@@ -644,9 +644,12 @@ public final class GamePanel extends JPanel {
     java.util.List<Rectangle> l = new ArrayList<>(); Game g = c.game(); Side s = hand.handSide();
     if (g == null || s == null || !board.isShowing()) return l;
     Point o = board.getLocationOnScreen(); int r = (int) Math.round(BoardCanvas.R * board.scale * 0.8);
+    boolean turn = c.isHotSeat() && board.flipped != (s == Side.TOP);   // hot seat turns the board just after the deal (core v0.249.0 follow-up)
     for (ccaue.engine.Piece p : g.pieces()) {
       if (p.gone || p.hex == null || p.side != s) continue;
-      java.awt.geom.Point2D cc = board.centre(p.hex), sc = board.toScreen(cc.getX(), cc.getY());
+      java.awt.geom.Point2D cc = board.centre(p.hex);
+      if (turn) cc = new java.awt.geom.Point2D.Double(board.boardW() - cc.getX(), board.boardH() - cc.getY());   // as the board will be turned for this hand's side
+      java.awt.geom.Point2D sc = board.toScreen(cc.getX(), cc.getY());
       l.add(new Rectangle(o.x + (int) sc.getX() - r, o.y + (int) sc.getY() - r, 2 * r, 2 * r));
     }
     return l;
