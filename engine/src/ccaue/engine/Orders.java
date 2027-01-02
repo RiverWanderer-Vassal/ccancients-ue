@@ -745,18 +745,9 @@ final class Orders {
     Card c = g.effective;
     if (c == null || c == Card.CLASH_OF_SHIELDS || c == Card.DARKEN_THE_SKY || c == Card.RALLY) return false;
     if (c.group == Card.Group.LEADERSHIP && !g.oneUnitChoice && g.leadershipLeader > 0 && !keepsChain(g, p)) return false;
-    if (c.group == Card.Group.LEADERSHIP && !g.oneUnitChoice && g.leadershipLeader > 0 && g.option(Game.LU1) && leadersOwnUnitRelied(g, p)) return false;
     if (g.phase == Phase.ORDER) return true;
     if (g.phase != Phase.MOVE && g.phase != Phase.COMBAT) return false;
     return g.rolls.size() == g.rollsAtOrders && !Combat.anyBattled(g) && g.procs.isEmpty();
-  }
-  /** LU1: the unit in the Leadership card's Leader's own hex, while pieces outside that hex are ordered through him. */
-  private static boolean leadersOwnUnitRelied(Game g, Piece p) {
-    if (p.isLeader()) return false;
-    Piece l = g.piece(g.leadershipLeader);
-    if (l.hex == null || !l.hex.equals(p.hex)) return false;
-    for (Piece q : orderedPieces(g)) if (q != p && q != l && q.hex != null && !q.hex.equals(l.hex)) return true;
-    return false;
   }
   /** Leadership: the remaining orders still form the leader's linked group without this piece. */
   private static boolean keepsChain(Game g, Piece p) {

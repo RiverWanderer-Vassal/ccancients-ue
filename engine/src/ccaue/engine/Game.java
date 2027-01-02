@@ -1524,10 +1524,6 @@ public final class Game {
    *  only the cards both players see (the discard pile and face-up cards), never the attacker's hand. Older games keep
    *  counting the attacker's hand too, so they replay as they were played. */
   public static final String RS1 = "RS1";
-  /** Start marker (games from 0.1.427; core v0.250.0, from Mark's Akragas game bf98a6): with a Leadership card, the unit
-   *  in the card's Leader's own hex keeps its order while units linked through that Leader are ordered (they rely on
-   *  it). Older games replay as they were played (that unit's order could be taken back alone). */
-  public static final String LU1 = "LU1";
   /** DS2: the unit that has its second Darken the Sky round to fire before any other unit battles, or null. */
   public Piece secondRoundDue() { return phase == Phase.COMBAT ? Combat.secondRoundDue(this) : null; }
   /** MF20: a named leader lost reduces his army's Command by one card. In his own army's turn it draws one card fewer at
@@ -1569,7 +1565,6 @@ public final class Game {
     o.add(EP3);          // games from 0.1.94: Epic initiative, line units and Double Time as Mark ruled (Issus Game 010)
     o.add(EP4);          // games from 0.1.96: Manual dice count leader hits (Issus Game 011)
     o.add(RS1);          // games from 0.1.393: the First Strike pause counts only cards both players see (core v0.203.0)
-    o.add(LU1);          // games from 0.1.427: a Leadership Leader's own unit keeps its order while linked units rely on it (core v0.250.0)
     o.add(CE1);          // games from 0.1.399: combat ends by itself when nothing is left (Mark, 31 Dec 2026; core combat.endsItself)
     o.add(OB1);          // games from 0.1.383: "if you have none, order 1 unit" counts the whole battlefield (Mark, 30 Dec 2026)
     o.add(LR1);          // games from 0.1.298: a leader evades by the way he is least likely to be lost (Mark, 7 Dec 2026)
