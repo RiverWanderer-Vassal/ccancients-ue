@@ -13,6 +13,7 @@ ccaue.engine.ManualTest | quick
 ccaue.engine.PlayFlowTest | quick
 ccaue.vassal.ModuleVersionsTest | quick
 ccaue.vassal.TrialDiceTest | timeout: 900 | quick
+ccaue.engine.LeaderUnitOrderTest | quick
 ccaue.engine.ScenarioYearTest | quick
 ccaue.engine.CatchUpTest 3 | timeout: 1500
 ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
@@ -51,6 +52,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.DiceRecordCheck
 # not run: ccaue.ui.DiceVerdictCheck
 # not run: ccaue.ui.DoubleClickOrderCheck
+# not run: ccaue.ui.OrderedClickCheck
 # not run: ccaue.ui.DragMoveCheck
 # not run: ccaue.ui.EditorCheck
 # not run: ccaue.ui.FixedButtonsCheck

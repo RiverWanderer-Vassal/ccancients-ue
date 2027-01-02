@@ -10,8 +10,9 @@ import javax.swing.*;
 
 /**
  * A double-click on a unit already ordered (on to its move) keeps its order: the first click of the pair no longer takes
- * the order back and the second gives it again (Mark's Akragas games, 23 Nov 2026). A single click still takes it back,
- * once the double-click time has passed.
+ * the order back and the second gives it again (Mark's Akragas games, 23 Nov 2026). A single click never takes it back
+ * either (core v0.250.0, Mark, 2 Jan 2027): once the double-click time has passed it keeps every order, and picks the
+ * unit up to move when ordering can end (else the orders stay as they are).
  */
 public final class DoubleClickOrderCheck {
   static int doubles, singles;
@@ -19,7 +20,7 @@ public final class DoubleClickOrderCheck {
     Standalone.setArt(System.getProperty("ccaue.art", "art"));
     for (ViewOptions.Opt o : new ViewOptions.Opt[] { ViewOptions.Opt.ANIMATION, ViewOptions.Opt.MOVE_ANIM, ViewOptions.Opt.SOUND, ViewOptions.Opt.BATTLE_CLOSEUP }) ViewOptions.setQuiet(o, false);
     for (String code : "001,002,003,004,005".split(",")) for (int s = 0; s < 3; s++) { run(code, s, true); run(code, s, false); }
-    System.out.println("DOUBLE CLICK ORDER OK: " + doubles + " double-clicks kept the order, " + singles + " single clicks took it back");
+    System.out.println("DOUBLE CLICK ORDER OK: " + doubles + " double-clicks kept the order, " + singles + " single clicks kept it");
     if (doubles == 0 || singles == 0) { System.out.println("FAIL too few cases"); System.exit(1); }
     System.exit(0);
   }
@@ -53,7 +54,10 @@ public final class DoubleClickOrderCheck {
       } else {
         SwingUtilities.invokeAndWait(() -> check(g.historySize() == n0, code + ": the single click acted at once"));
         Thread.sleep(800); SwingUtilities.invokeAndWait(() -> { });
-        check(g.historySize() == n0 + 1 && g.encodedHistory().get(n0).startsWith("UNORDER"), code + ": a single click did not take the order back");
+        for (int i = n0; i < g.historySize(); i++) check(!g.encodedHistory().get(i).startsWith("UNORDER"), code + ": a single click took the order back");
+        check(g.piece(found[0]).ordered, code + ": the unit lost its order");
+        Decision nd = g.decision();
+        check(g.historySize() == n0 || (nd != null && nd.kind == Decision.Kind.MOVE && Integer.valueOf(found[0]).equals(b.selected)), code + ": the single click neither kept the orders nor picked the unit up");
         singles++;
       }
       return;

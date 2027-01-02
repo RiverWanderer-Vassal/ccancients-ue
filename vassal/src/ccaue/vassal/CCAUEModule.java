@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.426";
+  public static final String VERSION = "0.1.427";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2023,6 +2023,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       .option(Game.OB1, "0.1.383")
       .option(Game.RS1, "0.1.393")   // the First Strike pause counts only cards both players see (was missing: review, 2 Jan 2027)
       .option(ccaue.engine.HiddenHands.OPTION, "0.1.396").option(ccaue.engine.HiddenHands.PROOF, "0.1.396")
+      .option(Game.LU1, "0.1.427")   // a Leadership Leader's own unit keeps its order while linked units rely on it (core v0.250.0)
       .option(Game.CE1, "0.1.399").option(ccue.vassal.FairPlaySignIn.OPTION, "0.1.402")
       .option(ccaue.engine.HiddenHands.ROLLS, "0.1.404").option(ccaue.engine.Allies.OPTION, "0.1.407")
       .option(ccaue.engine.HiddenHands.DECK1, "0.1.410").option(ccaue.engine.HiddenHands.RULES, "0.1.412")
