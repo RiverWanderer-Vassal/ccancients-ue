@@ -5205,13 +5205,15 @@ public final class BoardCanvas extends JComponent {
   /** His tall block as block art (face at the lower left, top and right side ART_DEPTH_SHARE of the width deep, as the
    *  units' stickers), so it stands and scales as theirs do: the colours sampled from his sticker, the picture through
    *  core PieceSizes.onBlock at 21 x 26 mm with the 1 mm margin, no outline. */
-  static BufferedImage tallBlockArt(Piece l, BufferedImage im) {
-    return TALL_BLOCK.computeIfAbsent(l.art, k -> {
+  static BufferedImage tallBlockArt(Piece l, BufferedImage im) { return tallBlockArt(l.art, im); }
+  static BufferedImage tallBlockArt(String art, BufferedImage im) {
+    return TALL_BLOCK.computeIfAbsent(art, k -> {
       ccue.ui.PieceSizes.Kind lk = ccue.ui.PieceSizes.Kind.LEADER;
       int w = 68, d = (int) Math.round(w * ART_DEPTH_SHARE), fw = w - d, fh = (int) Math.round(fw * lk.hMm / lk.wMm), h = fh + d;
-      int sd = (int) Math.round(im.getWidth() * ART_DEPTH_SHARE);
-      Color face = new Color(im.getRGB(1, sd + (im.getHeight() - sd) / 2)), top = new Color(im.getRGB(im.getWidth() / 2, Math.max(0, sd / 2))),
-          side = new Color(im.getRGB(im.getWidth() - Math.max(1, sd / 2), im.getHeight() / 2));
+      // his sticker's frame colour, the top lit and the side shaded from it by core's rule, as his units' blocks (BlockArt;
+      // until the next build after 0.1.429's core sync the art's own paler top and side were kept here, so in the Blocks
+      // view he stood lighter than his unit: coordinator, 2 Jan 2027)
+      Color face = ccue.ui.BlockArt.frame(im), top = ccue.ui.BlockArt.top(face), side = ccue.ui.BlockArt.side(face);
       BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
       Graphics2D g = out.createGraphics();
       g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);

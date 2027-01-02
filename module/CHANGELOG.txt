@@ -4271,4 +4271,7 @@ Next build - the Leader's block shaded as his unit's; no First Strike question a
   - The scenario browser's Group by has "Recently played": the last 20 different scenarios started, newest first, each
     saying when, and narrowed by the other filters (Epic with Recently played lists the recent Epic battles). Filled the
     first time from the games already in your game folder; greyed while nothing has been played.
+- Blocks view: a Leader's tall block is shaded by the same rule as his unit's blocks. After the core block shading came in,
+  he still had his sticker's own paler top and side there and stood lighter than his unit (One block was right). The art
+  check now fails on it.
 

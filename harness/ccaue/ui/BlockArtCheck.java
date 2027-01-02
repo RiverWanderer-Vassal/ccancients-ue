@@ -24,6 +24,16 @@ public final class BlockArtCheck {
       if (!ls.isEmpty()) leaders.put(army, ls);
     }
     List<String> f = ccue.ui.BlockArt.check(units, leaders, ccue.ui.PieceSizes.Kind.FOOT);
+    // the Leader's tall block in the Blocks views (BoardCanvas.tallBlockArt) shaded by core's rule from his frame colour, as
+    // his units' blocks: until the fix after PR 256 it kept his art's own paler top and side (coordinator, 2 Jan 2027)
+    int W = 68, D = (int) Math.round(W * BoardCanvas.ART_DEPTH_SHARE);
+    for (Map.Entry<String, Map<String, BufferedImage>> e : leaders.entrySet()) for (Map.Entry<String, BufferedImage> l : e.getValue().entrySet()) {
+      BufferedImage im = l.getValue(), tb = BoardCanvas.tallBlockArt(e.getKey() + "_" + l.getKey(), im);
+      java.awt.Color fr = ccue.ui.BlockArt.frame(im), top = ccue.ui.BlockArt.top(fr), side = ccue.ui.BlockArt.side(fr);
+      int tp = tb.getRGB(W / 2, D / 2), sp = tb.getRGB(W - D / 2, tb.getHeight() / 2);
+      if (ccue.ui.BlockArt.dist(tp, top.getRGB()) >= 12) f.add(e.getKey() + " " + l.getKey() + ": tall block top " + Integer.toHexString(tp) + ", should be " + Integer.toHexString(top.getRGB()));
+      if (ccue.ui.BlockArt.dist(sp, side.getRGB()) >= 12) f.add(e.getKey() + " " + l.getKey() + ": tall block side " + Integer.toHexString(sp) + ", should be " + Integer.toHexString(side.getRGB()));
+    }
     if (nu < 60) f.add("only " + nu + " unit stickers found: is the art folder there? (-Dccaue.art)");
     System.out.println("BLOCK ART: " + nu + " unit stickers and " + nl + " Leaders in " + units.size() + " armies, " + f.size() + " faults");
     for (String x : f) System.out.println("FAULT " + x);
