@@ -17,6 +17,7 @@ public final class HandStripCheck {
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false); ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
     for (String code : System.getProperty("scens", "001,EPIC01").split(",")) {
       java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").clear();   // a window the player never sized
+      java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("hand.detached", false);   // docked by the player (the window is the default from core v0.248.0: HandWindowShot)
       java.util.prefs.Preferences.userRoot().node("ccaue/hand").remove("colW");
       GamePanel[] pp = { null }; JFrame[] ff = { null };
       SwingUtilities.invokeAndWait(() -> {
@@ -63,7 +64,8 @@ public final class HandStripCheck {
           check(tag + ": " + (h.strip == null ? "no strip" : h.strip.kind + " " + h.strip.problems()), h.strip != null && h.strip.kind == ccue.ui.HandStrip.Kind.WINDOW && h.strip.problems().isEmpty());
           check(tag + ": no detach button in the window", h.winR == null);
           for (Rectangle r : h.rects) check(tag + ": card off the window " + r, new Rectangle(0, 0, h.getWidth(), h.getHeight()).contains(r));
-          if (ws == null) check(tag + ": fitted to the cards " + p.handWin.getSize(), h.strip.need != null && p.handWin.getWidth() <= 620 && p.handWin.getHeight() <= 190);
+          if (ws == null) { Dimension fit = ccue.ui.HandStrip.windowSize(p.entitledHand(), 0, GamePanel.HandBar.CW, GamePanel.HandBar.CH, null);   // sized just right for the hand (core v0.248.0)
+            check(tag + ": sized for the hand " + p.handWin.getSize() + " (" + fit + ")", Math.abs(p.handWin.getWidth() - fit.width) <= 24 && Math.abs(p.handWin.getHeight() - fit.height) <= 40); }
           String t = p.handWin instanceof Frame ? ((Frame) p.handWin).getTitle() : ((Dialog) p.handWin).getTitle();
           check(tag + ": title names the army: " + t, t != null && !t.isEmpty());
           if (out != null) try { javax.imageio.ImageIO.write(BackResetShot.paint(h), "png", new File(out, code + "-WINDOW" + (ws == null ? "" : "-" + ws.width + "x" + ws.height) + ".png")); } catch (Exception e) { throw new RuntimeException(e); }
