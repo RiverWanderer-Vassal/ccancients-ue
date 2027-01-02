@@ -38,7 +38,10 @@ public final class PressViewCheck {
       SwingUtilities.invokeAndWait(() -> {
         Game g = new Game(Scenario.parse(Scenarios.text(code)), new Random(3));
         Standalone s = new Standalone(g); GamePanel p = s.panel = new GamePanel(s);
-        p.setSize(1440, 875); Standalone.layout(p); g.start(); p.refresh(); hold[0] = g; hold[1] = p;
+        p.setSize(1440, 875); Standalone.layout(p); g.start();
+        RandomPlayer rp = new RandomPlayer(new Random(5));   // set-up steps first (JB21: the Leaders placed), to the first card
+        for (int step = 0; step < 2000 && g.decision() != null && g.decision().kind != Decision.Kind.PLAY_CARD && g.phase() != Game.Phase.OVER; step++) { try { g.apply(rp.choose(g)); } catch (RuntimeException e) { } }
+        p.refresh(); hold[0] = g; hold[1] = p;
       });
       Game g = (Game) hold[0]; BoardCanvas b = ((GamePanel) hold[1]).board();
       for (Object[] v : VIEWS) { if (System.getProperty("views") != null && !((String) v[0]).matches(System.getProperty("views"))) continue;
@@ -49,7 +52,7 @@ public final class PressViewCheck {
           ViewOptions.setQuiet(ViewOptions.Opt.TILT, elev > 0); if (elev > 0) b.tilt.setElevation(elev);
           b.userZoom = 1; b.panX = b.panY = 0; b.tiltSetup(); b.layoutView();
         });
-        if (elev > 0) { paint(b); for (int q = 0; q < 60; q++) { Thread.sleep(20); SwingUtilities.invokeAndWait(() -> { }); } }   // the sharp board from the workers
+        { paint(b); for (int q = 0; q < 60; q++) { Thread.sleep(20); SwingUtilities.invokeAndWait(() -> { }); } }   // the sharp board (and the first art) from the workers
         if (Boolean.getBoolean("diag")) {   // the board still changing between paints?
           BufferedImage i1 = paint(b); Thread.sleep(3000); SwingUtilities.invokeAndWait(() -> { }); BufferedImage i2 = paint(b); int diff = 0;
           for (int y = 0; y < i1.getHeight(); y++) for (int x = 0; x < i1.getWidth(); x++) if (i1.getRGB(x, y) != i2.getRGB(x, y)) diff++;

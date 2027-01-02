@@ -4540,14 +4540,44 @@ public final class BoardCanvas extends JComponent {
     AffineTransform t = clickTransform(g);
     if (flip) { t.translate(ix + iw, iy); t.scale(-iw / im.getWidth(), ih / im.getHeight()); }
     else { t.translate(ix, iy); t.scale(iw / im.getWidth(), ih / im.getHeight()); }
-    hit.addImage(id, hitRole(id), im, t);
+    hitDrawn(id, im, t);
   }
+  /**
+   * A picture recorded for presses as the pixels it makes on the screen: drawn small and slanted, it is smoothed, so a
+   * thin spear or an edge covers screen pixels whose own point in the picture is clear (Samurai Battles' way, core thread
+   * 2 Jan 2027: a pixel counts at 70/255 cover). Cached by picture and by its size, slant and sub-pixel place, so a board
+   * that has not changed costs nothing.
+   */
+  void hitDrawn(int id, BufferedImage im, AffineTransform t) {
+    java.awt.geom.Rectangle2D bb = t.createTransformedShape(new Rectangle2D.Double(0, 0, im.getWidth(), im.getHeight())).getBounds2D();
+    int x0 = (int) Math.floor(bb.getMinX()) - 1, y0 = (int) Math.floor(bb.getMinY()) - 1, w = (int) Math.ceil(bb.getMaxX()) + 1 - x0, h = (int) Math.ceil(bb.getMaxY()) + 1 - y0;
+    if (w <= 0 || h <= 0 || (long) w * h > 360_000) { hit.addImage(id, hitRole(id), im, t); return; }
+    String key = System.identityHashCode(im) + ":" + im.getWidth() + "x" + im.getHeight() + ":" + Math.round(t.getScaleX() * 1e4) + "," + Math.round(t.getShearY() * 1e4) + "," + Math.round(t.getShearX() * 1e4) + "," + Math.round(t.getScaleY() * 1e4)
+        + ":" + Math.round((t.getTranslateX() - x0) * 20) + "," + Math.round((t.getTranslateY() - y0) * 20) + ":" + w + "x" + h;
+    BufferedImage m = HIT_DRAWN.get(key);
+    if (m == null) {
+      BufferedImage d = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D dg = d.createGraphics();
+      dg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+      AffineTransform tt = AffineTransform.getTranslateInstance(-x0, -y0); tt.concatenate(t);
+      dg.drawImage(im, tt, null); dg.dispose();
+      m = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+      int[] px = d.getRGB(0, 0, w, h, null, 0, w);
+      for (int i = 0; i < px.length; i++) px[i] = (px[i] >>> 24) >= 70 ? 0xff000000 : 0;
+      m.setRGB(0, 0, w, h, px, 0, w);
+      HIT_DRAWN.put(key, m);
+    }
+    hit.addImage(id, hitRole(id), m, AffineTransform.getTranslateInstance(x0, y0));
+  }
+  private static final Map<String, BufferedImage> HIT_DRAWN = java.util.Collections.synchronizedMap(new LinkedHashMap<String, BufferedImage>(256, 0.75f, true) {
+    @Override protected boolean removeEldestEntry(Map.Entry<String, BufferedImage> e) { return size() > 1500; }
+  });
   void noteArt(Graphics2D g, int id, BufferedImage im, double x, double y, double w, double h) { noteArt(g, id, im, x, y, w, h, false, x, y, w, h); }
   /** Something drawn for a piece that a press on it should still mean (its state arc, count disc, badges): for clicks
    *  only, not the tour's box (core v0.252.0 PressCheck: every drawn pixel means its hex). */
   void noteHitArt(Graphics2D g, int id, BufferedImage im, double x, double y, double w, double h) {
     if (hitBase == null || g == null || im == null) return;
-    AffineTransform t = clickTransform(g); t.translate(x, y); t.scale(w / im.getWidth(), h / im.getHeight()); hit.addImage(id, hitRole(id), im, t);
+    AffineTransform t = clickTransform(g); t.translate(x, y); t.scale(w / im.getWidth(), h / im.getHeight()); hitDrawn(id, im, t);
   }
   void noteHit(Graphics2D g, int id, Shape drawn) { if (hitBase != null && g != null && drawn != null) hit.add(id, hitRole(id), clickTransform(g).createTransformedShape(drawn)); }
   private void box(int id, double x, double y, double w, double h) {
