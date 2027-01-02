@@ -4214,3 +4214,16 @@ Next build - Solo Rules
   unit no longer steps forward alone among several enemy units (Akragas, issue 220). In 3,636 paired games the blocks
   lost by units just after taking ground fell from 456 to 207, with as many attacks as before.
 - Quit the module before replacing the file.
+
+0.1.427 (2 Jan 2027) - Varrobot plans its Epic card play; smoother map dragging
+- Dragging the battlefield on a screen set to 125%, 150% or 175% scaling no longer redraws the whole board at every step,
+  so the drag keeps up with the mouse.
+- Against Varrobot, a step that rolls dice while Varrobot's card is still shown now has its dice rolled by the game
+  itself. Before, they came from the trial that checks whether the step ends Varrobot's turn: still random, but made
+  outside the game.
+- In two-player Epic battles Varrobot now chooses the first card it plays each turn by playing the turn out, as it
+  already does in standard battles: it tries its three best card plays, each in three styles of turn, through its own
+  turn, the enemy's reply and its next turn, and plays the best. It then issues its other cards as before. In 400 paired
+  games over all 50 two-player Epic scenarios it won 59% against the Epic Varrobot of the previous build, attacking a
+  little more often. Games of three or four players are unchanged.
+- Quit the module before replacing the file.
