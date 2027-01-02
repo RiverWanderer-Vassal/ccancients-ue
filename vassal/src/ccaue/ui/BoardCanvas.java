@@ -5264,7 +5264,7 @@ public final class BoardCanvas extends JComponent {
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
       base(g, l, new Point2D.Double(p.getX(), p.getY() + fh * 0.42), fw * 1.4, 16, d);
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(fw, fh) * 0.62);
-    if (block) ccue.ui.PieceLook.classicBlock(g, armyColour(l), x, y, fw, fh, dep);   // Labels: his label alone, flat and with no shadow
+    if (block) artBlock(g, im, x, y, fw, fh, dep);   // Labels: his label alone, flat and with no shadow
     BufferedImage ua = leaderOf != null ? art(leaderOf) : null;
     double frameMm = ART_FRAME_SHARE * sharedW(ua != null ? sharedKind(ua) : ccue.ui.PieceSizes.Kind.MOUNTED);
     if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
@@ -5273,6 +5273,31 @@ public final class BoardCanvas extends JComponent {
     } else paintLabelBevelled(g, tallArt(l, im, frameMm), armyColour(l), x, y, fw, fh);   // Labels: bevelled, as the approved labels sheet
     noteBox(g, l.id, x, y - dep, fw + dep, fh + dep);
     if (showLeaderName(l)) namePlate(g, l, p.getX() + dep / 2, y - dep);
+  }
+  /**
+   * A block drawn in its sticker art's own colours (One block, the Leader's tall block): the front face in the art's frame
+   * colour, the top and right side in the colours the art gives them, so he is shaded as the unit beside him, whose block
+   * is its art. Before 0.1.429 the Leader had core's classic block in the frame colour, darkened on the side to 72%, so a
+   * Leader's side was much darker than his unit's (every army; coordinator, 2 Jan 2027, after Medieval's flat red blocks).
+   */
+  static void artBlock(Graphics2D g0, BufferedImage art, double x, double y, double w, double h, double dep) {
+    int W = art.getWidth(), H = art.getHeight(), sd = Math.max(1, (int) Math.round(W * ART_DEPTH_SHARE));
+    Color face = new Color(art.getRGB(1, sd + (H - sd) / 2)), top = new Color(art.getRGB(W / 2, Math.max(0, sd / 2))), side = new Color(art.getRGB(W - Math.max(1, sd / 2), H / 2));
+    Graphics2D g = (Graphics2D) g0.create();
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+    double so = Math.max(2, w * 0.04);   // its shadow on the table, as core's classic block
+    java.awt.geom.Path2D sh = new java.awt.geom.Path2D.Double();
+    sh.moveTo(x + so, y + so); sh.lineTo(x + dep + so, y - dep + so); sh.lineTo(x + w + dep + so, y - dep + so);
+    sh.lineTo(x + w + dep + so, y + h - dep + so); sh.lineTo(x + w + so, y + h + so); sh.lineTo(x + so, y + h + so); sh.closePath();
+    g.setColor(new Color(0, 0, 0, 90)); g.fill(sh);
+    java.awt.geom.Path2D tp = new java.awt.geom.Path2D.Double();
+    tp.moveTo(x, y); tp.lineTo(x + dep, y - dep); tp.lineTo(x + w + dep, y - dep); tp.lineTo(x + w, y); tp.closePath();
+    java.awt.geom.Path2D sp = new java.awt.geom.Path2D.Double();
+    sp.moveTo(x + w, y); sp.lineTo(x + w + dep, y - dep); sp.lineTo(x + w + dep, y + h - dep); sp.lineTo(x + w, y + h); sp.closePath();
+    g.setColor(top); g.fill(tp); g.setColor(side); g.fill(sp);
+    g.setColor(face); g.fill(new Rectangle2D.Double(x, y, w, h));
+    g.setStroke(new BasicStroke(0.8f)); g.draw(tp); g.draw(sp);   // the edges in the frame colour, as the art draws them
+    g.dispose();
   }
   /** A pre-game picture (browser, chooser): no game panel and not a film. */
   boolean preGame() { return panel == null && !film; }
