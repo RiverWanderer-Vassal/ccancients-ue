@@ -43,6 +43,7 @@ final class BoardLayer {
     // the board's corner on the screen, split into whole pixels and the fraction left over: the picture is drawn with
     // that fraction inside it, so every pixel comes out exactly as when the board was drawn directly
     Point2D o = t.transform(new Point2D.Double(x0, y0), null);
+    o.setLocation(snap(o.getX()), snap(o.getY()));   // the corner to 1/4096 of a pixel: rounding noise (1e-14 after a drag at 150%) never redraws the board
     double fx = Math.floor(o.getX()), fy = Math.floor(o.getY()), dx = o.getX() - fx, dy = o.getY() - fy;
     int w = (int) Math.ceil((x1 - x0) * sx + 1), h = (int) Math.ceil((y1 - y0) * sy + 1);
     if (w <= 0 || h <= 0 || (long) w * h > MAX_PIXELS) { direct++; painter.accept(g); return; }
@@ -67,6 +68,8 @@ final class BoardLayer {
     } finally { d.dispose(); }
   }
   /** Drop the picture (a new game, the art reloaded). */
+  /** A screen coordinate to the nearest 1/4096 of a pixel (far below anything seen). */
+  static double snap(double v) { return Math.rint(v * 4096) / 4096; }
   void forget() { key = null; }
   /** How many times the picture has been drawn (for tests and the benchmark). */
   int redraws() { return redraws; }

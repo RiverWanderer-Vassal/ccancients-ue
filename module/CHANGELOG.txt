@@ -4212,3 +4212,7 @@ Next build - Solo Rules
   unit no longer steps forward alone among several enemy units (Akragas, issue 220). In 3,636 paired games the blocks
   lost by units just after taking ground fell from 456 to 207, with as many attacks as before.
 - Quit the module before replacing the file.
+
+Next build - Smoother map dragging
+- Dragging the battlefield on a screen set to 125%, 150% or 175% scaling no longer redraws the whole board at every step,
+  so the drag keeps up with the mouse.

@@ -2147,7 +2147,14 @@ public final class BoardCanvas extends JComponent {
     if (filmFill(userZoom)) { panX = fillPan(panX, cx, w, filmSideInset, getWidth() - filmSideInset); panY = fillPan(panY, cy, h, 0, getHeight() - sh); }
     else { panX = clampPan(panX, cx, w, getWidth()); panY = clampPan(panY, cy, h, getHeight()); }
     ox = cx + panX; oy = cy + panY;
+    // the board's corner on a whole screen pixel (125%, 150%, 175% display scaling; Napoleonics PR 462, 2 Jan 2027): a drag
+    // then moves the kept board picture (BoardLayer) instead of redrawing the whole board at nearly every step; board,
+    // pieces and clicks all go by ox/oy, so they move together. The pan itself stays unrounded, so a slow drag loses no
+    // movement. Not in films or the close-up camera (their own smooth moves).
+    if (!film && !camera.active() && paintScale > 0) { ox = Math.round(ox * paintScale) / paintScale; oy = Math.round(oy * paintScale) / paintScale; }
   }
+  /** The screen's scale at the last paint (1.25 at 125% display scaling), for {@link #layoutView}. */
+  double paintScale = 1;
   /** A film's zoom into a fight fills the whole picture beside the left column and above the strip: the map is never
    *  pulled in from its edge to keep the fight centred, which showed the dark beyond it (Mark, 29 Nov 2026: "you are not
    *  consistently using all the available screen area ... when you zoom in") */
@@ -2880,6 +2887,7 @@ public final class BoardCanvas extends JComponent {
   /** Run after each paint (the choice bubble follows a zoom or a pan). */
   Runnable afterPaint;
   @Override protected void paintComponent(Graphics g0) {
+    { double ps = ((Graphics2D) g0).getTransform().getScaleX(); if (ps > 0 && Math.abs(ps - paintScale) > 1e-9) { paintScale = ps; layoutView(); } }
     // light graphics (core v0.97.0 GraphicsPower): real frames while something moves, never in the 3D view, and only frames
     // that reused the board picture: a frame that drew the whole board again (a zoom step of the close-up, a board too big
     // for the picture) is not a sign of a slow computer (Mark, 18 Dec 2026: his 8-core iMac had been judged slow in CCN)
