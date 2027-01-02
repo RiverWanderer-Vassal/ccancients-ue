@@ -3642,7 +3642,8 @@ public final class BoardCanvas extends JComponent {
     if (!p.ordered && !p.detached) return null;
     boolean cand = d != null && d.pieces.contains(p.id);
     switch (ph) {
-      case ORDER: return BoardColours.ORDERED;
+      case ORDER: if (orderWait.waiting() && orderWait.piece() == p.id) { Color o = BoardColours.ORDERED; return new Color(o.getRed(), o.getGreen(), o.getBlue(), 80); }   // its take-back waits the double-click time: shown at once, dimmed (core v0.251.1)
+        return BoardColours.ORDERED;
       case MOVE: case MOVE2: {
         boolean canMove = cand && d.kind == Kind.MOVE, canBattle = ph == Game.Phase.MOVE && !p.isLeader() && !p.battled && !p.noBattle;
         if (!canMove && !canBattle) return BoardColours.FINISHED;
@@ -4539,14 +4540,40 @@ public final class BoardCanvas extends JComponent {
 
   /** Where each piece's blocks (or figures) were drawn at the last paint (board units), for a tour's outlines. */
   final Map<Integer, Rectangle2D> pieceBoxes = new HashMap<>();
-  void noteBox(Graphics2D g, int id, double x, double y, double w, double h) {
+  void noteBox(Graphics2D g, int id, double x, double y, double w, double h) { noteBox(g, id, x, y, w, h, new Rectangle2D.Double(x, y, w, h)); }
+  /** A piece drawn as a shape (a standard, a label): its box for the tour, the shape itself for clicks. */
+  void noteBox(Graphics2D g, int id, double x, double y, double w, double h, Shape drawnShape) {
+    box(id, x, y, w, h);
+    if (hitBase != null && g != null) hit.add(id, hitRole(id), clickTransform(g).createTransformedShape(drawnShape));
+  }
+  /** A piece drawn as a picture at (ix, iy), iw by ih (as drawImage; mirrored when flip): the tour gets (x, y, w, h), a
+   *  click only the picture's drawn pixels (core PieceHit.addImage, v0.251.1: figures are never padded). */
+  void noteArt(Graphics2D g, int id, BufferedImage im, double ix, double iy, double iw, double ih, boolean flip, double x, double y, double w, double h) {
+    box(id, x, y, w, h);
+    if (hitBase == null || g == null) return;
+    if (im == null) { hit.add(id, hitRole(id), clickTransform(g).createTransformedShape(new Rectangle2D.Double(ix, iy, iw, ih))); return; }
+    AffineTransform t = clickTransform(g);
+    if (flip) { t.translate(ix + iw, iy); t.scale(-iw / im.getWidth(), ih / im.getHeight()); }
+    else { t.translate(ix, iy); t.scale(iw / im.getWidth(), ih / im.getHeight()); }
+    hit.addImage(id, hitRole(id), im, t);
+  }
+  void noteArt(Graphics2D g, int id, BufferedImage im, double x, double y, double w, double h) { noteArt(g, id, im, x, y, w, h, false, x, y, w, h); }
+  private void box(int id, double x, double y, double w, double h) {
     Rectangle2D r = new Rectangle2D.Double(x, y, w, h), o = pieceBoxes.get(id);
     pieceBoxes.put(id, o == null ? r : o.createUnion(r));
-    if (hitBase != null && g != null) {   // live paint: this block's own outline, as drawn, in click coordinates (core PieceHit, v0.251.0)
-      AffineTransform t = new AffineTransform(hitBase); t.concatenate(g.getTransform());
-      Piece pc = g().piece(id);
-      hit.add(id, pc != null && pc.isLeader() ? ccue.ui.PieceHit.Role.LEADER : ccue.ui.PieceHit.Role.UNIT, t.createTransformedShape(r));
-    }
+  }
+  private AffineTransform clickTransform(Graphics2D g) { AffineTransform t = new AffineTransform(hitBase); t.concatenate(g.getTransform()); return t; }
+  private ccue.ui.PieceHit.Role hitRole(int id) {
+    Piece pc; try { pc = g().piece(id); } catch (RuntimeException ex) { return ccue.ui.PieceHit.Role.OTHER; }
+    return pc.isLeader() ? ccue.ui.PieceHit.Role.LEADER : pc.wagon ? ccue.ui.PieceHit.Role.OTHER : ccue.ui.PieceHit.Role.UNIT;
+  }
+  /** A Leader's standard as core LeaderMark.standard draws it (medal, staff, crossbar and ribbons; not its shadows). */
+  static Shape standardShape(double x, double y, double dia, double staff) {
+    double r = dia / 2, sw = Math.max(1.6, dia * 0.07), bar = dia * 0.62, by = y + r + dia * 0.12;
+    Area a = new Area(new Ellipse2D.Double(x - r, y - r, dia, dia));
+    a.add(new Area(new Rectangle2D.Double(x - sw * 0.9, y, sw * 1.8, r + staff + sw * 0.6)));
+    a.add(new Area(new Rectangle2D.Double(x - bar / 2, by - sw * 0.7, bar, dia * 0.55 + sw * 0.7)));
+    return a;
   }
   /** What a click on the board means, from the outlines drawn at the last live paint (core PieceHit, v0.251.0; Mark, 2 Jan
    *  2027: the whole of a drawn Leader that shows is the Leader, the part his unit's blocks cover is the unit). */
@@ -4800,7 +4827,7 @@ public final class BoardCanvas extends JComponent {
         sb.shadow(g, im, x, y, st[2]);
         ccue.ui.StandingBlocks.drawArt(g, im, x, y, w, h);
         if (!v4()) oneBlockFace(g, im, x, y, w, h);
-        noteBox(g, u.id, x, y, w, h);
+        noteArt(g, u.id, im, x, y, w, h);
         if (Double.isNaN(frontX) || st[1] > frontY + 1 || (Math.abs(st[1] - frontY) <= 1 && st[0] > frontX)) { frontX = st[0]; frontY = st[1]; fiw = w; fih = h; }
       }
       if (standardHook != null) { Runnable r = standardHook; standardHook = null; r.run(); }
@@ -4820,7 +4847,7 @@ public final class BoardCanvas extends JComponent {
       if (im != null && v4()) { double lw = iw * (1 - ART_DEPTH_SHARE), lh = ih * (1 - ART_DEPTH_SHARE); paintLabelBevelled(g, labelFacePicture(im), sideColor(u.side), bx - iw / 2, by + ih / 2 - lh, lw, lh); }   // the label: the sticker's front face, where drawLabelFace put it, bevelled   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
       else if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
-      noteBox(g, u.id, bx - iw / 2, by - ih / 2, iw, ih);
+      if (im != null && !v4()) noteArt(g, u.id, im, bx - iw / 2, by - ih / 2, iw, ih); else noteBox(g, u.id, bx - iw / 2, by - ih / 2, iw, ih);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }
     g.setComposite(old);
@@ -4992,7 +5019,7 @@ public final class BoardCanvas extends JComponent {
       else g.drawImage(fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, null);
       edges.after(shown, bx - fw / 2, by - fh / 2, fw, fh);
       k++;
-      noteBox(g, u.id, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // the figures, not the picture's clear margins
+      noteArt(g, u.id, fig, bx - fw / 2, by - fh / 2, fw, fh, flip, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // tour: the figures, not the picture's clear margins; clicks: only the soldiers drawn
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }
     g.setComposite(old);
@@ -5259,7 +5286,7 @@ public final class BoardCanvas extends JComponent {
         double[] at = ccue.ui.LeaderMark.stand(fx, fy, dia, top);
         if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
         ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
-        noteBox(g, l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2]);
+        noteBox(g, l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2], standardShape(at[0], at[1], dia, at[2]));
         if (showLeaderName(l)) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
         return;
       }
@@ -5273,7 +5300,7 @@ public final class BoardCanvas extends JComponent {
       double[] at = ccue.ui.LeaderMark.stand(p.getX(), leaderHex.getY(), dia, leaderHex.getY() + minY - uh / 2);
       if (spotlit(l)) paintSpotlight(g, at[0], at[1], dia / 2);
       ccue.ui.LeaderMark.standard(g, ccue.ui.LeaderMark.face(l.art, im, 0.11), armyColour(l), at[0], at[1], dia, at[2]);
-      noteBox(g, l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2]);
+      noteBox(g, l.id, at[0] - dia / 2, at[1] - dia / 2, dia, dia + at[2], standardShape(at[0], at[1], dia, at[2]));
       if (showLeaderName(l)) ccue.ui.LeaderMark.name(g, I18n.piece(g(), l), new Font("Serif", Font.BOLD | Font.ITALIC, 13), new Color(0x2a1d0a), at[0], at[1], dia);
       return;
     }
@@ -5291,7 +5318,11 @@ public final class BoardCanvas extends JComponent {
     else { g.setColor(sideColor(l.side)); g.fill(new Rectangle2D.Double(p.getX() - iw / 2, p.getY() - ih / 2, iw, ih)); }
     }
     }
-    noteBox(g, l.id, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih);
+    if ((figures() || leaderPennant()) && im != null) {   // the badge as drawn
+      Point2D bc = attached ? p : new Point2D.Double(p.getX(), p.getY() - iw * 0.7); double bd = iw * (attached ? 1.22 : 1.35);
+      noteBox(g, l.id, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih, standardShape(bc.getX(), bc.getY(), bd, bd * ccue.ui.LeaderMark.STAFF));
+    } else if (im != null) noteArt(g, l.id, im, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih);
+    else noteBox(g, l.id, p.getX() - iw / 2, p.getY() - ih / 2, iw, ih);
     if (showLeaderName(l)) namePlate(g, l, p.getX(), p.getY() - ih / 2);   // no plate on a leader without a name of his own
   }
 
@@ -5993,6 +6024,7 @@ public final class BoardCanvas extends JComponent {
     if (!orderWait.waiting()) return;
     orderWait.cancel(); Runnable r = pendingRun; pendingRun = null;
     if (run && r != null) r.run();
+    repaint();
   }
   /** The full-orders click would apply to this piece (every order given, ending them reveals nothing, it can then move). */
   boolean fullOrdersWorks(Game gm, Decision d, Piece p) {
@@ -6000,13 +6032,20 @@ public final class BoardCanvas extends JComponent {
     try { Game t = gm.copyOrReplay(); t.apply(new Action(Action.Type.ORDERS_DONE)); Decision td = t.decision(); return !t.lastStepRevealed() && td != null && td.kind == Kind.MOVE && td.pieces.contains(p.id); }
     catch (RuntimeException ex) { return false; }
   }
+  private String hintKey; private boolean hintTakes;
   /** Over an ordered piece while orders remain: "Take back this order" (core OrderedClick, v0.251.0); null otherwise. */
   String takeBackHint(Hex h, MouseEvent e) {
     Game gm = g(); Decision d = gm == null ? null : gm.decision();
     if (h == null || d == null || d.kind != Kind.ORDER || d.pieces.isEmpty() || !c.canActOn(d) || Epic.sim(gm)) return null;
     Piece u = gm.unitAt(h), l = gm.leaderAt(h), p = l != null && onLeader(h, e) ? l : u != null ? u : l;
     if (p == null || !(p.ordered || p.detached) || !c.canActPiece(d, p)) return null;
-    return I18n.t("ui.order.takeBackHint");
+    String key = System.identityHashCode(gm) + "|" + gm.historySize() + "|" + p.id;   // tried on a copy once per step and piece, not at every mouse move
+    if (!key.equals(hintKey)) { hintKey = key; hintTakes = takeBackWorks(gm, p); }
+    switch (ccue.ui.OrderedClick.judge(false, hintTakes)) {   // the hint says what the click would do (core v0.251.1)
+      case TAKE_BACK: return I18n.t("ui.order.takeBackHint");
+      case REFUSE: return keptWhy(gm, p);
+      default: return null;
+    }
   }
   /** The rules let this piece's order be taken back now: tried on a copy of the game. */
   boolean takeBackWorks(Game gm, Piece p) {
@@ -6074,10 +6113,10 @@ public final class BoardCanvas extends JComponent {
           ccue.ui.OrderedClick.Verdict v = ccue.ui.OrderedClick.judge(d.pieces.isEmpty() && fullOrdersWorks(gm, d, p), takeBackWorks(gm, p));
           if (v == ccue.ui.OrderedClick.Verdict.MOVE_ON) { fullOrdersClick(gm, d, p); return; }   // every order given: on to movement, this unit picked up
           if (v == ccue.ui.OrderedClick.Verdict.REFUSE) { panel.flash(keptWhy(gm, p)); return; }
-          final int id = p.id, step = gm.historySize();
+          final int id = p.id, step = gm.historySize(); final Hex at = p.hex;
           Runnable back = () -> { Game now = g(); Piece q; try { q = now.piece(id); } catch (RuntimeException ex) { return; }
-            if (now.historySize() == step && (q.ordered || q.detached)) { toggleOrder(q); if (!q.detached) panel.note(I18n.t("ui.order.takenBack", I18n.piece(now, q))); } };
-          if (e.getClickCount() == 1 && !"NONE".equals(ViewOptions.doubleClick()) && c.canFinish(d)) { pendingRun = back; orderWait.start(id, () -> { Runnable r = pendingRun; pendingRun = null; if (r != null) r.run(); }); }   // a second click within the wait is the double-click
+            if (now.historySize() == step && Objects.equals(q.hex, at) && (q.ordered || q.detached)) { toggleOrder(q); if (!q.detached) panel.note(I18n.t("ui.order.takenBack", I18n.piece(now, q))); } };
+          if (e.getClickCount() == 1 && !"NONE".equals(ViewOptions.doubleClick()) && c.canFinish(d)) { pendingRun = back; orderWait.start(id, () -> { Runnable r = pendingRun; pendingRun = null; if (r != null) r.run(); repaint(); }); repaint(); }   // a second click within the wait is the double-click
           else back.run();
           return;
         }
