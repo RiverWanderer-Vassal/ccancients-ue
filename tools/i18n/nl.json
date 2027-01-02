@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Boven het slagveld",
  "ui.hand.layout.COLUMN": "Kolom",
  "ui.hand.layout.ROW": "Onder het slagveld",
+ "ui.handLayout.WINDOW": "In een eigen venster",
  "ui.hand.noLeader": "geen aanvoerder in deze secties",
  "ui.hand.title": "{0} – hand",
  "ui.hand.widens": "geef eenheden in de volgende sectie een bevel om hem te verbreden (elk één veldbevel meer)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Beklimbare stadsmuren: geen cavalerie of oorlogsmachine op een muurhex",
  "why.wallHorseCombat": "Beklimbare stadsmuren: cavalerie en oorlogsmachines mogen een eenheid op een muurhex alleen in handgemeen aanvallen als ze de beurt ernaast begonnen",
  "why.wallOff": "Beklimbare stadsmuren: een eenheid die een muurhex verlaat mag alleen naar een aangrenzende hex",
- "why.wallStop": "Beklimbare stadsmuren: het betreden van een muurhex beëindigt de beweging"
+ "why.wallStop": "Beklimbare stadsmuren: het betreden van een muurhex beëindigt de beweging",
+ "ui.recent.group": "Recent gespeeld",
+ "ui.recent.none": "Nog geen scenario’s gespeeld",
+ "ui.recent.today": "vandaag",
+ "ui.recent.yesterday": "gisteren",
+ "ui.recent.daysAgo": "{0} dagen geleden"
 }

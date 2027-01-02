@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Over slagmarken",
  "ui.hand.layout.COLUMN": "Kolonne",
  "ui.hand.layout.ROW": "Under slagmarken",
+ "ui.handLayout.WINDOW": "I sit eget vindue",
  "ui.hand.noLeader": "ingen leder i disse sektioner",
  "ui.hand.title": "{0} – hånd",
  "ui.hand.widens": "giv enheder i næste sektion ordre for at udvide den (én feltkommando mere hver)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Stormbare bymure: intet kavaleri eller krigsmaskine i et murfelt",
  "why.wallHorseCombat": "Stormbare bymure: kavaleri og krigsmaskiner må kun nærkæmpe mod en enhed i et murfelt, hvis de begyndte turen ved siden af den",
  "why.wallOff": "Stormbare bymure: en enhed, der forlader et murfelt, må kun flytte til et tilstødende felt",
- "why.wallStop": "Stormbare bymure: at gå ind i et murfelt afslutter bevægelsen"
+ "why.wallStop": "Stormbare bymure: at gå ind i et murfelt afslutter bevægelsen",
+ "ui.recent.group": "Senest spillet",
+ "ui.recent.none": "Ingen scenarier spillet endnu",
+ "ui.recent.today": "i dag",
+ "ui.recent.yesterday": "i går",
+ "ui.recent.daysAgo": "for {0} dage siden"
 }

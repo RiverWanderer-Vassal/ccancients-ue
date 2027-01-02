@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Über dem Schlachtfeld",
  "ui.hand.layout.COLUMN": "Spalte",
  "ui.hand.layout.ROW": "Unter dem Schlachtfeld",
+ "ui.handLayout.WINDOW": "In eigenem Fenster",
  "ui.hand.noLeader": "kein Anführer in diesen Abschnitten",
  "ui.hand.title": "{0} – Hand",
  "ui.hand.widens": "befiehl Einheiten im nächsten Abschnitt, um ihn zu erweitern (je ein Feldbefehl mehr)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Ersteigbare Stadtmauern: keine Reiterei und keine Kriegsmaschine auf einem Mauerfeld",
  "why.wallHorseCombat": "Ersteigbare Stadtmauern: Reiterei und Kriegsmaschinen dürfen eine Einheit auf einem Mauerfeld nur im Nahkampf angreifen, wenn sie den Zug neben ihr begonnen haben",
  "why.wallOff": "Ersteigbare Stadtmauern: Eine Einheit, die ein Mauerfeld verlässt, darf nur auf ein angrenzendes Feld ziehen",
- "why.wallStop": "Ersteigbare Stadtmauern: Das Betreten eines Mauerfelds beendet die Bewegung"
+ "why.wallStop": "Ersteigbare Stadtmauern: Das Betreten eines Mauerfelds beendet die Bewegung",
+ "ui.recent.group": "Zuletzt gespielt",
+ "ui.recent.none": "Noch keine Szenarien gespielt",
+ "ui.recent.today": "heute",
+ "ui.recent.yesterday": "gestern",
+ "ui.recent.daysAgo": "vor {0} Tagen"
 }

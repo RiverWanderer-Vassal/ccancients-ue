@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "战场上方",
  "ui.hand.layout.COLUMN": "左侧一列",
  "ui.hand.layout.ROW": "战场下方",
+ "ui.handLayout.WINDOW": "独立窗口",
  "ui.hand.noLeader": "这些区域没有将领",
  "ui.hand.title": "{0}手牌",
  "ui.hand.widens": "命令下一区域的部队以扩展（各多一个战地命令）",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "可攀登的城墙：骑兵和战争器械不得进入城墙格",
  "why.wallHorseCombat": "可攀登的城墙：骑兵和战争器械只有在回合开始时与城墙格上的部队相邻，才能对其近战",
  "why.wallOff": "可攀登的城墙：离开城墙格的部队只能移到相邻格",
- "why.wallStop": "可攀登的城墙：进入城墙格即结束移动"
+ "why.wallStop": "可攀登的城墙：进入城墙格即结束移动",
+ "ui.recent.group": "最近玩过",
+ "ui.recent.none": "尚未玩过任何剧本",
+ "ui.recent.today": "今天",
+ "ui.recent.yesterday": "昨天",
+ "ui.recent.daysAgo": "{0}天前"
 }

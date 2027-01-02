@@ -34,12 +34,17 @@ public final class FlatBlocksShot {
       { "Special cavalry, 3 blocks", "4,5", "unit: TOP HC 4,5 art=car_cav_hv blocks=3 special=Sacred_Band" },
       { "Special cavalry, 4 blocks", "6,5", "unit: TOP HC 6,5 art=car_cav_hv blocks=4 special=Sacred_Band" },
       { "Special foot + Leader (unchanged)", "8,5", "unit: TOP HI 8,5 art=car_inf_hv special=Sacred_Band", "leader: TOP E 8,5 art=car_leader" } };
+    if (Boolean.getBoolean("low")) cases = new String[][] {   // one block left plus a Leader (Mark, 2 Jan 2027: "too low in the hex")
+      { "Foot, 1 block + Leader", "2,2", "unit: TOP MI 2,2 art=car_inf_md blocks=1", "leader: TOP A 2,2 art=car_leader" },
+      { "Cavalry, 1 block + Leader", "4,2", "unit: TOP MC 4,2 art=car_cav_md blocks=1", "leader: TOP B 4,2 art=car_leader" },
+      { "Special foot, 1 block + Leader", "6,2", "unit: TOP HI 6,2 art=car_inf_hv blocks=1 special=Sacred_Band", "leader: TOP C 6,2 art=car_leader" },
+      { "Special cavalry, 1 block + Leader", "8,2", "unit: TOP HC 8,2 art=car_cav_hv blocks=1 special=Sacred_Band", "leader: TOP D 8,2 art=car_leader" } };
     StringBuilder t = new StringBuilder("code: ZZ1\ncollection: Test\nname: Test\ndate: 1 BC\nboard: 13 12\nside: TOP Carthaginian cards=5 colour=tan art=car\nside: BOTTOM Roman cards=5 first colour=red art=rom\nbanners: 6\n");
     java.util.List<String> wag = new ArrayList<>();
     for (String[] c : cases) for (int i = 2; i < c.length; i++) { if (c[i].startsWith("wagon: TOP ")) wag.add(c[i].substring(11)); else t.append(c[i]).append('\n'); }
     t.append("wagon: TOP ").append(String.join(" ", wag)).append('\n');
     t.append("unit: BOTTOM MI 12,12 art=rom_inf_md\nleader: BOTTOM Z 12,12 art=rom_leader_grey\n");
-    boolean tilt = Boolean.getBoolean("tilt"); int w = 1440, h = 875, cell = Integer.getInteger("cell", 330), cols = Boolean.getBoolean("pairs") ? 4 : 5, rows = Boolean.getBoolean("pairs") ? 2 : 4;
+    boolean tilt = Boolean.getBoolean("tilt"); int w = 1440, h = 875, cell = Integer.getInteger("cell", 330), cols = Boolean.getBoolean("pairs") || Boolean.getBoolean("low") ? 4 : 5, rows = Boolean.getBoolean("low") ? 1 : Boolean.getBoolean("pairs") ? 2 : 4;
     Object[] hold = new Object[2];
     SwingUtilities.invokeAndWait(() -> { Scenario sc = Scenario.parse(t.toString()); if (!sc.problems.isEmpty()) System.out.println("problems " + sc.problems);
       Game g = new Game(sc, new Random(3)); Standalone s = new Standalone(g); GamePanel p = s.panel = new GamePanel(s); p.setSize(w, h); Standalone.layout(p); g.start(); p.refresh(); hold[0] = g; hold[1] = p; });

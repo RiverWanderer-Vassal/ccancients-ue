@@ -4265,4 +4265,10 @@ Next build - the Leader's block shaded as his unit's; no First Strike question a
   - Tilted Blocks: a special unit with no Leader and its star marker stand centred in the hex together.
   - Blocks are drawn from their stickers by the shared core rule, as in the other games: the top a little lighter and the
     side a little darker than before, the Spartans' and silver Greeks' dotted frames kept as drawn.
+- Core v0.262.0 taken in:
+  - The hand's own window reaches players who docked the hand before it became the default (their old choice is set aside
+    once), and the hand layout menu starts with "In its own window", ticked while the hand is out.
+  - The scenario browser's Group by has "Recently played": the last 20 different scenarios started, newest first, each
+    saying when, and narrowed by the other filters (Epic with Recently played lists the recent Epic battles). Filled the
+    first time from the games already in your game folder; greyed while nothing has been played.
 

@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "戦場の上",
  "ui.hand.layout.COLUMN": "左の列",
  "ui.hand.layout.ROW": "戦場の下",
+ "ui.handLayout.WINDOW": "専用ウィンドウ",
  "ui.hand.noLeader": "これらのセクションに指揮官なし",
  "ui.hand.title": "{0}の手札",
  "ui.hand.widens": "次のセクションのユニットに命令すると広がる（それぞれ野戦命令1つ追加）",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "登攀可能な城壁：城壁ヘクスに騎兵と攻城兵器は入れない",
  "why.wallHorseCombat": "登攀可能な城壁：騎兵と攻城兵器が城壁ヘクスのユニットに白兵戦を挑めるのは、そのユニットに隣接してターンを始めた場合だけ",
  "why.wallOff": "登攀可能な城壁：城壁ヘクスから出るユニットは隣接ヘクスにしか移動できない",
- "why.wallStop": "登攀可能な城壁：城壁ヘクスに入ると移動は終わる"
+ "why.wallStop": "登攀可能な城壁：城壁ヘクスに入ると移動は終わる",
+ "ui.recent.group": "最近プレイした",
+ "ui.recent.none": "まだプレイしたシナリオはありません",
+ "ui.recent.today": "今日",
+ "ui.recent.yesterday": "昨日",
+ "ui.recent.daysAgo": "{0}日前"
 }

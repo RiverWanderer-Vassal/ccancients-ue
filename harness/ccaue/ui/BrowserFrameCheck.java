@@ -53,6 +53,38 @@ public final class BrowserFrameCheck {
       }
       SwingUtilities.invokeAndWait(() -> fr[0].dispose());
     }
+    // Recently played (core recent.check, v0.262.0): with another filter set, the list shows exactly RecentlyPlayed.shown
+    java.io.File rf = java.io.File.createTempFile("ccaue-recent", ".txt"); rf.delete();
+    ccue.ui.RecentlyPlayed rp = new ccue.ui.RecentlyPlayed(rf); long t0 = System.currentTimeMillis() - 30L * 86400000L;
+    List<String> allCodes = new ArrayList<>(Scenarios.all().keySet()); Collections.sort(allCodes);
+    for (int i = 0; i < 30 && i < allCodes.size(); i++) rp.played(allCodes.get(i * 7 % allCodes.size()), t0 + i * 3600000L);
+    for (String c : new String[] { "EPIC01", "001", "JB21", "MF18_EPIC_Issus" }) if (Scenarios.all().containsKey(c)) rp.played(c);
+    ScenarioBrowser.recent = rp;
+    int[] recents = { 0 };
+    for (int fmt = 0; fmt < 3; fmt++) {
+      int f0 = fmt;
+      SwingUtilities.invokeAndWait(() -> {
+        ScenarioBrowser b = new ScenarioBrowser(Scenarios.all().values(), null, Collections.emptySet(), "check", (x, y) -> { });
+        b.groupBy.setSelectedIndex(b.recentIndex());
+        if (f0 < b.formatFilter.getItemCount()) b.formatFilter.setSelectedIndex(f0);
+        b.rebuild();
+        Map<String, Scenario> byCode = new HashMap<>(); for (Scenario x : b.all) byCode.putIfAbsent(x.code, x);
+        String q = b.search.getText().trim().toLowerCase(Locale.ROOT);
+        for (String x : ccue.ui.RecentlyPlayed.check(new ArrayList<>(b.recentShown), rp, c -> byCode.containsKey(c) && b.passes(byCode.get(c), q)))
+          found.putIfAbsent("Recently played: " + x, "format filter " + f0);
+        if (!b.byRecent()) found.putIfAbsent("Recently played could not be chosen", "format filter " + f0);
+        if (f0 == 0 && b.recentShown.size() != Math.min(ccue.ui.RecentlyPlayed.LIMIT, rp.list().size())) found.putIfAbsent("Recently played shows " + b.recentShown.size() + " with no filter", "");
+        recents[0] += b.recentShown.size();
+      });
+    }
+    ScenarioBrowser.recent = new ccue.ui.RecentlyPlayed(null);   // nothing played: the choice greyed and not taken
+    SwingUtilities.invokeAndWait(() -> {
+      ScenarioBrowser b = new ScenarioBrowser(Scenarios.all().values(), null, Collections.emptySet(), "check", (x, y) -> { });
+      b.groupBy.setSelectedIndex(b.recentIndex());
+      if (b.byRecent()) found.putIfAbsent("Recently played chosen with nothing played", "");
+    });
+    rf.delete();
+    System.out.println("RECENTLY PLAYED: " + recents[0] + " rows checked under three format filters");
     System.out.println("BROWSER FRAME: " + walks + " browsers walked (" + String.join(",", langs) + "; " + String.join(",", codes) + (mac ? "; Mac fonts" : "") + "), " + found.size() + " faults");
     for (Map.Entry<String, String> e : found.entrySet()) System.out.println("FAULT " + e.getKey() + "   [first seen: " + e.getValue() + "]");
     System.out.println(found.isEmpty() ? "BROWSER FRAME OK" : "BROWSER FRAME FAIL");

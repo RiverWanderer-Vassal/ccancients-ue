@@ -17,7 +17,7 @@ public final class HandStripCheck {
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false); ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
     for (String code : System.getProperty("scens", "001,EPIC01").split(",")) {
       java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").clear();   // a window the player never sized
-      java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("hand.detached", false);   // docked by the player (the window is the default from core v0.248.0: HandWindowShot)
+      java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("hand.detached", false); java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("hand.outDefault", true);   // docked by the player (the window is the default from core v0.248.0: HandWindowShot)
       java.util.prefs.Preferences.userRoot().node("ccaue/hand").remove("colW");
       GamePanel[] pp = { null }; JFrame[] ff = { null };
       SwingUtilities.invokeAndWait(() -> {

@@ -585,6 +585,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     ScreenLayoutsCca.install(this, gm);   // a layout for each set of screens (core v0.49.0; Mark, 26 Nov 2026)
     if (!Edition.GUEST) {   // tournament schedules (core ccue.tournament, as Medieval): the approved ones fetched at most once a day, off the event thread
       ccaue.ui.Tournaments.init(VERSION, new File(VASSAL.Info.getConfDir(), "ccaue/tournaments").toPath());
+      // Recently played in the scenario browser (core RecentlyPlayed, v0.262.0): kept in the module's own folder, filled
+      // the first time from the games already in the player's game folder
+      try {
+        ccue.ui.RecentlyPlayed rp = new ccue.ui.RecentlyPlayed(new File(VASSAL.Info.getConfDir(), "ccaue/recently-played.txt"));
+        if (rp.isNew()) { java.util.Set<String> known = new java.util.HashSet<>(Scenarios.all().keySet()); rp.seedFrom(AutoLog.base(), "CCA", known::contains); }
+        ScenarioBrowser.recent = rp;
+      } catch (RuntimeException e) { e.printStackTrace(); }
       Thread tf = new Thread(ccaue.ui.Tournaments::refresh, "CCA tournaments"); tf.setDaemon(true); tf.start();
       // who the player is in a tournament: their Discord sign-in, the commandsandcolors.net name found from it, and the
       // secret their tournament codes come from (core TournamentSignIn)
@@ -2630,6 +2637,17 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The next log to begin is for a game started on this computer (its START was made here), not a loaded one. */
   boolean startedHere;
   /** A log file has begun: the timeline starts (a new game here) or resumes (a game loaded or received), with the seats. */
+  /** The game's scenario into Recently played once it has started here (new, online, against the bot, or a saved game or
+   *  log opened to play on; not a log replayed to watch), once a game (core RecentlyPlayed, v0.262.0). */
+  private String recentKey;
+  void noteRecent() {
+    try {
+      if (game == null || game.historySize() == 0 || replayingLog() || ScenarioBrowser.recent == null) return;
+      String k = game.scenario.code + "|" + gameKey(game);
+      if (k.equals(recentKey)) return;
+      recentKey = k; ScenarioBrowser.recent.played(game.scenario.code);
+    } catch (RuntimeException e) { e.printStackTrace(); }
+  }
   void timelineBegan() {
     ccaue.results.TimelineRecorder r = AutoLog.recorder; if (r == null || game == null) return;
     if (startedHere && game.historySize() == 1) r.action(0, true); else r.resume(game.historySize());
@@ -2638,6 +2656,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   }
   /** After an action was applied here: made on this computer (local) or received. */
   void timelineAction(boolean local) {
+    noteRecent();
     tableTurn();
     timesNow(!local);
     ccaue.results.TimelineRecorder r = AutoLog.recorder; if (r == null || game == null) return;
@@ -3498,6 +3517,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     refreshSoloRules();
     if (game == null) return;
     ccue.ui.WindowNames.refresh();   // a battle open: the windows carry its id
+    noteRecent();
     if (panel == null) { panel = new GamePanel(this); holder.add(panel, "game"); installPointer(); }
     Side mine = mySide();
     panel.board().setFlipped(mine == Side.TOP);

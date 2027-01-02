@@ -60,7 +60,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.FlagsOnBoardCheck
 # not run: ccaue.ui.FlipCheck
 # not run: ccaue.ui.HandStripCheck
-# not run: ccaue.ui.HandWindowShot
+# not run: ccaue.ui.HandWindowShot (run it also with -Dolddocked=true: a hand docked before the window default, core v0.261.2; 0.1.429: 16 checks ALL OK)
 # not run: ccaue.ui.LeaderSoundCheck
 # not run: ccaue.ui.LightGraphicsCheck
 # not run: ccaue.ui.LosCheck
@@ -88,7 +88,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.vassal.QuickSetupCheck
 # not run: ccaue.vassal.V4ImportCheck
 # not run: ccaue.vassal.V4PlayCheck
-# not run: ccaue.ui.BrowserFrameCheck (core browserFrame.check: every play mode at both core sizes, en/de/fr; run it again with -Dmac=true; needs art and xvfb; 0.1.429: 0 faults both runs)
+# not run: ccaue.ui.BrowserFrameCheck (core browserFrame.check and recent.check (Recently played with each format filter): every play mode at both core sizes, en/de/fr; run it again with -Dmac=true; needs art and xvfb; 0.1.429: 0 faults both runs)
 # not run: ccaue.ui.PromptWrapCheck (core promptWrap.check: random games at both core sizes, de/fr/en; again with -Dmac=true; needs art and xvfb, ~10 min; 0.1.429: 2,178 prompts, 0 faults both runs)
 # not run: ccaue.ui.OpeningCountsCheck (core openingCounts: every scenario's Command before the start as after; needs art and xvfb; 0.1.429: 1,306 armies OK)
 # not run: ccaue.ui.BlockArtCheck (core blockArt.check: every army's unit stickers and Leaders; needs the GMT art; 0.1.429: 105 stickers, 8 Leaders, 0 faults)

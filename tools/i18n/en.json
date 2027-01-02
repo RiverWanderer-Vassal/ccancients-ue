@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Above the battlefield",
  "ui.hand.layout.COLUMN": "Column",
  "ui.hand.layout.ROW": "Below the battlefield",
+ "ui.handLayout.WINDOW": "In its own window",
  "ui.hand.noLeader": "no leader in these sections",
  "ui.hand.title": "{0} hand",
  "ui.hand.widens": "order units in the next section to widen it (one more Field Command each)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Scalable City Walls: no cavalry or war machine on a wall hex",
  "why.wallHorseCombat": "Scalable City Walls: cavalry and war machines may close combat a unit on a wall hex only if they began the turn next to it",
  "why.wallOff": "Scalable City Walls: a unit leaving a wall hex may only move onto an adjacent hex",
- "why.wallStop": "Scalable City Walls: entering a wall hex ends the move"
+ "why.wallStop": "Scalable City Walls: entering a wall hex ends the move",
+ "ui.recent.group": "Recently played",
+ "ui.recent.none": "No scenarios played yet",
+ "ui.recent.today": "today",
+ "ui.recent.yesterday": "yesterday",
+ "ui.recent.daysAgo": "{0} days ago"
 }
