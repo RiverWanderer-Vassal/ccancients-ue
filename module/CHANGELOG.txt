@@ -4147,6 +4147,14 @@ Next build - Solo Rules
   can't be taken back.
 - Quit the module before replacing the file.
 
+Next build - Varrobot: Double Time and taking ground
+- Varrobot plays Double Time and Line Command for a group of linked foot units it can really order together, and
+  starts with the unit whose linked group is strongest. Before, it could play Double Time for one lone unit (Akragas,
+  issue 220).
+- Varrobot weighs the enemy's whole turn before taking ground with a unit that gets no bonus Close Combat, so a weak
+  unit no longer steps forward alone among several enemy units (Akragas, issue 220). In 3,636 paired games the blocks
+  lost by units just after taking ground fell from 456 to 207, with as many attacks as before.
+
 0.1.426 (not yet released) - Your hand shows when the dice site is busy
 - Opening a game with hidden hands while the dice site was busy could leave your own hand face down until the game was
   opened again, with a wrong message that another computer held your side's cards. The hand now just shows a few
@@ -4198,11 +4206,3 @@ Next build - Solo Rules
 - Turn-based games held online now run on the code shared by every Commands & Colors module. Nothing you see changes, and
   games you already have carry on.
 - Quit the module before replacing the file.
-
-Next build - Varrobot: Double Time and taking ground
-- Varrobot plays Double Time and Line Command for a group of linked foot units it can really order together, and
-  starts with the unit whose linked group is strongest. Before, it could play Double Time for one lone unit (Akragas,
-  issue 220).
-- Varrobot weighs the enemy's whole turn before taking ground with a unit that gets no bonus Close Combat, so a weak
-  unit no longer steps forward alone among several enemy units (Akragas, issue 220). In 3,636 paired games the blocks
-  lost by units just after taking ground fell from 456 to 207, with as many attacks as before.
