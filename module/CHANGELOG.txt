@@ -4223,3 +4223,6 @@ Next build - Varrobot plans its card play in Epic battles
 Next build - Smoother map dragging
 - Dragging the battlefield on a screen set to 125%, 150% or 175% scaling no longer redraws the whole board at every step,
   so the drag keeps up with the mouse.
+- Against Varrobot, a step that rolls dice while Varrobot's card is still shown now has its dice rolled by the game
+  itself. Before, they came from the trial that checks whether the step ends Varrobot's turn: still random, but made
+  outside the game.

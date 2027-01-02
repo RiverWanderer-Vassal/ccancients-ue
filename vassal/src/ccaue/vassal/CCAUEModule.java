@@ -4191,9 +4191,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       // the step that ends the computer's turn waits while its card is still landed here (core ComputerSeat.CARD_WAIT_MS)
       public boolean cardShown(Game g) { Side s = aiSideOf(g); return s != null && panel != null && panel.board().cardShown(s); }
       public boolean endsTurn(Game g, Action a) {   // tried on a copy, and only while a card is shown (the copy costs)
-        if (g == null || !cardShown(g)) return false;
-        try { Game c = g.copy(); if (c == null) return false; int t = c.turn(); Side act = c.active(); c.apply(a); return c.turn() != t || c.active() != act || c.phase() == Game.Phase.OVER; }
-        catch (RuntimeException ex) { return false; }
+        return g != null && cardShown(g) && trialEndsTurn(g, a);
       }
       public void changed() { if (panel != null) panel.refresh(); }
       public void reasoned(Game g, Action a, int index, String reason) {   // every computer move's reason, kept beside the log (<log>.why)
@@ -4204,6 +4202,13 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     }, "ccaue-ai");
     computer = new ComputerSeatTimerRef(t);
     t.start();
+  }
+  /** Does the step end the mover's turn (or the game)? Tried on a copy with a fresh copy of the step (Action.fresh): the
+   *  trial's dice, seed and hidden-hand parts stay on the copy, never on the step the real game then makes, so no roll is
+   *  decided in advance (Napoleonics 0.1.545's bot games all rolled the same dice from such a trial, 2 Jan 2027). */
+  public static boolean trialEndsTurn(Game g, Action a) {
+    try { Game c = g.copy(); if (c == null) return false; int t = c.turn(); Side act = c.active(); c.apply(a.fresh()); return c.turn() != t || c.active() != act || c.phase() == Game.Phase.OVER; }
+    catch (RuntimeException ex) { return false; }
   }
   /** Whether the player asked for the computer's reasons in the chat (Settings); they are always kept in the .why file. */
   java.util.function.BooleanSupplier aiWhyPref = () -> false;
