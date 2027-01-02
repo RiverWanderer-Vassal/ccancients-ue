@@ -47,6 +47,8 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   public long searched, rollouts, nanos;
 
   public String reason() { return reason; }
+  /** The stance of the turn in hand (for {@link TreeSearch}'s play-outs). */
+  int stanceNow() { return stance; }
 
   public Action choose(Game g, Random r) {
     Decision d = g.decision();

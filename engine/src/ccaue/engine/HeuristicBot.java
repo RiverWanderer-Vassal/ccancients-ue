@@ -252,7 +252,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     } finally { p.hex = ph; }
     return 0.5 * t;   // the enemy orders only some of its units
   }
-  int distEnemy(Game g, Hex h, Side s) { int d = 99; for (Piece e : g.units(s.other())) d = Math.min(d, Board.distance(e.hex, h)); return d; }
+  static int distEnemy(Game g, Hex h, Side s) { int d = 99; for (Piece e : g.units(s.other())) d = Math.min(d, Board.distance(e.hex, h)); return d; }
   int friends(Game g, Hex h, Side s, Piece self) { int n = 0; for (Hex x : g.board.neighbours(h)) { Piece u = g.unitAt(x); if (u != null && u.side == s && u != self) n++; } return n; }
 
   /**
@@ -504,6 +504,77 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     reason = String.format(Locale.ROOT, "%s battles %s (worth %.1f)", label(ba), label(e), bv >= 50 ? bv - 100 : bv);
     return new Action(Action.Type.ATTACK, String.valueOf(ba.id), bt.toString());
   }
+
+  /** For {@link TreeSearch}: a choice this bot would consider, its value by this bot's own measure, and why. */
+  static final class Cand { final Action action; final String why; final double value;
+    Cand(Action a, String why, double v) { action = a; this.why = why; value = v; } }
+
+  /**
+   * The choices {@link TreeSearch} weighs at an order, move or battle decision: this bot's best {@code n} by its own values,
+   * best first, with "done" (no more orders, moves or battles) always among them. Empty for a decision it does not list
+   * (the caller plays this bot's own choice). Epic ordering rules (sections, Retire and Reform) and ships, wagons and
+   * reserves are left to this bot: the list is empty when any of them is in play at this decision.
+   */
+  List<Cand> candidates(Game g, Decision d, int n) {
+    List<Cand> out = new ArrayList<>();
+    if (d == null || g.solo != null || g.epic != null) return out;
+    switch (d.kind) {
+      case ORDER: {
+        if (d.options.contains("MUST_ORDER") || (d.msg != null && "prompt.orderLeadership".equals(d.msg.key))) return out;
+        for (int id : d.pieces) {
+          Piece p = g.piece(id);
+          if (p.ship || p.wagon || p.hex == null) return new ArrayList<>();
+          double v;
+          if (p.isLeader()) v = g.isLoneLeader(p) && distEnemy(g, p.hex, p.side) > 1 ? 0.15 : -1;
+          else if (GROUP_FIRST && !g.oneUnitChoice && (g.effective == Card.DOUBLE_TIME || g.effective == Card.LINE_COMMAND) && Orders.orderedCount(g) == 0 && linkFoot(g, p, g.effective == Card.DOUBLE_TIME)) v = groupWorth(g, p);
+          else v = unitPotential(g, p);
+          if (v > -0.5) out.add(new Cand(new Action(Action.Type.ORDER, String.valueOf(p.id)), "orders " + label(p), v));
+        }
+        top(out, n);
+        out.add(new Cand(new Action(Action.Type.ORDERS_DONE), "orders done", 0.05));
+        return out;
+      }
+      case MOVE: {
+        for (int id : d.pieces) {
+          Piece p = g.piece(id);
+          if (p.hex == null || p.ship || p.wagon) return new ArrayList<>();
+          if (g.canExit(p) && Moves.exitRule(g, p) != null) return new ArrayList<>();   // exits: this bot's rule
+          Map<Hex, Integer> dests = g.destinations(p);
+          if (p.isLeader()) {
+            for (Hex h : dests.keySet()) { if (h.equals(p.hex)) continue; Piece u = g.unitAt(h); if (u == null || u.side != p.side) continue;
+              out.add(new Cand(new Action(Action.Type.MOVE, String.valueOf(p.id), h.toString()), "moves " + label(p) + " to " + h, 1.0 - 0.1 * distEnemy(g, h, p.side))); }
+            continue;
+          }
+          int battle = Moves.battleAllowance(g, p);
+          double here = hexValue(g, p, p.hex, true);
+          for (Map.Entry<Hex, Integer> e : dests.entrySet()) {
+            if (e.getKey().equals(p.hex)) continue;
+            double v = hexValue(g, p, e.getKey(), e.getValue() <= battle) - here;
+            out.add(new Cand(new Action(Action.Type.MOVE, String.valueOf(p.id), e.getKey().toString()), "moves " + label(p) + " to " + e.getKey(), v));
+          }
+        }
+        top(out, n);
+        out.add(new Cand(new Action(Action.Type.MOVES_DONE), "moves done", 0.05));
+        return out;
+      }
+      case COMBAT: {
+        for (int id : d.pieces) {
+          Piece p = g.piece(id);
+          boolean must = p.mustBattle && !p.battled;
+          for (Hex t : g.targets(p)) {
+            Piece e = Combat.enemyAt(g, t, p.side); if (e == null) continue;
+            out.add(new Cand(new Action(Action.Type.ATTACK, String.valueOf(p.id), t.toString()), label(p) + " battles " + label(e), attackValue(g, p, p.hex, e) + (must ? 100 : 0)));
+          }
+        }
+        boolean must = false; for (Cand c : out) must |= c.value >= 50;
+        top(out, n);
+        if (!must) out.add(new Cand(new Action(Action.Type.COMBAT_DONE), "combat done", MIN_ATTACK));
+        return out;
+      }
+      default: return out;
+    }
+  }
+  private static void top(List<Cand> l, int n) { l.sort((a, b) -> Double.compare(b.value, a.value)); while (l.size() > n) l.remove(l.size() - 1); }
 
   // ================================================================ the defender
 
