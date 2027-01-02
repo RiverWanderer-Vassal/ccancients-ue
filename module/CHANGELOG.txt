@@ -4226,8 +4226,3 @@ Next build - Smoother map dragging
 - Against Varrobot, a step that rolls dice while Varrobot's card is still shown now has its dice rolled by the game
   itself. Before, they came from the trial that checks whether the step ends Varrobot's turn: still random, but made
   outside the game.
-- A click on a unit that already has its order no longer takes the order back. It ends the ordering and picks the
-  unit up to move, even with orders left (the note says how many; Back gives them back). To take an order back,
-  right-click the unit or press Back. From Mark's Akragas game, where one such click cost a unit its move.
-- New games: with a Leadership card, the unit in the Leader's own hex keeps its order while units linked through him
-  are ordered.

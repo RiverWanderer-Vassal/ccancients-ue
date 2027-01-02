@@ -5960,8 +5960,8 @@ public final class BoardCanvas extends JComponent {
 
   /** Is this player playing that piece's army in Manual (its hints, hover and clicks follow the Manual settings)? */
   boolean manualMine(Piece p) { return p != null && g() != null && c.canCorrect(p.side); }
-  /** A single click on an ordered unit waits out the double-click time before it picks the unit up (orderedClick): a
-   *  double-click goes on to the next phase instead (Mark's Akragas games, 23 Nov 2026). */
+  /** A single click that would take back an order waits out the double-click time: a double-click on an ordered unit
+   *  (on to its move) no longer takes the order back and gives it again (Mark's Akragas games, 23 Nov 2026). */
   private javax.swing.Timer pendingUnorder; private Runnable pendingUnorderRun;
   private void flushUnorder(boolean run) {
     if (pendingUnorder == null) return;
@@ -6017,13 +6017,10 @@ public final class BoardCanvas extends JComponent {
           else return;
         }
         if (!c.canActPiece(d, p)) { panel.flash(I18n.t("ui.panel.notYourSection")); return; }
-        // core v0.250.0 (Mark, 2 Jan 2027, from the Akragas game bf98a6): a click on a piece that has its order picks it up
-        // for movement, however many orders are left; it never takes the order back (right-click or Back does). The
-        // click waits out the double-click time first, so a double-click still goes on to the next phase.
-        if ((p.ordered || p.detached) && (e.getClickCount() > 1 || "NONE".equals(ViewOptions.doubleClick()) || !c.canFinish(d))) { orderedClick(p.id); return; }
-        if (p.ordered || p.detached) {
+        if (fullOrdersClick(gm, d, p)) return;   // every order given: on to movement, this unit picked up (CLICK_THROUGH)
+        if ((p.ordered || p.detached) && e.getClickCount() == 1 && !"NONE".equals(ViewOptions.doubleClick()) && c.canFinish(d)) {
           final int id = p.id, step = gm.historySize();
-          pendingUnorderRun = () -> { Game now = g(); Piece q = now.piece(id); if (now.historySize() == step && q != null && (q.ordered || q.detached)) orderedClick(id); };
+          pendingUnorderRun = () -> { Game now = g(); Piece q = now.piece(id); if (now.historySize() == step && q != null && (q.ordered || q.detached)) toggleOrder(q); };
           Object iv = java.awt.Toolkit.getDefaultToolkit().getDesktopProperty("awt.multiClickInterval");
           pendingUnorder = new javax.swing.Timer(iv instanceof Integer ? (Integer) iv + 20 : 520, ev -> flushUnorder(true));
           pendingUnorder.setRepeats(false); pendingUnorder.start();
@@ -6289,29 +6286,18 @@ public final class BoardCanvas extends JComponent {
   static final long STILL_MS = 6000;
   final javax.swing.Timer stillTimer = new javax.swing.Timer(120, ev -> { if (System.currentTimeMillis() - stillAt > STILL_MS) { stillToMove.clear(); ((javax.swing.Timer) ev.getSource()).stop(); } repaint(); });
   boolean clickThrough() { return ViewOptions.on(Opt.CLICK_THROUGH) && !film; }
-  /** A click on a piece that has its order, while its side orders (core OrderedClick, v0.250.0): ordering ends and the
-   *  piece is picked up to move, when ending the orders rolls and shows nothing (Back gives them back) and the piece can
-   *  then move; otherwise the orders stay and the player is told how to take one back. Never takes an order back. */
-  void orderedClick(int id) {
-    Game gm = g(); Decision d = gm == null ? null : gm.decision();
-    if (d == null || d.kind != Kind.ORDER || panel == null) return;
-    Piece p = gm.piece(id);
-    if (!c.canFinish(d) || Epic.sim(gm)) { panel.flash(I18n.t("ui.order.hasOrder", I18n.piece(gm, p))); return; }
-    final Game[] tried = new Game[1];
-    ccue.ui.OrderedClick.Verdict v = ccue.ui.OrderedClick.judge(Collections.singletonList(new Action(Action.Type.ORDERS_DONE)), () -> {
-      Game cp = gm.copyOrReplay(); tried[0] = cp;
-      return new ccue.ui.DoubleClick.Trial<Action>() {
-        public void apply(Action a) { cp.apply(a); }
-        public boolean lastRevealed() { return cp.lastStepRevealed(); }
-      };
-    }, t -> { Decision td = tried[0].decision(); return td != null && td.kind == Kind.MOVE && td.pieces.contains(id); });
-    if (v != ccue.ui.OrderedClick.Verdict.PICK_UP) { panel.flash(I18n.t("ui.order.hasOrder", I18n.piece(gm, p))); return; }
-    int left = d.pieces.isEmpty() ? 0 : d.max;
+  /** Every order given: a click on an ordered unit ends the ordering and picks it up to move, when ending the orders
+   *  reveals nothing (no dice, no card) and the unit can then move. */
+  boolean fullOrdersClick(Game gm, Decision d, Piece p) {
+    if (!clickThrough() || p == null || !p.ordered || p.side != d.side || !d.pieces.isEmpty() || !c.canFinish(d) || Epic.sim(gm)) return false;
+    Game t;
+    try { t = gm.copyOrReplay(); t.apply(new Action(Action.Type.ORDERS_DONE)); } catch (RuntimeException ex) { return false; }
+    Decision td = t.decision();
+    if (t.lastStepRevealed() || td == null || td.kind != Kind.MOVE || !td.pieces.contains(p.id)) return false;
     act(new Action(Action.Type.ORDERS_DONE));
     Game ng = g(); Decision nd = ng == null ? null : ng.decision();
-    if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(id)) selected = id;
-    if (left > 0) panel.note(I18n.t("ui.order.pickedUp", left));
-    repaint(); panel.refresh();
+    if (nd != null && nd.kind == Kind.MOVE && nd.pieces.contains(p.id)) selected = p.id;
+    repaint(); if (panel != null) panel.refresh(); return true;
   }
   /** Movement, an enemy clicked: when an ordered unit could battle it once movement ends, movement ends and that attack
    *  is made as the same click would in the combat phase. The units that have not moved and could not battle from where
