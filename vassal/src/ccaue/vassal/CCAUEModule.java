@@ -985,6 +985,8 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     VASSAL.configure.StringEnumConfigurer pieces = several.get(ViewOptions.Several.PIECES);   // the units: Figures read as blocks meanwhile
     if (pieces != null) for (java.awt.Component x : all(pieces.getControls()))
       if (x instanceof JComboBox) ((JComboBox<?>) x).setToolTipText(ViewOptions.heavyOff(ViewOptions.Opt.FIGURES) ? "<html><body style='width:340px'>" + I18n.t("ui.light.figures") + " " + ViewOptions.lightTip() + "</body></html>" : null);
+    if (fights != null && !fightsOff) for (java.awt.Component x : all(fights.getControls()))   // combat balloons: the flat board only (Mark, 2 Jan 2027)
+      if (x instanceof JComboBox) ((JComboBox<?>) x).setToolTipText(ViewOptions.on(ViewOptions.Opt.TILT) ? "<html><body style='width:340px'>" + I18n.t("ui.balloon.notTilted") + "</body></html>" : null);
     for (Object[] r : rows) {
       VASSAL.configure.Configurer c = (VASSAL.configure.Configurer) r[0]; boolean off = (Boolean) r[1], byParent = (Boolean) r[2];
       if (c.getControls() instanceof JComponent) ((JComponent) c.getControls()).putClientProperty(LIGHT_OFF, off);

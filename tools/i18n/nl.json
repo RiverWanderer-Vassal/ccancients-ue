@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0} kan niet terugtrekken…",
  "ui.balloon.rampage": "{0} slaat op hol",
  "ui.balloon.trampling": "{0}: terugtocht geblokkeerd",
+ "ui.balloon.notTilted": "Uit zolang het bord gekanteld is: gevechtsballonnen worden alleen op het platte bord getekend. Je keuze komt terug als het bord plat is.",
  "ui.board.aidCloseHint": "Klik met rechts op de eenheid om deze hulp te verbergen.",
  "ui.board.blocksCurrent": "{0} (huidig)",
  "ui.board.clickToPlace": "Klik op de hex waar {0} moet komen",

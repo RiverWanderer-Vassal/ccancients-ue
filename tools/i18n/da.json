@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0} kan ikke trække sig tilbage…",
  "ui.balloon.rampage": "{0} går amok",
  "ui.balloon.trampling": "{0}: tilbagetog blokeret",
+ "ui.balloon.notTilted": "Slået fra, mens brættet er vippet: kampbobler tegnes kun på det flade bræt. Dit valg vender tilbage, når brættet er fladt.",
  "ui.board.aidCloseHint": "Højreklik på enheden for at skjule denne hjælp.",
  "ui.board.blocksCurrent": "{0} (nu)",
  "ui.board.clickToPlace": "Klik på det felt, hvor {0} skal placeres",

@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0} no puede retirarse…",
  "ui.balloon.rampage": "{0} entra en estampida",
  "ui.balloon.trampling": "{0}: retirada bloqueada",
+ "ui.balloon.notTilted": "Desactivado mientras el tablero está inclinado: los globos de combate solo se dibujan en el tablero plano. Tu elección vuelve cuando el tablero esté plano.",
  "ui.board.aidCloseHint": "Haz clic derecho en la unidad para ocultar esta ayuda.",
  "ui.board.blocksCurrent": "{0} (actual)",
  "ui.board.clickToPlace": "Haz clic en el hexágono donde colocar {0}",
