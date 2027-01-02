@@ -681,6 +681,25 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       pick == bestArmy ? "" : plan.size() > 1 ? String.format(Locale.ROOT, "; %d Field plays worth %.1f in all", plan.size(), planV) : "");
     return new Action(Action.Type.PLAY_CARD, ((Card) pick[0]).name(), (String) pick[1]);
   }
+  /** Epic: the {@code n} best card plays by this bot's own value (Army plays weighted as in {@link #epicPlay}), best first,
+   *  with the play {@link #epicPlay} would make always among them; for {@link TurnPlanner}'s first card of an Epic turn. */
+  List<Action> epicCandidates(Game g, Decision d, int n) {
+    Side s = d.side; Map<Piece, Double> pot = new HashMap<>();
+    for (Piece p : g.units(s)) pot.put(p, unitPotential(g, p));
+    List<Object[]> all = new ArrayList<>();
+    for (Card c : new LinkedHashSet<>(d.cards)) for (String p : g.epic.plays(g, c)) {
+      String[] f = p.split(":");
+      double v = playScore(g, s, c, p, pot) - W_CARD - (f[0].equals("A") ? 0 : initiativeLost(g, s, f[1], pot));
+      if (f[0].equals("A")) v += (W_ARMY - 1) * (v + W_CARD);
+      all.add(new Object[] { c, p, v });
+    }
+    all.sort((a, b) -> Double.compare((double) b[2], (double) a[2]));
+    List<Action> out = new ArrayList<>();
+    Action mine = epicPlay(g, d);
+    if (mine != null && mine.type == Action.Type.PLAY_CARD) out.add(mine);
+    for (Object[] o : all) { if (out.size() >= n) break; Action a = new Action(Action.Type.PLAY_CARD, ((Card) o[0]).name(), (String) o[1]); boolean dup = false; for (Action x : out) dup |= x.encode().equals(a.encode()); if (!dup) out.add(a); }
+    return out;
+  }
   /** What a Field play to these sections gives up: each Field General there loses his Initiative roll (EP3), worth
    *  what {@link #initiativeValue} makes it when it is worth rolling. */
   double initiativeLost(Game g, Side s, String secs, Map<Piece, Double> pot) {
