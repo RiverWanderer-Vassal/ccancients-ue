@@ -55,6 +55,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.FlagsOnBoardCheck
 # not run: ccaue.ui.FlipCheck
 # not run: ccaue.ui.HandStripCheck
+# not run: ccaue.ui.HandWindowShot
 # not run: ccaue.ui.LeaderSoundCheck
 # not run: ccaue.ui.LightGraphicsCheck
 # not run: ccaue.ui.LosCheck

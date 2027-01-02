@@ -4162,6 +4162,10 @@ Next build - Varrobot: Double Time and taking ground
 - The check of whether this computer needs light graphics now counts only the module's own drawing, so a computer that
   was busy with other work when first checked is no longer judged slow. It is checked once more at the next opening;
   a Full or Light choice of your own stays.
+- Your hand now opens in a window of its own by default, once the cards are dealt, sized to show your whole hand with
+  the cards side by side, and the battlefield uses the room the hand used to take. A size or place you give the window is
+  kept. You can still put the hand back on the screen with a Shift-drag to an edge, or from More... > Hand. The solo
+  Card Driven Game display keeps the hand in its column, as before.
 
 0.1.425 (2 Jan 2027) - Combat no longer slows down after switching to light graphics
 - This build also carries 0.1.423 and 0.1.424 (above).
