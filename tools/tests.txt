@@ -11,6 +11,7 @@ ccaue.engine.StepFuzzTest | timeout: 1200
 ccaue.engine.TextBundlesTest | quick
 ccaue.engine.ManualTest | quick
 ccaue.engine.PlayFlowTest | quick
+ccaue.vassal.ModuleVersionsTest | quick
 ccaue.engine.ScenarioYearTest | quick
 ccaue.engine.CatchUpTest 3 | timeout: 1500
 ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
