@@ -2261,25 +2261,18 @@ public final class BoardCanvas extends JComponent {
     else if (selected != null) { p = gm.piece(selected); Piece there = gm.unitAt(h); if (d.kind == Kind.MOVE && (there != null || gm.leaderAt(h) != null)) p = null; if (d.kind == Kind.COMBAT && (there == null || there.side == p.side)) p = null; }
     return p == null ? null : ruleHover.at(gm, p, RuleNotes.kindNow(gm), h, gm.historySize());
   }
+  /** Which hex a press means (core v0.252.0 PressCheck.hexAt, every game): the hex of the piece drawn on top there (core
+   *  PieceHit, filled by the last paint; a Leader or block reaching over the next hex still means its own), else the
+   *  ground's hex. The fixed box round an occupied hex (tilted, to 0.1.427) is gone: it sent 5.7% of presses on a drawn
+   *  piece, and 2 to 4% of open ground behind a unit, to another hex (tilted-board review, 2 Jan 2027). */
   Hex hexAt(Point pt) {
     if (g() == null) return null;
-    if (!hit.isEmpty()) {   // the piece drawn there (core PieceHit): a Leader or block reaching over the next hex still means its own
-      Piece hp = pieceHit(pt); if (hp != null && hp.hex != null) return hp.hex;
-    } else { Hex lh = leaderHexAt(pt); if (lh != null) return lh; }   // before the first paint: the old test
-    if (tilting() && hit.isEmpty()) {   // a standing piece first, nearest the player first: its picture covers the hexes behind it
-      List<Hex> hs = new ArrayList<>(g().board.allHexes());
-      hs.sort(Comparator.comparingDouble(h -> -centre(h).getY()));
-      for (Hex h : hs) {
-        Piece u = g().unitAt(h), l = g().leaderAt(h);
-        if (u != null && g().hidden(u) && !c.canAct(u.side)) u = null;
-        if (l != null && g().hidden(l) && !c.canAct(l.side)) l = null;
-        if (u == null && l == null) continue;
-        Point2D c0 = centre(h), q = toBoardUpright(pt.x, pt.y, c0);
-        double dx = q.getX() - c0.getX(), dy = q.getY() - c0.getY();
-        if (Math.abs(dx) < R * 0.62 && dy > -R * 0.85 && dy < R * 0.45) return h;
-      }
-    }
-    Point2D bp = toBoard(pt.x, pt.y); double x = bp.getX(), y = bp.getY();
+    return ccue.ui.PressCheck.hexAt(hit, id -> { Piece p = shownPiece(id); return p == null ? null : p.hex; }, this::groundHexAt, pt.x + 0.5, pt.y + 0.5);   // the pressed pixel's centre, where it was drawn
+  }
+  /** The ground's hex under this screen point, pieces ignored (tilted: the tilt undone onto the board), or null off it. */
+  Hex groundHexAt(double sx, double sy) {
+    if (g() == null) return null;
+    Point2D bp = toBoard(sx, sy); double x = bp.getX(), y = bp.getY();
     Hex best = null; double bd = R * R * 0.85;
     for (Hex h : g().board.allHexes()) { Point2D p = centre(h); double d = p.distanceSq(x, y); if (d < bd) { bd = d; best = h; } }
     return best;
@@ -4498,22 +4491,14 @@ public final class BoardCanvas extends JComponent {
     if (figures() && im != null && u == null) p = new Point2D.Double(p.getX(), p.getY() - iw * 0.7);
     return new Ellipse2D.Double(p.getX() - r, p.getY() - r, 2 * r, 2 * r);
   }
-  /** The hex of an attached leader whose block is under the point, or null. */
-  Hex leaderHexAt(Point pt) {
-    for (Piece l : g().pieces()) {
-      if (!l.isLeader() || l.gone || l.hex == null) continue;
-      Piece u = g().unitAt(l.hex); if (u == null) continue;
-      Point2D q = toBoardUpright(pt.x, pt.y, centre(l.hex)); double x = q.getX(), y = q.getY();   // standing up on its hex when tilted
-      Point2D c0 = leaderSpot(centre(l.hex), u);
-      BufferedImage im = art(l); double half = (im == null ? 57 : im.getWidth()) * leaderScale(l, im, true) / 2;
-      if (Math.abs(x - c0.getX()) < half && y > c0.getY() - half && y < c0.getY() + (figures() ? half : -half * 0.1)) return l.hex;   // the leader's visible top only: the rest is the unit
-    }
-    return null;
-  }
   /** The piece drawn at a point at the last live paint (core PieceHit), or null for none or before the first paint. */
   Piece pieceHit(Point pt) {
     if (hit.isEmpty() || g() == null) return null;
-    int id = hit.at(pt.x, pt.y); if (id < 0) return null;
+    return shownPiece(hit.at(pt.x + 0.5, pt.y + 0.5));   // the pixel's centre: drawing samples there
+  }
+  /** The piece with this id if it is still on the board and this player may see it, else null. */
+  Piece shownPiece(int id) {
+    if (id < 0 || g() == null) return null;
     Piece p; try { p = g().piece(id); } catch (RuntimeException ex) { return null; }   // gone since the paint
     return p == null || p.gone || (g().hidden(p) && !c.canAct(p.side)) ? null : p;
   }
@@ -4558,6 +4543,13 @@ public final class BoardCanvas extends JComponent {
     hit.addImage(id, hitRole(id), im, t);
   }
   void noteArt(Graphics2D g, int id, BufferedImage im, double x, double y, double w, double h) { noteArt(g, id, im, x, y, w, h, false, x, y, w, h); }
+  /** Something drawn for a piece that a press on it should still mean (its state arc, count disc, badges): for clicks
+   *  only, not the tour's box (core v0.252.0 PressCheck: every drawn pixel means its hex). */
+  void noteHitArt(Graphics2D g, int id, BufferedImage im, double x, double y, double w, double h) {
+    if (hitBase == null || g == null || im == null) return;
+    AffineTransform t = clickTransform(g); t.translate(x, y); t.scale(w / im.getWidth(), h / im.getHeight()); hit.addImage(id, hitRole(id), im, t);
+  }
+  void noteHit(Graphics2D g, int id, Shape drawn) { if (hitBase != null && g != null && drawn != null) hit.add(id, hitRole(id), clickTransform(g).createTransformedShape(drawn)); }
   private void box(int id, double x, double y, double w, double h) {
     Rectangle2D r = new Rectangle2D.Double(x, y, w, h), o = pieceBoxes.get(id);
     pieceBoxes.put(id, o == null ? r : o.createUnion(r));
@@ -4797,6 +4789,7 @@ public final class BoardCanvas extends JComponent {
     boolean sel = selected != null && selected == p.id;
     if (cand && !p.ordered) { g.setColor(new Color(255, 255, 255, 230)); g.setStroke(new BasicStroke(3f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1, new float[] { 8, 5 }, 0)); g.draw(front); }
     if (sel) { g.setColor(new Color(255, 250, 120)); g.setStroke(new BasicStroke(6.5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)); g.draw(front); }
+    if (cand && !p.ordered || sel) noteHit(g, p.id, new BasicStroke(sel ? 8f : 5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND).createStrokedShape(front));   // a press on the arc means the unit
   }
 
   void paintUnit(Graphics2D g, Piece u, Point2D p, Decision d) {
@@ -5024,7 +5017,9 @@ public final class BoardCanvas extends JComponent {
       else g.drawImage(fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, null);
       edges.after(shown, bx - fw / 2, by - fh / 2, fw, fh);
       k++;
-      noteArt(g, u.id, fig, bx - fw / 2, by - fh / 2, fw, fh, flip, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // tour: the figures, not the picture's clear margins; clicks: only the soldiers drawn
+      if (st != null) noteArt(g, u.id, fig, bx - fw / 2, by - fh / 2, fw, fh, flip, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);
+      else if (flip) noteArt(g, u.id, fig, (int) (bx + fw / 2) - (int) fw, (int) (by - fh / 2), (int) fw, (int) fh, true, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // at the whole pixels drawn
+      else noteArt(g, u.id, fig, (int) (bx - fw / 2), (int) (by - fh / 2), (int) fw, (int) fh, false, bx - fw * 0.38, by - fh * 0.45, fw * 0.76, fh * 0.9);   // tour: the figures, not the picture's clear margins; clicks: only the soldiers drawn
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }
     g.setComposite(old);
@@ -5056,16 +5051,21 @@ public final class BoardCanvas extends JComponent {
     double mx = frontX - iw / 2 + 2, my = frontY - ih / 2 + 2;
     boolean bow = u.bowArmed();
     BufferedImage nr = u.noRanged ? Art.get("marker-NoRanged-circle.png") : null;
-    if (nr != null) { g.drawImage(nr, (int) mx, (int) my, 18, 18, null); mx += 19; }
+    if (nr != null) { g.drawImage(nr, (int) mx, (int) my, 18, 18, null); noteHit(g, u.id, new Ellipse2D.Double((int) mx, (int) my, 18, 18)); mx += 19; }
     if (bow && !Double.isNaN(frontLX)) {   // drawn down smoothly, so the bow's thin string stays
       Object ip = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION); g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
       int s = 26; double cx = frontLX - iw / 2 + 0.2 * s, cy = frontY - ih / 2;   // a fifth of the badge right of the corner, clear of the next hex (Mark, 23 Nov 2026)
       if (bowSpot != null) { cx = bowSpot.getX(); cy = bowSpot.getY(); }
       g.drawImage(bowIcon(78), (int) Math.round(cx - s / 2.0), (int) Math.round(cy - s / 2.0), s, s, null);
+      noteHitArt(g, u.id, bowIcon(78), (int) Math.round(cx - s / 2.0), (int) Math.round(cy - s / 2.0), s, s);
       if (ip != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, ip);
     }
     if (ViewOptions.on(Opt.STRENGTH) && !v4() && !(single() && !figures()) && !Double.isNaN(frontX)) {   // the block count, at the front block's bottom right (a v4 counter has its block icons)
-      if (figures() || art(u) == null) ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, UNITS_PER_MM);   // figures: the small black disc (core v0.196.0)
+      if (figures() || art(u) == null) {   // figures: the small black disc (core v0.196.0)
+        ccue.ui.PieceSizes.strengthBadge(g, n, frontX + iw / 2, frontY + ih / 2, UNITS_PER_MM);
+        double dd = ccue.ui.PieceSizes.STRENGTH_MM * UNITS_PER_MM, cx = frontX + iw / 2 - 0.33 * dd, cy = frontY + ih / 2 - 0.5 * dd;
+        noteHit(g, u.id, new Ellipse2D.Double(cx - dd / 2, cy - dd / 2, dd, dd));
+      }
       else numeral(g, n, art(u), frontX, frontY, iw, ih);   // multi-block: the numeral on the front block (the front-right one two-up), core v0.199.0
     }
   }

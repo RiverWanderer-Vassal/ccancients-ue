@@ -4242,3 +4242,8 @@ Next build - Ordering a unit, its Leader, or both
   approved layout. Since 0.1.424 the unit stood at the hex's bottom edge.
 - Display › Fights: Combat balloons are greyed out while the board is tilted, with a note saying why, because they are
   drawn on the flat board only. Your choice comes back when the board is flat.
+- A click, the hover and the tooltips now take the hex of whatever is drawn under the pointer, or the ground's hex where
+  nothing is drawn. On the tilted board, a click on a unit's edge, its order outline or its strength disc no longer goes
+  to the hex behind it, and a click on open ground behind a unit no longer goes to the unit in front.
+- On the tilted board in the One block view, where the special unit marker stands beside a unit and its Leader, the unit
+  and Leader move left towards the marker, still clear of it, and the marker's slanted edges are drawn smooth.

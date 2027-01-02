@@ -51,6 +51,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.DicePressCheck
 # not run: ccaue.ui.DiceRecordCheck
 # not run: ccaue.ui.DiceVerdictCheck
+# not run: ccaue.ui.PressViewCheck (every view flat and tilted at 28/45/70 degrees on a standard, an Epic and the largest board, every pixel pressed; about 20 minutes; core v0.252.0 pressCheck.core)
 # not run: ccaue.ui.LeaderClickCheck (every view: a click means the piece drawn on top; 5,192 checks)
 # not run: ccaue.ui.DoubleClickOrderCheck
 # not run: ccaue.ui.DragMoveCheck
