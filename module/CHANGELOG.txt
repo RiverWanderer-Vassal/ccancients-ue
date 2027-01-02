@@ -4248,7 +4248,7 @@ Next build - Solo Rules
 - On the tilted board in the One block view, where the special unit marker stands beside a unit and its Leader, the unit
   and Leader move left towards the marker, still clear of it, and the marker's slanted edges are drawn smooth.
 
-Next build - the Leader's block shaded as his unit's; no First Strike question against Varrobot without the card
+0.1.429 (2 Jan 2027) - Recently played in the browser; blocks and Leaders shaded by one rule; your hand in its own window
 - One block view: a Leader's tall block now takes its top and side colours from his sticker, as his unit's block does, so
   he is shaded like the unit beside him. Before, his side face was drawn much darker than his unit's, in every army.
 - Against Varrobot, or with a solo card system, you are never asked whether to play a First Strike when you hold none,

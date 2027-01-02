@@ -36,6 +36,9 @@ public class BotStartCheck {
     GameModule gm = GameModule.getGameModule();
     CCAUEModule m = CCAUEModule.getInstance();
     SwingUtilities.invokeAndWait(() -> { JFrame f = gm.getPlayerWindow(); f.setExtendedState(Frame.NORMAL); f.setSize(1440, 875); });
+    // the GMT boxes question is not this check's subject: the first-run windows are skipped, so no boxes are owned and
+    // Start would ask first (boxesDecision "ask"); the exempt setting lets the battle start as a player's who owns them
+    gm.getPrefs().setValue("ccaue.BOXES_EXEMPT", Boolean.TRUE);
     ccaue.ui.ScenarioBrowser b = null;
     for (int i = 0; i < 40 && (b = browser(gm)) == null; i++) Thread.sleep(300);
     if (b == null) { SwingUtilities.invokeAndWait(() -> { try { java.lang.reflect.Method ss = CCAUEModule.class.getDeclaredMethod("showStart"); ss.setAccessible(true); ss.invoke(m); } catch (Exception e) { e.printStackTrace(log); } }); Thread.sleep(2000); b = browser(gm); }
@@ -69,16 +72,17 @@ public class BotStartCheck {
       java.lang.reflect.Field st = ccaue.ui.ScenarioBrowser.class.getDeclaredField("start"); st.setAccessible(true);
       JButton start = (JButton) st.get(br);
       log.println("start enabled " + start.isEnabled() + " text " + start.getText());
+      for (String fn : new String[] { "selected", "browseOnly" }) { java.lang.reflect.Field ff = ccaue.ui.ScenarioBrowser.class.getDeclaredField(fn); ff.setAccessible(true); Object v = ff.get(br); log.println(fn + " " + v + (v instanceof ccaue.engine.Scenario ? " ready " + ((ccaue.engine.Scenario) v).ready() : "")); }
       shot(gm.getPlayerWindow(), System.getProperty("shot"));
       start.doClick();
     } catch (Throwable t) { StringWriter w = new StringWriter(); t.printStackTrace(new PrintWriter(w)); err[0] = w.toString(); } });
     if (err[0] != null) log.println("ERROR " + err[0]);
-    for (int i = 0; i < 20; i++) { Thread.sleep(500); }
+    for (int i = 0; i < 120 && m.game() == null; i++) { Thread.sleep(500); }   // up to a minute: the battlefield art loads first
     log.println("game " + (m.game() != null) + (m.game() == null ? "" : " options " + m.game().options() + " history " + m.game().historySize() + " decision " + m.game().decision()));
     final List<String> seen = new ArrayList<>();
     SwingUtilities.invokeAndWait(() -> { List<JButton> bs = new ArrayList<>(); buttons(gm.getPlayerWindow().getContentPane(), bs); for (JButton x : bs) if (x.isShowing()) seen.add(x.getText() + (x.isEnabled() ? "" : "(off)")); });
     log.println("buttons " + seen);
-    SwingUtilities.invokeAndWait(() -> { List<JButton> bs = new ArrayList<>(); buttons(gm.getPlayerWindow().getContentPane(), bs); for (JButton x : bs) if (x.isShowing() && x.isEnabled() && String.valueOf(x.getText()).matches("(?i).*start.*")) { log.println("click " + x.getText()); x.doClick(); break; } });
+    SwingUtilities.invokeAndWait(() -> { List<JButton> bs = new ArrayList<>(); buttons(gm.getPlayerWindow().getContentPane(), bs); for (JButton x : bs) if (x.isShowing() && x.isEnabled() && String.valueOf(x.getText()).matches("(?i).*start.*") && !String.valueOf(x.getText()).matches("(?i).*start screen.*")) { log.println("click " + x.getText()); x.doClick(); break; } });
     Thread.sleep(3000);
     log.println("after start: options " + m.game().options() + " history " + m.game().historySize() + " decision " + m.game().decision());
     // the player's own turns: answer at random until the computer has acted a few times
@@ -116,7 +120,10 @@ public class BotStartCheck {
             StringBuilder sb = new StringBuilder(); for (JButton x : bs) sb.append("[").append(x.getText()).append("] ");
             log.println("DIALOG: '" + d.getTitle() + "' " + sb);
             if (String.valueOf(d.getTitle()).startsWith("Set your username")) SwingUtilities.invokeAndWait(() -> fill(d.getContentPane()));
-            JButton pick = null; for (JButton x : bs) if (String.valueOf(x.getText()).matches("(?i)ok|finish|yes|close|continue|start.*")) { pick = x; break; }
+            // the first-run windows (Quick setup, Your first battle, Tutorial) are closed or skipped, never started: their
+            // "Start…" buttons open a lesson in place of the battle the check starts
+            JButton pick = null; for (JButton x : bs) if (String.valueOf(x.getText()).matches("(?i)skip setup|close|ok|finish|yes|continue")) { pick = x; break; }
+            if (pick == null) for (JButton x : bs) if (String.valueOf(x.getText()).matches("(?i)start.*") && !String.valueOf(x.getText()).matches("(?i).*(lesson|course).*")) { pick = x; break; }
             final JButton p = pick; SwingUtilities.invokeLater(() -> { if (p != null) p.doClick(); else d.dispose(); });
             Thread.sleep(500);
           }
