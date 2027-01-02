@@ -1740,14 +1740,18 @@ public final class GamePanel extends JPanel {
         // without First Strike stands at once and one holding it is always asked (Memoir '44's pattern; Mark, 31 Dec 2026)
         boolean onlyHidden = true; for (String o : d.options) if (!o.equals("STAND") && !o.equals("FIRST_STRIKE")) onlyHidden = false;
         boolean holdsFs = !hideFs && d.options.contains("FIRST_STRIKE") && g.hand(d.side).contains(Card.FIRST_STRIKE);
-        boolean skip = onlyHidden && !holdsFs && (solo || ViewOptions.on(ViewOptions.Opt.ASK_ONLY_WITH_CARD));   // both hands on this screen: nothing to hide, so no question without the card
+        // against Varrobot there is nobody to hide a tell from either: never asked without the card, whatever the setting
+        // (core standards row "Reactions: asked only when there is a real choice", point 4, 2 Jan 2027); the setting and its
+        // tick are for human opponents only
+        boolean vsBot = g.solo != null; for (String o : g.options()) if (o.startsWith("AI:")) vsBot = true;   // Varrobot, or a solo card system
+        boolean skip = onlyHidden && !holdsFs && (solo || vsBot || ViewOptions.on(ViewOptions.Opt.ASK_ONLY_WITH_CARD));   // both hands on this screen: nothing to hide, so no question without the card
         if ((solo && d.options.size() == 1) || skip) {
           int key = g.historySize();
           if (autoStandAt != key) { autoStandAt = key; SwingUtilities.invokeLater(() -> { if (c.game().historySize() == key) act(new Action(Action.Type.RESPOND, "STAND")); }); }
           break;
         }
         for (String o : d.options) if (!(hideFs && o.equals("FIRST_STRIKE"))) button(respondLabel(o), () -> act(new Action(Action.Type.RESPOND, o)), o.equals("STAND"));
-        if (!solo && d.options.contains("FIRST_STRIKE")) {   // the setting, as a tick on the prompt too
+        if (!solo && !vsBot && d.options.contains("FIRST_STRIKE")) {   // the setting, as a tick on the prompt too (human opponents only)
           JCheckBox only = new JCheckBox(ViewOptions.Opt.ASK_ONLY_WITH_CARD.text(), ViewOptions.on(ViewOptions.Opt.ASK_ONLY_WITH_CARD));
           only.setOpaque(false); only.setToolTipText(I18n.t("ui.panel.askOnlyTip"));
           only.addActionListener(ev -> ViewOptions.set(ViewOptions.Opt.ASK_ONLY_WITH_CARD, only.isSelected()));
