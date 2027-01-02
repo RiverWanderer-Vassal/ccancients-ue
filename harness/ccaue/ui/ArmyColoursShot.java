@@ -44,8 +44,8 @@ public final class ArmyColoursShot {
       for (int k = 0; k < cells.size(); k++) {
         Hex hx = Board.parse(cells.get(k)[1]); BufferedImage im = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB); Point2D[] sp = new Point2D[1];
         SwingUtilities.invokeAndWait(() -> {
-          ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, false); ViewOptions.setQuiet(ViewOptions.Opt.V4_COUNTERS, (Boolean) vw[2]); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_NUMBER, (Boolean) vw[1]);
-          ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_ICONS, false); ViewOptions.setQuiet(ViewOptions.Opt.TILT, (Boolean) vw[3]);
+          ViewOptions.setQuiet(ViewOptions.Opt.FIGURES, false); ViewOptions.setQuiet(ViewOptions.Opt.V4_COUNTERS, (Boolean) vw[2]); ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_NUMBER, (Boolean) vw[1] && !Boolean.getBoolean("icons"));
+          ViewOptions.setQuiet(ViewOptions.Opt.SINGLE_ICONS, (Boolean) vw[1] && Boolean.getBoolean("icons"));   // -Dicons=true: One block with strength icons on the block's side ViewOptions.setQuiet(ViewOptions.Opt.TILT, (Boolean) vw[3]);
           b.userZoom = 1; b.panX = b.panY = 0; b.layoutView(); b.userZoom = 3.2; b.layoutView();
           for (int it = 0; it < 6; it++) { Point2D cc = b.centre(hx); Point2D s0 = b.toScreen(cc.getX(), cc.getY()); b.panX += b.getWidth() / 2.0 - s0.getX(); b.panY += b.getHeight() / 2.0 - s0.getY(); b.layoutView(); }
           p.refresh(); });
