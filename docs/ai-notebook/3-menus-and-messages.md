@@ -1994,6 +1994,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 ## ui.balloon
 
 - {0} cannot retreat… [ui.balloon.blockedHead]
+- Off while the board is tilted: combat balloons are drawn on the flat board only. Your choice comes back when the board is flat. [ui.balloon.notTilted]
 - {0} rampages [ui.balloon.rampage]
 - {0}: retreat blocked [ui.balloon.trampling]
 
@@ -3540,6 +3541,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Order both: {0}, and {1} to detach [ui.order.both]
 - {0} ({1}) [ui.order.card]
 - The order on {0} cannot be changed now (an Initiative order, or a card that orders by itself). [ui.order.fixed]
+- {0} keeps his order: the units he leads rely on him. [ui.order.keptLeader]
+- {0} keeps its order: units ordered through {1} rely on it. [ui.order.keptLeaderUnit]
 - Order {0} alone (he detaches){1} [ui.order.leaderAlone]
 - Move the order to {0} [ui.order.moveTo]
 - No card can order {0} now. [ui.order.nothing]
@@ -3548,6 +3551,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Spare order for {0} alone (he detaches) from {1} [ui.order.spareLeader]
 - Spare order for {0} (the leader goes with it) from {1} [ui.order.spareUnit]
 - Take back the order [ui.order.takeBack]
+- Take back this order [ui.order.takeBackHint]
+- Order taken back from {0}. [ui.order.takenBack]
 - Order it under {0} [ui.order.under]
 - Order {0} (the leader goes with it){1} [ui.order.unitWith]
 

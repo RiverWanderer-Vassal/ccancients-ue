@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.427: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.428: module description and reuse guide
 
-Generated from the source at packaging (2 Jan 2027, cc-ue-core v0.249.0 (d107865)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (2 Jan 2027, cc-ue-core v0.253.0 (f45b5e1)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.427; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.249.0 (d107865))
+- **Version:** 0.1.428; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.253.0 (f45b5e1))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,21 +20,30 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.427
+### What is new in 0.1.428
 
 ```
-0.1.427 (2 Jan 2027) - Varrobot plans its Epic card play; smoother map dragging
-- Dragging the battlefield on a screen set to 125%, 150% or 175% scaling no longer redraws the whole board at every step,
-  so the drag keeps up with the mouse.
-- Against Varrobot, a step that rolls dice while Varrobot's card is still shown now has its dice rolled by the game
-  itself. Before, they came from the trial that checks whether the step ends Varrobot's turn: still random, but made
-  outside the game.
-- In two-player Epic battles Varrobot now chooses the first card it plays each turn by playing the turn out, as it
-  already does in standard battles: it tries its three best card plays, each in three styles of turn, through its own
-  turn, the enemy's reply and its next turn, and plays the best. It then issues its other cards as before. In 400 paired
-  games over all 50 two-player Epic scenarios it won 59% against the Epic Varrobot of the previous build, attacking a
-  little more often. Games of three or four players are unchanged.
-- Quit the module before replacing the file.
+0.1.428 (2 Jan 2027) - Ordering a unit, its Leader, or both; a press means what is drawn there
+- A click on the battlefield now means the piece drawn on top where you click, in every view (Blocks flat or tilted,
+  with or without the Leader's standard, One block, Labels, Figures). The whole of a Leader that you can see is the
+  Leader, and the part his unit's blocks cover is the unit. Before, only a small strip of some Leaders counted as the
+  Leader, so a Leader could look impossible to order (Akragas: Daphaeus).
+- So you can order a unit with its Leader (click the unit), the Leader alone (click the Leader), both (click both), or
+  a Leader on his own. With a Leadership card, either click orders the Leader and his unit.
+- While orders are still left, one click on a unit or Leader that has its order takes that order back, and the prompt
+  says so ("Order taken back from ..."). The pointer's hint over it says "Take back this order" first. A double-click
+  still goes on to movement. Where the rules keep the order, nothing changes and the prompt says why.
+- In games started with this version, when a Leadership card orders a Leader and units linked through him, his own unit
+  keeps its order while those units rely on it. Games started earlier play on as they were.
+- On the tilted board in the One block view, a unit with its Leader stands in the middle of its hex again, as on the
+  approved layout. Since 0.1.424 the unit stood at the hex's bottom edge.
+- Display › Fights: Combat balloons are greyed out while the board is tilted, with a note saying why, because they are
+  drawn on the flat board only. Your choice comes back when the board is flat.
+- A click, the hover and the tooltips now take the hex of whatever is drawn under the pointer, or the ground's hex where
+  nothing is drawn. On the tilted board, a click on a unit's edge, its order outline or its strength disc no longer goes
+  to the hex behind it, and a click on open ground behind a unit no longer goes to the unit in front.
+- On the tilted board in the One block view, where the special unit marker stands beside a unit and its Leader, the unit
+  and Leader move left towards the marker, still clear of it, and the marker's slanted edges are drawn smooth.
 ```
 
 ### Materials in the module
@@ -76,7 +85,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1312
 
-**Translations (keys per language):** da 4249, de 4249, en 4249, es 4249, fr 4249, it 4249, ja 4249, ko 4249, nl 4249, pl 4249, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4249
+**Translations (keys per language):** da 4254, de 4254, en 4254, es 4254, fr 4254, it 4254, ja 4254, ko 4254, nl 4254, pl 4254, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4254
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 659 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 
