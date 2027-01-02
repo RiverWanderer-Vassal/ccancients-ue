@@ -88,3 +88,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.vassal.QuickSetupCheck
 # not run: ccaue.vassal.V4ImportCheck
 # not run: ccaue.vassal.V4PlayCheck
+# not run: ccaue.ui.BrowserFrameCheck (core browserFrame.check: every play mode at both core sizes, en/de/fr; run it again with -Dmac=true; needs art and xvfb; 0.1.429: 0 faults both runs)
+# not run: ccaue.ui.PromptWrapCheck (core promptWrap.check: random games at both core sizes, de/fr/en; again with -Dmac=true; needs art and xvfb, ~10 min; 0.1.429: 2,178 prompts, 0 faults both runs)
+# not run: ccaue.ui.OpeningCountsCheck (core openingCounts: every scenario's Command before the start as after; needs art and xvfb; 0.1.429: 1,306 armies OK)
+# not run: ccaue.ui.BlockArtCheck (core blockArt.check: every army's unit stickers and Leaders; needs the GMT art; 0.1.429: 105 stickers, 8 Leaders, 0 faults)

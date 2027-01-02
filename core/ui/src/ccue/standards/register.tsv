@@ -150,3 +150,19 @@ hands.claimRetry	Hidden hands: a busy dice site (429, 5xx) or lost connection is
 hand.windowDefault	The hand in its own window by default, sized for the entitled hand size, the board laid out for it from the start (core HandWin.DEFAULT_OUT, HandWin.out, HandStrip handSize)	code	DEFAULT_OUT	v0.248.0
 versions.core	Module versions: a game's needs from core RuleVersions, every new game's option listed (a test fails on an unlisted one), needs capped at the module's own version	code	RuleVersions	v0.249.0
 pressCheck.core	A press means what is drawn there, on every board (core PressCheck)	code	PressCheck\.(measure|hexAt)\(	v0.252.0
+openingCounts.core	Opening counts by icon before the start, the Command size always shown (core OpeningCounts)	code	OpeningCounts	v0.254.0
+centredPair.core	A unit with no Leader and its counters stand centred in the hex together (core CentredPair)	code	CentredPair\.shift\(	v0.254.0
+browserFrame.core	Scenario browser: one frame for every game, the set-up column on the right (core BrowserFrame)	code	BrowserFrame\.lay\(	v0.256.0
+windowNames.core	Window names end with the game id (core WindowNames, MainTitle)	code	MainTitle\.install\(|WindowNames\.setGame\(	v0.257.0
+findCopy.core	Find a copy opens core's window with the three shops under every box (core Boxes)	code	Boxes\.show\(	v0.257.0	ccnue,ccaue,ccmue,ccsbue
+browserFrame.check	Scenario browser: nothing cut off in any play mode at 1440x875 and 1280x700, Mac fonts too (core BrowserFrame.walkModes in the game's browser check)	test-code	BrowserFrame\.walkModes\(	v0.258.0
+about.frontDoor	The Start Screen and About built with core FrontDoor (card, about), not the game's own layout	code	FrontDoor\.(card|about)\(	v0.258.0
+settings.coreTabs	Settings in four tabs, named and ordered by core SettingsTabs	code	SettingsTabs\.	v0.258.0
+promptWrap.core	The prompt's question never lies under its answers (core PromptWrap.fit)	code	PromptWrap\.fit\(	v0.259.0
+promptWrap.check	The prompt's question never lies under its answers: checked at both sizes, Mac fonts, longest languages (core PromptWrap.overlaps in the game's prompt check)	test-code	PromptWrap\.overlaps\(	v0.259.0
+blockArt.core	A block's picture from its sticker, the same in every game (core BlockArt)	code	BlockArt\.	v0.260.0	ccnue,ccaue,ccmue,ccsbue
+blockArt.check	Every sticker in every army colour keeps a lit top and shaded side; Leaders shaded as their units (core BlockArt.check in the game's art check)	test-code	BlockArt\.check\(	v0.260.0	ccnue,ccaue,ccmue,ccsbue
+cardPick.button	No button per card: one button opening a list (core CardPick.button)	ui-code	CardPick\.button\(	v0.261.0	ccsbue
+cardPick.menu	No button per card: a click menu on the card in the hand (core CardPick.menu)	ui-code	CardPick\.menu\(	v0.261.0	ccsbue
+cardPick.single	The whole card is always seen before the choice: under its button when only one fits (core CardPick.single)	ui-code	CardPick\.single\(	v0.261.0	ccsbue
+cardPick.begin	No button per card: a list or menu closes when the choice changes (core CardPick.begin)	ui-code	CardPick\.begin\(	v0.261.0	ccsbue
