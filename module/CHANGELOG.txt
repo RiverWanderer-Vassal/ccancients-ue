@@ -4147,6 +4147,14 @@ Next build - Solo Rules
   can't be taken back.
 - Quit the module before replacing the file.
 
+0.1.426 (not yet released) - Your hand shows when the dice site is busy
+- Opening a game with hidden hands while the dice site was busy could leave your own hand face down until the game was
+  opened again, with a wrong message that another computer held your side's cards. The hand now just shows a few
+  seconds later. (Also in four-army games.)
+- The check of whether this computer needs light graphics now counts only the module's own drawing, so a computer that
+  was busy with other work when first checked is no longer judged slow. It is checked once more at the next opening;
+  a Full or Light choice of your own stays.
+
 0.1.425 (2 Jan 2027) - Combat no longer slows down after switching to light graphics
 - This build also carries 0.1.423 and 0.1.424 (above).
 - If light graphics came on (by itself on a busy computer, or from Settings) while dice were in the air, or the dice were
