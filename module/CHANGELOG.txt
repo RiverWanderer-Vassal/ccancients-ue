@@ -4191,6 +4191,13 @@ Next build - Solo Rules
   that. A computer wrongly judged slow before gets full graphics back by itself.
 - Quit the module before replacing the file.
 
+Next build - Varrobot plans its card play in Epic battles
+- In two-player Epic battles Varrobot now chooses the first card it plays each turn by playing the turn out, as it
+  already does in standard battles: it tries its three best card plays, each in three styles of turn, through its own
+  turn, the enemy's reply and its next turn, and plays the best. It then issues its other cards as before. In 400 paired
+  games over all 50 two-player Epic scenarios it won 59% against the Epic Varrobot of the previous build, attacking a
+  little more often. Games of three or four players are unchanged.
+
 0.1.426 (2 Jan 2027) - Your hand in its own window; Varrobot takes ground more carefully
 - Opening a game with hidden hands while the dice site was busy could leave your own hand face down until the game was
   opened again, with a wrong message that another computer held your side's cards. The hand now just shows a few

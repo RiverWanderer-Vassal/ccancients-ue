@@ -16,8 +16,11 @@ import java.util.concurrent.*;
  * first-level bot's ({@link HeuristicBot}) in the stance chosen.
  *
  * <ul>
- * <li>Standard two-player games only: in Epic and the solo card systems, and for a card choice with options, it is the
- *     first-level bot as before.</li>
+ * <li>Two-player games. In Epic (2 Jan 2027, Mark: "CCA Epic needs to get the strong bot first") the first card play of
+ *     each turn is searched, over the first-level bot's best {@code EPIC_N} plays in each stance with {@code EPIC_SAMPLES}
+ *     play-outs (59.0% of 400 paired games against the plain Epic bot, all 50 two-player Epic scenarios; 2-4 s a choice on
+ *     one core); the turn's other cards are the stance bot's. In four-player Epic and the solo card systems, and for a
+ *     card choice with options, it is the first-level bot as before.</li>
  * <li>Replays: every random number comes from the Random it is given (the computer seat makes it from the game
  *     record), and each rollout has its own seed, so the same position and Random give the same choice on one thread or
  *     several.</li>
@@ -33,6 +36,12 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   static final int SAMPLES = prop("samples", 6), PLIES = prop("plies", 3), OPP = prop("opp", 1),
     THREADS = prop("threads", Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors() - 1)));
   static final boolean OFF = Boolean.getBoolean("ai.plan.off");
+  /** Epic two-player games: the first card play of each turn searched ({@code ai.plan.epic}, on; 0: the plain bot in Epic). */
+  public boolean EPIC = prop("epic", 1) > 0;
+  /** Epic: the card plays weighed for the first card of a turn (the plain bot's best {@code ai.plan.epicn}, 3). */
+  static final int EPIC_N = prop("epicn", 3);
+  /** Epic: play-outs of each line ({@code ai.plan.epicsamples}, 4; an Epic turn is long, and 4 plays x 6 took 4.8 s a choice on one core). */
+  static final int EPIC_SAMPLES = prop("epicsamples", 4);
   static final double E_BANNER = 4.0, E_ADV = 0.08;
 
   private final HeuristicBot[] bots = new HeuristicBot[HeuristicBot.STANCES];
@@ -54,35 +63,52 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
       stance = 0;
       try { Action a = search(g, d, r); if (a != null) return a; } catch (RuntimeException e) { /* the plain bot below */ }
     }
+    if (!OFF && EPIC && d != null && d.kind == Decision.Kind.EPIC_PLAY && g.solo == null && g.allies == null && g.epic != null && g.epic.issues.isEmpty() && !d.cards.isEmpty()) {
+      stance = 0;
+      try { Action a = searchEpic(g, d, r); if (a != null) return a; } catch (RuntimeException e) { /* the plain bot below */ }
+    }
     HeuristicBot b = bots[stance]; tweak.accept(b);
     Action a = b.choose(g, r); reason = b.reason(); return a;
   }
   private static final String[] STANCE_NAMES = { "steady", "assault", "advance together" };
 
+  /** Epic: the first card play of the turn, from the plain bot's best few, each in each stance; the rest of the turn's plays are the stance bot's. */
+  Action searchEpic(Game g, Decision d, Random r) {
+    HeuristicBot b0 = bots[0]; tweak.accept(b0);
+    List<Action> cands = b0.epicCandidates(g, d, EPIC_N);
+    if (cands.size() < 2) return null;
+    return searchActions(g, d.side, cands, r, true);
+  }
+
   Action search(Game g, Decision d, Random r) {
+    List<Action> cands = new ArrayList<>();
+    for (Card c : new LinkedHashSet<>(d.cards)) cands.add(new Action(Action.Type.PLAY_CARD, c.name()));
+    return searchActions(g, d.side, cands, r, false);
+  }
+
+  Action searchActions(Game g, Side me, List<Action> cards, Random r, boolean epic) {
     long t0 = System.nanoTime();
-    Side me = d.side;
-    List<Card> cards = new ArrayList<>(new LinkedHashSet<>(d.cards));
+    final int S = epic ? EPIC_SAMPLES : SAMPLES;
     int ns = HeuristicBot.STANCES, n = cards.size() * ns;
     long base = r.nextLong();
     // the copies are made here, one thread; the rollouts may run on several (each has its own copy and seed)
-    Game[][] copies = new Game[n][SAMPLES];
-    for (int k = 0; k < SAMPLES; k++) for (int i = 0; i < n; i++) {
+    Game[][] copies = new Game[n][S];
+    for (int k = 0; k < S; k++) for (int i = 0; i < n; i++) {
       Game c = GameCopy.of(g, new Random(base + 7919L * k));
       if (c == null) return null;
       redeal(c, me, new Random(base * 31 + k));
       copies[i][k] = c;
     }
-    double[][] v = new double[n][SAMPLES];
+    double[][] v = new double[n][S];
     if (THREADS > 1) {
       List<Future<?>> fs = new ArrayList<>();
-      for (int i = 0; i < n; i++) for (int k = 0; k < SAMPLES; k++) {
+      for (int i = 0; i < n; i++) for (int k = 0; k < S; k++) {
         final int ii = i, kk = k;
         fs.add(pool().submit(() -> { v[ii][kk] = rollout(copies[ii][kk], me, cards.get(ii / ns), ii % ns, new Random(base + 13L * kk)); }));
       }
       for (Future<?> f : fs) try { f.get(); } catch (Exception e) { throw new RuntimeException(e); }
     } else {
-      for (int i = 0; i < n; i++) for (int k = 0; k < SAMPLES; k++) v[i][k] = rollout(copies[i][k], me, cards.get(i / ns), i % ns, new Random(base + 13L * k));
+      for (int i = 0; i < n; i++) for (int k = 0; k < S; k++) v[i][k] = rollout(copies[i][k], me, cards.get(i / ns), i % ns, new Random(base + 13L * k));
     }
     int best = -1; double bv = -1e18;
     for (int i = 0; i < n; i++) {
@@ -90,17 +116,19 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
       if (m == 0) continue;
       if (t / m > bv) { bv = t / m; best = i; }
     }
-    searched++; rollouts += (long) n * SAMPLES; nanos += System.nanoTime() - t0;
+    searched++; rollouts += (long) n * S; nanos += System.nanoTime() - t0;
     if (best < 0) return null;
-    Card card = cards.get(best / ns); int st = best % ns;
+    Action pick = cards.get(best / ns); int st = best % ns;
     stance = st;
-    reason = String.format(Locale.ROOT, "plays %s for a turn of %s: it played each card out for this turn, the reply and the next (look-ahead %.1f)", card.title, STANCE_NAMES[st], bv);
-    return new Action(Action.Type.PLAY_CARD, card.name());
+    Card card = Card.valueOf(pick.args.get(0));
+    reason = String.format(Locale.ROOT, "plays %s%s for a turn of %s: it played each %s out for this turn, the reply and the next (look-ahead %.1f)",
+      card.title, epic ? " " + HeuristicBot.playText(pick.args.get(1)) : "", STANCE_NAMES[st], epic ? "of its best card plays" : "card", bv);
+    return pick;
   }
 
   /** One rollout: the card, then each side's bot to the horizon; NaN if the engine refused the card. */
-  double rollout(Game c, Side me, Card card, int st, Random r) {
-    try { c.apply(new Action(Action.Type.PLAY_CARD, card.name())); } catch (RuntimeException e) { return Double.NaN; }
+  double rollout(Game c, Side me, Action card, int st, Random r) {
+    try { c.apply(card); } catch (RuntimeException e) { return Double.NaN; }
     HeuristicBot mine = stance(st), opp = stance(OPP);
     RandomPlayer rp = new RandomPlayer(r);
     Side act = me; int changes = 0, steps = 0; String lastKey = null; int lastH = -1;
