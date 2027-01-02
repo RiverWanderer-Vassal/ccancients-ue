@@ -7,7 +7,7 @@ import java.util.*;
  *  nothing on the step the real game then makes: no seed, no dice, no hidden-hand parts (Napoleonics 0.1.545's bot games
  *  all rolled the same dice from such a trial, 2 Jan 2027). Games played with the trial before every step give the same
  *  record as the same games without it, and their dice vary. The old trial (the step itself on the copy) is shown to
- *  carry the copy's seed over, so the test would have caught it. Prints ALL OK.
+ *  carry the copy's seed over, so the test would have caught it. A game rebuilt from its record rolls afresh. Prints ALL OK.
  *   java -cp <classes> ccaue.vassal.TrialDiceTest [scenario folder] [games] */
 public final class TrialDiceTest {
   static int fails;
@@ -47,6 +47,19 @@ public final class TrialDiceTest {
       check(code + " seed " + seed + ": " + steps + " steps, the trial left nothing on any step (" + left + ")", left == 0);
       check(code + " seed " + seed + ": the same record as the game without trials", with.encodedHistory().equals(without.encodedHistory()));
       diceSeqs.add(with.encodedHistory().toString());
+      // a game rebuilt from its record (a save or log opened, Back, Reset, a state arriving: CCAUEModule uses Game.replay)
+      // must roll its next dice afresh, never from a fixed generator (Medieval's Game.replay used Random(0), 2 Jan 2027)
+      List<String> h = with.encodedHistory(); int cut = -1;
+      for (int k = h.size() - 1; k > 0 && cut < 0; k--) if (Action.decode(h.get(k)).seed() != null) cut = k;
+      if (cut > 0) {
+        Set<String> seen = new HashSet<>(); byte[] z = new byte[32]; Random r0 = new Random(0); for (int q = 0; q < 32; q++) z[q] = (byte) r0.nextInt(256);
+        String zero = ccue.engine.Fair.hex(z); boolean fixed = false;
+        for (int rep = 0; rep < 3; rep++) {
+          Game g = Game.replay(sc, h.subList(0, cut)); Action x = Action.decode(h.get(cut)).fresh(); g.apply(x);
+          seen.add(String.valueOf(x.seed())); fixed |= zero.equals(x.seed());
+        }
+        check(code + ": rebuilt three times, the next roll differs each time (" + seen.size() + " of 3) and is not Random(0)'s", seen.size() == 3 && !fixed);
+      }
     }
     check("steps that rolled: " + rolling + " (the real game drew their dice itself)", rolling > 0);
     check("the games' records all differ (" + diceSeqs.size() + " of " + games + ")", diceSeqs.size() == games);
