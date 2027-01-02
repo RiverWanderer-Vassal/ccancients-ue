@@ -251,14 +251,6 @@ public final class ScenarioBrowser extends JPanel {
   static class Tight extends JPanel { Tight(LayoutManager l) { super(l); } @Override public Dimension getMaximumSize() { return new Dimension(Integer.MAX_VALUE, getPreferredSize().height); } }
   /** The width of the "your game" column on the right (as CCN UE). */
   static final int EAST_W = 390;
-  /** The right column's content: as wide as its scroll pane (so rows wrap), as tall as it needs. */
-  static final class ScrollableColumn extends JPanel implements Scrollable {
-    public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
-    public int getScrollableUnitIncrement(Rectangle r, int o, int d) { return 16; }
-    public int getScrollableBlockIncrement(Rectangle r, int o, int d) { return r.height - 16; }
-    public boolean getScrollableTracksViewportWidth() { return true; }
-    public boolean getScrollableTracksViewportHeight() { return getParent() instanceof JViewport && getParent().getHeight() > getPreferredSize().height; }
-  }
   /** A FlowLayout whose preferred height counts the lines it wraps onto (FlowLayout's own assumes one line). */
   static final class WrapLayout extends FlowLayout {
     WrapLayout(int align, int h, int v) { super(align, h, v); }
@@ -714,7 +706,6 @@ public final class ScenarioBrowser extends JPanel {
     JLabel title = new JLabel("<html><span style='font-size:18pt'><b>Commands &amp; Colors: Ancients</b></span> &nbsp; " + I18n.t(Edition.GUEST ? "ui.guest.title" : "ui.browser.version", version) + "</html>");
     JPanel header = new Rounded(new BorderLayout(10, 0), INK, null, 10); header.setBorder(new EmptyBorder(8, 14, 8, 10));
     title.setForeground(CREAM); header.add(title, BorderLayout.CENTER);
-    add(header, BorderLayout.NORTH);
 
     // ---- the left: search, filters, the list
     JPanel left = new JPanel(new BorderLayout(4, 6)); left.setOpaque(false);
@@ -799,7 +790,6 @@ public final class ScenarioBrowser extends JPanel {
     left.add(ts);
     count.setFont(count.getFont().deriveFont(11f)); count.setForeground(BROWN); left.add(count, BorderLayout.SOUTH);
     left.setPreferredSize(new Dimension(330, 400));
-    add(left, BorderLayout.WEST);
 
     // ---- the middle: heading, map (or pieces list) with its buttons, the armies and details, the tours
     // laid out by core BrowserColumn, Napoleonics' middle column (core v0.186.0; Mark, 30 Dec 2026: "I mean CCN does this,
@@ -869,7 +859,6 @@ public final class ScenarioBrowser extends JPanel {
     ccue.ui.LessonCoach.feedbackKey(feedback);   // Ctrl/Cmd+J (core v0.206.0)
     onlineAt.add(feedback); onlineAt.add(Box.createHorizontalStrut(10)); onlineAt.add(online);
     right.add(tourBar, ccue.ui.BrowserColumn.BAR); right.add(ob, ccue.ui.BrowserColumn.TOURS); right.add(onlineAt, ccue.ui.BrowserColumn.ENDS);
-    add(right, BorderLayout.CENTER);
 
     // ---- the right: your game (how to play, players, options), Start at the foot
     for (String sd : new String[] { TOP, BOTTOM, RANDOM, SOLO, OBSERVER }) {
@@ -940,18 +929,10 @@ public final class ScenarioBrowser extends JPanel {
     JPanel playersGroup = group(I18n.t("ui.browser.grp.players"), sides, botRow, whereRow, teamRow);
     JPanel optsGroup = group(I18n.t("ui.browser.grp.options"), opts);
     this.optsGroup = optsGroup;
-    JPanel mid = new ScrollableColumn(); mid.setOpaque(false); mid.setLayout(new BoxLayout(mid, BoxLayout.Y_AXIS));
-    for (JPanel gp0 : new JPanel[] { playGroup, playersGroup, optsGroup }) { gp0.setAlignmentX(0f); mid.add(gp0); mid.add(Box.createVerticalStrut(8)); }
-    mid.add(Box.createVerticalGlue());
-    playColumn = mid;
-    JScrollPane ms = new JScrollPane(mid, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-    ms.setBorder(null); ms.setOpaque(false); ms.getViewport().setOpaque(false); ms.getVerticalScrollBar().setUnitIncrement(16);
-    JPanel bottom = new JPanel(new BorderLayout(0, 8)); bottom.setOpaque(false);
-    bottom.add(ms, BorderLayout.CENTER);
-    bottom.setPreferredSize(new Dimension(EAST_W, 400));
+    // the groups in core's column (BrowserFrame.groups: rows that wrap get their height at a new width)
+    JScrollPane ms = ccue.ui.BrowserFrame.groups(java.util.Arrays.asList(playGroup, playersGroup, optsGroup));
+    playColumn = (JPanel) ms.getViewport().getView();
     restoreChoice();
-    start.setFont(start.getFont().deriveFont(Font.BOLD, 16f));
-    start.setPreferredSize(new Dimension(EAST_W, 48));
     start.addActionListener(e -> {
       if (selected == null || !selected.ready() || browseOnly) return;
       String side = SOLO;
@@ -966,7 +947,6 @@ public final class ScenarioBrowser extends JPanel {
       onStart.accept(selected.code, side);
     });
     // beside Start, stacked: Join a game, Open a file, New scenario (as CCN UE), so the options above keep their room
-    foot = new JPanel(new BorderLayout(8, 0)); foot.setOpaque(false);
     List<JButton> alts = new ArrayList<>();
     if (onJoin != null) { JButton jg = new Flat(I18n.t("ui.browser.joinGame")); jg.setToolTipText(tip(I18n.t("ui.front.joinTip"))); jg.addActionListener(e -> onJoin.run()); alts.add(jg); }
     if (onOpen != null) { JButton of = new Flat(I18n.t("ui.browser.openFile")); of.setToolTipText(tip(I18n.t("ui.front.openTip"))); of.addActionListener(e -> onOpen.run()); alts.add(of); }
@@ -974,13 +954,6 @@ public final class ScenarioBrowser extends JPanel {
       JButton ns = new Flat(I18n.t("ui.browser.newScenario")); ns.setToolTipText(tip(I18n.t("ui.browser.newScenarioTip")));
       ns.addActionListener(e -> newScenario()); alts.add(ns);
     }
-    if (!alts.isEmpty()) {
-      JPanel alt = new JPanel(new GridLayout(alts.size(), 1, 0, 4)); alt.setOpaque(false);
-      for (JButton x : alts) { x.setFont(x.getFont().deriveFont(12f)); x.setBorder(new EmptyBorder(3, 10, 3, 10)); alt.add(x); }
-      foot.add(alt, BorderLayout.WEST);
-      start.setPreferredSize(new Dimension(160, Math.max(48, alt.getPreferredSize().height)));   // Start takes the rest of the column's width
-    }
-    foot.add(start, BorderLayout.CENTER);
     { // the Main Room line (as CCN's): why Start is greyed, and Disconnect to play on this computer
       JLabel why = new JLabel("<html>" + I18n.t("ui.browser.mainRoomShort") + "</html>"); why.setForeground(INK); why.setFont(why.getFont().deriveFont(12f));
       JButton off = new Flat(I18n.t("ui.browser.disconnect")); off.setFont(off.getFont().deriveFont(12f));
@@ -988,17 +961,18 @@ public final class ScenarioBrowser extends JPanel {
       off.setVisible(onDisconnect != null);
       lobbyNote.setOpaque(false); lobbyNote.setBorder(new EmptyBorder(0, 2, 6, 2));
       lobbyNote.add(why, BorderLayout.CENTER); lobbyNote.add(off, BorderLayout.EAST); lobbyNote.setVisible(false);
-      foot.add(lobbyNote, BorderLayout.NORTH);
     }
     { // the Fair Play note, with its Privacy link (core's PrivacyNotice)
       JButton link = ccue.ui.PrivacyNotice.link(I18n::t, INK);
       JLabel fn = new JLabel("<html>" + I18n.t("ui.privacy.fairNote") + "</html>"); fn.setFont(fn.getFont().deriveFont(11f)); fn.setForeground(INK);
       fairNote.setOpaque(false); fairNote.setBorder(new EmptyBorder(4, 2, 0, 2));
       fairNote.add(fn, BorderLayout.CENTER); fairNote.add(link, BorderLayout.EAST); fairNote.setVisible(false);
-      foot.add(fairNote, BorderLayout.SOUTH);
     }
-    bottom.add(foot, BorderLayout.SOUTH);
-    add(bottom, BorderLayout.EAST);
+    // the frame: header, the list down the left, the middle, the set-up column with Start at its foot (core BrowserFrame,
+    // standards row "Scenario browser: one frame for every game", v0.256.0; Ancients' own layout until then)
+    JPanel bottom = ccue.ui.BrowserFrame.setUpColumn(ms, start, alts, lobbyNote, fairNote);
+    for (Component k : bottom.getComponents()) if (ccue.ui.BrowserFrame.FOOT.equals(k.getName())) foot = (JPanel) k;
+    ccue.ui.BrowserFrame.lay(this, header, left, right, bottom);
     this.bottomBar = bottom;
     // the filters and the scenario as last left in this VASSAL session
     restoreSession();
@@ -1294,8 +1268,17 @@ public final class ScenarioBrowser extends JPanel {
     optsRow.setVisible(m != Mode.WATCH); if (optsGroup != null) optsGroup.setVisible(m != Mode.WATCH);
     teamRow.setVisible(m == Mode.TWO && selected != null && selected.cols >= 20);
     whereEnable(); soloEnable(); seatsEnable(); opponentEnable(); updateStart(); refreshPreview();
-    revalidate(); repaint();
+    revalidate(); repaint(); settle();
   }
+  /** The set-up column laid out at once, and again at its new width: a scroll bar that comes or goes with a mode changes
+   *  the rows' width and so how they wrap, and no row is drawn cut meanwhile (core BrowserFrame.walkModes found the
+   *  German "Your army" row cut for a moment on choosing Two players). */
+  void settle() {
+    Window w = SwingUtilities.getWindowAncestor(this);
+    if (w == null || playColumn == null || !w.isShowing()) return;
+    w.validate(); invalidateAll(playColumn); w.validate();
+  }
+  private static void invalidateAll(Container c) { for (Component k : c.getComponents()) { k.invalidate(); if (k instanceof Container) invalidateAll((Container) k); } c.invalidate(); }
   /** Start here (FirstBattle): the next browser opens on this starter with no filter, a side at random and the computer as
    *  the opponent; the player presses Start. Taken once. */
   static String firstBattle;

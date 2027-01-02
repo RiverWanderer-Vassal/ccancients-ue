@@ -3653,7 +3653,30 @@ public final class BoardCanvas extends JComponent {
   // ---------------------------------------------------------------- blocks
 
   /** The block picture of a piece (its sticker on a block of its army's colour). */
-  static BufferedImage art(Piece p) { BufferedImage im = Art.get(p.art + ".png"); return im; }
+  /** A piece's picture. A unit's classic block sticker is drawn by core's rule (BlockArt.relabelled: the face in its frame
+   *  colour with the picture refitted, the top lit and the side shaded from that colour; a dotted frame kept as drawn and
+   *  shaded from its army's colour), the same in every game (standards row "A block's picture from its sticker", core
+   *  v0.260.0/v0.261.1). */
+  static BufferedImage art(Piece p) {
+    BufferedImage im = Art.get(p.art + ".png");
+    if (im == null || p.isLeader() || p.art == null || !ccue.ui.BlockArt.hasBlock(im)) return im;
+    return ccue.ui.BlockArt.relabelled(im, sharedKind(im), armyFrame(p.art));
+  }
+  /** The unit stickers' names after an army's prefix ("car" + "_" + one of these), for its frame colour. */
+  static final String[] UNIT_ART = { "inf_lt", "inf_lt_bow", "inf_lt_sling", "inf_lt_slings", "inf_md", "inf_med", "inf_hv", "inf_hvy", "inf_aux", "aux",
+      "inf_war", "inf_wa", "inf_hop", "inf_hop2", "inf_silver", "cav_lt", "cav_lt_bow", "cav_md", "cav_med", "cav_hv", "cav_hvy", "cav_hvy_cat",
+      "cav_camel", "cav_camel_cat", "camels", "elephant", "elephants", "char", "char_lt", "char_hvy", "warmachine", "ltwarmachine" };
+  private static final Map<String, Color> ARMY_FRAMES = new HashMap<>();
+  /** The army's frame colour from all its unit stickers (core BlockArt.armyFrame), worked out once per army. */
+  static synchronized Color armyFrame(String art) {
+    int u = art.indexOf('_'); String army = u > 0 ? art.substring(0, u) : art;
+    if (ARMY_FRAMES.containsKey(army)) return ARMY_FRAMES.get(army);
+    List<BufferedImage> st = new ArrayList<>();
+    for (String k : UNIT_ART) { BufferedImage im = Art.get(army + "_" + k + ".png"); if (im != null && im.getWidth() >= 40) st.add(im); }
+    Color c = st.isEmpty() ? null : ccue.ui.BlockArt.armyFrame(st);
+    ARMY_FRAMES.put(army, c);
+    return c;
+  }
   /** The unit's art with its marks on, for the reference cards: the bow icon at the top left of a bow-armed unit. */
   static BufferedImage markedArt(Piece p) {
     BufferedImage im = art(p);
@@ -4379,7 +4402,8 @@ public final class BoardCanvas extends JComponent {
    * marker (the v4.3 red star, core Bevel) lies on the board beside or behind the blocks where it shows whole, 1.5 mm
    * clear of them, in front only if nothing else fits (Mark's rule for the tilted One block view).
    */
-  void tiltPieces(Graphics2D g0, Game gm, Piece u, Piece l, Point2D p, BufferedImage baseIm, Piece bw, Decision d) {
+  double[] tiltPieces(Graphics2D g0, Game gm, Piece u, Piece l, Point2D p, BufferedImage baseIm, Piece bw, Decision d) {
+    double[] pair = null;
     BufferedImage im = u != null ? art(u) : null;
     boolean withL = u != null && l != null && leaderAsBlock();
     List<double[]> feet = new ArrayList<>(); List<Double> widths = new ArrayList<>();
@@ -4437,9 +4461,17 @@ public final class BoardCanvas extends JComponent {
       if (spot != null) {
         boolean onB = tiltBase != null && Math.abs(spot[0] - tiltBase[0]) < W / 2 && spot[1] < tiltBase[1] && spot[1] > tiltBase[1] - H;
         if (onB) spot = new double[] { spot[0], spot[1] - ccue.ui.OneBlockLayout.baseT() / ONE_COS };   // lying on the base block's top
+        if (l == null && tiltBase == null) {   // no Leader: the unit and its marker centred in the hex together, as seen (core CentredPair)
+          List<double[]> seen = new ArrayList<>(hide), foot = new ArrayList<>();
+          for (int k = 0; k < feet.size(); k++) { double[] f = feet.get(k); double w = widths.get(k); foot.add(new double[] { f[0] - w / 2, f[1] - w * 0.12, f[0] + w / 2 + w * 0.12, f[1] }); }
+          double[] mk = { spot[0] - half, spot[1] - half, spot[0] + half, spot[1] + half }; seen.add(mk); foot.add(mk);
+          double[] sh = ccue.ui.CentredPair.shift(seen, foot, 31.18);
+          if (Math.abs(sh[0]) + Math.abs(sh[1]) >= 0.05) { pair = sh; spot = new double[] { spot[0] + sh[0], spot[1] + sh[1] }; }
+        }
         paintOneMarker(g0, p, spot, true); tiltMarkFor = u;
       }
     }
+    return pair;
   }
   /** The special unit marker (the v4.3 module's red star, core Bevel) at c (mm from p), behind the Leader and the blocks. */
   void paintSpecialMarker(Graphics2D g, Point2D p, double[] c) {
@@ -4693,7 +4725,10 @@ public final class BoardCanvas extends JComponent {
       if (u == null && l == null && tb) { Point2D hc = centre(h); double[] c0 = baseAloneTilted(); paintOneBase(g0, baseIm, hc, c0, true); if (bw != null) wagonOutline(g0, bw, d, hc, c0, true); continue; }   // tilted Blocks: a base block alone, in the hex's middle
       if (tb && (u != null ? art(u) != null : l != null)) {   // tilted Blocks: the base block lying on the board under the pieces, the special marker on the board
         if (baseIm != null && mv != null) { Point2D hc = centre(h); paintOneBase(g0, baseIm, hc, baseAloneTilted(), true); }
-        tiltPieces(g0, gm, u, l, p, baseIm != null && mv == null ? baseIm : null, bw, d);
+        double[] pair = tiltPieces(g0, gm, u, l, p, baseIm != null && mv == null ? baseIm : null, bw, d);
+        // a unit with no Leader and its marker stand centred in the hex together (core CentredPair, standards row, v0.254.0;
+        // Napoleonics #227): the unit's blocks move with the marker
+        if (pair != null) p = new Point2D.Double(p.getX() + pair[0] * UNITS_PER_MM, p.getY() + pair[1] * UNITS_PER_MM);
       }
       if (u == null && l == null) { flatNow = FLAT.solve(flatAsk(null, null, true)); if (bw != null) paintWagonBase(g, bw, d, p, flatNow); else paintBaseBlock(g, baseIm, p, flatNow.base); flatNow = null; continue; }   // a base block alone
       ccue.ui.FlatBlocks.Layout flay = null;
@@ -5264,7 +5299,7 @@ public final class BoardCanvas extends JComponent {
     else if (l.detached || (selected != null && selected == l.id) || (d != null && d.pieces.contains(l.id) && c.canActPiece(d, l) && d.kind != Kind.ORDER && ViewOptions.on(Opt.ORDER_HINTS)))
       base(g, l, new Point2D.Double(p.getX(), p.getY() + fh * 0.42), fw * 1.4, 16, d);
     if (spotlit(l)) paintSpotlight(g, p.getX(), p.getY(), Math.max(fw, fh) * 0.62);
-    if (block) artBlock(g, im, x, y, fw, fh, dep);   // Labels: his label alone, flat and with no shadow
+    if (block) ccue.ui.BlockArt.leaderBlock(g, im, x, y, fw, fh, dep);   // core BlockArt: his sticker's colour, shaded as his units   // Labels: his label alone, flat and with no shadow
     BufferedImage ua = leaderOf != null ? art(leaderOf) : null;
     double frameMm = ART_FRAME_SHARE * sharedW(ua != null ? sharedKind(ua) : ccue.ui.PieceSizes.Kind.MOUNTED);
     if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
@@ -5273,31 +5308,6 @@ public final class BoardCanvas extends JComponent {
     } else paintLabelBevelled(g, tallArt(l, im, frameMm), armyColour(l), x, y, fw, fh);   // Labels: bevelled, as the approved labels sheet
     noteBox(g, l.id, x, y - dep, fw + dep, fh + dep);
     if (showLeaderName(l)) namePlate(g, l, p.getX() + dep / 2, y - dep);
-  }
-  /**
-   * A block drawn in its sticker art's own colours (One block, the Leader's tall block): the front face in the art's frame
-   * colour, the top and right side in the colours the art gives them, so he is shaded as the unit beside him, whose block
-   * is its art. Before 0.1.429 the Leader had core's classic block in the frame colour, darkened on the side to 72%, so a
-   * Leader's side was much darker than his unit's (every army; coordinator, 2 Jan 2027, after Medieval's flat red blocks).
-   */
-  static void artBlock(Graphics2D g0, BufferedImage art, double x, double y, double w, double h, double dep) {
-    int W = art.getWidth(), H = art.getHeight(), sd = Math.max(1, (int) Math.round(W * ART_DEPTH_SHARE));
-    Color face = new Color(art.getRGB(1, sd + (H - sd) / 2)), top = new Color(art.getRGB(W / 2, Math.max(0, sd / 2))), side = new Color(art.getRGB(W - Math.max(1, sd / 2), H / 2));
-    Graphics2D g = (Graphics2D) g0.create();
-    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    double so = Math.max(2, w * 0.04);   // its shadow on the table, as core's classic block
-    java.awt.geom.Path2D sh = new java.awt.geom.Path2D.Double();
-    sh.moveTo(x + so, y + so); sh.lineTo(x + dep + so, y - dep + so); sh.lineTo(x + w + dep + so, y - dep + so);
-    sh.lineTo(x + w + dep + so, y + h - dep + so); sh.lineTo(x + w + so, y + h + so); sh.lineTo(x + so, y + h + so); sh.closePath();
-    g.setColor(new Color(0, 0, 0, 90)); g.fill(sh);
-    java.awt.geom.Path2D tp = new java.awt.geom.Path2D.Double();
-    tp.moveTo(x, y); tp.lineTo(x + dep, y - dep); tp.lineTo(x + w + dep, y - dep); tp.lineTo(x + w, y); tp.closePath();
-    java.awt.geom.Path2D sp = new java.awt.geom.Path2D.Double();
-    sp.moveTo(x + w, y); sp.lineTo(x + w + dep, y - dep); sp.lineTo(x + w + dep, y + h - dep); sp.lineTo(x + w, y + h); sp.closePath();
-    g.setColor(top); g.fill(tp); g.setColor(side); g.fill(sp);
-    g.setColor(face); g.fill(new Rectangle2D.Double(x, y, w, h));
-    g.setStroke(new BasicStroke(0.8f)); g.draw(tp); g.draw(sp);   // the edges in the frame colour, as the art draws them
-    g.dispose();
   }
   /** A pre-game picture (browser, chooser): no game panel and not a film. */
   boolean preGame() { return panel == null && !film; }

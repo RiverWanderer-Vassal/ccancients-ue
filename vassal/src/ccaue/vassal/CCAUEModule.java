@@ -536,6 +536,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     ScenarioBrowser.offerable = sc -> OfferWindow.any(sc, 0);   // Where › Find an opponent: a battle some place can play (core OfferScreen)
     AutoLog.onBegin = this::timelineBegan;
     AutoLog.names = () -> game == null ? null : new String[] { game.scenario.code, logPlayer(Side.TOP), logPlayer(Side.BOTTOM), gameKey(game) };
+    // every window ends with the game's short id ("Chat · CCA 001 b0fa9e"), the main window names the battle (core
+    // WindowNames/MainTitle v0.257.0, as Medieval)
+    SwingUtilities.invokeLater(() -> ccue.vassal.MainTitle.install(GameModule.getGameModule(), "CCA", GameModule.getGameModule() == null ? null : GameModule.getGameModule().getGameName(),
+        () -> game == null ? null : (game.scenario.code + " " + gameKey(game)).trim(), () -> game == null ? null : game.scenario.name, I18n::t));
     SwingUtilities.invokeLater(() -> ccue.vassal.VassalHooks.guard("chat log", () -> {   // the chat indexed by game position and saved beside the log (core ChatLog, standard "Chat log"; until 0.1.322 CCA had none)
       ccue.vassal.ChatLog.position = () -> { CCAUEModule m = getInstance(); return m == null || m.game == null ? null : TestReports.index(m.game); };
       ccue.vassal.ChatLog.install(GameModule.getGameModule().getChatter());
@@ -1719,6 +1723,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
       if (panel != null) panel.closeWindows();   // the game closed: its windows close with it (the log's place is remembered)
       server.close();   // a turn-based game: stop listening to its room
       game = null; scenarioName = null; scenarioText = null; carried.clear(); refusedGame = false;
+      ccue.ui.WindowNames.refresh();   // the battle closed: the windows lose its id
       ClassicToolbar.shown(false);
       SwingUtilities.invokeLater(() -> { if (game == null) showFront(); });   // the game closed: back to the front page
       return;
@@ -2534,6 +2539,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
 
   /** Options chosen in the browser for a game set out and not yet started. */
   Set<String> pendingOptions;
+  @Override public Set<String> setOutOptions() { return pendingOptions; }
   /** Setting out and starting (the Setup class, left out of the Guest Module, #20): found by name; null in the Guest. */
   interface SetupHook { void startNew(String code, Set<String> options); void startGame(); void whereNext(String where); void saveForEmail(); }
   final SetupHook setup = findSetup();
@@ -3491,6 +3497,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     if (battleNotesAction != null) battleNotesAction.setEnabled(game != null);
     refreshSoloRules();
     if (game == null) return;
+    ccue.ui.WindowNames.refresh();   // a battle open: the windows carry its id
     if (panel == null) { panel = new GamePanel(this); holder.add(panel, "game"); installPointer(); }
     Side mine = mySide();
     panel.board().setFlipped(mine == Side.TOP);

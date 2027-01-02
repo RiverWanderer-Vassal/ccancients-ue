@@ -25,12 +25,21 @@ public final class FlatBlocksShot {
       { "Foot, 5 blocks, on a base block", "4,11", "unit: TOP MI 4,11 art=car_inf_md blocks=5", "wagon: TOP 4,11" },
       { "Foot, 5 blocks + Leader on a base block", "6,11", "unit: TOP MI 6,11 art=car_inf_md blocks=5", "leader: TOP J 6,11 art=car_leader", "wagon: TOP 6,11" },
       { "Special foot, 5 blocks, on a base block", "8,11", "unit: TOP HI 8,11 art=car_inf_hv blocks=5 special=Sacred_Band", "wagon: TOP 8,11" } };
+    if (Boolean.getBoolean("pairs")) cases = new String[][] {   // a special unit with no Leader: unit and marker centred together (core CentredPair)
+      { "Special foot, 1 block", "2,2", "unit: TOP HI 2,2 art=car_inf_hv blocks=1 special=Sacred_Band" },
+      { "Special foot, 2 blocks", "4,2", "unit: TOP HI 4,2 art=car_inf_hv blocks=2 special=Sacred_Band" },
+      { "Special foot, 3 blocks", "6,2", "unit: TOP HI 6,2 art=car_inf_hv blocks=3 special=Sacred_Band" },
+      { "Special foot, 4 blocks", "8,2", "unit: TOP HI 8,2 art=car_inf_hv blocks=4 special=Sacred_Band" },
+      { "Special cavalry, 2 blocks", "2,5", "unit: TOP HC 2,5 art=car_cav_hv blocks=2 special=Sacred_Band" },
+      { "Special cavalry, 3 blocks", "4,5", "unit: TOP HC 4,5 art=car_cav_hv blocks=3 special=Sacred_Band" },
+      { "Special cavalry, 4 blocks", "6,5", "unit: TOP HC 6,5 art=car_cav_hv blocks=4 special=Sacred_Band" },
+      { "Special foot + Leader (unchanged)", "8,5", "unit: TOP HI 8,5 art=car_inf_hv special=Sacred_Band", "leader: TOP E 8,5 art=car_leader" } };
     StringBuilder t = new StringBuilder("code: ZZ1\ncollection: Test\nname: Test\ndate: 1 BC\nboard: 13 12\nside: TOP Carthaginian cards=5 colour=tan art=car\nside: BOTTOM Roman cards=5 first colour=red art=rom\nbanners: 6\n");
     java.util.List<String> wag = new ArrayList<>();
     for (String[] c : cases) for (int i = 2; i < c.length; i++) { if (c[i].startsWith("wagon: TOP ")) wag.add(c[i].substring(11)); else t.append(c[i]).append('\n'); }
     t.append("wagon: TOP ").append(String.join(" ", wag)).append('\n');
     t.append("unit: BOTTOM MI 12,12 art=rom_inf_md\nleader: BOTTOM Z 12,12 art=rom_leader_grey\n");
-    boolean tilt = Boolean.getBoolean("tilt"); int w = 1440, h = 875, cell = Integer.getInteger("cell", 330), cols = 5, rows = 4;
+    boolean tilt = Boolean.getBoolean("tilt"); int w = 1440, h = 875, cell = Integer.getInteger("cell", 330), cols = Boolean.getBoolean("pairs") ? 4 : 5, rows = Boolean.getBoolean("pairs") ? 2 : 4;
     Object[] hold = new Object[2];
     SwingUtilities.invokeAndWait(() -> { Scenario sc = Scenario.parse(t.toString()); if (!sc.problems.isEmpty()) System.out.println("problems " + sc.problems);
       Game g = new Game(sc, new Random(3)); Standalone s = new Standalone(g); GamePanel p = s.panel = new GamePanel(s); p.setSize(w, h); Standalone.layout(p); g.start(); p.refresh(); hold[0] = g; hold[1] = p; });

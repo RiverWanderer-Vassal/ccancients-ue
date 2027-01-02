@@ -4254,3 +4254,15 @@ Next build - the Leader's block shaded as his unit's; no First Strike question a
 - Against Varrobot, or with a solo card system, you are never asked whether to play a First Strike when you hold none,
   whatever "Only ask when I hold a reaction card" says: there is nobody to hide it from. The setting and its tick on the
   prompt are for games against people only.
+- Core v0.261.1 taken in, with its new standards:
+  - Every window's name ends with the battle's short id ("Chat · CCA 001 b0fa9e"); the main window names the battle, and
+    says "not logging" or "replaying" when that is so.
+  - The prompt's question is never hidden under its answer buttons: when it would take more than two lines beside them,
+    the answers go on a row of their own under it (before, a long question could be cut short).
+  - The scenario browser is laid out by the shared core frame, checked in every play mode at laptop and small Mac window
+    sizes. In German, the "Your army" row was cut for a moment on choosing Two players: fixed.
+  - Before a battle starts, the side bars show the Command each army will begin with (an Epic army showed an empty hand).
+  - Tilted Blocks: a special unit with no Leader and its star marker stand centred in the hex together.
+  - Blocks are drawn from their stickers by the shared core rule, as in the other games: the top a little lighter and the
+    side a little darker than before, the Spartans' and silver Greeks' dotted frames kept as drawn.
+

@@ -68,7 +68,7 @@ public final class GamePanel extends JPanel {
     // the answers in fixed places at the strip's end (core standard "Fixed buttons"; Mark, 30 Dec 2026: "a button does not
     // alter it's position between presses"), the words beside them
     promptRow.add(promptWords, BorderLayout.CENTER);
-    promptRow.add(fixed, answersLeft ? BorderLayout.WEST : BorderLayout.EAST);
+    promptRow.add(fixed, answersLeft ? BorderLayout.WEST : BorderLayout.EAST); fixed.setBorder(null);
     fixed.begin("none", answersLeft).done(); fixedRun = null;
     promptRow.revalidate(); promptRow.repaint();
   }
@@ -1384,18 +1384,32 @@ public final class GamePanel extends JPanel {
 
   // ------------------------------------------------------------------ prompt bar
 
-  /** Wrap the prompt text to the space left of the buttons, so long text (tour, rules) never runs off the bar. */
+  /** Wrap the prompt's question to the room beside the answers, never under them; when it would take more than two lines
+   *  there (or the answers leave less than 220 px) the answers go on a row of their own under it (core PromptWrap, standards
+   *  row "The prompt's question never lies under its answers", v0.259.0; until then the width was floored at 220 px even
+   *  when the answers left less, which could cut the question). */
   void wrapPrompt() {
     String t = promptText.getText(); if (t == null) return;
     String inner = t.startsWith("<html>") ? t.replaceFirst("^<html>(<div[^>]*>)?", "").replaceFirst("(</div>)?</html>$", "") : t;
-    int avail = (prompt.getWidth() > 0 ? prompt.getWidth() : Math.max(600, getWidth() - 360)) - fixed.getPreferredSize().width - promptExtras.getPreferredSize().width - (promptTag.isVisible() ? promptTag.getPreferredSize().width : 0) - (promptCard.getIcon() != null ? promptCard.getPreferredSize().width + ccue.ui.PromptKit.GAP : 0) - 3 * ccue.ui.PromptKit.GAP - 40;
-    int w = Math.max(220, avail);
-    for (int i = 0; i < 4; i++) {   // CSS px and font metrics differ between platforms: measure and shrink until it fits
-      promptText.setText("<html><div style='width:" + w + "px'>" + inner + "</div></html>");
-      int over = promptText.getPreferredSize().width - Math.max(220, avail);
-      if (over <= 0 || w <= 220) break;
-      w = Math.max(220, w - over - 4);
-    }
+    int gap = ccue.ui.PromptKit.GAP;
+    int full = (prompt.getWidth() > 0 ? prompt.getWidth() : Math.max(600, getWidth() - 360))
+        - (promptExtras.getComponentCount() > 0 ? promptExtras.getPreferredSize().width + gap : 0)
+        - (promptTag.isVisible() ? promptTag.getPreferredSize().width + gap : 0)
+        - (promptCard.getIcon() != null ? promptCard.getPreferredSize().width + gap : 0) - 3 * gap - 40;
+    boolean answers = fixed.getComponentCount() > 0;
+    int beside = full - (answers ? fixed.getPreferredSize().width + gap : 0);
+    ccue.ui.PromptWrap.Fit f = ccue.ui.PromptWrap.fit(promptText, inner, beside, full, answers, 2);
+    stackPrompt(f.stack);
+  }
+  /** The answers beside the question (false) or on a row of their own under it (true). */
+  void stackPrompt(boolean under) {
+    BorderLayout l = (BorderLayout) promptRow.getLayout();
+    boolean now = l.getLayoutComponent(BorderLayout.SOUTH) == fixed;
+    if (now == under) return;
+    promptRow.remove(fixed);
+    promptRow.add(fixed, under ? BorderLayout.SOUTH : (answersLeft ? BorderLayout.WEST : BorderLayout.EAST));
+    fixed.setBorder(under ? new EmptyBorder(4, 0, 0, 0) : null);
+    promptRow.revalidate();
   }
   void donePrompt() { stepTag(); manualBadge(); bubbleUpdate(); fixButtons(); wrapPrompt(); prompt.revalidate(); prompt.repaint(); }
   // ------------------------------------------------------------------ choices beside the unit (core ChoiceBubble)
@@ -2370,6 +2384,23 @@ public final class GamePanel extends JPanel {
   // ------------------------------------------------------------------ status strip
 
   /** One side's part of the strip: its Victory Banner block, army and commander, player, phase and Victory Banners. */
+  /**
+   * Before the start: the same battle with its opening deal made on a copy, so the side bars show each side's Command as
+   * it will begin (an Epic army's hand, a CDG solo army's level), not the empty hands of a battle set out and waiting for
+   * Start (core OpeningCounts, standards row "Opening counts by icon before the start", v0.254.0; Napoleonics #223). The
+   * numbers only; the copy's cards are its own and never the game's. A game under way: itself.
+   */
+  Game opening(Game g) {
+    if (g.historySize() > 0) return g;
+    Set<String> o = new TreeSet<>(c.setOutOptions() != null ? c.setOutOptions() : g.options());
+    o.removeIf(x -> x.startsWith("AI:") || x.startsWith("DICE:") || x.equals("SECURE_DICE") || x.startsWith("HIDDEN_HANDS") || x.startsWith("HANDS_"));
+    return openingCounts.of(g, false, o, () -> {
+      try { Game t = new Game(g.scenario, new Random()); t.start(o); return t; }
+      catch (RuntimeException e) { org.slf4j.LoggerFactory.getLogger(GamePanel.class).warn("CCAue: no opening counts for " + g.scenario.code, e); return null; }
+    });
+  }
+  private final ccue.ui.OpeningCounts<Game> openingCounts = new ccue.ui.OpeningCounts<>();   // core v0.254.0
+
   final class StatusBar extends JComponent {
     static final int H = 50;
     Game g; Side s; boolean compact;
@@ -2450,7 +2481,8 @@ public final class GamePanel extends JPanel {
       Integer grow = g.scenario.handGrow.get(s);
       boolean twoPart = g.board.isEpic() || grow != null;
       // as tall as the army's label, with a slight margin (Mark, 22 Nov 2026: "can be bigger too")
-      int command = g.armyCommand(s), maxCmd = g.board.isEpic() || grow == null ? g.commandNow(s) : Math.max(grow, g.commandNow(s)), ch = compact ? 32 : 40, cw = Math.round(ch / 1.4f);
+      Game og = opening(g);   // before the start: the counts the battle will begin with (core OpeningCounts)
+      int command = og.armyCommand(s), maxCmd = g.board.isEpic() || grow == null ? og.commandNow(s) : Math.max(grow, og.commandNow(s)), ch = compact ? 32 : 40, cw = Math.round(ch / 1.4f);
       int cx = mirror ? 8 : getWidth() - 8 - cw, cy = (H - ch) / 2;
       // Epic (Mark, 23 Nov 2026): the card as close to the bar's lower edge as it is to its top, growing out towards the
       // bar's nearer end (the left army's to the right, the right army's to the left), its badge twice the size

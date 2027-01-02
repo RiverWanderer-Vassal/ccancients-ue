@@ -4207,6 +4207,8 @@
  "ui.waste.title": "Gotowe?",
  "ui.window.menu": "Okno",
  "ui.window.none": "Brak otwartych okien",
+ "ui.window.notLogging": "bez zapisu",
+ "ui.window.replaying": "odtwarzanie",
  "unit.named": "jednostka: {1} ({0})",
  "unit.special": "{0} ({1})",
  "update.beside": "v{0} zapisano jako {1}. Zamknij ten moduł, a następnie w bibliotece Vassal wybierz Plik › Dodaj moduł… i wskaż ten plik.",
