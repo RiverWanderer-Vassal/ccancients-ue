@@ -36,7 +36,10 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   static final double E_BANNER = 4.0, E_ADV = 0.08;
 
   private final HeuristicBot[] bots = new HeuristicBot[HeuristicBot.STANCES];
+  /** Tests only: adjusts every first-level bot this planner makes (paired matches of a bot change, planner against planner). */
+  public java.util.function.Consumer<HeuristicBot> tweak = b -> { };
   { for (int i = 0; i < bots.length; i++) bots[i] = HeuristicBot.stance(i); }
+  private HeuristicBot stance(int i) { HeuristicBot b = HeuristicBot.stance(i); tweak.accept(b); return b; }
   /** The stance of the last card choice (kept through the enemy's reply, for its defensive answers). */
   private int stance;
   private String reason = "";
@@ -51,7 +54,7 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
       stance = 0;
       try { Action a = search(g, d, r); if (a != null) return a; } catch (RuntimeException e) { /* the plain bot below */ }
     }
-    HeuristicBot b = bots[stance];
+    HeuristicBot b = bots[stance]; tweak.accept(b);
     Action a = b.choose(g, r); reason = b.reason(); return a;
   }
   private static final String[] STANCE_NAMES = { "steady", "assault", "advance together" };
@@ -96,9 +99,9 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   }
 
   /** One rollout: the card, then each side's bot to the horizon; NaN if the engine refused the card. */
-  static double rollout(Game c, Side me, Card card, int st, Random r) {
+  double rollout(Game c, Side me, Card card, int st, Random r) {
     try { c.apply(new Action(Action.Type.PLAY_CARD, card.name())); } catch (RuntimeException e) { return Double.NaN; }
-    HeuristicBot mine = HeuristicBot.stance(st), opp = HeuristicBot.stance(OPP);
+    HeuristicBot mine = stance(st), opp = stance(OPP);
     RandomPlayer rp = new RandomPlayer(r);
     Side act = me; int changes = 0, steps = 0; String lastKey = null; int lastH = -1;
     while (c.phase() != Game.Phase.OVER && steps++ < 900) {
