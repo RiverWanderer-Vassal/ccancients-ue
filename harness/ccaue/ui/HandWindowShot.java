@@ -16,6 +16,9 @@ public final class HandWindowShot {
     ViewOptions.setQuiet(ViewOptions.Opt.ANIMATION, false); ViewOptions.setQuiet(ViewOptions.Opt.MOVE_ANIM, false); ViewOptions.setQuiet(ViewOptions.Opt.SOUND, false);
     java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").clear();   // never placed, never sized
     java.util.prefs.Preferences.userRoot().node("ccaue/hand").clear();
+    // -Dolddocked=true: a player who docked before the window became the default (core v0.261.2 HandWin.adoptDefault): a
+    // saved "docked" and no outDefault marker; the hand must still come out in its window
+    if (Boolean.getBoolean("olddocked")) java.util.prefs.Preferences.userRoot().node("ccaue/handWindow").putBoolean("hand.detached", false);
     java.util.prefs.Preferences.userRoot().node("ccaue/logWindow").putBoolean("detached", false);   // the battle log docked, as a new player has it
     int[] widths = new int[2];
     String[] codes = { "002", "001" };

@@ -371,12 +371,18 @@ public final class GamePanel extends JPanel {
       }
       opts.add(dsm);
       JMenu hm = new JMenu(I18n.t("ui.hand.layout")); ButtonGroup hg = new ButtonGroup();
-      for (String mode : ViewOptions.HAND_LAYOUTS) {
-        JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t("ui.hand.layout." + mode), mode.equals(ViewOptions.handLayout()));
-        it.addActionListener(ev -> { if (handWin != null) handCore().dock(mode); else { ViewOptions.setHandLayout(mode); placed = null; placeHands(); } }); hg.add(it); hm.add(it);
+      // "In its own window" first, ticked while the hand is out (core HandWin.choices, v0.261.2; Mark found no choice for it
+      // in Napoleonics 0.1.548): the docked layouts after it
+      for (String mode : ccue.ui.HandWin.choices(ViewOptions.HAND_LAYOUTS)) {
+        boolean win = ccue.ui.HandWin.WINDOW.equals(mode);
+        JRadioButtonMenuItem it = new JRadioButtonMenuItem(I18n.t(win ? "ui.handLayout.WINDOW" : "ui.hand.layout." + mode), handCore().ticked(mode, ViewOptions.handLayout(), ccue.ui.HandWin.DEFAULT_OUT));
+        it.addActionListener(ev -> {
+          if (win) { Game gm0 = c.game(); handCore().choose(mode, gm0 != null && gm0.historySize() > 0); placed = null; placeHands(); }
+          else if (handWin != null || handCore().out(ccue.ui.HandWin.DEFAULT_OUT)) handCore().choose(mode, false);
+          else { ViewOptions.setHandLayout(mode); placed = null; placeHands(); }
+        }); hg.add(it); hm.add(it);
+        if (win) hm.addSeparator();
       }
-      hm.addSeparator();
-      JMenuItem hw = new JMenuItem(I18n.t("ui.hand.window")); hw.addActionListener(ev -> detachHand()); hm.add(hw);
       m.add(hm);
       Game gm = c.game();
       FilmRecorder fr = c.recorder();

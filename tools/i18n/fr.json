@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Au-dessus du champ de bataille",
  "ui.hand.layout.COLUMN": "Colonne",
  "ui.hand.layout.ROW": "Sous le champ de bataille",
+ "ui.handLayout.WINDOW": "Dans sa propre fenêtre",
  "ui.hand.noLeader": "aucun chef dans ces sections",
  "ui.hand.title": "Main : {0}",
  "ui.hand.widens": "donnez des ordres aux unités de la section suivante pour l'élargir (un commandement de terrain de plus chacune)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Murs de ville escaladables : ni cavalerie ni machine de guerre sur un hex de mur",
  "why.wallHorseCombat": "Murs de ville escaladables : la cavalerie et les machines de guerre ne peuvent attaquer au corps à corps une unité sur un hex de mur que si elles ont commencé le tour à côté d'elle",
  "why.wallOff": "Murs de ville escaladables : une unité qui quitte un hex de mur ne peut aller que sur un hex adjacent",
- "why.wallStop": "Murs de ville escaladables : entrer dans un hex de mur met fin au déplacement"
+ "why.wallStop": "Murs de ville escaladables : entrer dans un hex de mur met fin au déplacement",
+ "ui.recent.group": "Joués récemment",
+ "ui.recent.none": "Aucun scénario joué pour l’instant",
+ "ui.recent.today": "aujourd’hui",
+ "ui.recent.yesterday": "hier",
+ "ui.recent.daysAgo": "il y a {0} jours"
 }

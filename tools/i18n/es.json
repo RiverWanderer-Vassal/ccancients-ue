@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Sobre el campo de batalla",
  "ui.hand.layout.COLUMN": "Columna",
  "ui.hand.layout.ROW": "Debajo del campo de batalla",
+ "ui.handLayout.WINDOW": "En su propia ventana",
  "ui.hand.noLeader": "ningún Líder en estas secciones",
  "ui.hand.title": "Mano: {0}",
  "ui.hand.widens": "da órdenes a unidades en la siguiente sección para ampliarla (un mando de campo más cada una)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Murallas escalables: ni caballería ni máquinas de guerra en un hexágono de muralla",
  "why.wallHorseCombat": "Murallas escalables: la caballería y las máquinas de guerra solo pueden atacar cuerpo a cuerpo a una unidad en un hexágono de muralla si empezaron el turno junto a ella",
  "why.wallOff": "Murallas escalables: una unidad que sale de un hexágono de muralla solo puede mover a un hexágono adyacente",
- "why.wallStop": "Murallas escalables: entrar en un hexágono de muralla termina el movimiento"
+ "why.wallStop": "Murallas escalables: entrar en un hexágono de muralla termina el movimiento",
+ "ui.recent.group": "Jugados recientemente",
+ "ui.recent.none": "Aún no se ha jugado ningún escenario",
+ "ui.recent.today": "hoy",
+ "ui.recent.yesterday": "ayer",
+ "ui.recent.daysAgo": "hace {0} días"
 }

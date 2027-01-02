@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Nad polem bitwy",
  "ui.hand.layout.COLUMN": "Kolumna",
  "ui.hand.layout.ROW": "Pod polem bitwy",
+ "ui.handLayout.WINDOW": "We własnym oknie",
  "ui.hand.noLeader": "brak dowódcy w tych sekcjach",
  "ui.hand.title": "Ręka: {0}",
  "ui.hand.widens": "daj rozkazy jednostkom w następnej sekcji, by go poszerzyć (po jednym rozkazie polowym więcej)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Mury miejskie do wspinaczki: żadnej kawalerii ani machin wojennych na heksie muru",
  "why.wallHorseCombat": "Mury miejskie do wspinaczki: kawaleria i machiny wojenne mogą walczyć wręcz z jednostką na heksie muru tylko, jeśli zaczęły turę obok niej",
  "why.wallOff": "Mury miejskie do wspinaczki: jednostka opuszczająca heks muru może przejść tylko na sąsiedni heks",
- "why.wallStop": "Mury miejskie do wspinaczki: wejście na heks muru kończy ruch"
+ "why.wallStop": "Mury miejskie do wspinaczki: wejście na heks muru kończy ruch",
+ "ui.recent.group": "Ostatnio grane",
+ "ui.recent.none": "Nie rozegrano jeszcze żadnego scenariusza",
+ "ui.recent.today": "dzisiaj",
+ "ui.recent.yesterday": "wczoraj",
+ "ui.recent.daysAgo": "{0} dni temu"
 }

@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "Sopra il campo di battaglia",
  "ui.hand.layout.COLUMN": "Colonna",
  "ui.hand.layout.ROW": "Sotto il campo di battaglia",
+ "ui.handLayout.WINDOW": "In una finestra propria",
  "ui.hand.noLeader": "nessun Generale in questi settori",
  "ui.hand.title": "Mano: {0}",
  "ui.hand.widens": "attiva unità nel settore successivo per allargarla (un Comando da campo in più ciascuna)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "Mura cittadine scalabili: niente cavalleria né macchine da guerra in un esagono di mura",
  "why.wallHorseCombat": "Mura cittadine scalabili: cavalleria e macchine da guerra possono attaccare in corpo a corpo un'unità su un esagono di mura solo se hanno iniziato il turno adiacenti a essa",
  "why.wallOff": "Mura cittadine scalabili: un'unità che lascia un esagono di mura può muovere solo in un esagono adiacente",
- "why.wallStop": "Mura cittadine scalabili: entrare in un esagono di mura termina il movimento"
+ "why.wallStop": "Mura cittadine scalabili: entrare in un esagono di mura termina il movimento",
+ "ui.recent.group": "Giocati di recente",
+ "ui.recent.none": "Nessuno scenario ancora giocato",
+ "ui.recent.today": "oggi",
+ "ui.recent.yesterday": "ieri",
+ "ui.recent.daysAgo": "{0} giorni fa"
 }

@@ -2702,6 +2702,7 @@
  "ui.hand.layout.BAND": "전장 위",
  "ui.hand.layout.COLUMN": "세로 열",
  "ui.hand.layout.ROW": "전장 아래",
+ "ui.handLayout.WINDOW": "별도 창",
  "ui.hand.noLeader": "이 구역들에 지휘관 없음",
  "ui.hand.title": "{0} 손패",
  "ui.hand.widens": "다음 구역의 부대에 명령하면 넓어짐(각각 야전 명령 1개 추가)",
@@ -4254,5 +4255,10 @@
  "why.wallHorse": "오를 수 있는 성벽: 성벽 헥스에는 기병과 공성 병기가 들어갈 수 없다",
  "why.wallHorseCombat": "오를 수 있는 성벽: 기병과 공성 병기는 그 부대에 인접해 턴을 시작한 경우에만 성벽 헥스의 부대와 근접전을 할 수 있다",
  "why.wallOff": "오를 수 있는 성벽: 성벽 헥스를 떠나는 부대는 인접 헥스로만 이동할 수 있다",
- "why.wallStop": "오를 수 있는 성벽: 성벽 헥스에 들어가면 이동이 끝난다"
+ "why.wallStop": "오를 수 있는 성벽: 성벽 헥스에 들어가면 이동이 끝난다",
+ "ui.recent.group": "최근 플레이",
+ "ui.recent.none": "아직 플레이한 시나리오가 없습니다",
+ "ui.recent.today": "오늘",
+ "ui.recent.yesterday": "어제",
+ "ui.recent.daysAgo": "{0}일 전"
 }

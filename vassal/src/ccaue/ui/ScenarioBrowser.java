@@ -81,10 +81,21 @@ public final class ScenarioBrowser extends JPanel {
   final JComboBox<String> groupBy = new JComboBox<>(new String[] { I18n.t("ui.browser.by.collection"), I18n.t("ui.browser.by.army"), I18n.t("ui.browser.by.year") });
   /** "🏆 Tournament" as Group by's 4th choice (core TournamentBar.groupChoice, v0.164.0), only while there are schedules. */
   void tournamentChoice() {
-    boolean want = !Tournaments.schedules().isEmpty(), has = groupBy.getItemCount() > ccue.ui.ScenarioGroups.BY_TOURNAMENT;
-    if (want && !has) groupBy.addItem(ccue.ui.TournamentBar.groupChoice(I18n.t("ui.browser.by.tournament")));
-    else if (!want && has) { if (groupBy.getSelectedIndex() == ccue.ui.ScenarioGroups.BY_TOURNAMENT) groupBy.setSelectedIndex(0); groupBy.removeItemAt(ccue.ui.ScenarioGroups.BY_TOURNAMENT); }
+    boolean want = !Tournaments.schedules().isEmpty(), has = hasTournament();
+    if (want && !has) { int sel = groupBy.getSelectedIndex(); groupBy.insertItemAt(ccue.ui.TournamentBar.groupChoice(I18n.t("ui.browser.by.tournament")), ccue.ui.ScenarioGroups.BY_TOURNAMENT); if (sel >= ccue.ui.ScenarioGroups.BY_TOURNAMENT) groupBy.setSelectedIndex(sel + 1); }
+    else if (!want && has) { int sel = groupBy.getSelectedIndex(); if (sel == ccue.ui.ScenarioGroups.BY_TOURNAMENT) groupBy.setSelectedIndex(0); groupBy.removeItemAt(ccue.ui.ScenarioGroups.BY_TOURNAMENT); }
   }
+  /** Whether Group by has the tournament choice (before Recently played, the last). */
+  boolean hasTournament() { return groupBy.getItemCount() > ccue.ui.ScenarioGroups.BY_TOURNAMENT + 1; }
+  /** Recently played (core RecentlyPlayed, v0.262.0): the last 20 different scenarios started, set by the module; null in
+   *  a picture or a check that sets none (the choice then greyed). */
+  public static volatile ccue.ui.RecentlyPlayed recent;
+  /** Group by's last choice, Recently played. */
+  int recentIndex() { return groupBy.getItemCount() - 1; }
+  boolean byRecent() { return groupBy.getSelectedIndex() == recentIndex(); }
+  static boolean anyRecent() { ccue.ui.RecentlyPlayed r = recent; return r != null && r.any(); }
+  /** What the list shows under Recently played, top to bottom (for the check). */
+  final List<String> recentShown = new ArrayList<>();
   /** Tournaments (core ccue.tournament and ccue.ui.TournamentBar, as Medieval): who this player is in the selected
    *  tournament, the step they need, and which of a match's games; shown above the battlefield. */
   final ccue.ui.TournamentBar tournBar = new ccue.ui.TournamentBar(Tournaments.P, new ccue.ui.TournamentBar.Host() {
@@ -727,6 +738,18 @@ public final class ScenarioBrowser extends JPanel {
     balanceFilter.setToolTipText(tip(I18n.t("ui.browser.balTip", Ccnet.MIN_GAMES))); balanceFilter.addActionListener(e -> rebuild());
     bp.setVisible(Ccnet.present());   // only with the site's figures in the build
     formatFilter.setToolTipText(tip(I18n.t("ui.browser.fmtTip"))); lengthFilter.setToolTipText(tip(I18n.t("ui.browser.lenTip")));
+    // Recently played, Group by's last choice (core RecentlyPlayed, v0.262.0): greyed, with its reason, while nothing has been played
+    groupBy.addItem(I18n.t("ui.recent.group"));
+    groupBy.setRenderer(new DefaultListCellRenderer() {
+      @Override public Component getListCellRendererComponent(JList<?> l, Object v, int index, boolean sel, boolean focus) {
+        Component c = super.getListCellRendererComponent(l, v, index, sel, focus);
+        boolean off = !anyRecent() && (index == recentIndex() || index < 0 && byRecent());
+        if (off) c.setForeground(Color.GRAY);
+        if (c instanceof JComponent) ((JComponent) c).setToolTipText(off ? I18n.t("ui.recent.none") : null);
+        return c;
+      }
+    });
+    groupBy.addActionListener(e -> { if (byRecent() && !anyRecent()) groupBy.setSelectedIndex(0); });
     tournamentChoice();
     groupBy.addActionListener(e -> rebuild()); formatFilter.addActionListener(e -> rebuild());
     lengthFilter.addActionListener(e -> { rebuild(); ccue.ui.Coach.signal(lengthFilter.getSelectedIndex() == 0 ? "browser.lengthAny" : "browser.length"); });
@@ -1518,11 +1541,14 @@ public final class ScenarioBrowser extends JPanel {
 
   static final class Item {
     final Scenario s; final String round; final Schedule t; final Schedule.Round r;
+    /** Under Recently played: when it was last played ("today", "3 days ago"), at the row's end; else null. */
+    final String when;
     Item(Scenario s) { this(s, null, null, null); }
     /** A scenario listed under a tournament, with its round ("Round 1", "Final"…). */
-    Item(Scenario s, String round, Schedule t, Schedule.Round r) { this.s = s; this.round = round; this.t = t; this.r = r; }
+    Item(Scenario s, String round, Schedule t, Schedule.Round r) { this(s, round, t, r, null); }
+    Item(Scenario s, String round, Schedule t, Schedule.Round r, String when) { this.s = s; this.round = round; this.t = t; this.r = r; this.when = when; }
     String shown() { return round == null ? name(s) : round + " · " + name(s); }
-    @Override public String toString() { return (s.code.isEmpty() ? "" : shortCode(s.code) + " – ") + shown() + (s.date.isEmpty() ? "" : " (" + date(s) + ")") + (s.ready() ? "" : "  ⚠"); }
+    @Override public String toString() { return (s.code.isEmpty() ? "" : shortCode(s.code) + " – ") + shown() + (s.date.isEmpty() ? "" : " (" + date(s) + ")") + (s.ready() ? "" : "  ⚠") + (when == null ? "" : " · " + when); }
   }
 
   /** The sections open in this session ("grouping|label"): none at its start (Mark, 18 Nov 2026). */
@@ -1541,7 +1567,8 @@ public final class ScenarioBrowser extends JPanel {
     for (Scenario s : all) if (s.ready()) ready++;
     // By tournament (core standard, Mark 30 Dec 2026: "not to mix the categories. Have twisties."): each tournament a
     // heading with a twisty, its rounds' battles in round order; opening at the player's current round
-    boolean byTour = by == ccue.ui.ScenarioGroups.BY_TOURNAMENT;
+    boolean byTour = hasTournament() && by == ccue.ui.ScenarioGroups.BY_TOURNAMENT;
+    boolean recentOn = byRecent() && anyRecent();
     DefaultMutableTreeNode opening = null;
     if (byTour) for (Schedule t : Tournaments.schedules()) {
       DefaultMutableTreeNode tn = null;
@@ -1561,16 +1588,23 @@ public final class ScenarioBrowser extends JPanel {
       }
     }
     if (!byTour) tourItem = null;
+    recentShown.clear();
+    if (recentOn) {   // Recently played: the last 20 started, newest first, narrowed by the other filters, under one heading
+      ccue.ui.RecentlyPlayed rp = recent; long now = System.currentTimeMillis();
+      Map<String, Scenario> byCode = new HashMap<>(); for (Scenario s : all) byCode.putIfAbsent(s.code, s);
+      DefaultMutableTreeNode rn = null;
+      for (String code : rp.shown(c -> byCode.containsKey(c) && passes(byCode.get(c), q))) {
+        Scenario s = byCode.get(code);
+        if (rn == null) { rn = new DefaultMutableTreeNode(I18n.t("ui.recent.group")); root.add(rn); }
+        DefaultMutableTreeNode leaf = new DefaultMutableTreeNode(new Item(s, null, null, null, ccue.ui.RecentlyPlayed.when(rp.lastPlayed(code), now, java.util.Locale.forLanguageTag(I18n.language()), java.time.ZoneId.systemDefault(), I18n::t)));
+        rn.add(leaf); shown++; recentShown.add(code);
+        if (first == null) first = leaf;
+        if (selected != null && s.source.equals(selected.source)) keep = leaf;
+      }
+    }
     for (Scenario s : sorted) {
-      if (byTour) break;
-      if (!s.ready() && !notReadyToo.isSelected()) continue;
-      if (!communityToo.isSelected() && designer(s) != null) continue;
-      if (formatFilter.getSelectedIndex() > 0 && format(s) != formatFilter.getSelectedIndex()) continue;
-      if (lengthFilter.getSelectedIndex() > 0 && length(s) != lengthFilter.getSelectedIndex()) continue;
-      if (balanceFilter.getSelectedIndex() > 0 && Ccnet.band(s.code).ordinal() != balanceFilter.getSelectedIndex() - 1) continue;
-      if (!RuleTypes.matches(s, ruleFilter)) continue;
-      String hay = (s.code + " " + s.name + " " + name(s) + " " + s.date + " " + s.commander.values() + " " + s.collection + " " + s.sideName.values() + " " + String.join(" ", s.specialRules)).toLowerCase(Locale.ROOT);
-      if (!q.isEmpty() && !hay.contains(q)) continue;
+      if (byTour || recentOn) break;
+      if (!passes(s, q)) continue;
       DefaultMutableTreeNode g = groups.computeIfAbsent(groupKey(s, by), k -> { DefaultMutableTreeNode n = new DefaultMutableTreeNode(groupLabel(k, by)); root.add(n); return n; });
       DefaultMutableTreeNode leaf = new DefaultMutableTreeNode(new Item(s));
       g.add(leaf); shown++;
@@ -1593,6 +1627,18 @@ public final class ScenarioBrowser extends JPanel {
     else { selected = null; previewGame = null; preview.setImage(null); heading.setText(""); sideCards.removeAll(); details.setText("<html><body>" + I18n.t("ui.browser.noMatch") + "</body></html>"); showBox(null); start.setEnabled(false); }
   }
 
+  /** Whether a scenario passes the browser's filters other than Group by (shown, community, format, length, balance,
+   *  rules, search q in lower case). */
+  boolean passes(Scenario s, String q) {
+    if (!s.ready() && !notReadyToo.isSelected()) return false;
+    if (!communityToo.isSelected() && designer(s) != null) return false;
+    if (formatFilter.getSelectedIndex() > 0 && format(s) != formatFilter.getSelectedIndex()) return false;
+    if (lengthFilter.getSelectedIndex() > 0 && length(s) != lengthFilter.getSelectedIndex()) return false;
+    if (balanceFilter.getSelectedIndex() > 0 && Ccnet.band(s.code).ordinal() != balanceFilter.getSelectedIndex() - 1) return false;
+    if (!RuleTypes.matches(s, ruleFilter)) return false;
+    String hay = (s.code + " " + s.name + " " + name(s) + " " + s.date + " " + s.commander.values() + " " + s.collection + " " + s.sideName.values() + " " + String.join(" ", s.specialRules)).toLowerCase(Locale.ROOT);
+    return q.isEmpty() || hay.contains(q);
+  }
   /** The code as the list shows it, CCN UE's style "MF16 – Chaeronea (338 BC)" (Mark, 18 Nov 2026): the file code's
    *  first part ("MF16_EPIC_Chaeronea" is MF16). */
   static String shortCode(String code) { int u = code.indexOf('_'); return u > 0 ? code.substring(0, u) : code; }
