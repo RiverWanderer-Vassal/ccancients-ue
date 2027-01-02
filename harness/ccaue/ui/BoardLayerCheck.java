@@ -47,5 +47,18 @@ public class BoardLayerCheck {
       int dn = diff(a, b); if (dn > 20) bad = true;
       System.out.println(code + " flip=" + flip + " dpr=" + dpr + " differing pixels (direct vs second cached frame): " + dn + " redraws " + (r1 - r0));
     }
+    // dragging the map at 125%, 150% and 175% display scaling moves the kept picture, no board redraw at each step
+    // (BoardCanvas.layoutView puts the board's corner on a whole screen pixel; Napoleonics PR 462, 2 Jan 2027)
+    p.board.flipped = false;
+    boolean wz = ViewOptions.on(ViewOptions.Opt.WHEEL_ZOOM); ViewOptions.setQuiet(ViewOptions.Opt.WHEEL_ZOOM, true);
+    for (double dpr : new double[] { 1.25, 1.5, 1.75 }) {
+      shot(p, dpr, true); p.board.userZoom = 1.4; p.board.layoutView(); shot(p, dpr, true);
+      int r0 = p.board.boardLayer.redraws();
+      for (int i = 0; i < 10; i++) { p.board.panX += 13; p.board.panY += 7; p.board.layoutView(); shot(p, dpr, true); }
+      int r1 = p.board.boardLayer.redraws();
+      if (r1 - r0 > 0) bad = true;
+      System.out.println(code + " dpr=" + dpr + " drag of 10 steps: board redraws " + (r1 - r0));
+    }
+    p.board.userZoom = 1; p.board.panX = p.board.panY = 0; p.board.layoutView(); ViewOptions.setQuiet(ViewOptions.Opt.WHEEL_ZOOM, wz);
   }
 }

@@ -837,8 +837,26 @@ public final class BoardCanvas extends JComponent {
     for (Hex h : hs) { if (h == null) return false; Point2D c = centre(h); if (c.getX() < v.getMinX() - R * 0.5 || c.getX() > v.getMaxX() + R * 0.5 || c.getY() < v.getMinY() - R * 0.5 || c.getY() > v.getMaxY() + R * 0.5) return false; }
     return true;
   }   // a close-up held open for a battle still to be decided is not busy
-  /** Dice still in the air (as last painted). */
-  boolean diceFlying;
+  /** Dice still moving as last painted (only to draw once more when they land). "In the air" for the game is
+   *  {@link #diceFlying()}, from the throws' own times: a flag set only where the dice were painted stuck when light
+   *  graphics came on in mid-throw or the dice were clicked away, holding every prompt and log line for COMBAT_HOLD_MAX
+   *  (Mark's slow games, 1 Jan 2027; fixed in 0.1.425). */
+  boolean diceMoving;
+  /** The throws' own landing times (core v0.245.0 DiceFlight, as Napoleonics' diceUntil()): a throw noted when it starts
+   *  runs out by itself at its landing time, whether or not its dice are painted. diceUntil keeps the same time on the
+   *  film clock, which DiceFlight does not read. */
+  final ccue.ui.DiceFlight diceFlight = new ccue.ui.DiceFlight(); long diceUntil;
+  boolean diceFlying() { return Clock.filming() ? Clock.now() < diceUntil : diceFlight.inAir(); }
+  /** A roll's throw starts at t0 (Clock; 0 = already down): noted for DiceFlight with its flight to landing. */
+  void noteThrow(int i, long t0) {
+    thrownAt.put(i, t0);
+    if (t0 <= 0) return;
+    Game gm = g(); if (gm == null || i < 0 || i >= gm.rolls.size() || gm.rolls.get(i).faces.isEmpty()) return;
+    long land = t0 + Math.round(diceEnd(gm.rolls.get(i), i) * 1000);
+    if (land > diceUntil || Clock.now() >= diceUntil) { diceUntil = land; diceFlight.thrown(Math.max(0, land - Clock.now())); }
+  }
+  /** The dice are down or no longer shown (cleared, clicked away): not in the air from now. */
+  void diceDown() { diceFlight.landed(); diceUntil = 0; diceMoving = false; }
 
   /**
    * A frame of a film (GameFilm, on the film clock: {@link Clock}): what the animation timers do at the table, done now,
@@ -855,7 +873,7 @@ public final class BoardCanvas extends JComponent {
     anims.removeIf(CombatAnim::done);
     filmCamera(now); balloonTick(now);
     dust.removeIf(d -> now - (long) d[2] > DUST_MS);
-    return busy() || diceFlying || firstStrikeFading(now);
+    return busy() || diceFlying() || firstStrikeFading(now);
   }
   /** Dust still settling (a film): drawn on into the next step rather than holding the film up (Mark, 25 Nov 2026: "lots
    *  of stoppages"; each cavalry move waited a second for its dust to clear). */
@@ -1009,11 +1027,11 @@ public final class BoardCanvas extends JComponent {
           long arrive = (Long) cur[1] + (long) hexMs() * (hexPath(gm, (Hex) cur[0], ri.at, esc).size() - 1);
           // a rare event: he stands in the enemy unit's hex a moment, under a legend saying what the dice are for, before
           // they are thrown (Mark, 25 Nov 2026: "might need a pause and legend here as it is a rare event")
-          t0 = Math.max(t, arrive + ESC_PAUSE); thrownAt.put(i, t0);
+          t0 = Math.max(t, arrive + ESC_PAUSE); noteThrow(i, t0);
           Piece foe = gm.unitAt(ri.at);
           escLegends.add(new Object[] { ri.at, arrive, t0 + Math.round((diceEnd(ri, i) + 0.15) * 1000) + READ_MS, esc, foe, ri.faces.size() });
         }
-        if (t0 == null) { t0 = t; thrownAt.put(i, t0); }
+        if (t0 == null) { t0 = t; noteThrow(i, t0); }
         double end = diceEnd(ri, i);
         if (t0 > 0) { shown = Math.max(shown, t0 + Math.round((end + 0.15) * 1000) + READ_MS); t = Math.max(t, t0 + Math.round((end + 0.4) * 1000)); }
         Object[] cur = esc == null ? null : escCur.get(esc.id);
@@ -1251,7 +1269,7 @@ public final class BoardCanvas extends JComponent {
       Clock.later((int) (tj - now), () -> { rampGame = g0; rampDiceFrom = ri; rampDiceAt = Clock.now(); if (mark != null) { combatHold = mark; combatHoldStep = g0.historySize(); combatHoldSince = Clock.now(); if (!film && !holdTimer.isRunning()) holdTimer.start(); } repaint(); });
       if (a != null) { pendingAnims++; Clock.later((int) (tj - now), () -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); }
       long thr = tj + (a != null ? CombatAnim.DUR * 6 / 10 : 0), shown = tj + CombatAnim.DUR;
-      if (diceAnim) { thrownAt.put(i, thr); if (!r.faces.isEmpty()) shown = Math.max(shown, thr + Math.round((diceEnd(r, i) + 0.15) * 1000) + READ_MS); else shown = Math.max(shown, thr + READ_MS * 3); }
+      if (diceAnim) { noteThrow(i, thr); if (!r.faces.isEmpty()) shown = Math.max(shown, thr + Math.round((diceEnd(r, i) + 0.15) * 1000) + READ_MS); else shown = Math.max(shown, thr + READ_MS * 3); }
       rollShownAt.put(i, shown); last = Math.max(last, shown);
       t = shown + LOSS_MS + 400;   // its blocks fall before the next one is charged
     }
@@ -1281,7 +1299,7 @@ public final class BoardCanvas extends JComponent {
       Clock.later((int) Math.max(0, tj - now), () -> { if (rr.targetId > 0) holdCombat(g0, rr, Clock.now()); repaint(); });
       if (a != null) { Sounds.strikeAt.put(i, tj); pendingAnims++; Clock.later((int) Math.max(0, tj - now), () -> { pendingAnims--; anims.add(a.again()); animTimer.start(); }); }
       long thr = tj + (a != null ? CombatAnim.DUR * 6 / 10 : 0), shown = tj + (a != null ? CombatAnim.DUR : 0);
-      if (diceAnim) { thrownAt.put(i, thr); shown = Math.max(shown, r.faces.isEmpty() ? thr + READ_MS : thr + Math.round((diceEnd(r, i) + 0.15) * 1000) + READ_MS); }
+      if (diceAnim) { noteThrow(i, thr); shown = Math.max(shown, r.faces.isEmpty() ? thr + READ_MS : thr + Math.round((diceEnd(r, i) + 0.15) * 1000) + READ_MS); }
       rollShownAt.put(i, shown); last = Math.max(last, shown);
       t = shown + 400;
     }
@@ -1423,7 +1441,7 @@ public final class BoardCanvas extends JComponent {
   }
   /** Whether the step's battle is still being shown: dice in the air or not yet read, volleys, falling blocks, moves. */
   public boolean showingResults() {
-    return Clock.now() < resultsAt || !anims.isEmpty() || pendingAnims > 0 || !losses.isEmpty() || !moving.isEmpty() || diceFlying;
+    return Clock.now() < resultsAt || !anims.isEmpty() || pendingAnims > 0 || !losses.isEmpty() || !moving.isEmpty() || diceFlying();
   }
   /** The held attack, while it is still being shown (null otherwise). */
   Object[] combatHeld(Game gm) {
@@ -1645,10 +1663,10 @@ public final class BoardCanvas extends JComponent {
     // it starts to fade as the fallen unit's last figures are still going over, so it has gone by the time they have: the
     // hex is never seen empty in it (Mark, 29 Nov 2026: "i still saw that same empty hex in a combat balloon ... ranged
     // combat")
-    if (bClose < 0 && now - bStart > B_IN && now >= Math.max(resultsAt, fallsUntil) - B_OUT * 9 / 10 && !diceFlying && !battleOpen() && balloonHexLeaving()) { bClose = now; if (film && Boolean.getBoolean("film.debug")) { Game gm = g(); System.out.println("BCLOSE leaving step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now)); } }
+    if (bClose < 0 && now - bStart > B_IN && now >= Math.max(resultsAt, fallsUntil) - B_OUT * 9 / 10 && !diceFlying() && !battleOpen() && balloonHexLeaving()) { bClose = now; if (film && Boolean.getBoolean("film.debug")) { Game gm = g(); System.out.println("BCLOSE leaving step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now)); } }
     if (film && Boolean.getBoolean("film.debug") && bStart >= 0 && balloonHexEmpty()) { Game gm = g(); System.out.println("EMPTYBALLOON step=" + (gm == null ? -1 : gm.historySize()) + " t=" + (now - bStart) + " closing=" + (bClose >= 0) + " ranged=" + bRanged + " A=" + hexNear(bA) + " B=" + hexNear(bB) + " results=" + (resultsAt - now) + " falls=" + (fallsUntil - now) + " moving=" + moving.size() + " open=" + battleOpen() + " ids=" + bIdA + "@" + (bIdA == null || gm.piece(bIdA) == null ? null : gm.piece(bIdA).hex) + "," + bIdB + "@" + (bIdB == null || gm.piece(bIdB) == null ? null : gm.piece(bIdB).hex)); }
     if (bClose < 0) {
-      boolean played = anims.isEmpty() && pendingAnims == 0 && losses.isEmpty() && moving.isEmpty() && !diceFlying;
+      boolean played = anims.isEmpty() && pendingAnims == 0 && losses.isEmpty() && moving.isEmpty() && !diceFlying();
       if (now >= bHold && played && now >= bStart + B_TGT + B_IN && !battleOpen()) bClose = now;
     } else if (now >= bClose + B_OUT) { bStart = -1; bClose = -1; }
   }
@@ -2040,7 +2058,7 @@ public final class BoardCanvas extends JComponent {
           else if (!to.equals(p.hex)) { String rn = ccue.engine.RulesNote.note(RuleNotes.SOURCE, gm, p, RuleNotes.kindNow(gm), to); panel.flash(rn != null ? rn : I18n.t("ui.drag.notThere", I18n.piece(gm, p))); }   // why not, when the rules say (core RulesNote)
           repaint(); panel.refresh(); return;
         }
-        if (cwPress != null) { if (!cwMoved) cwClosedAt = rollsKey(); cwPress = null; setCursor(Cursor.getDefaultCursor()); repaint(); return; }
+        if (cwPress != null) { if (!cwMoved) { cwClosedAt = rollsKey(); diceDown(); } cwPress = null; setCursor(Cursor.getDefaultCursor()); repaint(); return; }
         if (pressAt == null || !SwingUtilities.isLeftMouseButton(e) || e.isAltDown()) { pressAt = null; return; }
         boolean was = dragged; pressAt = null; dragged = false;
         if (was) return;
@@ -2129,7 +2147,14 @@ public final class BoardCanvas extends JComponent {
     if (filmFill(userZoom)) { panX = fillPan(panX, cx, w, filmSideInset, getWidth() - filmSideInset); panY = fillPan(panY, cy, h, 0, getHeight() - sh); }
     else { panX = clampPan(panX, cx, w, getWidth()); panY = clampPan(panY, cy, h, getHeight()); }
     ox = cx + panX; oy = cy + panY;
+    // the board's corner on a whole screen pixel (125%, 150%, 175% display scaling; Napoleonics PR 462, 2 Jan 2027): a drag
+    // then moves the kept board picture (BoardLayer) instead of redrawing the whole board at nearly every step; board,
+    // pieces and clicks all go by ox/oy, so they move together. The pan itself stays unrounded, so a slow drag loses no
+    // movement. Not in films or the close-up camera (their own smooth moves).
+    if (!film && !camera.active() && paintScale > 0) { ox = Math.round(ox * paintScale) / paintScale; oy = Math.round(oy * paintScale) / paintScale; }
   }
+  /** The screen's scale at the last paint (1.25 at 125% display scaling), for {@link #layoutView}. */
+  double paintScale = 1;
   /** A film's zoom into a fight fills the whole picture beside the left column and above the strip: the map is never
    *  pulled in from its edge to keep the fight centred, which showed the dark beyond it (Mark, 29 Nov 2026: "you are not
    *  consistently using all the available screen area ... when you zoom in") */
@@ -2862,6 +2887,7 @@ public final class BoardCanvas extends JComponent {
   /** Run after each paint (the choice bubble follows a zoom or a pan). */
   Runnable afterPaint;
   @Override protected void paintComponent(Graphics g0) {
+    { double ps = ((Graphics2D) g0).getTransform().getScaleX(); if (ps > 0 && Math.abs(ps - paintScale) > 1e-9) { paintScale = ps; layoutView(); } }
     // light graphics (core v0.97.0 GraphicsPower): real frames while something moves, never in the 3D view, and only frames
     // that reused the board picture: a frame that drew the whole board again (a zoom step of the close-up, a board too big
     // for the picture) is not a sign of a slow computer (Mark, 18 Dec 2026: his 8-core iMac had been judged slow in CCN)
@@ -3171,7 +3197,7 @@ public final class BoardCanvas extends JComponent {
       else if (t == Terrain.WATER) tile(g, h, "water.png", 0);
       boolean taken = gm.captured(h);   // X41: a captured hex loses its drawn look (the camp flips to a hill)
       String base = tileFor(gm.dug(h) ? Terrain.CAMP : taken ? t : sc.lookAs.getOrDefault(h, t));   // X68: works dug in
-      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && (flatBlocks() || oneView() || tiltBlocks()))) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
+      if (base != null && !(t == Terrain.LAAGER && base.equals("laager.png") && gm.laagerSide() != null && (flatBlocks() || oneView() || labelsView() || tiltBlocks()))) tile(g, h, base, 0);   // flat Blocks: the Wagon Laager is the base block, drawn with the hex's pieces
       if (t == Terrain.BRIDGE) tile(g, h, "bridge01-trasp.png", rt == null ? 0 : Integer.parseInt(rt[1]));
       String[] ot = sc.tiles.get(h);
       if (ot != null && !(taken && sc.lookAs.containsKey(h) && !ot[0].startsWith("rampart")) && (!ot[0].startsWith("rampart") || b.hasRamparts(h) || gm.wall(h) || (sc.lookAs.containsKey(h) && !taken))) tile(g, h, ot[0] + ".png", Integer.parseInt(ot[1]));   // a torn-down rampart is gone (223)
@@ -4203,12 +4229,16 @@ public final class BoardCanvas extends JComponent {
   static final double ONE_COS = Math.sqrt(0.5);
   /** The One block view, not figures. */
   static boolean oneView() { return single() && !ViewOptions.on(Opt.FIGURES); }
+  /** The Labels view, not figures: its pieces placed by core LabelLayout (v0.244.0; Mark approved the labels sheet for
+   *  all five games, 1 Jan 2027, 21:48), the same model as One block at the Labels sizes, never tilted. */
+  static boolean labelsView() { return v4() && !ViewOptions.on(Opt.FIGURES); }
   /** The hex's pieces as core OneBlockLayout asks for them (Mark approved the layouts 1 Jan 2027, 15:51 and 17:15). */
   ccue.ui.OneBlockLayout.Places onePlaces(Piece u, Piece l, boolean base, boolean tilted) {
     BufferedImage ui = u == null ? null : art(u);
     ccue.ui.PieceSizes.Kind k = ui == null ? null : sharedKind(ui);
     if (k == ccue.ui.PieceSizes.Kind.LEADER) k = ccue.ui.PieceSizes.Kind.FOOT;
-    return ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(k, l != null, specialMarked(u) ? ccue.ui.OneBlockLayout.Marker.SQUARE : ccue.ui.OneBlockLayout.Marker.NONE, false, base, tilted));
+    ccue.ui.OneBlockLayout.Mix m = new ccue.ui.OneBlockLayout.Mix(k, l != null, specialMarked(u) ? ccue.ui.OneBlockLayout.Marker.SQUARE : ccue.ui.OneBlockLayout.Marker.NONE, false, base, tilted);
+    return labelsView() ? ccue.ui.LabelLayout.get(m) : ccue.ui.OneBlockLayout.get(m);   // Labels: core LabelLayout, the same mix
   }
   /** A base block alone, tilted: its near edge's centre (mm from the hex centre), from core's table (v0.243.2). */
   static double[] baseAloneTilted() { return ccue.ui.OneBlockLayout.get(new ccue.ui.OneBlockLayout.Mix(null, false, ccue.ui.OneBlockLayout.Marker.NONE, false, true, true)).base; }
@@ -4230,6 +4260,7 @@ public final class BoardCanvas extends JComponent {
    *  right side. Tilted (g0 the board): lying on the board, its near edge's centre at c, its front face standing. */
   void paintOneBase(Graphics2D g00, BufferedImage im, Point2D p, double[] c, boolean tilted) {
     if (c == null) return;
+    if (labelsView()) { paintLabelBase(g00, im, p, c); return; }
     if (tilted) { paintTiltBase(g00, im, p, c); return; }
     Graphics2D g0 = tilted ? new ProjectingGraphics((Graphics2D) g00.create(), tilt, ProjectingGraphics.Mode.PLANE) : g00;
     double u = UNITS_PER_MM, W = ccue.ui.OneBlockLayout.baseW(), H = ccue.ui.OneBlockLayout.baseH(), T = ccue.ui.OneBlockLayout.baseT();
@@ -4299,6 +4330,34 @@ public final class BoardCanvas extends JComponent {
     g.setColor(new Color(0, 0, 0, 170)); g.setStroke(new BasicStroke(0.15f)); g.draw(top); g.draw(front); g.draw(side);
     g.dispose();
   }
+  /** Labels: the base block face-on, centred at c (mm from p), core LabelLayout's size: the One block flat view's black
+   *  block with the sticker inset inside a clear black border, bevelled (core Bevel), as on the approved labels sheet. */
+  void paintLabelBase(Graphics2D g0, BufferedImage im, Point2D p, double[] c) {
+    double W = ccue.ui.LabelLayout.baseW(), H = ccue.ui.LabelLayout.baseH(), x = p.getX() + (c[0] - W / 2) * UNITS_PER_MM, y = p.getY() + (c[1] - H / 2) * UNITS_PER_MM;
+    BufferedImage face = LABEL_BASES.computeIfAbsent(im, st0 -> {
+      int k = 12, pw = (int) Math.round(W * k), ph = (int) Math.round(H * k);
+      BufferedImage f = new BufferedImage(pw, ph, BufferedImage.TYPE_INT_ARGB); Graphics2D fg = f.createGraphics();
+      fg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC); fg.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+      fg.setColor(new Color(34, 34, 34)); fg.fillRect(0, 0, pw, ph);
+      BufferedImage st = st0 == null ? null : st0.getWidth() >= 95 && st0.getHeight() >= 96 ? st0.getSubimage(4, 15, 91, 81) : st0;
+      int m = (int) Math.round(0.064 * pw);   // a clear black border all round, as the approved labels sheet (12 of its 188 px)
+      if (st != null) fg.drawImage(st, m, m, pw - 2 * m, ph - 2 * m, null);
+      fg.dispose(); return ccue.ui.Bevel.of(f);
+    });
+    drawSmooth(g0, face, x, y, W * UNITS_PER_MM, H * UNITS_PER_MM);
+  }
+  static final java.util.Map<BufferedImage, BufferedImage> LABEL_BASES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
+  /** Labels: a label face-on with core's bevel (PieceLook.labelCounterBevelled, standards "Labels layout"): the sticker's
+   *  front face (as drawLabelFace) filling it. */
+  void paintLabelBevelled(Graphics2D g, BufferedImage face, Color frame, double x, double y, double w, double h) {
+    ccue.ui.PieceLook.labelCounterBevelled(g, face, frame, x, y, w, h, 0, 0, (gg, im, ax, ay, aw, ah) -> drawSmooth(gg, im, ax, ay, aw, ah));
+  }
+  /** The sticker's front face (its left and lower 1 - ART_DEPTH_SHARE), kept per picture. */
+  static BufferedImage labelFacePicture(BufferedImage im) {
+    return LABEL_FACES.computeIfAbsent(im, a -> { int W = a.getWidth(), H = a.getHeight(), sw = (int) Math.round(W * (1 - ART_DEPTH_SHARE)), sh = (int) Math.round(H * (1 - ART_DEPTH_SHARE));
+      BufferedImage f = new BufferedImage(Math.max(1, sw), Math.max(1, sh), BufferedImage.TYPE_INT_ARGB); Graphics2D fg = f.createGraphics(); fg.drawImage(a, 0, 0, sw, sh, 0, H - sh, sw, H, null); fg.dispose(); return f; });
+  }
+  static final java.util.Map<BufferedImage, BufferedImage> LABEL_FACES = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
   /** The One block special unit marker (the v4.3 module's red star, core Bevel), square, at c (mm; tilted: on the board). */
   void paintOneMarker(Graphics2D g0, Point2D p, double[] c, boolean tilted) {
     BufferedImage im = Art.get("marker_special.png"); if (im == null || c == null) return;
@@ -4530,7 +4589,7 @@ public final class BoardCanvas extends JComponent {
     boolean tilted = tilting();
     boolean flat = flatBlocks();
     for (Piece w : gm.wagons()) if (!w.gone && w.hex != null) {   // Expansion 4: under any unit that shares its hex
-      if (oneView() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, onePlaces(null, null, true, false).base, false); continue; }   // One block: drawn in its hex as the base block
+      if ((oneView() || labelsView()) && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, onePlaces(null, null, true, false).base, false); continue; }   // One block: drawn in its hex as the base block
       if (flat && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintWagonBase(g0, w, d, mw, FLAT.solve(flatAsk(null, null, true))); continue; }   // flat Blocks: drawn in its hex as the base block (below); on its way, alone
       if (tiltBlocks() && !w.ship) { Point2D mw = movingAt(w.id); if (mw == null) continue; paintOneBase(g0, Art.get("baggage.png"), mw, baseAloneTilted(), true); continue; }   // tilted Blocks: lying on the board as the base block, drawn in its hex
       if (!tilted) { paintWagon(g0, w, d); continue; }
@@ -4548,7 +4607,7 @@ public final class BoardCanvas extends JComponent {
       Piece gone = heldGoneAt(gm, h);
       if (u != null) u = drawn(u);
       if (u == null && gone != null) { u = gone; gone = null; }
-      boolean one = oneView();
+      boolean one = oneView() || labelsView();   // Labels: the same path, placed by core LabelLayout
       boolean tb = tiltBlocks();
       BufferedImage baseIm = flat || one || tb ? baseArt(gm, h) : null; Piece bw = baseIm != null ? gm.wagonAt(h) : null;
       if (bw != null && movingAt(bw.id) != null) { bw = null; if (gm.board.terrain(h) != Board.Terrain.LAAGER || gm.laagerSide() == null) baseIm = null; }   // the wagon on its way is drawn there
@@ -4593,7 +4652,8 @@ public final class BoardCanvas extends JComponent {
       if (u != null && l != null && !standardAfter) { leaderOf = u; paintLeader(g, l, leaderSpot(p, u), true, d); leaderOf = null; }   // behind the unit's blocks (figures: his standard at the apex, behind them)
       if (u != null) {
         Point2D pu = p;
-        if (oneNow != null && oneFor == u) { if (!tilted && oneNow.unit != null) pu = new Point2D.Double(p.getX() + oneNow.unit[0] * UNITS_PER_MM, p.getY() + oneNow.unit[1] * UNITS_PER_MM); }   // One block: core places (tilted: its foot, in paintUnit)
+        if (oneNow != null && oneFor == u) { if (!tilted && oneNow.unit != null) pu = new Point2D.Double(p.getX() + oneNow.unit[0] * UNITS_PER_MM, p.getY() + oneNow.unit[1] * UNITS_PER_MM); }
+        if (oneNow != null && oneFor == u && labelsView() && oneNow.unit != null && art(u) != null) { double sc = blockScale(u, art(u)), dx = art(u).getWidth() * sc * ART_DEPTH_SHARE / 2, dy = art(u).getHeight() * sc * ART_DEPTH_SHARE / 2; pu = new Point2D.Double(pu.getX() + dx, pu.getY() - dy); }   // Labels: the label (the sticker's front face, lower left of its picture) centred on core LabelLayout's place   // One block: core places (tilted: its foot, in paintUnit)
         else if (l != null && leaderFront && art(u) != null) { Point2D o = sharedPlaces(art(u)).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
@@ -4733,7 +4793,7 @@ public final class BoardCanvas extends JComponent {
     for (double[] o : f) {
       double bx = p.getX() + o[0], by = p.getY() + o[1];
       // no shadow in flat views (core standard; Mark, 30 Dec 2026: "No shadows for flat (ie not 3d) views")
-      if (im != null && v4()) drawLabelFace(g, im, bx - iw / 2, by - ih / 2, iw, ih);   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
+      if (im != null && v4()) { double lw = iw * (1 - ART_DEPTH_SHARE), lh = ih * (1 - ART_DEPTH_SHARE); paintLabelBevelled(g, labelFacePicture(im), sideColor(u.side), bx - iw / 2, by + ih / 2 - lh, lw, lh); }   // the label: the sticker's front face, where drawLabelFace put it, bevelled   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
       else if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
       noteBox(u.id, bx - iw / 2, by - ih / 2, iw, ih);
@@ -5124,7 +5184,7 @@ public final class BoardCanvas extends JComponent {
     if (block) {   // One block: his portrait fills the face less 1 mm of the block's colour, no outline (core v0.198.0)
       double[] r = ccue.ui.PieceSizes.labelOnBlock(x, y, fw, fh, f);
       drawSmooth(g, ONBLOCK.computeIfAbsent("L/" + l.art, kk -> ccue.ui.PieceSizes.onBlock(facePicture(im), k.wMm, k.hMm)), r[0], r[1], r[2], r[3]);
-    } else g.drawImage(tallArt(l, im, frameMm), (int) Math.round(x), (int) Math.round(y), (int) Math.round(fw), (int) Math.round(fh), null);
+    } else paintLabelBevelled(g, tallArt(l, im, frameMm), armyColour(l), x, y, fw, fh);   // Labels: bevelled, as the approved labels sheet
     noteBox(l.id, x, y - dep, fw + dep, fh + dep);
     if (showLeaderName(l)) namePlate(g, l, p.getX() + dep / 2, y - dep);
   }
@@ -5303,7 +5363,8 @@ public final class BoardCanvas extends JComponent {
   /** When each roll was first shown (roll index -> ms), for the throw; a roll already on show when the game was drawn
    *  (a load, a replay) lies at rest. */
   final Map<Integer, Long> thrownAt = new HashMap<>(); private Game thrownGame;
-  private final javax.swing.Timer diceTimer = new javax.swing.Timer(33, e -> repaint());
+  private final javax.swing.Timer diceTimer = new javax.swing.Timer(33, e -> { if (!diceFlight.stopWhenDown(diceTimerRef())) repaint(); });   // stops itself once the dice are down, painted or not (core v0.245.0)
+  javax.swing.Timer diceTimerRef() { return diceTimer; }
   /**
    * The battle's dice thrown onto the battlefield instead of the combat window (Mark, 12 Nov 2026; CCN UE #189): each
    * roll flies from the unit that rolled it, tumbles and settles beside its target with the rolled faces up, true to
@@ -5359,7 +5420,7 @@ public final class BoardCanvas extends JComponent {
     for (int b = 0; b < show.size(); b++) {
       Game.Roll r = show.get(b); int idx = from + b;
       Long t0 = thrownAt.get(idx);
-      if (t0 == null) { t0 = anim ? Math.max(now, prevEnd) : 0L; thrownAt.put(idx, t0); }   // rolls of one step land one after another
+      if (t0 == null) { t0 = anim ? Math.max(now, prevEnd) : 0L; noteThrow(idx, t0); }   // rolls of one step land one after another
       double t = t0 == 0 ? 99 : (now - t0) / 1000.0;
       if (t < 0) { moving = true; continue; }
       List<Face> dice = r.faces;
@@ -5529,8 +5590,8 @@ public final class BoardCanvas extends JComponent {
     }
     cwBounds = all;   // a click clears them (until the next roll), a drag moves them, as the combat window
     cwParts = parts;   // but only on a die or a caption, never the board between them (core DiceLanding.pressed, v0.202.0; Neptune found it)
-    if (diceFlying && !moving) SwingUtilities.invokeLater(this::repaint);   // landed: what waited for them (the attack's outlines) is drawn once more
-    diceFlying = moving;
+    if (diceMoving && !moving) SwingUtilities.invokeLater(this::repaint);   // landed: what waited for them (the attack's outlines) is drawn once more
+    diceMoving = moving;
     if (moving) { if (!diceTimer.isRunning()) diceTimer.start(); } else diceTimer.stop();
   }
   /** The rolls on show: those of the latest step that rolled ({@link #rollBatch} on), until a card is drawn after them. */

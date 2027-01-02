@@ -11,6 +11,7 @@ ccaue.engine.StepFuzzTest | timeout: 1200
 ccaue.engine.TextBundlesTest | quick
 ccaue.engine.ManualTest | quick
 ccaue.engine.PlayFlowTest | quick
+ccaue.vassal.ModuleVersionsTest | quick
 ccaue.engine.ScenarioYearTest | quick
 ccaue.engine.CatchUpTest 3 | timeout: 1500
 ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
@@ -55,6 +56,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.FlagsOnBoardCheck
 # not run: ccaue.ui.FlipCheck
 # not run: ccaue.ui.HandStripCheck
+# not run: ccaue.ui.HandWindowShot
 # not run: ccaue.ui.LeaderSoundCheck
 # not run: ccaue.ui.LightGraphicsCheck
 # not run: ccaue.ui.LosCheck
@@ -72,6 +74,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.TrailRouteCheck
 # not run: ccaue.ui.TutorialCheck
 # not run: ccaue.ui.VisualSyncCheck
+# not run: ccaue.ui.DiceLapseCheck
 # not run: ccaue.ui.WrapCheck
 # not run: ccaue.vassal.ExpertOnlyCheck
 # not run: ccaue.vassal.HiddenOnlineCheck (two Vassal copies, a local Vassal server and Fair Play service)

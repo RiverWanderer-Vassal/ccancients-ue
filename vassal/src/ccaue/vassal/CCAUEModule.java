@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.423";
+  public static final String VERSION = "0.1.426";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -2008,53 +2008,52 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   VersionCmd versionAhead;
   /** Where the modules are to be had. */
   static final String DOWNLOAD_URL = "https://www.commandsandcolors.net/ancients";
-  /** The oldest module that can play a game: worked out from the rule options in its start and the steps it uses
-   *  (each with the version that brought it in). */
+  /** Which module each rule option of a game's start, and each step kind, first came in (core RuleVersions, v0.249.0: one
+   *  shared, checked list; RuleVersionsCheck fails on any option a new game can carry that is missing here). "PLAYERS:2" is
+   *  the plain game and needs nothing. */
+  public static final ccue.engine.RuleVersions RULES = new ccue.engine.RuleVersions("0.0.1")
+      .old("SEEDED", "SOLO", "FS_FOG")   // in the first build
+      .option("PLAYERS", "0.1.1").option("HISTORICAL_COMMAND", "0.1.2").option("FS_PAUSE", "0.1.3").option("DICE", "0.1.6")
+      .option(Game.OPTIONAL_RULES, "0.1.7").option("TOURNAMENT", "0.1.20").option(Game.EPIC_RULES, "0.1.22").option("AI", "0.1.23")
+      .option(Starter.BY, "0.1.27").option(ccaue.engine.Epic.SEQ, "0.1.56").option(ccaue.engine.Solo.PO3_FS_BB, "0.1.62")
+      .option(Game.CMD_NOW, "0.1.69").option(Game.RV1, "0.1.71").option(Game.PR2, "0.1.72").option(Game.DS2, "0.1.79")
+      .option(Game.OA1, "0.1.91").option(Game.EP3, "0.1.94").option(Game.EP4, "0.1.96").option(ccaue.engine.Epic.SIM, "0.1.136")
+      .option(Game.LR1, "0.1.298")   // a leader evades by the way he is least likely to be lost (was missing: architecture review, 2 Jan 2027)
+      .option(Game.END_CONFIRM, "0.1.331").option(Game.TOUCH_MOVE, "0.1.331").option(Game.CONFIRM_ROLLS, "0.1.357")
+      .option(Game.OB1, "0.1.383")
+      .option(Game.RS1, "0.1.393")   // the First Strike pause counts only cards both players see (was missing: review, 2 Jan 2027)
+      .option(ccaue.engine.HiddenHands.OPTION, "0.1.396").option(ccaue.engine.HiddenHands.PROOF, "0.1.396")
+      .option(Game.CE1, "0.1.399").option(ccue.vassal.FairPlaySignIn.OPTION, "0.1.402")
+      .option(ccaue.engine.HiddenHands.ROLLS, "0.1.404").option(ccaue.engine.Allies.OPTION, "0.1.407")
+      .option(ccaue.engine.HiddenHands.DECK1, "0.1.410").option(ccaue.engine.HiddenHands.RULES, "0.1.412")
+      .option(ccaue.engine.HiddenHands.EPIC, "0.1.416").option(ccaue.engine.HiddenHands.MORE, "0.1.417")
+      .option(ccaue.engine.HiddenHands.ARMIES, "0.1.418").option(ccaue.engine.HiddenHands.COUNTS, "0.1.418").option(ccaue.engine.HiddenHands.PILE2, "0.1.418")
+      .option(ccaue.engine.HiddenHands.DAYS, "0.1.419")
+      .other("step", "ALLOT", "0.1.1").other("step", "NOTE", "0.1.1")
+      .other("override", "MANUAL", "0.1.35").other("override", "ORDER", "0.1.35").other("override", "MANUAL_ALL", "0.1.92")
+      .other("override", "SWAPC", "0.1.203")   // a v4.3 log's card correction (V4Import)
+      .other("override", "CATCHUP", "0.1.415").other("override", "OPTION", "0.1.415");   // catch-up and optional rules changed in the game (core InGameRules)
+  /** The rule options of a game's start (the plain two-player game's PLAYERS:2 left out). */
+  static List<String> startOptions(List<String> history) {
+    List<String> o = new ArrayList<>();
+    for (String a : history) if (a.startsWith("CONCEDE|START")) for (String x : a.split("\\|")) if (!x.equals("CONCEDE") && !x.equals("START") && !x.equals("PLAYERS:2")) o.add(x);
+    return o;
+  }
+  /** The oldest module that can play a game: from the rule options in its start and the steps it uses (core RuleVersions),
+   *  never newer than this module itself (so a build numbered below an entry still plays its own games). */
   static String minVersion(List<String> history) {
-    String v = "0.0.1";
+    List<String[]> others = new ArrayList<>();
     for (String a : history) {
-      if (a.startsWith("CONCEDE|START")) for (String o : a.split("\\|")) {
-        if (o.startsWith("PLAYERS:") && !o.equals("PLAYERS:2")) v = max(v, "0.1.1");
-        else if (o.equals("HISTORICAL_COMMAND")) v = max(v, "0.1.2");
-        else if (o.equals("FS_PAUSE")) v = max(v, "0.1.3");
-        else if (o.startsWith("DICE:")) v = max(v, "0.1.6");
-        else if (o.equals(ccaue.engine.HiddenHands.OPTION)) v = max(v, "0.1.396");   // hidden hands (0.1.396: on for new games, copies keep the hidden view)
-        else if (o.equals(ccaue.engine.HiddenHands.ROLLS)) v = max(v, "0.1.404");   // hidden hands: each card tied to the dice rolled so far
-        else if (o.equals(ccaue.engine.HiddenHands.DECK1)) v = max(v, "0.1.410");   // hidden hands: the battle's own deck (DECK_REMOVE)
-        else if (o.equals(ccaue.engine.HiddenHands.RULES)) v = max(v, "0.1.412");
-        else if (o.equals(ccaue.engine.HiddenHands.EPIC)) v = max(v, "0.1.416");
-        else if (o.equals(ccaue.engine.HiddenHands.ARMIES) || o.equals(ccaue.engine.HiddenHands.COUNTS) || o.startsWith(ccaue.engine.HiddenHands.PILE2)) v = max(v, "0.1.418");   // hidden hands in the four-army game; a card's count against the battle's own deck
-        else if (o.equals(ccaue.engine.HiddenHands.DAYS)) v = max(v, "0.1.419");   // hidden hands: Cleopatra's battle days and Zama's choice (service 0.6.74)
-        else if (o.equals(ccaue.engine.HiddenHands.MORE)) v = max(v, "0.1.417");   // hidden hands with more card rules (TURN_FIGHT, SINGLE_COMBAT, BATTLE_DAYS, FIRST_CARD, SPARTACUS_DRAW)   // hidden hands in Epic and team play   // hidden hands: the card rules registered (START_CARD, HAND_EXCLUDE)
-        else if (o.equals(ccaue.engine.Allies.OPTION)) v = max(v, "0.1.407");   // a scenario's own four-player game (JB21)
-        else if (o.equals(Game.OPTIONAL_RULES)) v = max(v, "0.1.7");
-        else if (o.equals(Game.EPIC_RULES)) v = max(v, "0.1.22");
-        else if (o.equals(ccaue.engine.Epic.SEQ)) v = max(v, "0.1.56");
-        else if (o.equals(ccaue.engine.Epic.SIM)) v = max(v, "0.1.136");
-        else if (o.equals(ccaue.engine.Solo.PO3_FS_BB)) v = max(v, "0.1.62");
-        else if (o.equals(Game.CMD_NOW)) v = max(v, "0.1.69");
-        else if (o.equals(Game.RV1)) v = max(v, "0.1.71");
-        else if (o.equals(Game.PR2)) v = max(v, "0.1.72");
-        else if (o.equals(Game.DS2)) v = max(v, "0.1.79");
-        else if (o.equals(Game.OA1)) v = max(v, "0.1.91");
-        else if (o.equals(Game.EP3)) v = max(v, "0.1.94");
-        else if (o.equals(Game.EP4)) v = max(v, "0.1.96");
-        else if (o.equals(Game.END_CONFIRM)) v = max(v, "0.1.331");   // End turn before the draw (core PlayFlow)
-        else if (o.equals(Game.TOUCH_MOVE)) v = max(v, "0.1.331");
-        else if (o.equals(Game.CONFIRM_ROLLS)) v = max(v, "0.1.357");   // Confirmed rolls
-        else if (o.equals(Game.CE1)) v = max(v, "0.1.399");   // combat ends by itself (core combat.endsItself)
-        else if (o.equals(ccue.vassal.FairPlaySignIn.OPTION)) v = max(v, "0.1.402");   // two-player games need Discord sign-in: an older module would let a player in without it
-        else if (o.equals(Game.OB1)) v = max(v, "0.1.383");   // "order 1 unit" counts the whole battlefield
-        else if (o.startsWith("AI:")) v = max(v, "0.1.23");
-        else if (o.startsWith(Starter.BY)) v = max(v, "0.1.27");
-      }
-      else if (a.startsWith("ALLOT") || a.startsWith("NOTE")) v = max(v, "0.1.1");
-      else if (a.startsWith("OVERRIDE|CATCHUP") || a.startsWith("OVERRIDE|OPTION")) v = max(v, "0.1.415");   // catch-up and optional rules changed in the game (core InGameRules)
-      else if (a.startsWith("OVERRIDE|SWAPC")) v = max(v, "0.1.203");   // a v4.3 log's card correction (V4Import)
-      else if (a.startsWith("OVERRIDE|MANUAL|ALL")) v = max(v, "0.1.92");   // the whole table in Manual
-      else if (a.startsWith("OVERRIDE|MANUAL") || a.startsWith("OVERRIDE|ORDER")) v = max(v, "0.1.35");
+      if (a.startsWith("ALLOT")) others.add(new String[] { "step", "ALLOT" });
+      else if (a.startsWith("NOTE")) others.add(new String[] { "step", "NOTE" });
+      else if (a.startsWith("OVERRIDE|CATCHUP")) others.add(new String[] { "override", "CATCHUP" });
+      else if (a.startsWith("OVERRIDE|OPTION")) others.add(new String[] { "override", "OPTION" });
+      else if (a.startsWith("OVERRIDE|SWAPC")) others.add(new String[] { "override", "SWAPC" });
+      else if (a.startsWith("OVERRIDE|MANUAL|ALL")) others.add(new String[] { "override", "MANUAL_ALL" });
+      else if (a.startsWith("OVERRIDE|MANUAL")) others.add(new String[] { "override", "MANUAL" });
+      else if (a.startsWith("OVERRIDE|ORDER")) others.add(new String[] { "override", "ORDER" });
     }
-    return v;
+    return RULES.needs(startOptions(history), others, VERSION);
   }
   static String max(String a, String b) { return newer(b, a) ? b : a; }
   /** Opening a game: refused if it needs a newer module than this one. */

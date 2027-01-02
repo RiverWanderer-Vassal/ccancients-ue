@@ -16,8 +16,11 @@ import java.util.concurrent.*;
  * first-level bot's ({@link HeuristicBot}) in the stance chosen.
  *
  * <ul>
- * <li>Standard two-player games only: in Epic and the solo card systems, and for a card choice with options, it is the
- *     first-level bot as before.</li>
+ * <li>Two-player games. In Epic (2 Jan 2027, Mark: "CCA Epic needs to get the strong bot first") the first card play of
+ *     each turn is searched, over the first-level bot's best {@code EPIC_N} plays in each stance with {@code EPIC_SAMPLES}
+ *     play-outs (59.0% of 400 paired games against the plain Epic bot, all 50 two-player Epic scenarios; 2-4 s a choice on
+ *     one core); the turn's other cards are the stance bot's. In four-player Epic and the solo card systems, and for a
+ *     card choice with options, it is the first-level bot as before.</li>
  * <li>Replays: every random number comes from the Random it is given (the computer seat makes it from the game
  *     record), and each rollout has its own seed, so the same position and Random give the same choice on one thread or
  *     several.</li>
@@ -42,7 +45,10 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   static final double E_BANNER = 4.0, E_ADV = 0.08;
 
   private final HeuristicBot[] bots = new HeuristicBot[HeuristicBot.STANCES];
+  /** Tests only: adjusts every first-level bot this planner makes (paired matches of a bot change, planner against planner). */
+  public java.util.function.Consumer<HeuristicBot> tweak = b -> { };
   { for (int i = 0; i < bots.length; i++) bots[i] = HeuristicBot.stance(i); }
+  private HeuristicBot stance(int i) { HeuristicBot b = HeuristicBot.stance(i); tweak.accept(b); return b; }
   /** The stance of the last card choice (kept through the enemy's reply, for its defensive answers). */
   private int stance;
   private String reason = "";
@@ -61,14 +67,15 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
       stance = 0;
       try { Action a = searchEpic(g, d, r); if (a != null) return a; } catch (RuntimeException e) { /* the plain bot below */ }
     }
-    HeuristicBot b = bots[stance];
+    HeuristicBot b = bots[stance]; tweak.accept(b);
     Action a = b.choose(g, r); reason = b.reason(); return a;
   }
   private static final String[] STANCE_NAMES = { "steady", "assault", "advance together" };
 
   /** Epic: the first card play of the turn, from the plain bot's best few, each in each stance; the rest of the turn's plays are the stance bot's. */
   Action searchEpic(Game g, Decision d, Random r) {
-    List<Action> cands = bots[0].epicCandidates(g, d, EPIC_N);
+    HeuristicBot b0 = bots[0]; tweak.accept(b0);
+    List<Action> cands = b0.epicCandidates(g, d, EPIC_N);
     if (cands.size() < 2) return null;
     return searchActions(g, d.side, cands, r, true);
   }
@@ -120,9 +127,9 @@ public final class TurnPlanner implements ccue.ai.Bot<Game, Action> {
   }
 
   /** One rollout: the card, then each side's bot to the horizon; NaN if the engine refused the card. */
-  static double rollout(Game c, Side me, Action card, int st, Random r) {
+  double rollout(Game c, Side me, Action card, int st, Random r) {
     try { c.apply(card); } catch (RuntimeException e) { return Double.NaN; }
-    HeuristicBot mine = HeuristicBot.stance(st), opp = HeuristicBot.stance(OPP);
+    HeuristicBot mine = stance(st), opp = stance(OPP);
     RandomPlayer rp = new RandomPlayer(r);
     Side act = me; int changes = 0, steps = 0; String lastKey = null; int lastH = -1;
     while (c.phase() != Game.Phase.OVER && steps++ < 900) {

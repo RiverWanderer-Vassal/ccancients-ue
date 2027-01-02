@@ -30,6 +30,7 @@ import java.util.*;
  */
 public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   static double w(String k, double d) { String v = System.getProperty("ai." + k); return v == null ? d : Double.parseDouble(v); }
+  boolean GROUP_FIRST = w("group", 1) > 0, ADV_RISK = w("advrisk", 1) > 0;   // issue 220 fixes, switchable for paired tests
   double W_DANGER = w("danger", 0.6), W_SUPPORT = w("support", 0.15), W_CLOSER = w("closer", 0.08), W_BANNER = w("banner", 2.5),
     W_BACK = w("back", 0.9), MIN_ATTACK = w("minAttack", -0.3),
     W_URGE = w("urge", 0.03), URGE_FROM = w("urgeFrom", 8),
@@ -308,6 +309,29 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
   }
 
   /** The best n of these units' potentials, added. */
+  /** Double Time and Line Command order linked foot units: the best linked group's top n potentials (issue 220: the
+   *  sum of the army's best foot units counted units that could never be ordered together). */
+  double linkedBest(Game g, Collection<Piece> us, Map<Piece, Double> pot, double mult, int n, boolean dt) {
+    double best = 0; Set<Piece> seen = new HashSet<>();
+    for (Piece p : us) {
+      if (!linkFoot(g, p, dt) || !seen.add(p)) continue;
+      List<Double> v = new ArrayList<>(); Deque<Piece> q = new ArrayDeque<>(); q.add(p);
+      while (!q.isEmpty()) { Piece x = q.poll(); v.add(pot.getOrDefault(x, 0.0) * mult);
+        for (Hex h : g.board.neighbours(x.hex)) { Piece u = g.unitAt(h); if (u != null && us.contains(u) && linkFoot(g, u, dt) && seen.add(u)) q.add(u); } }
+      best = Math.max(best, topSum(v, n));
+    }
+    return best;
+  }
+  static boolean linkFoot(Game g, Piece p, boolean dt) { return p.hex != null && !p.isLeader() && p.kind != null && p.kind.foot && !(dt && XRules.noDoubleTime(g, p)); }
+  /** The first order of a Double Time or Line Command play: a unit is worth its linked group's best units. */
+  double groupWorth(Game g, Piece first) {
+    boolean dt = g.effective == Card.DOUBLE_TIME;
+    List<Piece> us = new ArrayList<>(); Map<Piece, Double> pot = new HashMap<>();
+    Deque<Piece> q = new ArrayDeque<>(); q.add(first); us.add(first);
+    while (!q.isEmpty()) { Piece x = q.poll(); for (Hex h : g.board.neighbours(x.hex)) { Piece u = g.unitAt(h); if (u != null && u.side == first.side && !u.ordered && linkFoot(g, u, dt) && !us.contains(u)) { us.add(u); q.add(u); } } }
+    for (Piece u : us) pot.put(u, u == first ? 0 : unitPotential(g, u));
+    List<Double> v = new ArrayList<>(pot.values()); return unitPotential(g, first) + topSum(v, (dt ? 4 : 5) - 1);
+  }
   static double topSum(List<Double> vals, int n) { vals.sort(Collections.reverseOrder()); double t = 0; for (int i = 0; i < Math.min(n, vals.size()); i++) t += vals.get(i); return t; }
 
   double cardScore(Game g, Side s, Card c, Map<Piece, Double> pot) {
@@ -346,8 +370,8 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       case DARKEN_THE_SKY: { double t = 0; for (Piece p : us) if (p.missile()) { Piece[] at = new Piece[1]; t += 1.6 * bestShot(g, p, p.hex, true, at); } return t; }
       case MOUNTED_CHARGE: { List<Double> v = new ArrayList<>(); for (Piece p : us) if (p.kind.mounted() || p.hoplite) v.add(pot.get(p) * 1.3); return topSum(v, cmd); }
       case MOVE_FIRE_MOVE: { List<Double> v = new ArrayList<>(); for (Piece p : us) if (p.missile()) v.add(pot.get(p) * 0.9 + 0.2); return topSum(v, cmd); }
-      case DOUBLE_TIME: { List<Double> v = new ArrayList<>(); for (Piece p : us) if (p.kind.foot) v.add(pot.get(p) * 1.1); return topSum(v, 4); }
-      case LINE_COMMAND: { List<Double> v = new ArrayList<>(); for (Piece p : us) if (p.kind.foot) v.add(pot.get(p) * 0.6); return topSum(v, 5); }
+      case DOUBLE_TIME: return linkedBest(g, us, pot, 1.1, 4, true);   // linked foot units only (issue 220)
+      case LINE_COMMAND: return linkedBest(g, us, pot, 0.6, 5, false);
       case I_AM_SPARTACUS: { List<Double> v = new ArrayList<>(); for (Piece p : us) v.add(pot.get(p) * 1.2); return topSum(v, 2); }
       case RALLY: { double t = 0; for (Piece p : us) t += 0.35 * Math.max(0, p.startBlocks - p.blocks); return Math.min(t, 0.8 * cmd); }
       case COUNTER_ATTACK: { Card last = g.played(); return last == null || last == Card.COUNTER_ATTACK ? 0.5 : 0.9 * cardScore(g, s, last.mirrored(), pot); }
@@ -387,6 +411,7 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       else if (p.hex == null) v = reserveWorth(g, p);   // a reserve called in
       else if (leadership && p.isLeader()) { v = 0; for (Piece u : g.units(p.side)) if (Board.distance(u.hex, p.hex) <= 2) v += unitPotential(g, u); }
       else if (p.isLeader()) v = g.isLoneLeader(p) && distEnemy(g, p.hex, p.side) > 1 ? 0.15 : -1;
+      else if (GROUP_FIRST && !g.oneUnitChoice && (g.effective == Card.DOUBLE_TIME || g.effective == Card.LINE_COMMAND) && Orders.orderedCount(g) == 0 && linkFoot(g, p, g.effective == Card.DOUBLE_TIME)) v = groupWorth(g, p);   // issue 220
       else v = unitPotential(g, p);
       if (v > bv) { bv = v; best = p; }
     }
@@ -527,12 +552,23 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
     return new Action(Action.Type.LEADER_RETREAT, best.toString());
   }
 
+  /** Ground taken with no bonus Close Combat to follow: the enemy's whole turn comes before the unit's next attack
+   *  (issue 220, Akragas: a 2-block unit advanced alone among four enemy units and was destroyed). So the danger counts
+   *  in full, and the attack from there only as far as the unit is likely to live to make it. */
+  double advValue(Game g, Piece u, Hex h, boolean bonus) {
+    double v = hexValue(g, u, h, true);
+    if (bonus || !ADV_RISK) return v;
+    double dg = danger(g, u, h);
+    return v - W_DANGER * dg - 0.5 * bestShot(g, u, h, true, null) * Math.min(1, 2 * dg / Math.max(1, u.blocks));
+  }
+
   Action advance(Game g, Decision d) {
     Piece u = d.subject > 0 ? g.piece(d.subject) : null;
     if (u == null || u.isLeader()) { reason = "declines the advance"; return new Action(Action.Type.DECLINE); }
-    double here = hexValue(g, u, u.hex, true);
+    boolean bonus = u.kind.bonusWithoutLeader() || g.attachedLeader(u) != null;
+    double here = advValue(g, u, u.hex, bonus);
     Hex best = null; double bv = -1e9;
-    for (Hex h : d.hexes) { double v = hexValue(g, u, h, true) + (u.kind.bonusWithoutLeader() || g.attachedLeader(u) != null ? 0.6 : 0.1); if (v > bv) { bv = v; best = h; } }
+    for (Hex h : d.hexes) { double v = advValue(g, u, h, bonus) + (bonus ? 0.6 : 0.1); if (v > bv) { bv = v; best = h; } }
     if (best == null || bv < here) { reason = "declines the advance (better where it stands)"; return new Action(Action.Type.DECLINE); }
     reason = String.format(Locale.ROOT, "advances to %s (%.1f against %.1f)", best, bv, here);
     return new Action(Action.Type.ADVANCE, best.toString());
@@ -633,8 +669,8 @@ public final class HeuristicBot implements ccue.ai.Bot<Game, Action> {
       case DARKEN_THE_SKY: { double t = 0; for (Piece p : us) if (p.missile()) t += 1.6 * bestShot(g, p, p.hex, true, new Piece[1]); return t; }
       case MOUNTED_CHARGE: for (Piece p : us) if (p.kind.mounted() || p.hoplite) v.add(pot.get(p) * 1.3); return topSum(v, 4);
       case MOVE_FIRE_MOVE: for (Piece p : us) if (p.missile()) v.add(pot.get(p) * 0.9 + 0.2); return topSum(v, 4);
-      case DOUBLE_TIME: for (Piece p : us) if (p.kind.foot) v.add(pot.get(p) * 1.1); return topSum(v, 4);
-      case LINE_COMMAND: for (Piece p : us) if (p.kind.foot) v.add(pot.get(p) * 0.6); return topSum(v, 4 * secs.size());
+      case DOUBLE_TIME: return linkedBest(g, us, pot, 1.1, 4, true);
+      case LINE_COMMAND: return linkedBest(g, us, pot, 0.6, 4 * secs.size(), false);
       case I_AM_SPARTACUS: for (Piece p : us) v.add(pot.get(p) * 0.9); return topSum(v, Math.max(1, hand * 2 / 3));
       case RALLY: { double t = 0; for (Piece p : us) if (!p.kind.elephant() && !p.kind.chariot()) t += 0.35 * Math.max(0, p.startBlocks - p.blocks); return Math.min(t, 0.6 * hand); }
       case PART_RANKS: case RETIRE_REFORM: for (Piece p : us) v.add(pot.get(p) * 0.5); return topSum(v, 3);
