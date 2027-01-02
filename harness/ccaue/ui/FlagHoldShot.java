@@ -19,6 +19,8 @@ import javax.swing.SwingUtilities;
  *   xvfb-run -a java -Dccaue.art=art -cp "build/cuo:build/mod:$V/*" ccaue.ui.FlagHoldShot out 001
  */
 public final class FlagHoldShot {
+  /** -Dkind=RETREAT: the first retreat with a choice of hexes instead (issue 220: the retreat choice's highlight, tilted). */
+  static final boolean RETREAT = "RETREAT".equals(System.getProperty("kind"));
   public static void main(String[] a) throws Exception {
     String out = a[0]; new File(out).mkdirs();
     Standalone.setArt(System.getProperty("ccaue.art", "art"));
@@ -34,7 +36,8 @@ public final class FlagHoldShot {
           RandomPlayer rp = new RandomPlayer(new Random(seed + 7));
           for (int step = 0; step < 4000 && g.phase() != Game.Phase.OVER; step++) {
             Decision d = g.decision(); if (d == null) break;
-            if (d.kind == Decision.Kind.IGNORE_FLAGS && d.max >= 1 && g.piece(d.subject).hex != null) { p.refresh(); hold[0] = g; hold[1] = p; break; }
+            boolean want = RETREAT ? d.kind == Decision.Kind.RETREAT && d.hexes.size() >= 2 : d.kind == Decision.Kind.IGNORE_FLAGS && d.max >= 1;
+            if (want && g.piece(d.subject).hex != null) { p.refresh(); hold[0] = g; hold[1] = p; break; }
             try { g.apply(rp.choose(g)); } catch (GameError e) { }
           }
         }
@@ -42,8 +45,8 @@ public final class FlagHoldShot {
       if (hold[0] == null) { System.out.println(code + ": no flag question"); continue; }
       Game g = (Game) hold[0]; GamePanel p = (GamePanel) hold[1]; BoardCanvas b = p.board();
       Hex at = g.piece(g.decision().subject).hex;
-      SwingUtilities.invokeAndWait(() -> b.flagEnds());
-      for (int k = 0; k < 200; k++) { boolean[] ok = new boolean[1]; SwingUtilities.invokeAndWait(() -> ok[0] = b.flagReady != null && b.flagReady.equals(b.flagKeyForTest())); if (ok[0]) break; Thread.sleep(25); }
+      if (!RETREAT) SwingUtilities.invokeAndWait(() -> b.flagEnds());
+      for (int k = 0; k < 200 && !RETREAT; k++) { boolean[] ok = new boolean[1]; SwingUtilities.invokeAndWait(() -> ok[0] = b.flagReady != null && b.flagReady.equals(b.flagKeyForTest())); if (ok[0]) break; Thread.sleep(25); }
       Thread.sleep(3000);   // past the hold while the dice are shown
       for (String mode : new String[] { "flat", "tilt", "tiltzoom" }) {
         SwingUtilities.invokeAndWait(() -> {
@@ -55,7 +58,7 @@ public final class FlagHoldShot {
         for (int k = 0; k < 60; k++) { Thread.sleep(20); SwingUtilities.invokeAndWait(() -> { }); }
         BufferedImage im = new BufferedImage(b.getWidth(), b.getHeight(), BufferedImage.TYPE_INT_RGB);
         SwingUtilities.invokeAndWait(() -> { Graphics2D gr = im.createGraphics(); b.paintComponent(gr); gr.dispose(); });
-        ImageIO.write(im, "png", new File(out, "flaghold_" + code + "_" + mode + ".png"));
+        ImageIO.write(im, "png", new File(out, (RETREAT ? "retreat_" : "flaghold_") + code + "_" + mode + ".png"));
       }
       System.out.println(code + ": flag question on " + at + " pictured");
     }

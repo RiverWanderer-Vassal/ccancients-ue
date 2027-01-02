@@ -4,14 +4,14 @@
 build: bash tools/dev_build.sh > /dev/null && javac -nowarn -Xlint:-options --release 11 -cp "build/mod:$V/*" -d "$OUT" $(find engine/test -name "*.java")
 classpath: build/mod:$V/*
 
-ccaue.engine.ScriptedRules | timeout: 1200
-ccaue.engine.SpecialRules | timeout: 1200
-ccaue.engine.LessonTest | timeout: 1200
+ccaue.engine.ScriptedRules | timeout: 1200 | quick
+ccaue.engine.SpecialRules | timeout: 1200 | quick
+ccaue.engine.LessonTest | timeout: 1200 | quick
 ccaue.engine.StepFuzzTest | timeout: 1200
-ccaue.engine.TextBundlesTest
-ccaue.engine.ManualTest
-ccaue.engine.PlayFlowTest
-ccaue.engine.ScenarioYearTest
+ccaue.engine.TextBundlesTest | quick
+ccaue.engine.ManualTest | quick
+ccaue.engine.PlayFlowTest | quick
+ccaue.engine.ScenarioYearTest | quick
 ccaue.engine.CatchUpTest 3 | timeout: 1500
 ccaue.engine.Soak 40 engine/src/ccaue/scenarios/001.txt | timeout: 1200
 ccaue.engine.HiddenHandsTest 3 300 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/EPIC01.txt engine/src/ccaue/scenarios/MF18_EPIC_Issus.txt engine/src/ccaue/scenarios/JD149.txt engine/src/ccaue/scenarios/X58.txt engine/src/ccaue/scenarios/X02.txt engine/src/ccaue/scenarios/JB21.txt | may-skip: JB21 with two players or an Epic team keeps open hands (two decks, one hand a side); the four-army game is HiddenArmiesTest | timeout: 1500
@@ -19,8 +19,8 @@ ccaue.engine.HiddenHandsTest 2 600 engine/src/ccaue/scenarios/X26.txt engine/src
 ccaue.engine.HiddenArmiesTest 1 1500 engine/src/ccaue/scenarios/JB21.txt | timeout: 1500
 ccaue.engine.CardTakeBackTest 2 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/003.txt engine/src/ccaue/scenarios/010.txt engine/src/ccaue/scenarios/X26.txt | timeout: 900
 ccaue.engine.HiddenCardsCheck 2 400 engine/src/ccaue/scenarios/001.txt engine/src/ccaue/scenarios/003.txt engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800
-ccaue.engine.AlliesTest | timeout: 600
-ccaue.engine.MultiplayerTest 2 engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800
+ccaue.engine.AlliesTest | timeout: 600 | quick
+ccaue.engine.MultiplayerTest 2 engine/src/ccaue/scenarios/EPIC01.txt | timeout: 1800 | quick
 ccaue.engine.GameCopyCheck 1 0[01][0-9] | timeout: 1200
 ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 
@@ -34,6 +34,8 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: MenuCheck
 # not run: ReplayBackCheck
 # not run: ServerPlayCheck
+# not run: ccaue.vassal.ServerLook (helper for the online checks)
+# not run: ccaue.ui.FlatBlocksShot (the flat Blocks sheet picture)
 # not run: TestReportPromptCheck
 # not run: ccaue.ui.AlliesPrivacyCheck
 # not run: ccaue.ui.AutoEndCheck
@@ -70,6 +72,7 @@ ccaue.engine.ComputerSeatTest 2 engine/src/ccaue/scenarios 00 | timeout: 1800
 # not run: ccaue.ui.TrailRouteCheck
 # not run: ccaue.ui.TutorialCheck
 # not run: ccaue.ui.VisualSyncCheck
+# not run: ccaue.ui.DiceLapseCheck
 # not run: ccaue.ui.WrapCheck
 # not run: ccaue.vassal.ExpertOnlyCheck
 # not run: ccaue.vassal.HiddenOnlineCheck (two Vassal copies, a local Vassal server and Fair Play service)

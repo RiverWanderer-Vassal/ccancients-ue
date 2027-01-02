@@ -4147,6 +4147,58 @@ Next build - Solo Rules
   can't be taken back.
 - Quit the module before replacing the file.
 
+0.1.426 (not yet released) - Your hand shows when the dice site is busy
+- Opening a game with hidden hands while the dice site was busy could leave your own hand face down until the game was
+  opened again, with a wrong message that another computer held your side's cards. The hand now just shows a few
+  seconds later. (Also in four-army games.)
+- The check of whether this computer needs light graphics now counts only the module's own drawing, so a computer that
+  was busy with other work when first checked is no longer judged slow. It is checked once more at the next opening;
+  a Full or Light choice of your own stays.
+
+0.1.425 (2 Jan 2027) - Combat no longer slows down after switching to light graphics
+- This build also carries 0.1.423 and 0.1.424 (above).
+- If light graphics came on (by itself on a busy computer, or from Settings) while dice were in the air, or the dice were
+  clicked away in mid-throw, the game went on treating them as still rolling: every choice after a battle (flags,
+  retreats, battle back, momentum advance) and every battle log line then waited about 9 seconds. The dice now stop
+  counting as rolling once their throw has landed, whether or not they are shown, and at once when clicked away.
+- Light graphics are no longer switched on by themselves during play. Whether this computer needs them is checked once,
+  the first time a Commands & Colors module is opened on it, and kept; only the Graphics setting changes them after
+  that. A computer wrongly judged slow before gets full graphics back by itself.
+- Quit the module before replacing the file.
+
+0.1.424 (1 Jan 2027) - Labels laid out as agreed for every Commands & Colors module
+- This build also carries 0.1.423 (above).
+- Labels: the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are placed as in the
+  layout agreed for every Commands & Colors module, at the Labels sizes.
+- Labels: each label, the red star marker and the Baggage Wagon lie face-on with a bevel along their edges; the Baggage
+  Wagon shows its picture inside a black border.
+- Quit the module before replacing the file.
+
+0.1.423 (1 Jan 2027) - Tilted Blocks view with Baggage Wagons and the special unit marker
+- Tilted Blocks view: the Baggage Wagon (and a Wagon Laager in play) lies on the board as a block laid down, with the
+  blocks and Leader of its hex standing across it; on its own it lies in the middle of the hex.
+- Tilted Blocks view: a special unit's red star marker lies on the board beside or behind its blocks, or on the Baggage
+  Wagon, in place of the small badge.
+- The block laid down for a Baggage Wagon or Wagon Laager is drawn with its front face upright and its right side showing,
+  the same in the tilted Blocks and tilted One block views.
+- Tilted One block view: a Leader alone and an elephant alone stand a little further back in the hex, level
+  with a mounted unit alone.
+- Quit the module before replacing the file.
+
+0.1.422 (1 Jan 2027) - Blocks and One block laid out as agreed; Baggage Wagons and the special unit marker
+- This build also carries 0.1.421 (above), which was never sent out.
+- Blocks (flat): each hex's blocks, Leader, special unit marker and Baggage Wagon are placed as in the agreed layout.
+  A foot unit of 2 blocks now stands in one column; war machines stay side by side. The tilted Blocks view is unchanged.
+- One block (flat and tilted): the unit, its Leader, the special unit marker and the Baggage Wagon or Wagon Laager are
+  placed as in the layout agreed for every Commands & Colors module.
+- A special unit shows the red star marker of the classic Vassal module behind its blocks, in place of the small badge
+  (Blocks and One block; not yet on the tilted Blocks view).
+- The Baggage Wagon (and a Wagon Laager in play) is drawn as a block laid down under the unit or Leader that shares its
+  hex, picture up. On its own it lies in the middle of the hex.
+- Turn-based games held online now run on the code shared by every Commands & Colors module. Nothing you see changes, and
+  games you already have carry on.
+- Quit the module before replacing the file.
+
 Next build - Varrobot: Double Time and taking ground
 - Varrobot plays Double Time and Line Command for a group of linked foot units it can really order together, and
   starts with the unit whose linked group is strongest. Before, it could play Double Time for one lone unit (Akragas,

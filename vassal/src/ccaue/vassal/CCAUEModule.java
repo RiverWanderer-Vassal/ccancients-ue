@@ -54,7 +54,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   static final String P_TIMES = "CCAUEI\t";
   /** This module's version: the build's, or for tests the one in -Dccaue.test.version. */
   static String version() { return System.getProperty("ccaue.test.version", VERSION); }
-  public static final String VERSION = "0.1.421";
+  public static final String VERSION = "0.1.425";
   /** GMT Games' Fan Creation Policy notice (Mark, 12 Dec 2026): these three lines, in Help › About (wrapped, never cut
    *  off), LICENSE.txt and the README. */
   public static final String[] GMT_NOTICE = {
@@ -1305,10 +1305,10 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
     s.busy = busy; s.busyTip = I18n.t("ui.front.startBusy");
     if (busy) s.verbs.add(ccue.ui.FrontDoor.Action.staying(st("start.backToGame"), st("start.backToGameTip"), () -> show("game")).always());
     // turn-based games waiting for this player (from CCN UE): first, and the default, when there are any
-    java.util.List<String> waitingGames = Edition.LITE ? null : ServerPlay.waiting;
+    java.util.List<String> waitingGames = Edition.LITE ? null : ccue.vassal.ServerPlay.waiting;
     frontWaiting = waitingGames == null ? 0 : waitingGames.size();
     if (frontWaiting > 0 && !busy) s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t(frontWaiting == 1 ? "ui.server.waiting1" : "ui.server.waiting", frontWaiting),
-        "<html>" + I18n.t("ui.server.waitingTip") + "<br>" + ServerPlay.waitingList() + "</html>", () -> server.chooseWaiting(holder)).always());
+        "<html>" + I18n.t("ui.server.waitingTip") + "<br>" + ccue.vassal.ServerPlay.waitingList() + "</html>", () -> server.chooseWaiting(holder)).always());
     if (Edition.LITE) {   // the Guest (Mark, 20 and 21 Nov 2026): Join, Open and the Tutorial
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.join"), I18n.t("ui.front.joinTip"), this::guestJoin));
       s.verbs.add(ccue.ui.FrontDoor.Action.staying(I18n.t("ui.front.open"), I18n.t("ui.front.openTip"), this::guestOpen));
@@ -1450,14 +1450,14 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   void checkServerGames() {
     if (GraphicsEnvironment.isHeadless()) return;
     if (waitingTimer == null) {
-      waitingTimer = new javax.swing.Timer(300_000, e -> { ServerPlay.checkedAt = 0; checkServerGames(); });
+      waitingTimer = new javax.swing.Timer(300_000, e -> { ccue.vassal.ServerPlay.checkedAt = 0; checkServerGames(); });
       waitingTimer.start();
     }
-    if (System.currentTimeMillis() - ServerPlay.checkedAt < 120_000) return;
-    ServerPlay.checkedAt = System.currentTimeMillis();
-    ServerPlay.checkWaiting(() -> {
-      java.util.List<String> w = ServerPlay.waiting;
-      ServerPlay.badge(GameModule.getGameModule().getPlayerWindow());
+    if (System.currentTimeMillis() - ccue.vassal.ServerPlay.checkedAt < 120_000) return;
+    ccue.vassal.ServerPlay.checkedAt = System.currentTimeMillis();
+    ccue.vassal.ServerPlay.checkWaiting(() -> {
+      java.util.List<String> w = ccue.vassal.ServerPlay.waiting;
+      ccue.vassal.ServerPlay.badge(GameModule.getGameModule().getPlayerWindow());
       if (frontCard != null && frontCard.isShowing() && frontWaiting != (w == null ? 0 : w.size())) showFrontCard();
       if (w == null || w.isEmpty()) return;
       if (!waitingAnnounced) { waitingAnnounced = true; GameModule.getGameModule().warn(I18n.t(w.size() == 1 ? "ui.server.waitingChat1" : "ui.server.waitingChat", w.size())); }
@@ -2288,7 +2288,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** The text for a scenario: the one the game carries, else this module's library (none in the Guest Module). */
   // ---------------------------------------------------------------- Turn-based games held online (ServerPlay, from CCN UE)
   /** New game › By email: the game is held online once it starts (Turn-based games…; Discord notes and game channels). */
-  final ServerPlay server = new ServerPlay(this);
+  final ccue.vassal.ServerPlay server = new ccue.vassal.ServerPlay(new ServerHost(this));   // core v0.240.0
   /** Why the last action received was refused by this computer's rules check, or null; and why the last loadState could
    *  not rebuild its history. A turn-based game reports another seat's refused move to the room (ServerPlay.flag). */
   volatile String refusedWhy, rebuildWhy;
@@ -2303,7 +2303,7 @@ public final class CCAUEModule extends AbstractConfigurable implements GameCompo
   /** A room's label: the scenario's code (to find its text), then the battle's name for the game lists and Discord. */
   String serviceLabel() { return scenarioName + " " + battleName(); }
   /** The scenario text for a room's label (or a bare code), or null. */
-  String scenarioText(String label) { return textFor(ServerPlay.code(label)); }
+  String scenarioText(String label) { return textFor(ServerHost.code(label)); }
   /** The name opponents see: the Discord account's player name when signed in, else the Quick setup's name. */
   static String localName() {
     try { String an = ccue.vassal.AccountIdentity.get().name(); if (an != null && !an.isEmpty()) return an; } catch (RuntimeException e) { /* not yet */ }

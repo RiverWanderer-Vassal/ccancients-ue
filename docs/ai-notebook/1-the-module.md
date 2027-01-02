@@ -1,14 +1,14 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.420: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.425: module description and reuse guide
 
-Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.233.0 (e342dc1)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
+Generated from the source at packaging (1 Jan 2027, cc-ue-core v0.246.0 (eaf66ff)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.420; **library description:** Taking Ancients fun to another level!
-- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.233.0 (e342dc1))
+- **Version:** 0.1.425; **library description:** Taking Ancients fun to another level!
+- **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.246.0 (eaf66ff))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
 
@@ -20,15 +20,18 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.420
+### What is new in 0.1.425
 
 ```
-0.1.420 (1 Jan 2027) - The hand window and Escape
-- Closing the hand's own window no longer puts the hand back on the screen's edge: it stays closed until you open it.
-  Click the hand icon with the card count (on your army's bar) to open it again, whether it was closed or minimised.
-  When a prompt needs you to play a card, a hand window you closed opens again by itself once. To put the hand back on
-  an edge, Shift-drag its window there.
-- Escape now opens and closes your hand's window. It no longer opens the Player Aids.
+0.1.425 (2 Jan 2027) - Combat no longer slows down after switching to light graphics
+- This build also carries 0.1.423 and 0.1.424 (above).
+- If light graphics came on (by itself on a busy computer, or from Settings) while dice were in the air, or the dice were
+  clicked away in mid-throw, the game went on treating them as still rolling: every choice after a battle (flags,
+  retreats, battle back, momentum advance) and every battle log line then waited about 9 seconds. The dice now stop
+  counting as rolling once their throw has landed, whether or not they are shown, and at once when clicked away.
+- Light graphics are no longer switched on by themselves during play. Whether this computer needs them is checked once,
+  the first time a Commands & Colors module is opened on it, and kept; only the Graphics setting changes them after
+  that. A computer wrongly judged slow before gets full graphics back by itself.
 - Quit the module before replacing the file.
 ```
 
@@ -36,7 +39,7 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 
 Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-name prefix before the first `_`.
 
-**Images:** 402 files, 49.5 MB
+**Images:** 403 files, 49.5 MB
 
 | Family | Files | MB | Examples |
 |---|---:|---:|---|
@@ -58,7 +61,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 | `wall` | 4 | 0.14 | `wall_corner1.png`, `wall_gate1.png`, `wall_gate2.png` |
 | `inspired` | 3 | 0.35 | `Inspired Center Leadership.gif`, `Inspired Left Leadership.gif`, `Inspired Right Leadership.gif` |
 | `rampart` | 3 | 0.07 | `Rampart Inner.png`, `rampart.png`, `rampart_corner.png` |
-| `marker` | 2 | 0.00 | `marker-NoRanged-circle.png`, `marker-bow-circle.png` |
+| `marker` | 3 | 0.02 | `marker-NoRanged-circle.png`, `marker-bow-circle.png`, `marker_special.png` |
 | `river` | 2 | 0.05 | `river.png`, `river_end.png` |
 | (single files) | 53 | 3.87 | `Card Back.gif`, `Clash of Shields.gif`, `Coordinated Attack.gif` |
 
@@ -71,7 +74,7 @@ Counted from the built module `CCAncientsUltimate.vmod`. Families are the file-n
 
 **Data resources:** `ccaue/i18n (.properties)` 32; `ccaue/lessons (.txt)` 276; `ccaue/scenarios (.tsv)` 3; `ccaue/scenarios (.txt)` 1312
 
-**Translations (keys per language):** da 4248, de 4248, en 4248, es 4248, fr 4248, it 4248, ja 4248, ko 4248, nl 4248, pl 4248, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4248
+**Translations (keys per language):** da 4249, de 4249, en 4249, es 4249, fr 4249, it 4249, ja 4249, ko 4249, nl 4249, pl 4249, scen_da 3949, scen_de 3949, scen_es 3949, scen_fr 3949, scen_it 3949, scen_ja 3949, scen_ko 3949, scen_nl 3949, scen_pl 3949, scen_zh 3949, zh 4249
 
 **Scenario catalogue** (`scenarios/catalogue.tsv`): 659 scenarios; columns: `code`, `collection`, `name`, `date`, `top`, `bottom`, `banners`, `units_top`, `units_bottom`, `todo`, `skipped`, `warnings`
 

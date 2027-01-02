@@ -655,6 +655,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} loses a Command card: it draws one fewer, and its hand is now {1} cards. [log.cardFewer]
 - {0} discards {1} at random; its hand is now {2} cards. [log.cardLost]
 - {0} rolls for {1}: {2}. [log.cardRoll]
+- {0} catches up on its last turn ({1}): {2} [log.catchUp]
+- {0}: catch-up ended; play resumes. [log.catchUpEnd]
+- Catch-up: {0} completes its last turn under {1}. [log.catchUpStart]
 - {0} did not attack {1} different cavalry units in its first turn: the enemy gains the banners. [log.cavAttackFailed]
 - {0} moves one more hex, from {1} to {2}. [log.cavExtra]
 - {0} makes a cavalry special move. [log.cavMove]
@@ -912,6 +915,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} orders 1 unit of their choice instead of a Leader's group. [log.oneUnitChosen]
 - Confirmed rolls: each roll waits for Ready, and the other side sees it coming. [log.optConfirmRolls]
 - Touch move: nothing can be taken back, Command card play included. [log.optTouchMove]
+- Optional rule switched off: {0} ({1}) [log.optionOff]
+- Optional rule switched on: {0} ({1}) [log.optionOn]
 - The scenario's optional rules are in force. [log.optionalRulesOn]
 - {0} is ordered. [log.ordered]
 - {0} is ordered with {1}. [log.orderedWith]
@@ -1059,11 +1064,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - {0} wins the battle! [log.wins]
 - {0} pulls down the camp-works at {1}. [log.worksRemoved]
 - {0} takes the enemy works at {1}. [log.worksTaken]
-- {0} catches up on its last turn ({1}): {2} [log.catchUp]
-- {0}: catch-up ended; play resumes. [log.catchUpEnd]
-- Catch-up: {0} completes its last turn under {1}. [log.catchUpStart]
-- Optional rule switched off: {0} ({1}) [log.optionOff]
-- Optional rule switched on: {0} ({1}) [log.optionOn]
 
 ## log.dice
 
@@ -3579,6 +3579,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - CARD DICE [ui.panel.cardDice]
 - The dice rolled for I Am Spartacus or Rally (used ones dimmed) [ui.panel.cardDiceTip]
 - {0}: choose how to play it on the card, or Cancel [ui.panel.cardLifted]
+- Catch-up: {0} completes its last turn [ui.panel.catchUp]
+- Until the other side plays its card: the units and leaders {0} ordered last turn may still make the moves and battles they did not make (nothing moves or battles twice). No new orders are given; the card and the hands stay as they are. [ui.panel.catchUpTip]
 - Cavalry special move [ui.panel.cavMove]
 - CDG · Command {0} [ui.panel.cdgCommand]
 - Change side… [ui.panel.changeSide]
@@ -3682,6 +3684,8 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - WINS BY OBJECTIVE [ui.panel.objectiveOnly]
 - Order 1 unit of your choice [ui.panel.oneUnit]
 - The card's other choice: order any 1 unit instead of a Leader and the units around him. [ui.panel.oneUnitTip]
+- Optional rules [ui.panel.optionalRules]
+- Change an optional rule during the game. It is logged as an override, with your reason, and online your opponent must agree. [ui.panel.optionalRulesTip]
 - Override banners… [ui.panel.overrideBanners]
 - Reason for this override (kept with the game): [ui.panel.overrideReason]
 - Umpire override [ui.panel.overrideTitle]
@@ -3735,6 +3739,7 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Stop here (1 hex for this flag) [ui.panel.retreatStop]
 - Roll the leader check [ui.panel.rollLeaderCheck]
 - Rolling Fire… [ui.panel.rollingFire]
+- This scenario's optional rules [ui.panel.scenarioOptionals]
 - Finished [ui.panel.seatReady]
 - Tell your Overall Commander you have finished this step; he moves the game on. [ui.panel.seatReadyTip]
 - Show tour [ui.panel.showTour]
@@ -3771,11 +3776,6 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - waiting [ui.panel.waiting]
 - Waiting for {0}: {1} [ui.panel.waitingFor]
 - You are playing: {0} [ui.panel.youArePlaying]
-- Catch-up: {0} completes its last turn [ui.panel.catchUp]
-- Until the other side plays its card: the units and leaders {0} ordered last turn may still make the moves and battles they did not make (nothing moves or battles twice). No new orders are given; the card and the hands stay as they are. [ui.panel.catchUpTip]
-- Optional rules [ui.panel.optionalRules]
-- Change an optional rule during the game. It is logged as an override, with your reason, and online your opponent must agree. [ui.panel.optionalRulesTip]
-- This scenario's optional rules [ui.panel.scenarioOptionals]
 
 ## ui.photo
 
@@ -4062,19 +4062,19 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.rulesOff
 
+- Turn rules off… [ui.rulesOff.off]
 - Off the battlefield… [ui.rulesOff.offBoard]
 - Drag a piece onto a hex to bring it back: a unit comes back at full strength, a Leader onto a hex without a Leader. [ui.rulesOff.offBoardHow]
 - No unit or Leader has left the battlefield. [ui.rulesOff.offBoardNone]
 - That hex is taken: drop the piece on a free hex. [ui.rulesOff.offBoardTaken]
 - The units and Leaders that have left the battlefield: drag one onto a hex to bring it back. [ui.rulesOff.offBoardTip]
-- RULES OFF: Manual, changes are made by hand [ui.rulesOff.strip]
-- Click to turn the rules back on [ui.rulesOff.stripTip]
-- Turn rules off… [ui.rulesOff.off]
 - Turn the rules off to correct the battlefield by hand (Manual): the other player is asked first. [ui.rulesOff.offTip]
-- Waiting for {0}… [ui.rulesOff.waiting]
-- The other player has been asked to turn the rules off. Click to take the request back. [ui.rulesOff.waitingTip]
 - Turn rules on… [ui.rulesOff.on]
 - The rules are off. Press to turn them back on: the battlefield is checked, then one OK, and play goes on as it stands. [ui.rulesOff.onTip]
+- RULES OFF: Manual, changes are made by hand [ui.rulesOff.strip]
+- Click to turn the rules back on [ui.rulesOff.stripTip]
+- Waiting for {0}… [ui.rulesOff.waiting]
+- The other player has been asked to turn the rules off. Click to take the request back. [ui.rulesOff.waitingTip]
 
 ## ui.saved
 
@@ -4513,6 +4513,10 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 - Send a test report? [ui.testPrompt.title]
 - , with the error's details [ui.testPrompt.withError]
 
+## ui.tilt
+
+- Off: the Labels view is always drawn flat. Choose another way of showing the units to tilt the battlefield. [ui.tilt.notLabels]
+
 ## ui.tour
 
 - Commander: {0}. [ui.tour.commander]
@@ -4647,9 +4651,9 @@ Each line is the text the module shows, with its internal key in brackets; keys 
 
 ## ui.unitDetails
 
+- Hold Shift for details [ui.unitDetails.hint]
 - Unit summary on hover [ui.unitDetails.summary]
 - Rest the pointer on a unit for its name and strength. Hold Shift at any time for its full details. [ui.unitDetails.summaryTip]
-- Hold Shift for details [ui.unitDetails.hint]
 
 ## ui.v4
 
