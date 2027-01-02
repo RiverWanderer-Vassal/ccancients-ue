@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0}은(는) 후퇴할 수 없다…",
  "ui.balloon.rampage": "{0} 폭주",
  "ui.balloon.trampling": "{0}: 후퇴 차단",
+ "ui.balloon.notTilted": "보드가 기울어져 있는 동안은 꺼집니다. 전투 말풍선은 평평한 보드에서만 그려집니다. 보드가 평평해지면 선택이 돌아옵니다.",
  "ui.board.aidCloseHint": "부대를 오른쪽 클릭하면 이 보조 자료를 숨깁니다.",
  "ui.board.blocksCurrent": "{0} (현재)",
  "ui.board.clickToPlace": "{0}을(를) 놓을 헥스를 클릭하십시오",

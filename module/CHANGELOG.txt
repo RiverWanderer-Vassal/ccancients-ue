@@ -4238,3 +4238,7 @@ Next build - Ordering a unit, its Leader, or both
   still goes on to movement. Where the rules keep the order, nothing changes and the prompt says why.
 - In games started with this version, when a Leadership card orders a Leader and units linked through him, his own unit
   keeps its order while those units rely on it. Games started earlier play on as they were.
+- On the tilted board in the One block view, a unit with its Leader stands in the middle of its hex again, as on the
+  approved layout. Since 0.1.424 the unit stood at the hex's bottom edge.
+- Display › Fights: Combat balloons are greyed out while the board is tilted, with a note saying why, because they are
+  drawn on the flat board only. Your choice comes back when the board is flat.

@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0} ne peut pas reculer…",
  "ui.balloon.rampage": "{0} se déchaîne",
  "ui.balloon.trampling": "{0} : retraite bloquée",
+ "ui.balloon.notTilted": "Désactivé tant que le plateau est incliné : les bulles de combat ne sont dessinées que sur le plateau à plat. Votre choix revient quand le plateau est à plat.",
  "ui.board.aidCloseHint": "Clic droit sur l'unité pour masquer cette aide.",
  "ui.board.blocksCurrent": "{0} (actuel)",
  "ui.board.clickToPlace": "Cliquez sur l'hex où placer {0}",

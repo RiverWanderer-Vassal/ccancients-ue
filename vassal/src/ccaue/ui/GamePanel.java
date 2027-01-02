@@ -1057,6 +1057,7 @@ public final class GamePanel extends JPanel {
     for (String mode : sv.modes) {
       JRadioButtonMenuItem it = new JRadioButtonMenuItem(sv.text(mode), mode.equals(now));
       if (sv.heavyOff(mode)) { it.setEnabled(false); it.setToolTipText(tipHtml(ViewOptions.lightTip())); }
+      else if (sv == ViewOptions.Several.FIGHTS && "BALLOONS".equals(mode) && ViewOptions.on(ViewOptions.Opt.TILT)) { it.setEnabled(false); it.setToolTipText(tipHtml(I18n.t("ui.balloon.notTilted"))); }   // balloons are drawn on the flat board only (Mark, 2 Jan 2027: "they can be disabled for tilted for now"); the choice is kept for the flat board
       it.addActionListener(ev -> { sv.choose(mode, true); refresh(); }); bg.add(it); m.add(it);
     }
     if (I18n.has(sv.label + "Tip")) m.setToolTipText(tipHtml(I18n.t(sv.label + "Tip")));

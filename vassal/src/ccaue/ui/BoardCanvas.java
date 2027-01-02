@@ -4704,8 +4704,11 @@ public final class BoardCanvas extends JComponent {
       if (u != null) {
         Point2D pu = p;
         if (oneNow != null && oneFor == u) { if (!tilted && oneNow.unit != null) pu = new Point2D.Double(p.getX() + oneNow.unit[0] * UNITS_PER_MM, p.getY() + oneNow.unit[1] * UNITS_PER_MM); }
+        // (the old shared place below only where core's table placed nothing: from 0.1.424 to 0.1.427 it followed the
+        // Labels line as its "else", so the tilted One block unit beside a Leader took both places and stood at the
+        // hex's bottom edge; Mark, 2 Jan 2027)
         if (oneNow != null && oneFor == u && labelsView() && oneNow.unit != null && art(u) != null) { double sc = blockScale(u, art(u)), dx = art(u).getWidth() * sc * ART_DEPTH_SHARE / 2, dy = art(u).getHeight() * sc * ART_DEPTH_SHARE / 2; pu = new Point2D.Double(pu.getX() + dx, pu.getY() - dy); }   // Labels: the label (the sticker's front face, lower left of its picture) centred on core LabelLayout's place   // One block: core places (tilted: its foot, in paintUnit)
-        else if (l != null && leaderFront && art(u) != null) { Point2D o = sharedPlaces(art(u)).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
+        if ((oneNow == null || oneFor != u) && l != null && leaderFront && art(u) != null) { Point2D o = sharedPlaces(art(u)).unit(UNITS_PER_MM); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         for (CombatAnim a : anims) if (a.shooterId == u.id) { Point2D o = a.lunge(); pu = new Point2D.Double(p.getX() + o.getX(), p.getY() + o.getY()); }
         Point2D jo = jostle(p); if (jo != null) pu = new Point2D.Double(pu.getX() + jo.getX(), pu.getY() + jo.getY());
         if (l != null && standardAfter) { final Graphics2D gl = g; final Point2D ls = leaderSpot(p, u); final Piece fl = l; standardFootY = standardFootOf(u); standardHook = () -> paintLeader(gl, fl, ls, true, d); }
@@ -4847,7 +4850,9 @@ public final class BoardCanvas extends JComponent {
       if (im != null && v4()) { double lw = iw * (1 - ART_DEPTH_SHARE), lh = ih * (1 - ART_DEPTH_SHARE); paintLabelBevelled(g, labelFacePicture(im), sideColor(u.side), bx - iw / 2, by + ih / 2 - lh, lw, lh); }   // the label: the sticker's front face, where drawLabelFace put it, bevelled   // Labels: a flat sticker, as Napoleonics (core labelPlaces has no depth)
       else if (im != null) { g.drawImage(im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih, null); if (!v4()) oneBlockFace(g, im, (int) (bx - iw / 2), (int) (by - ih / 2), (int) iw, (int) ih); }
       else { g.setColor(sideColor(u.side)); g.fill(new Rectangle2D.Double(bx - iw / 2, by - ih / 2, iw, ih)); }
-      if (im != null && !v4()) noteArt(g, u.id, im, bx - iw / 2, by - ih / 2, iw, ih); else noteBox(g, u.id, bx - iw / 2, by - ih / 2, iw, ih);
+      if (im != null && !v4()) noteArt(g, u.id, im, bx - iw / 2, by - ih / 2, iw, ih);
+      else if (im != null) { double lw = iw * (1 - ART_DEPTH_SHARE), lh = ih * (1 - ART_DEPTH_SHARE); noteBox(g, u.id, bx - iw / 2, by - ih / 2, iw, ih, new Rectangle2D.Double(bx - iw / 2, by + ih / 2 - lh, lw, lh)); }   // Labels: clicks on the label as drawn, its front face only
+      else noteBox(g, u.id, bx - iw / 2, by - ih / 2, iw, ih);
       if (Double.isNaN(frontX) || by > frontY + 1 || (Math.abs(by - frontY) <= 1 && bx > frontX)) { frontX = bx; frontY = by; }
     }
     g.setComposite(old);

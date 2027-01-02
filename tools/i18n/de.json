@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0} kann nicht zurückweichen…",
  "ui.balloon.rampage": "{0} läuft Amok",
  "ui.balloon.trampling": "{0}: Rückzug blockiert",
+ "ui.balloon.notTilted": "Aus, solange das Brett geneigt ist: Kampfblasen werden nur auf dem flachen Brett gezeichnet. Deine Wahl gilt wieder, sobald das Brett flach ist.",
  "ui.board.aidCloseHint": "Rechtsklick auf die Einheit blendet diese Hilfe aus.",
  "ui.board.blocksCurrent": "{0} (aktuell)",
  "ui.board.clickToPlace": "Auf das Feld klicken, auf das {0} gesetzt werden soll",

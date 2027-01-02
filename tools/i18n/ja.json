@@ -1727,6 +1727,7 @@
  "ui.balloon.blockedHead": "{0}は退却できない…",
  "ui.balloon.rampage": "{0}が暴走",
  "ui.balloon.trampling": "{0}：退却路がふさがれた",
+ "ui.balloon.notTilted": "盤面を傾けている間はオフです。戦闘吹き出しは平らな盤面にのみ表示されます。盤面を平らに戻すと選択が戻ります。",
  "ui.board.aidCloseHint": "ユニットを右クリックすると、このエイドを隠せます。",
  "ui.board.blocksCurrent": "{0}（現在）",
  "ui.board.clickToPlace": "{0}を置くヘクスをクリック",
