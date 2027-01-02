@@ -4225,3 +4225,16 @@ Next build - Solo Rules
   games over all 50 two-player Epic scenarios it won 59% against the Epic Varrobot of the previous build, attacking a
   little more often. Games of three or four players are unchanged.
 - Quit the module before replacing the file.
+
+Next build - Ordering a unit, its Leader, or both
+- A click on the battlefield now means the piece drawn on top where you click, in every view (Blocks flat or tilted,
+  with or without the Leader's standard, One block, Labels, Figures). The whole of a Leader that you can see is the
+  Leader, and the part his unit's blocks cover is the unit. Before, only a small strip of some Leaders counted as the
+  Leader, so a Leader could look impossible to order (Akragas: Daphaeus).
+- So you can order a unit with its Leader (click the unit), the Leader alone (click the Leader), both (click both), or
+  a Leader on his own. With a Leadership card, either click orders the Leader and his unit.
+- While orders are still left, one click on a unit or Leader that has its order takes that order back, and the prompt
+  says so ("Order taken back from ..."). The pointer's hint over it says "Take back this order" first. A double-click
+  still goes on to movement. Where the rules keep the order, nothing changes and the prompt says why.
+- In games started with this version, when a Leadership card orders a Leader and units linked through him, his own unit
+  keeps its order while those units rely on it. Games started earlier play on as they were.

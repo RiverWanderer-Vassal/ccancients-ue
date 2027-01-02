@@ -30,7 +30,7 @@ public final class ModuleVersionsTest {
       check("needs " + need + ", never newer than this module " + CCAUEModule.VERSION, CCAUEModule.newer(CCAUEModule.VERSION, need) || need.equals(CCAUEModule.VERSION));
     }
     // the plain game, and entries as they were before the move
-    check("the plain game needs 0.1.399 (combat ends by itself, on in every new game)", CCAUEModule.minVersion(Collections.singletonList(Game.startAction(Collections.emptySet()).encode())).equals("0.1.399"));
+    check("the plain game needs 0.1.428 (a Leadership Leader's own unit keeps its order, LU1, on in every new game)", CCAUEModule.minVersion(Collections.singletonList(Game.startAction(Collections.emptySet()).encode())).equals("0.1.428"));
     String[][] kept = { { Game.RS1, "0.1.393" }, { Game.LR1, "0.1.298" }, { HiddenHands.DAYS, "0.1.419" }, { "DICE:x", "0.1.6" }, { Game.CE1, "0.1.399" }, { Allies.OPTION, "0.1.407" } };
     for (String[] k : kept) check(k[0] + " needs " + k[1], k[1].equals(CCAUEModule.RULES.option(k[0])));
     check("PLAYERS:4 needs 0.1.1, PLAYERS:2 nothing", "0.1.1".equals(CCAUEModule.RULES.option("PLAYERS:4")) && !CCAUEModule.startOptions(Collections.singletonList("CONCEDE|START|PLAYERS:2")).contains("PLAYERS:2"));
