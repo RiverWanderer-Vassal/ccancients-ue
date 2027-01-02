@@ -1,13 +1,13 @@
 Commands & Colors: Ancients - Ultimate Edition for Vassal (CCA UE), the rules-enforced Vassal module. This file is a source for the "using the module" notebook: questions about the module itself (menus, buttons, options, online play, the computer player, films and reports). Questions about the game's rules belong to the rules notebook.
 
-# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.426: module description and reuse guide
+# Commands & Colors: Ancients - Ultimate Edition for Vassal 0.1.427: module description and reuse guide
 
 Generated from the source at packaging (2 Jan 2027, cc-ue-core v0.249.0 (d107865)). It travels with the release: `CCAncientsUltimate.vmod`, its Guest/public builds, the version stub and the private source bundle. Part 1 says what the module is; Part 2 says how to reuse what it is made of.
 
 ## Part 1. The module
 
 - **Name:** Commands & Colors: Ancients - Ultimate Edition for Vassal (in the Vassal library; outside Vassal, "Commands & Colors: Ancients - Ultimate Edition for Vassal for Vassal")
-- **Version:** 0.1.426; **library description:** Taking Ancients fun to another level!
+- **Version:** 0.1.427; **library description:** Taking Ancients fun to another level!
 - **Vassal:** written for 3.8.0 and later; package `ccaue` (game) on `ccue` (shared core, cc-ue-core v0.249.0 (d107865))
 
 A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancients (GMT Games), "CCA UE". The module plays the rules for the players: it offers only legal orders, moves and battles, rolls and resolves combat, retreats, evasion, battle back, leader casualty checks and banners, and keeps the game record. It was built on the architecture of Commands & Colors: Napoleonics Ultimate Edition and shares its core (`ccue`) with the other UE modules.
@@ -20,29 +20,20 @@ A fully rules-enforced VASSAL module for Richard Borg's Commands & Colors: Ancie
 - `tools/package.sh [version]`: (commit first: the bundle holds the committed history)
 - `tools/package.sh [version] --guest`: the Guest Module (#20), build/CCAncientsUltimate-Guest.vmod: the same code, name and version WITHOUT the set-up code (ccaue/vassal/Setup, the stand-alone runner) and without the playable scenario library; it carries a browse catalogue instead (headers, notes, preview pictures; tools/java BrowseCatalogue) (Mark, 14 Nov 2026).
 
-### What is new in 0.1.426
+### What is new in 0.1.427
 
 ```
-0.1.426 (2 Jan 2027) - Your hand in its own window; Varrobot takes ground more carefully
-- Opening a game with hidden hands while the dice site was busy could leave your own hand face down until the game was
-  opened again, with a wrong message that another computer held your side's cards. The hand now just shows a few
-  seconds later. (Also in four-army games.)
-- The check of whether this computer needs light graphics now counts only the module's own drawing, so a computer that
-  was busy with other work when first checked is no longer judged slow. It is checked once more at the next opening;
-  a Full or Light choice of your own stays.
-- Your hand now opens in a window of its own by default, once the cards are dealt, sized to show your whole hand with
-  the cards side by side, and the battlefield uses the room the hand used to take. A size or place you give the window is
-  kept. You can still put the hand back on the screen with a Shift-drag to an edge, or from More... > Hand. The solo
-  Card Driven Game display keeps the hand in its column, as before.
-- Games started with this version ask a player on an older version of the module to update first, where the game uses a
-  rule the older module would play differently. Two such rules had been missed before (how a Leader evades, and which
-  cards count for the First Strike pause), so two computers could have drifted apart; now every rule is checked.
-- Varrobot plays Double Time and Line Command for a group of linked foot units it can really order together, and
-  starts with the unit whose linked group is strongest. Before, it could play Double Time for one lone unit (Akragas,
-  issue 220).
-- Varrobot weighs the enemy's whole turn before taking ground with a unit that gets no bonus Close Combat, so a weak
-  unit no longer steps forward alone among several enemy units (Akragas, issue 220). In 3,636 paired games the blocks
-  lost by units just after taking ground fell from 456 to 207, with as many attacks as before.
+0.1.427 (2 Jan 2027) - Varrobot plans its Epic card play; smoother map dragging
+- Dragging the battlefield on a screen set to 125%, 150% or 175% scaling no longer redraws the whole board at every step,
+  so the drag keeps up with the mouse.
+- Against Varrobot, a step that rolls dice while Varrobot's card is still shown now has its dice rolled by the game
+  itself. Before, they came from the trial that checks whether the step ends Varrobot's turn: still random, but made
+  outside the game.
+- In two-player Epic battles Varrobot now chooses the first card it plays each turn by playing the turn out, as it
+  already does in standard battles: it tries its three best card plays, each in three styles of turn, through its own
+  turn, the enemy's reply and its next turn, and plays the best. It then issues its other cards as before. In 400 paired
+  games over all 50 two-player Epic scenarios it won 59% against the Epic Varrobot of the previous build, attacking a
+  little more often. Games of three or four players are unchanged.
 - Quit the module before replacing the file.
 ```
 
